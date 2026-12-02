@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KHO GAME 2000 - Sảnh Trò Chơi Mini</title>
+  <title>KHO GAME 2000 - Menu</title>
   <!-- Fat, rounded Google Fonts with full Vietnamese diacritics support -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
   <style>
     /* =========================================================================
        2000s VIETNAMESE FLASH GAME PORTAL STYLES
@@ -17,11 +17,10 @@
       --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
       --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
       --ink: #1a243b;
-      --sky-top: #5cc8ff;
-      --sky-mid: #1a88eb;
-      --sky-bot: #0b5ec2;
+      --sky-top: #5ecaff;
+      --sky-mid: #1686eb;
+      --sky-bot: #0a5ec2;
       --card-bg: #fffef5;
-      --cream: #fff6d6;
     }
 
     * {
@@ -35,34 +34,34 @@
       min-height: 100%;
       font-family: var(--font-body);
       color: var(--ink);
-      /* Classic 2000s retro tiled sky-blue checkered + soft grid background */
+      /* Classic 2000s retro tiled sky-blue checkered + soft grid backdrop */
       background-color: #1e96dc;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 225, 0.38) 0%, rgba(255, 255, 225, 0) 58%),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 220, 0.38) 0%, rgba(255, 255, 220, 0) 58%),
         linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-        repeating-conic-gradient(#29aaef 0% 25%, #198fd4 0% 50%);
+        repeating-conic-gradient(#29aaef 0% 25%, #188fd4 0% 50%);
       background-size: 100% 100%, 24px 24px, 24px 24px, 48px 48px;
       padding: 18px 12px 28px;
     }
 
-    /* Soft shadow for light text on dark/glossy backgrounds (no hard stroke) */
+    /* Soft drop shadow only for legibility — NEVER a hard text stroke */
     .soft-shadow {
-      text-shadow: 0 3px 6px rgba(10, 25, 55, 0.28);
+      text-shadow: 0 3px 6px rgba(10, 24, 52, 0.28);
     }
 
     /* Main Centered Portal Container */
     .portal-wrapper {
       width: 100%;
-      max-width: 960px;
+      max-width: 1020px;
       margin: 0 auto;
       border-radius: 26px;
       border: 4px solid var(--ink);
-      background: linear-gradient(180deg, #fffdf2 0%, #fef4d1 100%);
+      background: linear-gradient(180deg, #fffdf2 0%, #fef3cd 100%);
       box-shadow:
         0 14px 0 rgba(10, 44, 82, 0.36),
         0 24px 44px rgba(0, 0, 0, 0.32),
-        inset 0 4px 0 rgba(255, 255, 255, 0.85);
+        inset 0 4px 0 rgba(255, 255, 255, 0.88);
       overflow: hidden;
     }
 
@@ -75,7 +74,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
-      padding: 16px 22px;
+      padding: 15px 22px;
       background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bot) 52%, #1994f4 100%);
       border-bottom: 4px solid var(--ink);
       box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.72);
@@ -84,13 +83,13 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
       min-width: 0;
     }
 
     .logo-badge {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 18px;
       border: 3.5px solid var(--ink);
       background: linear-gradient(180deg, #fff275 0%, #ffad1f 65%, #e67300 100%);
@@ -103,7 +102,7 @@
 
     .brand-text h1 {
       font-family: var(--font-fat);
-      font-size: clamp(24px, 4.4vw, 34px);
+      font-size: clamp(23px, 4.2vw, 33px);
       line-height: 1.05;
       color: #ffffff;
       letter-spacing: 0.4px;
@@ -112,7 +111,7 @@
     .brand-text p {
       font-family: var(--font-body);
       font-weight: 800;
-      font-size: clamp(12.5px, 2vw, 14.5px);
+      font-size: clamp(12.5px, 2vw, 14px);
       color: #e0f4ff;
       margin-top: 2px;
     }
@@ -124,14 +123,14 @@
       flex-wrap: wrap;
     }
 
-    /* Glossy 2000s Buttons */
+    /* Glossy 2000s Candy/Bevel Buttons */
     .glossy-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 9px 16px;
+      gap: 6px;
+      padding: 9px 15px;
       border-radius: 14px;
       border: 3px solid var(--ink);
       font-family: var(--font-fat);
@@ -175,7 +174,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       CLASSIC 2000s SCROLLING MARQUEE TICKER BAR
+       CLASSIC 2000s SCROLLING MARQUEE BANNER
        ------------------------------------------------------------------------- */
     .marquee-bar {
       background: linear-gradient(180deg, #ffda47 0%, #ffb703 100%);
@@ -192,7 +191,7 @@
       font-family: var(--font-fat);
       font-size: 13.5px;
       color: #7c2d12;
-      animation: marqueeScroll 24s linear infinite;
+      animation: marqueeScroll 25s linear infinite;
     }
     .marquee-bar:hover .marquee-track {
       animation-play-state: paused;
@@ -204,7 +203,7 @@
     }
 
     /* -------------------------------------------------------------------------
-       MAIN CONTENT AREA & CATEGORY FILTER TABS
+       MAIN CONTENT AREA: FILTER TABS + SEARCH BAR
        ------------------------------------------------------------------------- */
     .portal-main {
       padding: 20px 22px 24px;
@@ -229,11 +228,11 @@
     .tab-btn {
       border: 3px solid var(--ink);
       border-radius: 999px;
-      padding: 6px 16px;
+      padding: 6px 15px;
       background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
       color: #334155;
       font-family: var(--font-fat);
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
       box-shadow: 0 3px 0 #94a3b8;
       transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.08s ease;
@@ -246,38 +245,53 @@
       box-shadow: 0 4px 0 #075985;
     }
 
-    .online-pill {
-      display: inline-flex;
+    /* Retro Chunky Search Input */
+    .search-box {
+      position: relative;
+      display: flex;
       align-items: center;
-      gap: 7px;
-      background: #dcfce7;
-      border: 2.5px solid #16a34a;
+      min-width: 220px;
+      flex: 0 1 270px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 14px 7px 36px;
       border-radius: 999px;
-      padding: 5px 13px;
-      font-family: var(--font-fat);
-      font-size: 12.5px;
-      color: #166534;
+      border: 3px solid var(--ink);
+      background: #ffffff;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12), 0 3px 0 rgba(26, 36, 59, 0.15);
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
-    .online-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
-      animation: pulseDot 1.6s ease-in-out infinite;
-    }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.7; }
+    .search-input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
     }
 
     /* -------------------------------------------------------------------------
-       GAME CARDS GRID
+       GAME CARDS GRID & POP-IN ANIMATION
        ------------------------------------------------------------------------- */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
+    }
+
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .game-card {
@@ -288,16 +302,26 @@
       border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 8px 0 rgba(26, 36, 59, 0.2);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      animation: cardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.12s ease;
     }
     .game-card:hover {
       transform: translateY(-6px);
       box-shadow: 0 14px 0 rgba(26, 36, 59, 0.24), 0 18px 28px rgba(0, 0, 0, 0.14);
     }
 
-    /* 16:10 Inline SVG Thumbnail Frame */
+    /* Highlight state during Random Game roulette spin */
+    .game-card.spin-highlight {
+      transform: translateY(-8px) scale(1.03);
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 4px #fde047, 0 14px 28px rgba(244, 63, 94, 0.38);
+      z-index: 5;
+    }
+
+    /* 16:10 Inline SVG Cover Art Frame */
     .thumb-wrap {
       position: relative;
+      display: block;
       width: 100%;
       aspect-ratio: 16 / 10;
       border-bottom: 3.5px solid var(--ink);
@@ -314,12 +338,12 @@
       transform: scale(1.04);
     }
 
-    /* Ribbon Badge on Top-Left of Thumbnail */
+    /* Ribbon Badges */
     .ribbon-badge {
       position: absolute;
       top: 10px;
       left: 10px;
-      padding: 3px 11px;
+      padding: 3px 12px;
       border-radius: 999px;
       border: 2.5px solid var(--ink);
       font-family: var(--font-fat);
@@ -331,8 +355,22 @@
     .ribbon-hot {
       background: linear-gradient(180deg, #ff5e5e 0%, #dc2626 100%);
     }
+    .ribbon-fire {
+      background: linear-gradient(180deg, #ff9f1c 0%, #ea580c 100%);
+    }
     .ribbon-new {
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      animation: newBounceGlow 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes newBounceGlow {
+      0% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 0 6px rgba(56, 189, 248, 0.6);
+      }
+      100% {
+        transform: translateY(-3px) scale(1.08);
+        box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25), 0 0 16px rgba(250, 204, 21, 0.95);
+      }
     }
 
     .card-body {
@@ -364,15 +402,15 @@
       border-radius: 8px;
       font-family: var(--font-fat);
       font-size: 11px;
-      border: 2px solid rgba(26, 36, 59, 0.18);
+      border: 2px solid rgba(26, 36, 59, 0.16);
     }
     .badge-cat {
       background: #e0f2fe;
       color: #0369a1;
     }
-    .badge-diff {
+    .badge-ctrl {
       background: #fef3c7;
-      color: #b45309;
+      color: #92400e;
     }
 
     .card-desc {
@@ -380,25 +418,11 @@
       font-weight: 700;
       color: #475569;
       line-height: 1.42;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex: 1;
     }
 
-    .controls-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f1f5f9;
-      border: 2px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #334155;
-      margin-bottom: 12px;
-    }
-
-    /* Big Glossy Play CTA inside Card */
+    /* Glossy Play CTA inside Card */
     .play-cta {
       width: 100%;
       padding: 11px 14px;
@@ -419,80 +443,41 @@
     }
     .cta-orange:active { box-shadow: 0 2px 0 #7c2d12; }
 
-    /* Coming Soon Placeholder Card */
-    .game-card.coming-soon {
-      background: rgba(255, 253, 240, 0.72);
-      border: 3.5px dashed #94a3b8;
-      box-shadow: none;
-    }
-    .game-card.coming-soon:hover {
-      transform: none;
-      box-shadow: none;
-    }
-    .coming-thumb {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: repeating-linear-gradient(
-        -45deg,
-        #f1f5f9,
-        #f1f5f9 12px,
-        #e2e8f0 12px,
-        #e2e8f0 24px
-      );
-      border-bottom: 3px dashed #94a3b8;
-    }
-    .mystery-box {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      border: 3.5px solid #475569;
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-fat);
-      font-size: 40px;
+    .cta-blue {
+      background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 58%, #0369a1 100%);
       color: #ffffff;
-      box-shadow: 0 5px 0 #92400e;
+      box-shadow: 0 5px 0 #0c4a6e;
     }
-    .btn-disabled {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 3px solid #94a3b8;
-      background: #e2e8f0;
-      color: #64748b;
-      font-family: var(--font-fat);
-      font-size: 15px;
-      cursor: not-allowed;
+    .cta-blue:active { box-shadow: 0 2px 0 #0c4a6e; }
+
+    /* Empty Search Result State */
+    .empty-state {
+      grid-column: 1 / -1;
       text-align: center;
+      padding: 36px 16px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 3px dashed #94a3b8;
+      border-radius: 18px;
+      font-family: var(--font-fat);
+      font-size: 17px;
+      color: #64748b;
     }
 
     /* -------------------------------------------------------------------------
-       RETRO 2000s PORTAL FOOTER
+       COMPACT RETRO 2000s FOOTER
        ------------------------------------------------------------------------- */
     .portal-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 22px;
+      gap: 10px;
+      padding: 13px 22px;
       background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
       border-top: 3.5px solid var(--ink);
       color: #5c2800;
       font-size: 13px;
       font-weight: 800;
-    }
-
-    .footer-tip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .footer-right {
@@ -506,20 +491,19 @@
       display: inline-block;
       background: #1a243b;
       color: #7df9ff;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 8px;
       font-family: 'Courier New', monospace;
       font-weight: 900;
       font-size: 12px;
-      letter-spacing: 0.5px;
-      box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.15);
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       body { padding: 8px 6px 18px; }
       .portal-header { padding: 14px; }
       .portal-main { padding: 14px; }
       .portal-footer { padding: 12px 14px; }
+      .search-box { flex: 1 1 100%; }
       .logo-badge { width: 48px; height: 48px; }
     }
   </style>
@@ -532,9 +516,9 @@
     <!-- GLOSSY TOP HEADER -->
     <header class="portal-header">
       <div class="brand-group">
-        <!-- Retro Arcade Joystick SVG Icon -->
+        <!-- Retro Arcade Joystick SVG Logo -->
         <div class="logo-badge" aria-hidden="true">
-          <svg width="38" height="38" viewBox="0 0 48 48">
+          <svg width="36" height="36" viewBox="0 0 48 48">
             <rect x="7" y="30" width="34" height="12" rx="4" fill="#334155" stroke="#1a243b" stroke-width="3"/>
             <rect x="11" y="33" width="26" height="4" rx="2" fill="#64748b"/>
             <line x1="20" y1="30" x2="20" y2="15" stroke="#1a243b" stroke-width="5" stroke-linecap="round"/>
@@ -546,13 +530,13 @@
         </div>
         <div class="brand-text">
           <h1 class="soft-shadow">KHO GAME 2000</h1>
-          <p>Sảnh trò chơi mini tuổi thơ • Chơi ngay trên trình duyệt</p>
+          <p>Cổng Game Tuổi Thơ • <span id="totalGamesCount">3</span> trò chơi miễn phí trên trình duyệt</p>
         </div>
       </div>
 
       <div class="header-actions">
         <button class="glossy-btn btn-random soft-shadow" id="btnRandom" type="button">
-          🎲 Chơi ngẫu nhiên
+          🎲 Chơi Ngẫu Nhiên
         </button>
         <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh hiệu ứng">
           <span id="soundIcon">🔊</span>
@@ -561,41 +545,44 @@
       </div>
     </header>
 
-    <!-- CLASSIC 2000s MARQUEE TICKER -->
-    <div class="marquee-bar" aria-label="Thông báo chào mừng">
+    <!-- CLASSIC 2000s MARQUEE ANNOUNCEMENT BANNER -->
+    <div class="marquee-bar" aria-label="Thông báo mới">
       <div class="marquee-track">
-        🔥 CHÀO MỪNG ĐẾN VỚI KHO GAME 2000 — CHƠI MIỄN PHÍ TRÊN TRÌNH DUYỆT — KHÔNG CẦN CÀI ĐẶT — THÁCH ĐẤU KỶ LỤC CÙNG BẠN BÈ! 🔥
+        ⚡ MỚI RA MẮT: PIKACHU CỔ ĐIỂN 2000 VỚI 9 MÀN DỊCH CHUYỂN KINH ĐIỂN! — 🔥 THÁCH ĐẤU KỶ LỤC CÙNG ĐẬP CHUỘT SIÊU TỐC &amp; BAY QUA CỘT ĐIỆN — CHƠI MIỄN PHÍ KHÔNG CẦN CÀI ĐẶT! ⚡
       </div>
     </div>
 
-    <!-- MAIN GAME SELECTION AREA -->
+    <!-- MAIN CONTENT: FILTERS, SEARCH & GAME CARDS -->
     <main class="portal-main">
-      <!-- Category Filter Bar -->
       <div class="toolbar">
         <div class="filter-tabs" id="filterTabs" role="tablist">
-          <button class="tab-btn active" data-filter="all" type="button">Tất cả (2)</button>
-          <button class="tab-btn" data-filter="Phản xạ" type="button">Phản xạ</button>
-          <button class="tab-btn" data-filter="Giải trí" type="button">Giải trí</button>
+          <button class="tab-btn active" data-filter="all" type="button">Tất cả (3)</button>
+          <button class="tab-btn" data-filter="phan-xa" type="button">⚡ Phản xạ</button>
+          <button class="tab-btn" data-filter="hai-huoc" type="button">😂 Hài hước</button>
+          <button class="tab-btn" data-filter="tri-tue" type="button">🧩 Trí tuệ</button>
         </div>
-        <div class="online-pill">
-          <span class="online-dot"></span>
-          <span>Sẵn sàng chơi ngay</span>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Tìm tên game hoặc mô tả..."
+            autocomplete="off"
+          >
         </div>
       </div>
 
-      <!-- Game Cards Grid (Rendered Dynamically from GAMES Array) -->
+      <!-- Dynamic Game Cards Grid -->
       <section class="games-grid" id="gamesGrid" aria-label="Danh sách trò chơi"></section>
     </main>
 
-    <!-- RETRO PORTAL FOOTER -->
+    <!-- COMPACT RETRO FOOTER -->
     <footer class="portal-footer">
-      <div class="footer-tip">
-        <span>💡</span>
-        <span>Hướng dẫn nhanh: Chọn game yêu thích và bấm <strong>CHƠI NGAY</strong> — kỷ lục tự lưu trên máy!</span>
-      </div>
+      <div>© 2000–2026 Cổng Game Tuổi Thơ 2000 • Tự động lưu kỷ lục trên trình duyệt</div>
       <div class="footer-right">
-        <span class="pixel-badge">thanhkdit.github.io</span>
-        <span>Kho Game 2000 • Chạy mượt trên PC &amp; Mobile</span>
+        <span class="pixel-badge">/dap-chuot/ • /cot-dien/ • /pikachu/</span>
       </div>
     </footer>
 
@@ -606,7 +593,8 @@
       'use strict';
 
       /* =======================================================================
-         1. RETRO WEB AUDIO API SOUND EFFECTS (SUBTLE HOVER & CLICK BOOPS)
+         1. RETRO WEB AUDIO API SOUND EFFECTS
+         Synthesizes hover blips, UI clicks, randomizer ticks, and launch chime.
          ======================================================================= */
       class PortalAudio {
         constructor() {
@@ -636,27 +624,23 @@
           return this.enabled;
         }
 
-        // Soft retro hover blip
         playHover() {
           if (!this.enabled) return;
           try {
             if (!this.ctx || this.ctx.state !== 'running') return;
             const t = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
+            const g = this.ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(620, t);
-            osc.frequency.exponentialRampToValueAtTime(860, t + 0.04);
-            gain.gain.setValueAtTime(0.055, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.05);
+            osc.frequency.setValueAtTime(600, t);
+            osc.frequency.exponentialRampToValueAtTime(840, t + 0.04);
+            g.gain.setValueAtTime(0.05, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.05);
           } catch (e) { /* Ignore */ }
         }
 
-        // Crisp 2000s UI click boop
         playClick() {
           if (!this.enabled) return;
           this.unlock();
@@ -664,16 +648,51 @@
             if (!this.ctx) return;
             const t = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
+            const g = this.ctx.createGain();
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(480, t);
-            osc.frequency.exponentialRampToValueAtTime(920, t + 0.06);
-            gain.gain.setValueAtTime(0.14, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.075);
+            osc.frequency.exponentialRampToValueAtTime(920, t + 0.055);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.07);
+          } catch (e) { /* Ignore */ }
+        }
+
+        playSpinTick(step) {
+          if (!this.enabled) return;
+          this.unlock();
+          try {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(420 + (step % 4) * 90, t);
+            g.gain.setValueAtTime(0.08, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.055);
+          } catch (e) { /* Ignore */ }
+        }
+
+        playLaunch() {
+          if (!this.enabled) return;
+          this.unlock();
+          try {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            [523.25, 659.25, 1046.5].forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'triangle';
+              const st = t + idx * 0.05;
+              osc.frequency.setValueAtTime(freq, st);
+              g.gain.setValueAtTime(0.14, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.14);
+              osc.connect(g); g.connect(this.ctx.destination);
+              osc.start(st); osc.stop(st + 0.15);
+            });
           } catch (e) { /* Ignore */ }
         }
       }
@@ -681,84 +700,70 @@
       const audio = new PortalAudio();
 
       /* =======================================================================
-         2. EASY-TO-EXTEND GAMES CONFIGURATION ARRAY
-         Add new games here to automatically generate cards & filter support.
+         2. EASILY EXTENSIBLE GAMES LIST ARRAY
          ======================================================================= */
       const GAMES = [
         {
-          id: 'whack-a-mole',
-          title: 'Đập Chuột',
-          url: './whack-a-mole/',
-          ribbon: { text: 'HOT', className: 'ribbon-hot' },
-          category: 'Phản xạ',
-          difficultyBadge: '5 Mức độ',
-          controls: 'Phím D-F-J-K / Chuột',
-          description: 'Đập chuột 4 cột tốc độ cao từ Dễ nhất đến Siêu khó. Bắt chuột vàng hồi tim và né ngay chuột bom TNT!',
+          id: 'dap-chuot',
+          title: 'Đập Chuột Siêu Tốc',
+          url: './dap-chuot/',
+          category: 'phan-xa',
+          categoryLabel: '⚡ Phản xạ',
+          badge: { text: 'HOT', className: 'ribbon-hot' },
+          controls: 'D-F-J-K / Chuột',
+          description: 'Đập chuột 4 cột tốc độ cao, 5 mức độ khó, né chuột bom TNT!',
           ctaClass: 'cta-green',
-          // Custom 16:10 inline SVG thumbnail: 4 lanes, gray & golden mouse, hammer, "BỐP!" starburst
+          // Custom 16:10 inline SVG cover art: 2000s cartoon hammer hitting cheeky mouse + "BỐP!" star
           thumbnailSVG: `
             <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="grassBg" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#58e03c"/>
                   <stop offset="100%" stop-color="#2da11f"/>
                 </linearGradient>
-                <linearGradient id="dirtLane" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="gDirt" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stop-color="#c98542"/>
                   <stop offset="50%" stop-color="#f0c484"/>
                   <stop offset="100%" stop-color="#c98542"/>
                 </linearGradient>
-                <linearGradient id="malletRed" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="gMallet" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#ff6b6b"/>
                   <stop offset="100%" stop-color="#c81e1e"/>
                 </linearGradient>
               </defs>
-              <!-- Grass & 4 Dirt Lanes -->
-              <rect width="320" height="200" fill="url(#grassBg)"/>
+              <rect width="320" height="200" fill="url(#gGrass)"/>
               <rect x="0" y="0" width="320" height="32" fill="#8b4513"/>
               <line x1="0" y1="32" x2="320" y2="32" stroke="#1a243b" stroke-width="3"/>
-              <!-- Lane 1..4 -->
-              <rect x="20" y="32" width="60" height="168" fill="url(#dirtLane)" stroke="#1a243b" stroke-width="3"/>
-              <rect x="93" y="32" width="60" height="168" fill="url(#dirtLane)" stroke="#1a243b" stroke-width="3"/>
-              <rect x="166" y="32" width="60" height="168" fill="url(#dirtLane)" stroke="#1a243b" stroke-width="3"/>
-              <rect x="239" y="32" width="60" height="168" fill="url(#dirtLane)" stroke="#1a243b" stroke-width="3"/>
-              <!-- 4 Mouse Holes -->
+              <rect x="20" y="32" width="60" height="168" fill="url(#gDirt)" stroke="#1a243b" stroke-width="3"/>
+              <rect x="93" y="32" width="60" height="168" fill="url(#gDirt)" stroke="#1a243b" stroke-width="3"/>
+              <rect x="166" y="32" width="60" height="168" fill="url(#gDirt)" stroke="#1a243b" stroke-width="3"/>
+              <rect x="239" y="32" width="60" height="168" fill="url(#gDirt)" stroke="#1a243b" stroke-width="3"/>
+              <!-- Mouse holes -->
               <path d="M32 32 A18 16 0 0 1 68 32 Z" fill="#1a120b"/>
               <path d="M105 32 A18 16 0 0 1 141 32 Z" fill="#1a120b"/>
               <path d="M178 32 A18 16 0 0 1 214 32 Z" fill="#1a120b"/>
               <path d="M251 32 A18 16 0 0 1 287 32 Z" fill="#1a120b"/>
-              <!-- Cute Gray Mouse in Lane 1 -->
-              <g transform="translate(50, 96)">
-                <circle cx="-13" cy="-8" r="8" fill="#9ca3af" stroke="#1a243b" stroke-width="2.5"/>
-                <circle cx="-13" cy="-8" r="4" fill="#fda4af"/>
-                <circle cx="13" cy="-8" r="8" fill="#9ca3af" stroke="#1a243b" stroke-width="2.5"/>
-                <circle cx="13" cy="-8" r="4" fill="#fda4af"/>
+              <!-- Cheeky gray mouse -->
+              <g transform="translate(123, 108)">
+                <circle cx="-13" cy="-9" r="8" fill="#9ca3af" stroke="#1a243b" stroke-width="2.5"/>
+                <circle cx="-13" cy="-9" r="4" fill="#fda4af"/>
+                <circle cx="13" cy="-9" r="8" fill="#9ca3af" stroke="#1a243b" stroke-width="2.5"/>
+                <circle cx="13" cy="-9" r="4" fill="#fda4af"/>
                 <ellipse cx="0" cy="4" rx="16" ry="20" fill="#cbd5e1" stroke="#1a243b" stroke-width="2.8"/>
                 <circle cx="-6" cy="8" r="2.6" fill="#1a243b"/>
                 <circle cx="6" cy="8" r="2.6" fill="#1a243b"/>
                 <ellipse cx="0" cy="17" rx="4" ry="2.8" fill="#ef4444" stroke="#1a243b" stroke-width="1.8"/>
               </g>
-              <!-- Golden Mouse with Crown in Lane 3 -->
-              <g transform="translate(196, 130)">
-                <circle cx="0" cy="0" r="26" fill="rgba(255,235,70,0.4)"/>
-                <circle cx="-12" cy="-6" r="7" fill="#facc15" stroke="#1a243b" stroke-width="2.4"/>
-                <circle cx="12" cy="-6" r="7" fill="#facc15" stroke="#1a243b" stroke-width="2.4"/>
-                <ellipse cx="0" cy="5" rx="15" ry="18" fill="#fde047" stroke="#1a243b" stroke-width="2.8"/>
-                <polygon points="-10,-10 -12,-21 -4,-15 0,-24 4,-15 12,-21 10,-10" fill="#ff9d00" stroke="#1a243b" stroke-width="2"/>
-                <circle cx="-5" cy="9" r="2.4" fill="#1a243b"/>
-                <circle cx="5" cy="9" r="2.4" fill="#1a243b"/>
-                <ellipse cx="0" cy="16" rx="3.5" ry="2.4" fill="#f97316" stroke="#1a243b" stroke-width="1.5"/>
-              </g>
-              <!-- Glossy Red-Wood Cartoon Hammer swinging onto Lane 2 -->
-              <g transform="translate(132, 134) rotate(-28)">
+              <!-- Swinging red-wood hammer -->
+              <g transform="translate(168, 134) rotate(-32)">
                 <rect x="-6" y="-4" width="12" height="58" rx="5" fill="#d97706" stroke="#1a243b" stroke-width="3"/>
-                <rect x="-32" y="-34" width="64" height="34" rx="10" fill="url(#malletRed)" stroke="#1a243b" stroke-width="3.2"/>
+                <rect x="-32" y="-34" width="64" height="34" rx="10" fill="url(#gMallet)" stroke="#1a243b" stroke-width="3.2"/>
                 <rect x="-35" y="-36" width="12" height="38" rx="5" fill="#fde047" stroke="#1a243b" stroke-width="2.8"/>
                 <rect x="23" y="-36" width="12" height="38" rx="5" fill="#fde047" stroke="#1a243b" stroke-width="2.8"/>
                 <rect x="-18" y="-29" width="36" height="7" rx="3.5" fill="rgba(255,255,255,0.55)"/>
               </g>
-              <!-- Comic Yellow Starburst with "BỐP!" -->
-              <g transform="translate(264, 86)">
+              <!-- Comic "BỐP!" starburst -->
+              <g transform="translate(256, 86)">
                 <polygon points="0,-34 9,-15 30,-20 17,-3 34,12 13,13 16,33 0,19 -16,33 -13,13 -34,12 -17,-3 -30,-20 -9,-15" fill="#ffe600" stroke="#1a243b" stroke-width="3" stroke-linejoin="round"/>
                 <text x="0" y="6" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="16" font-weight="800" fill="#dc2626">BỐP!</text>
               </g>
@@ -766,70 +771,62 @@
           `
         },
         {
-          id: 'flappy-boy',
-          title: 'Flappy boy',
-          url: './flappy-boy/',
-          ribbon: { text: 'MỚI', className: 'ribbon-new' },
-          category: 'Giải trí',
-          difficultyBadge: '3 Mức độ',
-          controls: 'Space / Click / Chạm',
-          description: 'Hóa thân thành người bị trói bay lượn qua rừng cột điện cao thế. Cẩn thận chạm dây là giật điện lộ khung xương!',
+          id: 'cot-dien',
+          title: 'Bay Qua Cột Điện',
+          url: './cot-dien/',
+          category: 'hai-huoc',
+          categoryLabel: '😂 Hài hước',
+          badge: { text: 'CỰC GẮT', className: 'ribbon-fire' },
+          controls: 'Space / Click',
+          description: 'Người bị trói bay lách qua cột điện cao thế, chạm là giật lộ xương!',
           ctaClass: 'cta-orange',
-          // Custom 16:10 inline SVG thumbnail: sky, clouds, utility poles, voltage sign, cyan arcs, tied-up character
+          // Custom 16:10 inline SVG cover art: rope-tied character flying between utility poles with sparks
           thumbnailSVG: `
             <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="skyThumb" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#2ea8ff"/>
                   <stop offset="70%" stop-color="#9be4ff"/>
                   <stop offset="100%" stop-color="#fff2b8"/>
                 </linearGradient>
-                <linearGradient id="poleConcrete" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="gPole" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stop-color="#7c8796"/>
                   <stop offset="40%" stop-color="#d8dee6"/>
                   <stop offset="100%" stop-color="#5e6775"/>
                 </linearGradient>
               </defs>
-              <!-- Sunny Sky -->
-              <rect width="320" height="200" fill="url(#skyThumb)"/>
-              <!-- Fluffy Clouds -->
+              <rect width="320" height="200" fill="url(#gSky)"/>
               <g fill="rgba(255,255,255,0.92)">
                 <circle cx="54" cy="42" r="16"/><circle cx="72" cy="36" r="20"/><circle cx="92" cy="42" r="15"/>
                 <circle cx="242" cy="34" r="14"/><circle cx="258" cy="28" r="18"/><circle cx="276" cy="34" r="14"/>
               </g>
-              <!-- Ground Strip -->
               <rect x="0" y="176" width="320" height="24" fill="#36cf38"/>
               <line x1="0" y1="176" x2="320" y2="176" stroke="#1a243b" stroke-width="3"/>
-              <!-- Top Electric Utility Pole -->
-              <rect x="208" y="0" width="26" height="72" fill="url(#poleConcrete)" stroke="#1a243b" stroke-width="3"/>
+              <!-- Top & bottom electric utility poles -->
+              <rect x="208" y="0" width="26" height="72" fill="url(#gPole)" stroke="#1a243b" stroke-width="3"/>
               <rect x="192" y="54" width="58" height="10" fill="#64748b" stroke="#1a243b" stroke-width="2.6"/>
               <rect x="197" y="64" width="8" height="10" fill="#9a3412" stroke="#1a243b" stroke-width="2"/>
               <rect x="237" y="64" width="8" height="10" fill="#9a3412" stroke="#1a243b" stroke-width="2"/>
-              <!-- Bottom Electric Utility Pole -->
-              <rect x="208" y="128" width="26" height="48" fill="url(#poleConcrete)" stroke="#1a243b" stroke-width="3"/>
+              <rect x="208" y="128" width="26" height="48" fill="url(#gPole)" stroke="#1a243b" stroke-width="3"/>
               <rect x="192" y="136" width="58" height="10" fill="#64748b" stroke="#1a243b" stroke-width="2.6"/>
               <rect x="197" y="126" width="8" height="10" fill="#9a3412" stroke="#1a243b" stroke-width="2"/>
               <rect x="237" y="126" width="8" height="10" fill="#9a3412" stroke="#1a243b" stroke-width="2"/>
-              <!-- Yellow High-Voltage Warning Triangle -->
+              <!-- Voltage warning triangle -->
               <polygon points="221,150 232,170 210,170" fill="#facc15" stroke="#1a243b" stroke-width="2"/>
               <polygon points="222,155 218,162 221,162 219,168 225,160 222,160" fill="#1a243b"/>
-              <!-- Crackling Cyan & Yellow Lightning Arcs -->
-              <polyline points="201,75 214,83 209,91 224,99" fill="none" stroke="#38e8ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <polyline points="241,125 229,116 236,108 223,101" fill="none" stroke="#fff04d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- Funny Tied-up Cartoon Character Flying Through Gap -->
+              <!-- Crackling yellow-blue electric sparks -->
+              <polyline points="201,75 214,83 209,91 224,99" fill="none" stroke="#38e8ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="241,125 229,116 236,108 223,101" fill="none" stroke="#fff04d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Rope-tied cartoon character -->
               <g transform="translate(110, 102) rotate(-12)">
-                <!-- Motion Puffs -->
                 <circle cx="-30" cy="14" r="6" fill="rgba(255,255,255,0.85)"/>
                 <circle cx="-42" cy="20" r="4.5" fill="rgba(255,255,255,0.7)"/>
-                <!-- Shorts & Kicking Shoes -->
                 <rect x="-12" y="10" width="24" height="11" rx="4" fill="#2563eb" stroke="#1a243b" stroke-width="2.5"/>
                 <ellipse cx="-6" cy="26" rx="6" ry="3.8" fill="#ef4444" stroke="#1a243b" stroke-width="2.2"/>
                 <ellipse cx="8" cy="25" rx="6" ry="3.8" fill="#ef4444" stroke="#1a243b" stroke-width="2.2"/>
-                <!-- Torso & Coiled Rope -->
                 <rect x="-14" y="-8" width="28" height="20" rx="8" fill="#ff6b2b" stroke="#1a243b" stroke-width="2.6"/>
                 <path d="M-15,-2 Q0,2 15,-2 M-15,4 Q0,8 15,4 M-15,10 Q0,13 15,9" fill="none" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/>
                 <circle cx="-15" cy="3" r="4.8" fill="#d97706" stroke="#1a243b" stroke-width="2.2"/>
-                <!-- Head, Spiky Hair & Surprised Face -->
                 <circle cx="1" cy="-19" r="13.5" fill="#ffdbac" stroke="#1a243b" stroke-width="2.6"/>
                 <path d="M-12,-22 L-14,-33 L-4,-29 L0,-38 L6,-30 L13,-34 L13,-24 Q1,-28 -12,-22 Z" fill="#1e293b" stroke="#1a243b" stroke-width="2"/>
                 <ellipse cx="4" cy="-20" rx="3.4" ry="4.4" fill="#fff" stroke="#1a243b" stroke-width="1.8"/>
@@ -840,47 +837,143 @@
               </g>
             </svg>
           `
+        },
+        {
+          id: 'pikachu',
+          title: 'Pikachu Cổ Điển',
+          url: './pikachu/',
+          category: 'tri-tue',
+          categoryLabel: '🧩 Trí tuệ',
+          badge: { text: 'MỚI!', className: 'ribbon-new' },
+          controls: 'Chuột / H-R-P',
+          description: 'Nối cặp thú cưng huyền thoại, 4 mức độ khó và đủ 9 màn dịch chuyển!',
+          ctaClass: 'cta-blue',
+          // Custom 16:10 inline SVG cover art: 3D cream mahjong tiles + electric yellow mouse + lightning path
+          thumbnailSVG: `
+            <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="pBoard" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="#15803d"/>
+                  <stop offset="100%" stop-color="#09331b"/>
+                </radialGradient>
+                <linearGradient id="pTile" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fffef5"/>
+                  <stop offset="100%" stop-color="#f5d996"/>
+                </linearGradient>
+              </defs>
+              <!-- Classic green Pikachu felt board -->
+              <rect width="320" height="200" fill="url(#pBoard)"/>
+              <!-- Decorative background 3D tiles -->
+              <g transform="translate(128, 30)">
+                <rect x="0" y="5" width="58" height="62" rx="10" fill="#b4782c"/>
+                <rect x="0" y="0" width="58" height="62" rx="10" fill="url(#pTile)" stroke="#78350f" stroke-width="2.5"/>
+                <rect x="5" y="5" width="48" height="52" rx="7" fill="#bae6fd"/>
+                <!-- Water turtle icon -->
+                <circle cx="29" cy="27" r="13" fill="#38bdf8" stroke="#1a243b" stroke-width="2.4"/>
+                <circle cx="24" cy="25" r="2.2" fill="#1a243b"/><circle cx="34" cy="25" r="2.2" fill="#1a243b"/>
+                <path d="M24 31 Q29 34 34 31" fill="none" stroke="#1a243b" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(128, 106)">
+                <rect x="0" y="5" width="58" height="62" rx="10" fill="#b4782c"/>
+                <rect x="0" y="0" width="58" height="62" rx="10" fill="url(#pTile)" stroke="#78350f" stroke-width="2.5"/>
+                <rect x="5" y="5" width="48" height="52" rx="7" fill="#fecaca"/>
+                <!-- Red-white orb icon -->
+                <circle cx="29" cy="31" r="15" fill="#fff" stroke="#1a243b" stroke-width="2.5"/>
+                <path d="M14 31 A15 15 0 0 1 44 31 Z" fill="#ef4444" stroke="#1a243b" stroke-width="2.4"/>
+                <circle cx="29" cy="31" r="4.5" fill="#fff" stroke="#1a243b" stroke-width="2.4"/>
+              </g>
+              <!-- Matched Tile A (Left, glowing selected) -->
+              <g transform="translate(36, 102)">
+                <rect x="0" y="6" width="66" height="70" rx="11" fill="#c2410c"/>
+                <rect x="0" y="0" width="66" height="70" rx="11" fill="#fff9c4" stroke="#ff5722" stroke-width="3.2"/>
+                <rect x="6" y="6" width="54" height="58" rx="8" fill="#fef08a"/>
+                <!-- Cute Yellow Electric Mouse -->
+                <polygon points="18,28 11,11 27,21" fill="#facc15" stroke="#1a243b" stroke-width="2.2"/>
+                <polygon points="48,28 55,11 39,21" fill="#facc15" stroke="#1a243b" stroke-width="2.2"/>
+                <circle cx="33" cy="38" r="16" fill="#fde047" stroke="#1a243b" stroke-width="2.5"/>
+                <circle cx="27" cy="35" r="2.4" fill="#1a243b"/><circle cx="39" cy="35" r="2.4" fill="#1a243b"/>
+                <circle cx="21" cy="41" r="3.6" fill="#ef4444"/><circle cx="45" cy="41" r="3.6" fill="#ef4444"/>
+                <path d="M29 42 Q33 45 37 42" fill="none" stroke="#1a243b" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <!-- Matched Tile B (Right, glowing selected) -->
+              <g transform="translate(218, 28)">
+                <rect x="0" y="6" width="66" height="70" rx="11" fill="#c2410c"/>
+                <rect x="0" y="0" width="66" height="70" rx="11" fill="#fff9c4" stroke="#ff5722" stroke-width="3.2"/>
+                <rect x="6" y="6" width="54" height="58" rx="8" fill="#fef08a"/>
+                <!-- Cute Yellow Electric Mouse -->
+                <polygon points="18,28 11,11 27,21" fill="#facc15" stroke="#1a243b" stroke-width="2.2"/>
+                <polygon points="48,28 55,11 39,21" fill="#facc15" stroke="#1a243b" stroke-width="2.2"/>
+                <circle cx="33" cy="38" r="16" fill="#fde047" stroke="#1a243b" stroke-width="2.5"/>
+                <circle cx="27" cy="35" r="2.4" fill="#1a243b"/><circle cx="39" cy="35" r="2.4" fill="#1a243b"/>
+                <circle cx="21" cy="41" r="3.6" fill="#ef4444"/><circle cx="45" cy="41" r="3.6" fill="#ef4444"/>
+                <path d="M29 42 Q33 45 37 42" fill="none" stroke="#1a243b" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <!-- Glowing Blue-Yellow 3-Segment Lightning Bolt Connecting Both Tiles -->
+              <polyline points="69,102 69,62 218,62" fill="none" stroke="#38e8ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+              <polyline points="69,102 65,84 73,74 69,62 118,58 145,66 184,59 218,62" fill="none" stroke="#fff04d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="69" cy="62" r="6" fill="#ffffff" stroke="#38e8ff" stroke-width="2.5"/>
+            </svg>
+          `
         }
       ];
 
       /* =======================================================================
-         3. RENDER GAME CARDS & COMING SOON PLACEHOLDER
+         3. RENDERING, FILTERING & SEARCH
          ======================================================================= */
       const gamesGrid = document.getElementById('gamesGrid');
       const filterTabs = Array.from(document.querySelectorAll('.tab-btn'));
+      const searchInput = document.getElementById('searchInput');
       const btnRandom = document.getElementById('btnRandom');
       const btnSound = document.getElementById('btnSound');
       const soundIcon = document.getElementById('soundIcon');
       const soundText = document.getElementById('soundText');
+      const totalGamesCount = document.getElementById('totalGamesCount');
 
       let currentFilter = 'all';
+      let searchQuery = '';
+      let isSpinning = false;
 
-      function renderGames(filter) {
-        currentFilter = filter;
-        const filtered = filter === 'all'
-          ? GAMES
-          : GAMES.filter(g => g.category === filter);
+      totalGamesCount.textContent = GAMES.length;
+
+      function normalizeText(str) {
+        return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function renderGames() {
+        const q = normalizeText(searchQuery.trim());
+
+        const filtered = GAMES.filter(game => {
+          const matchCat = currentFilter === 'all' || game.category === currentFilter;
+          if (!matchCat) return false;
+          if (!q) return true;
+          const haystack = normalizeText(game.title + ' ' + game.description + ' ' + game.categoryLabel);
+          return haystack.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          gamesGrid.innerHTML = `
+            <div class="empty-state">
+              😢 Không tìm thấy trò chơi nào khớp với "${searchQuery.replace(/</g, '&lt;')}"
+            </div>
+          `;
+          return;
+        }
 
         let html = '';
-
-        filtered.forEach(game => {
+        filtered.forEach((game, index) => {
           html += `
-            <article class="game-card" data-game-id="${game.id}">
+            <article class="game-card" data-game-id="${game.id}" style="animation-delay:${index * 55}ms">
               <a href="${game.url}" class="thumb-wrap" aria-label="Chơi ${game.title}">
-                <span class="ribbon-badge ${game.ribbon.className}">${game.ribbon.text}</span>
+                <span class="ribbon-badge ${game.badge.className}">${game.badge.text}</span>
                 ${game.thumbnailSVG}
               </a>
               <div class="card-body">
                 <h2 class="card-title">${game.title}</h2>
                 <div class="badge-row">
-                  <span class="mini-badge badge-cat">${game.category}</span>
-                  <span class="mini-badge badge-diff">${game.difficultyBadge}</span>
+                  <span class="mini-badge badge-cat">${game.categoryLabel}</span>
+                  <span class="mini-badge badge-ctrl">🎮 ${game.controls}</span>
                 </div>
                 <p class="card-desc">${game.description}</p>
-                <div class="controls-box">
-                  <span>🎮</span>
-                  <span>${game.controls}</span>
-                </div>
                 <a href="${game.url}" class="glossy-btn play-cta ${game.ctaClass} soft-shadow">
                   CHƠI NGAY ▶
                 </a>
@@ -889,69 +982,93 @@
           `;
         });
 
-        // Always append the "Coming Soon" placeholder card at the end
-        html += `
-          <article class="game-card coming-soon" aria-label="Trò chơi sắp ra mắt">
-            <div class="coming-thumb">
-              <div class="mystery-box soft-shadow">?</div>
-            </div>
-            <div class="card-body">
-              <h2 class="card-title" style="color:#475569;">Game Tiếp Theo...</h2>
-              <div class="badge-row">
-                <span class="mini-badge" style="background:#e2e8f0; color:#475569;">Bí mật</span>
-              </div>
-              <p class="card-desc">Sắp ra mắt thêm trò chơi mới mang đậm phong cách web game tuổi thơ 2000!</p>
-              <button class="btn-disabled" type="button" disabled>ĐANG PHÁT TRIỂN</button>
-            </div>
-          </article>
-        `;
-
         gamesGrid.innerHTML = html;
 
-        // Bind subtle retro hover/click sounds to rendered cards and CTA links
-        gamesGrid.querySelectorAll('.game-card:not(.coming-soon)').forEach(card => {
+        // Bind retro audio feedback to cards and launch buttons
+        gamesGrid.querySelectorAll('.game-card').forEach(card => {
           card.addEventListener('mouseenter', () => audio.playHover());
         });
-        gamesGrid.querySelectorAll('.play-cta').forEach(link => {
-          link.addEventListener('click', () => audio.playClick());
+        gamesGrid.querySelectorAll('.play-cta, .thumb-wrap').forEach(link => {
+          link.addEventListener('click', () => audio.playLaunch());
         });
       }
 
       /* =======================================================================
-         4. INTERACTIVE EVENTS (FILTERS, RANDOM GAME, SOUND TOGGLE)
+         4. INTERACTIVE EVENTS (FILTERS, SEARCH, RANDOM ROULETTE, SOUND)
          ======================================================================= */
       filterTabs.forEach(tab => {
         tab.addEventListener('click', () => {
+          if (isSpinning) return;
           audio.playClick();
-          filterTabs.forEach(t => t.classList.remove('active'));
-          tab.classList.add('active');
-          renderGames(tab.dataset.filter);
+          currentFilter = tab.dataset.filter;
+          filterTabs.forEach(t => t.classList.toggle('active', t === tab));
+          renderGames();
         });
         tab.addEventListener('mouseenter', () => audio.playHover());
       });
 
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderGames();
+      });
+
+      // Random Game Roulette: briefly highlights/spins through cards then launches
       btnRandom.addEventListener('click', () => {
-        audio.playClick();
-        if (GAMES.length === 0) return;
-        const picked = GAMES[Math.floor(Math.random() * GAMES.length)];
-        setTimeout(() => {
-          window.location.href = picked.url;
-        }, 120);
+        if (isSpinning) return;
+        audio.unlock();
+
+        // Reset filter & search so all games participate in the roulette
+        if (currentFilter !== 'all' || searchQuery !== '') {
+          currentFilter = 'all';
+          searchQuery = '';
+          searchInput.value = '';
+          filterTabs.forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+          renderGames();
+        }
+
+        const cards = Array.from(gamesGrid.querySelectorAll('.game-card'));
+        if (cards.length === 0) return;
+
+        isSpinning = true;
+        const winnerIndex = Math.floor(Math.random() * GAMES.length);
+        const totalSteps = 9 + winnerIndex;
+        let step = 0;
+
+        function spinStep() {
+          cards.forEach(c => c.classList.remove('spin-highlight'));
+          const idx = step % cards.length;
+          cards[idx].classList.add('spin-highlight');
+          audio.playSpinTick(step);
+
+          if (step >= totalSteps) {
+            audio.playLaunch();
+            setTimeout(() => {
+              isSpinning = false;
+              window.location.href = GAMES[winnerIndex].url;
+            }, 340);
+            return;
+          }
+
+          step++;
+          const delay = 85 + step * 18;
+          setTimeout(spinStep, delay);
+        }
+
+        spinStep();
       });
       btnRandom.addEventListener('mouseenter', () => audio.playHover());
 
       btnSound.addEventListener('click', () => {
-        const isOn = audio.toggle();
-        soundIcon.textContent = isOn ? '🔊' : '🔇';
-        soundText.textContent = isOn ? 'Âm thanh' : 'Đã tắt';
-        btnSound.classList.toggle('muted', !isOn);
+        const on = audio.toggle();
+        soundIcon.textContent = on ? '🔊' : '🔇';
+        soundText.textContent = on ? 'Âm thanh' : 'Đã tắt';
+        btnSound.classList.toggle('muted', !on);
       });
 
-      // Unlock Web Audio on first user pointer interaction anywhere on page
       window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 
       // Initial render
-      renderGames('all');
+      renderGames();
     })();
   </script>
 </body>

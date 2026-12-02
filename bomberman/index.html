@@ -985,6 +985,34 @@
 
       const audio = new RetroAudio();
 
+      // Preload & pre-scale enemy cutout sprite (bomer_nobg.png) for crisp 60fps rendering
+      const enemyImg = new Image();
+      let enemySpriteCanvas = null;
+      enemyImg.onload = function () {
+        try {
+          // Two-step high-quality downscale (1066x1600 -> 360x540 -> 180x270) to avoid aliasing
+          const s1 = document.createElement('canvas');
+          s1.width = 360;
+          s1.height = 540;
+          const c1 = s1.getContext('2d');
+          c1.imageSmoothingEnabled = true;
+          c1.imageSmoothingQuality = 'high';
+          c1.drawImage(enemyImg, 0, 0, s1.width, s1.height);
+
+          const s2 = document.createElement('canvas');
+          s2.width = 180;
+          s2.height = 270;
+          const c2 = s2.getContext('2d');
+          c2.imageSmoothingEnabled = true;
+          c2.imageSmoothingQuality = 'high';
+          c2.drawImage(s1, 0, 0, s2.width, s2.height);
+          enemySpriteCanvas = s2;
+        } catch (e) {
+          enemySpriteCanvas = null;
+        }
+      };
+      enemyImg.src = '../images/bomer_nobg.png';
+
       /* =======================================================================
          3. DOM REFERENCES & GAME STATE
          ======================================================================= */
@@ -1446,26 +1474,48 @@
       /* =======================================================================
          9. PLAYER MOVEMENT (CORNER-ASSIST), ENEMIES & COLLISIONS
          ======================================================================= */
+      const PLAYER_RAD = 0.32;
+
+      // Exact AABB overlap between player hitbox (at x, y) and grid tile (r, c)
+      function doesPlayerOverlapTile(x, y, r, c, extraMargin = 0) {
+        const m = PLAYER_RAD + extraMargin;
+        return (x + m > c) && (x - m < c + 1) && (y + m > r) && (y - m < r + 1);
+      }
+
+      function isPlayerTouchingTile(x, y, r, c) {
+        return Math.floor(x - PLAYER_RAD) <= c && Math.floor(x + PLAYER_RAD) >= c &&
+               Math.floor(y - PLAYER_RAD) <= r && Math.floor(y + PLAYER_RAD) >= r;
+      }
+
       function isTileSolidForPlayer(r, c) {
         if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
         if (state.grid[r][c] !== TILE_EMPTY) return true;
         const bomb = state.bombs.find(b => b.r === r && b.c === c);
-        if (bomb && !bomb.passableByPlayer) return true;
+        if (bomb) {
+          // Never block the player on a bomb that is still passable OR currently touched by player
+          if (bomb.passableByPlayer) return false;
+          if (isPlayerTouchingTile(state.player.x, state.player.y, r, c)) return false;
+          return true;
+        }
         return false;
+      }
+
+      function canPlayerOccupy(x, y) {
+        const minC = Math.floor(x - PLAYER_RAD);
+        const maxC = Math.floor(x + PLAYER_RAD);
+        const minR = Math.floor(y - PLAYER_RAD);
+        const maxR = Math.floor(y + PLAYER_RAD);
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (isTileSolidForPlayer(r, c)) return false;
+          }
+        }
+        return true;
       }
 
       function updatePlayer(dt) {
         const pl = state.player;
         if (pl.invulnTimer > 0) pl.invulnTimer = Math.max(0, pl.invulnTimer - dt);
-
-        // Update bomb passable status once player leaves the bomb tile
-        for (let i = 0; i < state.bombs.length; i++) {
-          const b = state.bombs[i];
-          if (b.passableByPlayer) {
-            const dist = Math.hypot(pl.x - (b.c + 0.5), pl.y - (b.r + 0.5));
-            if (dist > 0.72) b.passableByPlayer = false;
-          }
-        }
 
         let dx = 0, dy = 0;
         if (state.keys.left) dx -= 1;
@@ -1487,6 +1537,14 @@
           pl.walkCycle += dt * 13;
         }
 
+        // Solidify bomb ONLY after player's entire hitbox (+ margin) has completely exited the bomb tile
+        for (let i = 0; i < state.bombs.length; i++) {
+          const b = state.bombs[i];
+          if (b.passableByPlayer && !doesPlayerOverlapTile(pl.x, pl.y, b.r, b.c, 0.03)) {
+            b.passableByPlayer = false;
+          }
+        }
+
         // Collect revealed power-ups
         const pr = Math.floor(pl.y);
         const pc = Math.floor(pl.x);
@@ -1504,55 +1562,78 @@
         }
       }
 
-      // Smooth axis movement with corner-assist snapping around steel pillars
+      // Smooth axis movement with collision-safe corner-assist around pillars & bombs
       function movePlayerAxis(dx, dy) {
+        if (dx === 0 && dy === 0) return;
         const pl = state.player;
-        const rad = 0.33;
         const nx = pl.x + dx;
         const ny = pl.y + dy;
 
-        const minC = Math.floor(nx - rad);
-        const maxC = Math.floor(nx + rad);
-        const minR = Math.floor(ny - rad);
-        const maxR = Math.floor(ny + rad);
-
-        let blocked = false;
-        for (let r = minR; r <= maxR; r++) {
-          for (let c = minC; c <= maxC; c++) {
-            if (isTileSolidForPlayer(r, c)) {
-              blocked = true;
-              break;
-            }
-          }
-          if (blocked) break;
-        }
-
-        if (!blocked) {
+        if (canPlayerOccupy(nx, ny)) {
           pl.x = nx;
           pl.y = ny;
           return;
         }
 
-        // Corner-assist: nudge player toward lane center if only slightly misaligned
-        const snapSpeed = Math.abs(dx || dy) * 0.85;
+        // Try partial sub-steps so player slides snugly up to walls instead of stopping early
+        for (const frac of [0.5, 0.25]) {
+          const sx = pl.x + dx * frac;
+          const sy = pl.y + dy * frac;
+          if (canPlayerOccupy(sx, sy)) {
+            pl.x = sx;
+            pl.y = sy;
+            break;
+          }
+        }
+
+        // Collision-safe Corner-Assist: smoothly nudge player around corners into adjacent open lane
+        const snapSpeed = Math.abs(dx || dy) * 0.95;
         if (dx !== 0) {
-          const centerY = Math.floor(pl.y) + 0.5;
-          const diffY = centerY - pl.y;
-          if (Math.abs(diffY) > 0.02 && Math.abs(diffY) < 0.42) {
-            const targetRow = Math.floor(pl.y);
-            const targetCol = Math.floor(nx + Math.sign(dx) * rad);
-            if (!isTileSolidForPlayer(targetRow, targetCol)) {
-              pl.y += Math.sign(diffY) * Math.min(Math.abs(diffY), snapSpeed);
+          const targetCol = Math.floor(pl.x + dx + Math.sign(dx) * PLAYER_RAD);
+          const baseR = Math.floor(pl.y);
+          const candidates = [baseR, baseR - 1, baseR + 1];
+          let bestDiff = Infinity;
+          let bestSign = 0;
+
+          for (let i = 0; i < candidates.length; i++) {
+            const r = candidates[i];
+            const diff = (r + 0.5) - pl.y;
+            if (Math.abs(diff) > 0.01 && Math.abs(diff) <= 0.56 && !isTileSolidForPlayer(r, targetCol)) {
+              if (Math.abs(diff) < bestDiff) {
+                bestDiff = Math.abs(diff);
+                bestSign = Math.sign(diff);
+              }
+            }
+          }
+
+          if (bestSign !== 0) {
+            const nudgeY = pl.y + bestSign * Math.min(bestDiff, snapSpeed);
+            if (canPlayerOccupy(pl.x, nudgeY)) {
+              pl.y = nudgeY;
             }
           }
         } else if (dy !== 0) {
-          const centerX = Math.floor(pl.x) + 0.5;
-          const diffX = centerX - pl.x;
-          if (Math.abs(diffX) > 0.02 && Math.abs(diffX) < 0.42) {
-            const targetCol = Math.floor(pl.x);
-            const targetRow = Math.floor(ny + Math.sign(dy) * rad);
-            if (!isTileSolidForPlayer(targetRow, targetCol)) {
-              pl.x += Math.sign(diffX) * Math.min(Math.abs(diffX), snapSpeed);
+          const targetRow = Math.floor(pl.y + dy + Math.sign(dy) * PLAYER_RAD);
+          const baseC = Math.floor(pl.x);
+          const candidates = [baseC, baseC - 1, baseC + 1];
+          let bestDiff = Infinity;
+          let bestSign = 0;
+
+          for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            const diff = (c + 0.5) - pl.x;
+            if (Math.abs(diff) > 0.01 && Math.abs(diff) <= 0.56 && !isTileSolidForPlayer(targetRow, c)) {
+              if (Math.abs(diff) < bestDiff) {
+                bestDiff = Math.abs(diff);
+                bestSign = Math.sign(diff);
+              }
+            }
+          }
+
+          if (bestSign !== 0) {
+            const nudgeX = pl.x + bestSign * Math.min(bestDiff, snapSpeed);
+            if (canPlayerOccupy(nudgeX, pl.y)) {
+              pl.x = nudgeX;
             }
           }
         }
@@ -2110,51 +2191,65 @@
 
       function drawEnemy(en, ts) {
         const cx = en.x * ts;
-        const cy = en.y * ts + Math.sin(en.bob) * 2.5;
+        const bobOffset = Math.sin(en.bob) * 2.5;
+        const cy = en.y * ts + bobOffset;
         const r = ts * 0.36;
+
+        if (en.dir === 'left') en.faceLeft = true;
+        else if (en.dir === 'right') en.faceLeft = false;
+        else if (en.faceLeft === undefined) en.faceLeft = true;
 
         ctx.save();
         ctx.translate(cx, cy);
-        if (en.type === 'ghost') ctx.globalAlpha = 0.85;
 
-        ctx.strokeStyle = '#1a2238';
-        ctx.lineWidth = 2.5;
+        // Ground shadow + subtle aura ring for special enemy types
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, ts * 0.36 - bobOffset * 0.6, r * 0.85, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        if (en.type === 'slime') {
-          ctx.fillStyle = '#f97316';
+        if (en.type === 'goblin') {
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.88)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(0, ts * 0.36 - bobOffset * 0.6, r * 0.98, r * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (en.type === 'ghost') {
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.88)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(0, ts * 0.36 - bobOffset * 0.6, r * 0.98, r * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 0.82;
+        }
+
+        const spriteSource = enemySpriteCanvas || (enemyImg.complete && enemyImg.naturalWidth > 0 ? enemyImg : null);
+        if (spriteSource) {
+          const drawH = ts * 1.24;
+          const drawW = drawH * (1066 / 1600);
+          ctx.save();
+          if (!en.faceLeft) ctx.scale(-1, 1);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(spriteSource, -drawW * 0.5, -drawH * 0.62, drawW, drawH);
+          ctx.restore();
+
+          if (en.type === 'goblin') {
+            ctx.font = `${Math.max(10, Math.floor(ts * 0.28))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💢', r * 0.72, -drawH * 0.44);
+          }
+        } else {
+          // Fallback while sprite image loads
+          ctx.fillStyle = en.type === 'goblin' ? '#ef4444' : (en.type === 'ghost' ? '#a855f7' : '#f97316');
+          ctx.strokeStyle = '#1a2238';
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-        } else if (en.type === 'goblin') {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.roundRect(-r, -r * 0.9, r * 2, r * 1.8, 8);
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#a855f7';
-          ctx.beginPath();
-          ctx.arc(0, -r * 0.15, r * 0.9, Math.PI, 0);
-          ctx.lineTo(r * 0.9, r * 0.85);
-          ctx.lineTo(0, r * 0.55);
-          ctx.lineTo(-r * 0.9, r * 0.85);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
         }
-
-        // Cartoon angry eyes
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-r * 0.32, -r * 0.12, r * 0.24, 0, Math.PI * 2);
-        ctx.arc(r * 0.32, -r * 0.12, r * 0.24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#1a2238';
-        ctx.beginPath();
-        ctx.arc(-r * 0.32, -r * 0.12, r * 0.11, 0, Math.PI * 2);
-        ctx.arc(r * 0.32, -r * 0.12, r * 0.11, 0, Math.PI * 2);
-        ctx.fill();
 
         ctx.restore();
       }

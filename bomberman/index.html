@@ -608,7 +608,7 @@
             <div class="tag-pill">WEB GAME TUỔI THƠ 2000</div>
             <div class="card-title">ĐẶT BOM SIÊU QUẬY</div>
             <div class="card-sub">
-              Phá thùng gỗ, nhặt vật phẩm, tiêu diệt hết quái vật và bước vào Cổng Thoát ẩn!
+              Phá thùng gỗ, nhặt vật phẩm, né dùi cui của kẻ trích điện và mở Cổng Thoát ẩn!
             </div>
 
             <div class="diff-row" id="startDiffRow">
@@ -624,8 +624,8 @@
             <div class="legend-grid">
               <div class="legend-item">🕹️ <span>WASD / Mũi tên: Di chuyển</span></div>
               <div class="legend-item">💣 <span>Space / Enter / Z / J: Đặt bom</span></div>
-              <div class="legend-item">🔥 <span>Bom+1, Lửa+1, Tốc Độ, Khiên, Tim</span></div>
-              <div class="legend-item">🌀 <span>Diệt hết quái để mở Cổng Thoát</span></div>
+              <div class="legend-item">⚡ <span>Chạm kẻ trích điện là bị giật tê tái!</span></div>
+              <div class="legend-item">🌀 <span>Hạ hết kẻ địch để mở Cổng Thoát</span></div>
             </div>
 
             <button class="cta-big soft-shadow" id="btnStart">▶ BẮT ĐẦU CHIẾN</button>
@@ -831,7 +831,7 @@
           osc.start(t); osc.stop(t + 0.14);
         }
 
-        // Hurt sound when player takes damage or shield breaks
+        // Hurt sound when player takes bomb flame damage
         playHit() {
           if (!this.enabled) return;
           this.unlock();
@@ -846,6 +846,31 @@
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
           osc.connect(g); g.connect(this.ctx.destination);
           osc.start(t); osc.stop(t + 0.28);
+        }
+
+        // Crackling high-voltage taser buzz ("ZZZT-RÈ-RÈ!") when electrocuted
+        playElectricShock() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+
+          // Rapid alternating high-voltage buzz pulses
+          for (let i = 0; i < 7; i++) {
+            const st = t + i * 0.052;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = i % 2 === 0 ? 'sawtooth' : 'square';
+            osc.frequency.setValueAtTime(i % 2 === 0 ? 155 : 680, st);
+            osc.frequency.linearRampToValueAtTime(i % 2 === 0 ? 520 : 210, st + 0.045);
+            g.gain.setValueAtTime(0.18, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.048);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + 0.05);
+          }
+
+          // Electric arc crackle noise
+          this._noise(t, 0.38, 3800, 0.24);
         }
 
         // Victory fanfare on stage clear
@@ -985,34 +1010,6 @@
 
       const audio = new RetroAudio();
 
-      // Preload & pre-scale enemy cutout sprite (bomer_nobg.png) for crisp 60fps rendering
-      const enemyImg = new Image();
-      let enemySpriteCanvas = null;
-      enemyImg.onload = function () {
-        try {
-          // Two-step high-quality downscale (1066x1600 -> 360x540 -> 180x270) to avoid aliasing
-          const s1 = document.createElement('canvas');
-          s1.width = 360;
-          s1.height = 540;
-          const c1 = s1.getContext('2d');
-          c1.imageSmoothingEnabled = true;
-          c1.imageSmoothingQuality = 'high';
-          c1.drawImage(enemyImg, 0, 0, s1.width, s1.height);
-
-          const s2 = document.createElement('canvas');
-          s2.width = 180;
-          s2.height = 270;
-          const c2 = s2.getContext('2d');
-          c2.imageSmoothingEnabled = true;
-          c2.imageSmoothingQuality = 'high';
-          c2.drawImage(s1, 0, 0, s2.width, s2.height);
-          enemySpriteCanvas = s2;
-        } catch (e) {
-          enemySpriteCanvas = null;
-        }
-      };
-      enemyImg.src = '../images/bomer_nobg.png';
-
       /* =======================================================================
          3. DOM REFERENCES & GAME STATE
          ======================================================================= */
@@ -1082,8 +1079,11 @@
         bombs: [],
         flames: [],
         enemies: [],
+        shocks: [],            // Electric taser arcs connecting enemy -> player
         particles: [],
         popups: [],
+        deathTimer: 0,
+        deathReason: '',
 
         // Player state (coordinates in tile units, center of tile (1,1) is 1.5, 1.5)
         player: {
@@ -1096,7 +1096,8 @@
           fireRange: 1,
           speedLevel: 1,
           shield: false,
-          invulnTimer: 0
+          invulnTimer: 0,
+          shockTimer: 0
         },
 
         // Screen shake
@@ -1204,8 +1205,11 @@
         state.bombs = [];
         state.flames = [];
         state.enemies = [];
+        state.shocks = [];
         state.particles = [];
         state.popups = [];
+        state.deathTimer = 0;
+        state.deathReason = '';
         state.timeLeft = cfg.stageTime;
 
         // Reset player position to top-left safe zone
@@ -1213,6 +1217,7 @@
         state.player.y = 1.5;
         state.player.dir = 'down';
         state.player.invulnTimer = 1.2;
+        state.player.shockTimer = 0;
 
         const cratePositions = [];
         const emptyEnemySpots = [];
@@ -1662,29 +1667,65 @@
         updateHUD();
       }
 
-      function hurtPlayer(reason) {
+      function hurtPlayer(reason, isElectric = false, sourceEnemy = null) {
         const pl = state.player;
-        if (pl.invulnTimer > 0) return;
+        if (pl.invulnTimer > 0 || state.deathTimer > 0) return;
 
-        audio.playHit();
-        state.shakeTime = 0.25;
-        state.shakePower = 7;
+        if (isElectric) {
+          audio.playElectricShock();
+          pl.shockTimer = 0.78;
+          state.shakeTime = 0.38;
+          state.shakePower = 8.5;
+          spawnElectricSparks(pl.x, pl.y, 22);
+          if (sourceEnemy) {
+            state.shocks.push({
+              x1: sourceEnemy.x,
+              y1: sourceEnemy.y,
+              x2: pl.x,
+              y2: pl.y,
+              life: 0.38,
+              maxLife: 0.38
+            });
+          }
+        } else {
+          audio.playHit();
+          state.shakeTime = 0.25;
+          state.shakePower = 7;
+        }
 
         if (pl.shield) {
           pl.shield = false;
           pl.invulnTimer = 1.6;
-          spawnPopupTile(pl.x, pl.y - 0.3, 'VỠ KHIÊN!', '#38bdf8', 17);
+          spawnPopupTile(
+            pl.x,
+            pl.y - 0.35,
+            isElectric ? '⚡ GIẬT VỠ KHIÊN!' : 'VỠ KHIÊN!',
+            '#38e8ff',
+            17
+          );
           updateHUD();
           return;
         }
 
         pl.lives--;
         pl.invulnTimer = 2.0;
-        spawnPopupTile(pl.x, pl.y - 0.3, '-1 ❤️', '#ff5252', 18);
+        spawnPopupTile(
+          pl.x,
+          pl.y - 0.35,
+          isElectric ? '⚡ GIẬT ĐIỆN! -1 ❤️' : '-1 ❤️',
+          isElectric ? '#fff04d' : '#ff5252',
+          18
+        );
         updateHUD();
 
         if (pl.lives <= 0) {
-          triggerGameOver(reason);
+          if (isElectric) {
+            // Let the hilarious X-ray electrocution animation play out briefly before Game Over modal
+            state.deathTimer = 0.65;
+            state.deathReason = reason;
+          } else {
+            triggerGameOver(reason);
+          }
         }
       }
 
@@ -1749,10 +1790,12 @@
             if (opts.length > 0) en.dir = opts[Math.floor(Math.random() * opts.length)];
           }
 
-          // Check collision with player
-          if (Math.hypot(en.x - state.player.x, en.y - state.player.y) < 0.62) {
-            hurtPlayer('Bạn bị quái vật tóm gọn!');
-            if (state.phase !== 'playing') return;
+          // Check collision with player -> Taser electrocution!
+          if (Math.hypot(en.x - state.player.x, en.y - state.player.y) < 0.64) {
+            // Face the taser directly toward the player on contact
+            en.faceLeft = state.player.x < en.x;
+            hurtPlayer('Bạn đã bị kẻ trích điện giật tê tái!', true, en);
+            if (state.phase !== 'playing' || state.deathTimer > 0) return;
           }
         }
 
@@ -1781,6 +1824,21 @@
         }
       }
 
+      function spawnElectricSparks(tx, ty, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.8 + Math.random() * 4.2;
+          state.particles.push({
+            x: tx, y: ty,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.8,
+            color: i % 2 === 0 ? '#38e8ff' : '#fff04d',
+            size: 3.5 + Math.random() * 4,
+            life: 0.45, maxLife: 0.45
+          });
+        }
+      }
+
       function spawnPopupTile(tx, ty, text, color, size) {
         state.popups.push({ x: tx, y: ty, text, color, size, life: 0.78, maxLife: 0.78 });
       }
@@ -1791,8 +1849,40 @@
       function update(dt) {
         state.time += dt;
         if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+        if (state.player.shockTimer > 0) {
+          state.player.shockTimer = Math.max(0, state.player.shockTimer - dt);
+        }
+
+        for (let i = state.shocks.length - 1; i >= 0; i--) {
+          state.shocks[i].life -= dt;
+          if (state.shocks[i].life <= 0) state.shocks.splice(i, 1);
+        }
 
         if (state.phase !== 'playing') return;
+
+        // If electrocuted on final life, play out the X-ray shock animation before Game Over modal
+        if (state.deathTimer > 0) {
+          state.deathTimer -= dt;
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const pt = state.particles[i];
+            pt.life -= dt;
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vy += 6 * dt;
+            if (pt.life <= 0) state.particles.splice(i, 1);
+          }
+          for (let i = state.popups.length - 1; i >= 0; i--) {
+            const p = state.popups[i];
+            p.life -= dt;
+            p.y -= 0.9 * dt;
+            if (p.life <= 0) state.popups.splice(i, 1);
+          }
+          if (state.deathTimer <= 0) {
+            state.deathTimer = 0;
+            triggerGameOver(state.deathReason);
+          }
+          return;
+        }
 
         // Countdown timer
         state.timeLeft -= dt;
@@ -1927,13 +2017,24 @@
           drawFlame(state.flames[i], ts);
         }
 
-        // 6) Cartoon Enemies
+        // 6) Cartoon Taser Enemies ("Người Trích Điện")
         for (let i = 0; i < state.enemies.length; i++) {
           drawEnemy(state.enemies[i], ts);
         }
 
-        // 7) Bomberman Player Character
+        // 7) Bomberman Player Character (with X-ray electrocution state!)
         drawPlayer(ts);
+
+        // 7.5) High-voltage Taser Lightning Arcs connecting Enemy -> Player
+        for (let i = 0; i < state.shocks.length; i++) {
+          const sh = state.shocks[i];
+          const alpha = Math.max(0, sh.life / sh.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          drawJaggedArc(sh.x1 * ts, sh.y1 * ts, state.player.x * ts, state.player.y * ts, '#38e8ff', 6.5, 11);
+          drawJaggedArc(sh.x1 * ts, sh.y1 * ts, state.player.x * ts, state.player.y * ts, '#fff04d', 3.0, 9);
+          ctx.restore();
+        }
 
         // 8) Crate Debris Particles
         for (let i = 0; i < state.particles.length; i++) {
@@ -2129,17 +2230,83 @@
         ctx.restore();
       }
 
+      function drawJaggedArc(x1, y1, x2, y2, color, width, jitter) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const segs = Math.max(3, Math.floor(dist / 12));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        for (let i = 1; i < segs; i++) {
+          const t = i / segs;
+          ctx.lineTo(
+            x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter,
+            y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter
+          );
+        }
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
       function drawPlayer(ts) {
         const pl = state.player;
-        if (pl.invulnTimer > 0 && Math.floor(state.time * 16) % 2 === 0) return;
+        const isShocked = pl.shockTimer > 0;
 
-        const cx = pl.x * ts;
-        const cy = pl.y * ts;
+        if (!isShocked && pl.invulnTimer > 0 && Math.floor(state.time * 16) % 2 === 0) return;
+
+        // Violent cartoon vibration when electrocuted
+        const jx = isShocked ? (Math.random() - 0.5) * ts * 0.16 : 0;
+        const jy = isShocked ? (Math.random() - 0.5) * ts * 0.16 : 0;
+        const cx = pl.x * ts + jx;
+        const cy = pl.y * ts + jy;
         const r = ts * 0.36;
-        const bounce = Math.abs(Math.sin(pl.walkCycle)) * 3;
+        const bounce = isShocked ? 0 : Math.abs(Math.sin(pl.walkCycle)) * 3;
 
         ctx.save();
         ctx.translate(cx, cy - bounce);
+
+        // 2000s Cartoon X-Ray Skeleton Flash when electrocuted ("bị giật lộ xương"!)
+        if (isShocked && Math.floor(state.time * 28) % 2 === 0) {
+          ctx.fillStyle = '#091526';
+          ctx.strokeStyle = '#38e8ff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.08, r * 1.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing X-ray chibi skull
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.34, r * 0.66, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(-r * 0.34, r * 0.12, r * 0.68, r * 0.28);
+
+          // Dark eye sockets
+          ctx.fillStyle = '#091526';
+          ctx.beginPath();
+          ctx.arc(-r * 0.24, -r * 0.36, r * 0.18, 0, Math.PI * 2);
+          ctx.arc(r * 0.24, -r * 0.36, r * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glowing spine & 3 chibi rib bones
+          ctx.strokeStyle = '#7df9ff';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.38); ctx.lineTo(0, r * 0.96);
+          ctx.moveTo(-r * 0.44, r * 0.52); ctx.lineTo(r * 0.44, r * 0.52);
+          ctx.moveTo(-r * 0.38, r * 0.72); ctx.lineTo(r * 0.38, r * 0.72);
+          ctx.moveTo(-r * 0.30, r * 0.90); ctx.lineTo(r * 0.30, r * 0.90);
+          ctx.stroke();
+
+          // Crackling arcs around electrocuted body
+          drawJaggedArc(-r * 1.15, -r * 0.6, r * 1.15, -r * 0.8, '#fff04d', 2.4, 7);
+          drawJaggedArc(-r * 1.1, r * 0.7, r * 1.1, r * 0.5, '#38e8ff', 2.4, 7);
+          ctx.restore();
+          return;
+        }
 
         // Glowing shield aura
         if (pl.shield) {
@@ -2152,9 +2319,9 @@
           ctx.stroke();
         }
 
-        // Blue outfit body
-        ctx.fillStyle = '#2563eb';
-        ctx.strokeStyle = '#1a2238';
+        // Blue outfit body (flashes bright yellow when shocked)
+        ctx.fillStyle = isShocked ? '#facc15' : '#2563eb';
+        ctx.strokeStyle = isShocked ? '#38e8ff' : '#1a2238';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.roundRect(-r * 0.72, 0, r * 1.44, r * 0.95, 6);
@@ -2162,94 +2329,170 @@
         ctx.stroke();
 
         // Classic white Bomberman helmet head
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = isShocked ? '#fef08a' : '#ffffff';
         ctx.beginPath();
         ctx.arc(0, -r * 0.28, r * 0.82, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         // Pink antenna pom-pom on top
-        ctx.fillStyle = '#f43f5e';
+        ctx.fillStyle = isShocked ? '#38e8ff' : '#f43f5e';
         ctx.beginPath();
         ctx.arc(0, -r * 1.18, r * 0.28, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Peach face visor + expressive eyes
+        // Peach face visor + expressive eyes (X_X shocked eyes when electrocuted!)
         ctx.fillStyle = '#ffdbac';
         ctx.beginPath();
         ctx.roundRect(-r * 0.56, -r * 0.58, r * 1.12, r * 0.62, 5);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#1a2238';
-        ctx.fillRect(-r * 0.28, -r * 0.42, r * 0.16, r * 0.3);
-        ctx.fillRect(r * 0.12, -r * 0.42, r * 0.16, r * 0.3);
+        if (isShocked) {
+          ctx.strokeStyle = '#1a2238';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.36, -r * 0.42); ctx.lineTo(-r * 0.14, -r * 0.16);
+          ctx.moveTo(-r * 0.14, -r * 0.42); ctx.lineTo(-r * 0.36, -r * 0.16);
+          ctx.moveTo(r * 0.14, -r * 0.42); ctx.lineTo(r * 0.36, -r * 0.16);
+          ctx.moveTo(r * 0.36, -r * 0.42); ctx.lineTo(r * 0.14, -r * 0.16);
+          ctx.stroke();
+          drawJaggedArc(-r * 1.1, -r * 0.2, r * 1.1, r * 0.2, '#38e8ff', 2.5, 8);
+        } else {
+          ctx.fillStyle = '#1a2238';
+          ctx.fillRect(-r * 0.28, -r * 0.42, r * 0.16, r * 0.3);
+          ctx.fillRect(r * 0.12, -r * 0.42, r * 0.16, r * 0.3);
+        }
 
         ctx.restore();
       }
 
+      // Chibi 2000s "Người Trích Điện" (Taser Villain) with live crackling stun baton!
       function drawEnemy(en, ts) {
         const cx = en.x * ts;
-        const bobOffset = Math.sin(en.bob) * 2.5;
+        const bobOffset = Math.sin(en.bob) * 2.2;
         const cy = en.y * ts + bobOffset;
-        const r = ts * 0.36;
+        const r = ts * 0.34;
 
         if (en.dir === 'left') en.faceLeft = true;
         else if (en.dir === 'right') en.faceLeft = false;
-        else if (en.faceLeft === undefined) en.faceLeft = true;
+        else if (en.faceLeft === undefined) en.faceLeft = false;
 
         ctx.save();
         ctx.translate(cx, cy);
+        if (en.type === 'ghost') ctx.globalAlpha = 0.84;
 
-        // Ground shadow + subtle aura ring for special enemy types
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
         ctx.beginPath();
-        ctx.ellipse(0, ts * 0.36 - bobOffset * 0.6, r * 0.85, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, r * 1.02 - bobOffset * 0.5, r * 0.86, r * 0.32, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        if (en.type === 'goblin') {
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.88)';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.ellipse(0, ts * 0.36 - bobOffset * 0.6, r * 0.98, r * 0.42, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (en.type === 'ghost') {
-          ctx.strokeStyle = 'rgba(168, 85, 247, 0.88)';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.ellipse(0, ts * 0.36 - bobOffset * 0.6, r * 0.98, r * 0.42, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.globalAlpha = 0.82;
-        }
+        // Flip horizontally so character & stun baton point in walking direction
+        if (en.faceLeft) ctx.scale(-1, 1);
 
-        const spriteSource = enemySpriteCanvas || (enemyImg.complete && enemyImg.naturalWidth > 0 ? enemyImg : null);
-        if (spriteSource) {
-          const drawH = ts * 1.24;
-          const drawW = drawH * (1066 / 1600);
-          ctx.save();
-          if (!en.faceLeft) ctx.scale(-1, 1);
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(spriteSource, -drawW * 0.5, -drawH * 0.62, drawW, drawH);
-          ctx.restore();
+        const suitColor = en.type === 'goblin' ? '#dc2626' : (en.type === 'ghost' ? '#7e22ce' : '#1e293b');
+        const visorGlow = en.type === 'goblin' ? '#fef08a' : (en.type === 'ghost' ? '#67e8f9' : '#38bdf8');
+        const arcCore   = en.type === 'goblin' ? '#ffeb3b' : '#fff04d';
+        const arcOuter  = en.type === 'goblin' ? '#fb7185' : '#38e8ff';
 
-          if (en.type === 'goblin') {
-            ctx.font = `${Math.max(10, Math.floor(ts * 0.28))}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('💢', r * 0.72, -drawH * 0.44);
-          }
-        } else {
-          // Fallback while sprite image loads
-          ctx.fillStyle = en.type === 'goblin' ? '#ef4444' : (en.type === 'ghost' ? '#a855f7' : '#f97316');
-          ctx.strokeStyle = '#1a2238';
-          ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.3;
+
+        // 1) Torso / Tactical Jacket
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.68, -r * 0.05, r * 1.24, r * 0.96, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Yellow lightning badge on chest
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.05, r * 0.12);
+        ctx.lineTo(-r * 0.24, r * 0.46);
+        ctx.lineTo(-r * 0.04, r * 0.46);
+        ctx.lineTo(-r * 0.14, r * 0.78);
+        ctx.lineTo(r * 0.14, r * 0.38);
+        ctx.lineTo(-r * 0.04, r * 0.38);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2) Head + Spiky Electric Hair / Cap
+        ctx.fillStyle = en.type === 'ghost' ? '#e9d5ff' : '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(-r * 0.06, -r * 0.36, r * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spiky hair / helmet top
+        ctx.fillStyle = en.type === 'goblin' ? '#991b1b' : (en.type === 'ghost' ? '#581c87' : '#0f172a');
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.74, -r * 0.46);
+        ctx.lineTo(-r * 0.58, -r * 1.05);
+        ctx.lineTo(-r * 0.22, -r * 0.82);
+        ctx.lineTo(r * 0.08, -r * 1.14);
+        ctx.lineTo(r * 0.28, -r * 0.80);
+        ctx.lineTo(r * 0.62, -r * 0.96);
+        ctx.lineTo(r * 0.58, -r * 0.44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cool villain sunglasses / glowing visor + mischievous grin
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.38, -r * 0.54, r * 0.94, r * 0.30, 4);
+        ctx.fill();
+        ctx.fillStyle = visorGlow;
+        ctx.fillRect(-r * 0.26, -r * 0.46, r * 0.26, r * 0.12);
+        ctx.fillRect(r * 0.16, -r * 0.46, r * 0.26, r * 0.12);
+
+        // Cheeky smirk
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.12, -r * 0.08);
+        ctx.quadraticCurveTo(r * 0.12, r * 0.04, r * 0.30, -r * 0.12);
+        ctx.stroke();
+
+        // 3) Outstretched Hand + 2-Prong Electric Stun Baton ("Dùi Cui Trích Điện")
+        ctx.save();
+        ctx.translate(r * 0.42, r * 0.22);
+        ctx.rotate(-0.18 + Math.sin(state.time * 14 + en.bob) * 0.08);
+
+        // Baton grip & body
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.12, -r * 0.18, r * 0.72, r * 0.34, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Yellow high-voltage stripe on stun gun
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(r * 0.18, -r * 0.12, r * 0.22, r * 0.22);
+
+        // Two metallic taser prongs
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(r * 0.58, -r * 0.22, r * 0.26, r * 0.10);
+        ctx.fillRect(r * 0.58, r * 0.10, r * 0.26, r * 0.10);
+
+        // Live crackling electric arc jumping between the two prongs!
+        const tipX = r * 0.84;
+        drawJaggedArc(tipX, -r * 0.20, tipX + r * 0.14, r * 0.18, arcOuter, 3.6, 5.5);
+        drawJaggedArc(tipX, -r * 0.18, tipX + r * 0.10, r * 0.16, arcCore, 1.8, 4.0);
+
+        // Occasional spark glint at tip
+        if (Math.floor(state.time * 16 + en.bob * 3) % 2 === 0) {
+          ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.arc(tipX + r * 0.06, 0, r * 0.11, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
         }
+        ctx.restore();
 
         ctx.restore();
       }

@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ĐẶT BOM SIÊU QUẬY 2000 - Web Game Flash Cổ Điển</title>
+  <!-- Chunky, rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       2000s FLASH BOMBERMAN WEB GAME STYLES
+       Strict typography rule: Fat rounded fonts, NO text-stroke / hard outline.
+       ========================================================================= */
+    :root {
+      --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+      --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+      --ink: #1a2238;
+      --xp-top: #5ecaff;
+      --xp-mid: #1684eb;
+      --xp-bot: #0b5ec2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-stroke: 0 transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--ink);
+      /* Classic 2000s Boom Online vibrant sky-blue checkered arcade wallpaper */
+      background-color: #198fd6;
+      background-image:
+        radial-gradient(circle at 50% 8%, rgba(255, 255, 210, 0.36) 0%, rgba(255, 255, 210, 0) 56%),
+        repeating-conic-gradient(#26a6ed 0% 25%, #1686cc 0% 50%);
+      background-size: 100% 100%, 44px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Soft drop shadow only for legibility — NEVER a hard stroke/outline */
+    .soft-shadow {
+      text-shadow: 0 3px 6px rgba(10, 20, 42, 0.3);
+    }
+
+    /* Main 2000s Flash Arcade Frame */
+    .arcade-window {
+      width: 100%;
+      max-width: 920px;
+      height: 100%;
+      max-height: 850px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ffda47 0%, #f59e0b 52%, #d97706 100%);
+      box-shadow:
+        0 12px 0 rgba(10, 42, 74, 0.42),
+        0 18px 34px rgba(0, 0, 0, 0.36),
+        inset 0 4px 0 rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* -------------------------------------------------------------------------
+       TOP GLOSSY 2000s TITLEBAR
+       ------------------------------------------------------------------------- */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1994f4 100%);
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff799, #ff8800);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2.5vw, 20px);
+      color: #ffffff;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
+      color: #5c2600;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glossy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+      white-space: nowrap;
+    }
+    .glossy-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px; right: 5px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .glossy-btn:hover { filter: brightness(1.07); }
+    .glossy-btn:active { transform: translateY(2px); }
+
+    .btn-pause { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+    .btn-pause:active { box-shadow: 0 1px 0 #075985; }
+
+    .btn-restart { background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%); box-shadow: 0 3px 0 #4c1d95; }
+    .btn-restart:active { box-shadow: 0 1px 0 #4c1d95; }
+
+    .btn-sound { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
+    .btn-sound:active { box-shadow: 0 1px 0 #92400e; }
+    .btn-sound.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
+
+    /* -------------------------------------------------------------------------
+       HUD BAR (SCORE, BEST, HEARTS, POWER-UPS, TIMER)
+       ------------------------------------------------------------------------- */
+    .game-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px 9px;
+    }
+
+    .hud-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    .hud-cell {
+      background: #1e293b;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+
+    .hud-lbl {
+      font-family: var(--font-fat);
+      font-size: 9.5px;
+      color: #fde047;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .hud-val {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2vw, 18px);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .val-score { color: #76ff03; }
+    .val-high { color: #ffeb3b; }
+    .val-time { color: #38bdf8; }
+    .val-time.danger { color: #ff5252; }
+
+    .hearts-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: clamp(13px, 1.9vw, 17px);
+      line-height: 1.15;
+    }
+
+    .powerups-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .pu-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* -------------------------------------------------------------------------
+       ARENA CANVAS STAGE & OVERLAYS
+       ------------------------------------------------------------------------- */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 16px;
+      border: 4px solid var(--ink);
+      background: #2f8f38;
+      box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 22, 38, 0.66);
+      backdrop-filter: blur(2.5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 20;
+    }
+    .overlay.hidden { display: none !important; }
+
+    .flash-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffef4 0%, #ffeba6 100%);
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      padding: 15px 18px;
+      text-align: center;
+      box-shadow:
+        0 10px 0 rgba(10, 20, 35, 0.42),
+        inset 0 4px 0 rgba(255, 255, 255, 0.92);
+    }
+    .flash-card.compact { max-width: 400px; }
+
+    .tag-pill {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff9c4;
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .card-title {
+      font-family: var(--font-fat);
+      font-size: clamp(24px, 4.5vw, 32px);
+      color: #d9480f;
+      line-height: 1.08;
+      margin-bottom: 5px;
+    }
+
+    .card-sub {
+      font-weight: 800;
+      font-size: 13px;
+      color: #6b3410;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    /* 3 Difficulty Selector Buttons */
+    .diff-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .diff-btn {
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      padding: 7px 4px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #334155;
+      font-family: var(--font-fat);
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #64748b, inset 0 2px 0 rgba(255,255,255,0.8);
+      transition: transform 0.07s, box-shadow 0.07s;
+    }
+    .diff-btn:active { transform: translateY(2px); }
+    .diff-btn.active[data-diff="easy"] {
+      background: linear-gradient(180deg, #6ef26e 0%, #22c55e 100%);
+      color: #054a19;
+      box-shadow: 0 4px 0 #15803d;
+      transform: translateY(-2px);
+    }
+    .diff-btn.active[data-diff="normal"] {
+      background: linear-gradient(180deg, #ffe047 0%, #f59e0b 100%);
+      color: #5c2600;
+      box-shadow: 0 4px 0 #b45309;
+      transform: translateY(-2px);
+    }
+    .diff-btn.active[data-diff="hard"] {
+      background: linear-gradient(180deg, #ff5e78 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #7f1d1d;
+      transform: translateY(-2px);
+    }
+
+    .diff-desc {
+      background: #fffbeb;
+      border: 2px solid #d97706;
+      border-radius: 11px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Power-up & Controls Legend */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      margin-bottom: 11px;
+      text-align: left;
+    }
+    .legend-item {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cta-big {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 19px;
+      border-radius: 15px;
+      border: 3.5px solid var(--ink);
+      background: linear-gradient(180deg, #74f745 0%, #22c55e 55%, #15803d 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      cursor: pointer;
+      box-shadow: 0 6px 0 #14532d;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-big::before {
+      content: '';
+      position: absolute;
+      top: 3px; left: 8px; right: 8px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+      border-radius: 10px 10px 18px 18px;
+      pointer-events: none;
+    }
+    .cta-big:hover { filter: brightness(1.06); }
+    .cta-big:active { transform: translateY(4px); box-shadow: 0 2px 0 #14532d; }
+
+    .cta-orange {
+      background: linear-gradient(180deg, #ffca3a 0%, #ff8500 58%, #d95d00 100%);
+      box-shadow: 0 5px 0 #7c2d12;
+      font-size: 15px;
+      padding: 9px 14px;
+      margin-top: 8px;
+    }
+    .cta-orange:active { box-shadow: 0 2px 0 #7c2d12; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .stat-box {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+    .stat-box .lbl {
+      font-family: var(--font-fat);
+      font-size: 11px;
+      color: #64748b;
+    }
+    .stat-box .num {
+      font-family: var(--font-fat);
+      font-size: 23px;
+      line-height: 1.1;
+    }
+
+    /* -------------------------------------------------------------------------
+       OPTIONAL RESPONSIVE ON-SCREEN TOUCH / MOUSE CONTROLS
+       ------------------------------------------------------------------------- */
+    .touch-dock {
+      flex-shrink: 0;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px 2px;
+      gap: 12px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 42px);
+      gap: 5px;
+    }
+    .pad-btn {
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      color: var(--ink);
+      font-family: var(--font-fat);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #475569;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .pad-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #475569; }
+    .pad-up { grid-column: 2; grid-row: 1; }
+    .pad-left { grid-column: 1; grid-row: 2; }
+    .pad-down { grid-column: 2; grid-row: 2; }
+    .pad-right { grid-column: 3; grid-row: 2; }
+
+    .bomb-touch-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+      color: #fff9c4;
+      font-family: var(--font-fat);
+      font-size: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 #7f1d1d, inset 0 3px 0 rgba(255,255,255,0.55);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .bomb-touch-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7f1d1d; }
+
+    @media (max-width: 768px), (pointer: coarse) {
+      .touch-dock { display: flex; }
+      .btn-txt { display: none; }
+    }
+    @media (max-width: 560px) {
+      body { padding: 4px; }
+      .hud-bar { grid-template-columns: repeat(3, 1fr); }
+      .legend-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 2000s FLASH ARCADE WINDOW -->
+  <div class="arcade-window">
+
+    <!-- 1. TOP GLOSSY HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">💣</div>
+        <h1 class="brand-title soft-shadow">ĐẶT BOM SIÊU QUẬY 2000</h1>
+        <span class="stage-pill" id="hudStagePill">Màn 1: Đồng Cỏ</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-pause soft-shadow" id="btnPause" title="Tạm dừng (Phím P)">
+          ⏸️ <span class="btn-txt">Dừng (P)</span>
+        </button>
+        <button class="glossy-btn btn-restart soft-shadow" id="btnRestart" title="Chơi lại nhanh (Phím R)">
+          🔄 <span class="btn-txt">Chơi lại (R)</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" title="Bật / Tắt âm thanh">
+          <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundLabel">Âm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. GAME BODY: HUD + CANVAS STAGE + TOUCH DOCK -->
+    <div class="game-body">
+      <div class="hud-bar">
+        <div class="hud-cell">
+          <span class="hud-lbl">ĐIỂM SỐ</span>
+          <span class="hud-val val-score" id="hudScore">0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">KỶ LỤC</span>
+          <span class="hud-val val-high" id="hudHigh">0</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">MẠNG SỐNG</span>
+          <div class="hearts-row" id="hudHearts">❤️❤️❤️</div>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">TRANG BỊ</span>
+          <div class="powerups-row">
+            <span class="pu-chip" title="Số bom tối đa">💣<span id="puBombs">1</span></span>
+            <span class="pu-chip" title="Độ dài lửa">🔥<span id="puFire">1</span></span>
+            <span class="pu-chip" title="Tốc độ">⚡<span id="puSpeed">1</span></span>
+          </div>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">THỜI GIAN</span>
+          <span class="hud-val val-time" id="hudTimer">180s</span>
+        </div>
+      </div>
+
+      <!-- 13x11 ARENA CANVAS & OVERLAYS -->
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- START MENU OVERLAY -->
+        <div class="overlay" id="startOverlay">
+          <div class="flash-card">
+            <div class="tag-pill">WEB GAME TUỔI THƠ 2000</div>
+            <div class="card-title">ĐẶT BOM SIÊU QUẬY</div>
+            <div class="card-sub">
+              Phá thùng gỗ, nhặt vật phẩm, tiêu diệt hết quái vật và bước vào Cổng Thoát ẩn!
+            </div>
+
+            <div class="diff-row" id="startDiffRow">
+              <button class="diff-btn" data-diff="easy">🌱 Dễ</button>
+              <button class="diff-btn active" data-diff="normal">⚡ Chuẩn</button>
+              <button class="diff-btn" data-diff="hard">🔥 Siêu Khó</button>
+            </div>
+            <div class="diff-desc" id="startDiffDesc">
+              <span>3 mạng • Tốc độ cân bằng • Bom nổ 2.2s</span>
+              <span>🏆 Kỷ lục: 0</span>
+            </div>
+
+            <div class="legend-grid">
+              <div class="legend-item">🕹️ <span>WASD / Mũi tên: Di chuyển</span></div>
+              <div class="legend-item">💣 <span>Space / Enter / Z / J: Đặt bom</span></div>
+              <div class="legend-item">🔥 <span>Bom+1, Lửa+1, Tốc Độ, Khiên, Tim</span></div>
+              <div class="legend-item">🌀 <span>Diệt hết quái để mở Cổng Thoát</span></div>
+            </div>
+
+            <button class="cta-big soft-shadow" id="btnStart">▶ BẮT ĐẦU CHIẾN</button>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="flash-card compact">
+            <div class="card-title" style="color:#0284c7;">TẠM DỪNG</div>
+            <div class="card-sub">Nhấn <b>P</b> hoặc nút bên dưới để tiếp tục trận đấu!</div>
+            <button class="cta-big soft-shadow" id="btnResume">▶ TIẾP TỤC</button>
+            <button class="cta-big cta-orange soft-shadow" id="btnPauseMenu">🏠 VỀ MENU CHÍNH</button>
+          </div>
+        </div>
+
+        <!-- STAGE CLEAR OVERLAY -->
+        <div class="overlay hidden" id="stageClearOverlay">
+          <div class="flash-card compact">
+            <div class="tag-pill" style="background:#16a34a;">HOÀN THÀNH MÀN CHƠI!</div>
+            <div class="card-title" style="color:#15803d;" id="scTitle">QUA MÀN 1!</div>
+            <div class="card-sub" id="scSub">Tuyệt vời! Chuẩn bị tiến vào Sa Mạc!</div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="lbl">THƯỞNG QUA MÀN</div>
+                <div class="num" style="color:#d97706;" id="scBonus">+500</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">TỔNG ĐIỂM</div>
+                <div class="num" style="color:#16a34a;" id="scScore">0</div>
+              </div>
+            </div>
+            <button class="cta-big soft-shadow" id="btnNextStage">⚡ SANG MÀN TIẾP THEO</button>
+          </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="flash-card compact">
+            <div class="tag-pill hidden" id="goNewRecord" style="background:#f59e0b; color:#4a1d00;">🏆 KỶ LỤC MỚI! 🏆</div>
+            <div class="card-title" style="color:#dc2626;">THUA CUỘC RỒI!</div>
+            <div class="card-sub" id="goReason">Bạn đã hết mạng tại Màn 1!</div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="lbl">ĐIỂM ĐẠT ĐƯỢC</div>
+                <div class="num" style="color:#16a34a;" id="goScore">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">KỶ LỤC</div>
+                <div class="num" style="color:#d97706;" id="goHigh">0</div>
+              </div>
+            </div>
+
+            <div class="diff-row" id="goDiffRow">
+              <button class="diff-btn" data-diff="easy">🌱 Dễ</button>
+              <button class="diff-btn active" data-diff="normal">⚡ Chuẩn</button>
+              <button class="diff-btn" data-diff="hard">🔥 Siêu Khó</button>
+            </div>
+
+            <button class="cta-big soft-shadow" id="btnReplay">🔄 CHƠI LẠI NGAY</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESPONSIVE ON-SCREEN TOUCH CONTROLS FOR MOBILE / TABLET -->
+      <div class="touch-dock" id="touchDock">
+        <div class="dpad">
+          <button class="pad-btn pad-up" data-dir="up">▲</button>
+          <button class="pad-btn pad-left" data-dir="left">◀</button>
+          <button class="pad-btn pad-down" data-dir="down">▼</button>
+          <button class="pad-btn pad-right" data-dir="right">▶</button>
+        </div>
+        <button class="bomb-touch-btn soft-shadow" id="btnTouchBomb">
+          <span style="font-size:24px; line-height:1;">💣</span>
+          <span>ĐẶT BOM</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. RETRO WEB AUDIO API SOUND SYNTHESIZER
+         Procedurally generates all Bomberman SFX with zero external audio files.
+         ======================================================================= */
+      class RetroAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        unlock() {
+          if (!this.enabled) return;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) { /* Ignore audio context errors */ }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.unlock();
+            this.playUI();
+          }
+          return this.enabled;
+        }
+
+        playUI() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(860, t + 0.05);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.065);
+        }
+
+        // Thump + soft fuse hiss when dropping a bomb
+        playBombDrop() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, t);
+          osc.frequency.exponentialRampToValueAtTime(65, t + 0.09);
+          g.gain.setValueAtTime(0.28, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.11);
+          this._noise(t, 0.09, 3200, 0.06);
+        }
+
+        // Punchy retro explosion boom
+        playExplosion() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(135, t);
+          osc.frequency.exponentialRampToValueAtTime(24, t + 0.36);
+          g.gain.setValueAtTime(0.36, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.4);
+          this._noise(t, 0.35, 520, 0.36);
+        }
+
+        // Bright arpeggio when picking up a power-up
+        playPowerup() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [587.33, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            const st = t + i * 0.04;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.14, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.12);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + 0.13);
+          });
+        }
+
+        // Bouncy pop when an enemy is defeated
+        playEnemyDefeat() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(420, t);
+          osc.frequency.exponentialRampToValueAtTime(920, t + 0.11);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.14);
+        }
+
+        // Hurt sound when player takes damage or shield breaks
+        playHit() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.linearRampToValueAtTime(95, t + 0.24);
+          g.gain.setValueAtTime(0.24, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.28);
+        }
+
+        // Victory fanfare on stage clear
+        playStageClear() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            const st = t + i * 0.09;
+            const dur = i === 3 ? 0.34 : 0.1;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.12, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + dur + 0.02);
+          });
+        }
+
+        // Descending game over melody
+        playGameOver() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            const st = t + i * 0.12;
+            const dur = i === 3 ? 0.36 : 0.11;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.12, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + dur + 0.02);
+          });
+        }
+
+        _noise(start, dur, cutoff, vol) {
+          const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(cutoff, start);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(vol, start);
+          g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+          src.start(start); src.stop(start + dur);
+        }
+      }
+
+      /* =======================================================================
+         2. CONSTANTS, DIFFICULTIES & STAGE THEMES
+         ======================================================================= */
+      const COLS = 13;
+      const ROWS = 11;
+      const TILE_EMPTY = 0;
+      const TILE_WALL = 1;
+      const TILE_CRATE = 2;
+
+      const STORAGE_KEY = 'bomberman_2000_best_scores';
+
+      const DIFFICULTIES = {
+        easy: {
+          id: 'easy',
+          label: '🌱 Dễ',
+          lives: 4,
+          enemySpeedMult: 0.78,
+          fuseTime: 2.4,
+          powerupChance: 0.42,
+          stageTime: 200,
+          scoreMult: 1.0,
+          desc: '4 mạng • Quái chậm • Rất nhiều vật phẩm hỗ trợ'
+        },
+        normal: {
+          id: 'normal',
+          label: '⚡ Chuẩn',
+          lives: 3,
+          enemySpeedMult: 1.0,
+          fuseTime: 2.2,
+          powerupChance: 0.30,
+          stageTime: 180,
+          scoreMult: 1.5,
+          desc: '3 mạng • Nhịp độ cân bằng • Bom nổ sau 2.2s'
+        },
+        hard: {
+          id: 'hard',
+          label: '🔥 Siêu Khó',
+          lives: 2,
+          enemySpeedMult: 1.26,
+          fuseTime: 1.75,
+          powerupChance: 0.24,
+          stageTime: 150,
+          scoreMult: 2.5,
+          desc: '2 mạng • Quái nhanh & thông minh • Bom nổ cực gắt 1.75s'
+        }
+      };
+
+      const THEMES = [
+        {
+          name: 'Đồng Cỏ',
+          floorA: '#5ad648',
+          floorB: '#4cc43b',
+          wallTop: '#94a3b8',
+          wallFront: '#475569',
+          crateLight: '#e09a4b',
+          crateDark: '#a65d1e'
+        },
+        {
+          name: 'Sa Mạc',
+          floorA: '#f6d57a',
+          floorB: '#eac360',
+          wallTop: '#d99a5b',
+          wallFront: '#8c5322',
+          crateLight: '#c97b36',
+          crateDark: '#874414'
+        },
+        {
+          name: 'Pháo Đài',
+          floorA: '#8da2b8',
+          floorB: '#7a90a8',
+          wallTop: '#64748b',
+          wallFront: '#334155',
+          crateLight: '#b97a45',
+          crateDark: '#754119'
+        }
+      ];
+
+      const audio = new RetroAudio();
+
+      /* =======================================================================
+         3. DOM REFERENCES & GAME STATE
+         ======================================================================= */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+
+      const hudStagePill = document.getElementById('hudStagePill');
+      const hudScore = document.getElementById('hudScore');
+      const hudHigh = document.getElementById('hudHigh');
+      const hudHearts = document.getElementById('hudHearts');
+      const hudTimer = document.getElementById('hudTimer');
+      const puBombsEl = document.getElementById('puBombs');
+      const puFireEl = document.getElementById('puFire');
+      const puSpeedEl = document.getElementById('puSpeed');
+
+      const btnPause = document.getElementById('btnPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnSound = document.getElementById('btnSound');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const stageClearOverlay = document.getElementById('stageClearOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+      const startDiffDesc = document.getElementById('startDiffDesc');
+      const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
+      const btnStart = document.getElementById('btnStart');
+      const btnResume = document.getElementById('btnResume');
+      const btnPauseMenu = document.getElementById('btnPauseMenu');
+      const btnNextStage = document.getElementById('btnNextStage');
+      const btnReplay = document.getElementById('btnReplay');
+
+      const scTitle = document.getElementById('scTitle');
+      const scSub = document.getElementById('scSub');
+      const scBonus = document.getElementById('scBonus');
+      const scScore = document.getElementById('scScore');
+
+      const goNewRecord = document.getElementById('goNewRecord');
+      const goReason = document.getElementById('goReason');
+      const goScore = document.getElementById('goScore');
+      const goHigh = document.getElementById('goHigh');
+
+      const state = {
+        phase: 'menu',         // 'menu' | 'playing' | 'paused' | 'stageclear' | 'gameover'
+        difficulty: 'normal',
+        stage: 1,
+        score: 0,
+        highScores: { easy: 0, normal: 0, hard: 0 },
+        timeLeft: 180,
+        time: 0,
+
+        // Canvas layout metrics
+        width: 650,
+        height: 550,
+        tileSize: 48,
+        offsetX: 0,
+        offsetY: 0,
+
+        // Grid & entities
+        grid: [],
+        hiddenItems: [],       // Power-ups hidden under crates: { r, c, type }
+        powerups: [],          // Revealed collectible power-ups: { r, c, type, bob }
+        portal: { r: 1, c: 1, revealed: false, open: false },
+        bombs: [],
+        flames: [],
+        enemies: [],
+        particles: [],
+        popups: [],
+
+        // Player state (coordinates in tile units, center of tile (1,1) is 1.5, 1.5)
+        player: {
+          x: 1.5,
+          y: 1.5,
+          dir: 'down',
+          walkCycle: 0,
+          lives: 3,
+          maxBombs: 1,
+          fireRange: 1,
+          speedLevel: 1,
+          shield: false,
+          invulnTimer: 0
+        },
+
+        // Screen shake
+        shakeTime: 0,
+        shakePower: 0,
+
+        // Active directional inputs
+        keys: { up: false, down: false, left: false, right: false }
+      };
+
+      /* =======================================================================
+         4. STORAGE & HUD HELPERS
+         ======================================================================= */
+      function loadHighScores() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state.highScores = Object.assign({ easy: 0, normal: 0, hard: 0 }, JSON.parse(raw));
+          }
+        } catch (e) { /* Ignore storage errors */ }
+      }
+
+      function saveHighScores() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.highScores));
+        } catch (e) { /* Ignore storage errors */ }
+      }
+
+      function getBest() {
+        return state.highScores[state.difficulty] || 0;
+      }
+
+      function addScore(points) {
+        const cfg = DIFFICULTIES[state.difficulty];
+        const earned = Math.round(points * cfg.scoreMult);
+        state.score += earned;
+        if (state.score > getBest()) {
+          state.highScores[state.difficulty] = state.score;
+          saveHighScores();
+        }
+        return earned;
+      }
+
+      function syncDifficultyUI() {
+        const cfg = DIFFICULTIES[state.difficulty];
+        diffButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.diff === state.difficulty);
+        });
+        startDiffDesc.innerHTML = `
+          <span>${cfg.desc}</span>
+          <span>🏆 Kỷ lục: ${getBest().toLocaleString('vi-VN')}</span>
+        `;
+        hudHigh.textContent = getBest().toLocaleString('vi-VN');
+      }
+
+      function updateHUD() {
+        const theme = THEMES[(state.stage - 1) % THEMES.length];
+        hudStagePill.textContent = `Màn ${state.stage}: ${theme.name}`;
+        hudScore.textContent = state.score.toLocaleString('vi-VN');
+        hudHigh.textContent = getBest().toLocaleString('vi-VN');
+
+        let heartsStr = '';
+        for (let i = 0; i < state.player.lives; i++) heartsStr += '❤️';
+        if (state.player.shield) heartsStr += '🛡️';
+        hudHearts.textContent = heartsStr || '💀';
+
+        puBombsEl.textContent = state.player.maxBombs;
+        puFireEl.textContent = state.player.fireRange;
+        puSpeedEl.textContent = state.player.speedLevel;
+
+        const sec = Math.ceil(Math.max(0, state.timeLeft));
+        hudTimer.textContent = sec + 's';
+        hudTimer.classList.toggle('danger', sec <= 30);
+      }
+
+      /* =======================================================================
+         5. CANVAS RESIZING
+         ======================================================================= */
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(220, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        state.width = w;
+        state.height = h;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const ts = Math.floor(Math.min(w / COLS, h / ROWS));
+        state.tileSize = Math.max(20, ts);
+        state.offsetX = Math.floor((w - state.tileSize * COLS) * 0.5);
+        state.offsetY = Math.floor((h - state.tileSize * ROWS) * 0.5);
+      }
+
+      /* =======================================================================
+         6. STAGE GENERATION (13x11 GRID, CRATES, POWER-UPS, PORTAL, ENEMIES)
+         ======================================================================= */
+      function buildStage() {
+        const cfg = DIFFICULTIES[state.difficulty];
+        state.grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+        state.hiddenItems = [];
+        state.powerups = [];
+        state.bombs = [];
+        state.flames = [];
+        state.enemies = [];
+        state.particles = [];
+        state.popups = [];
+        state.timeLeft = cfg.stageTime;
+
+        // Reset player position to top-left safe zone
+        state.player.x = 1.5;
+        state.player.y = 1.5;
+        state.player.dir = 'down';
+        state.player.invulnTimer = 1.2;
+
+        const cratePositions = [];
+        const emptyEnemySpots = [];
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            // Outer border & even-even indestructible steel pillars
+            if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 || (r % 2 === 0 && c % 2 === 0)) {
+              state.grid[r][c] = TILE_WALL;
+              continue;
+            }
+            // Keep player spawn corner clear
+            if ((r === 1 && c === 1) || (r === 1 && c === 2) || (r === 2 && c === 1)) {
+              state.grid[r][c] = TILE_EMPTY;
+              continue;
+            }
+            // Randomly place destructible wooden crates (~56% density)
+            if (Math.random() < 0.56) {
+              state.grid[r][c] = TILE_CRATE;
+              cratePositions.push({ r, c });
+            } else {
+              state.grid[r][c] = TILE_EMPTY;
+              if (r + c >= 6) emptyEnemySpots.push({ r, c });
+            }
+          }
+        }
+
+        // Hide Exit Portal under one random crate
+        shuffleArray(cratePositions);
+        const portalSpot = cratePositions.pop() || { r: ROWS - 2, c: COLS - 2 };
+        state.portal = { r: portalSpot.r, c: portalSpot.c, revealed: false, open: false };
+
+        // Hide Power-ups under crates
+        const puTypes = ['bomb', 'fire', 'speed', 'shield', 'life'];
+        const puWeights = [0.30, 0.30, 0.22, 0.11, 0.07];
+        for (let i = 0; i < cratePositions.length; i++) {
+          if (Math.random() < cfg.powerupChance) {
+            state.hiddenItems.push({
+              r: cratePositions[i].r,
+              c: cratePositions[i].c,
+              type: weightedPick(puTypes, puWeights)
+            });
+          }
+        }
+
+        // Spawn Enemies scaling with stage number
+        shuffleArray(emptyEnemySpots);
+        const totalEnemies = Math.min(9, 3 + state.stage);
+        for (let i = 0; i < totalEnemies && i < emptyEnemySpots.length; i++) {
+          const sp = emptyEnemySpots[i];
+          let type = 'slime';
+          if (state.stage >= 3 && i === totalEnemies - 1) {
+            type = 'ghost';
+          } else if (state.stage >= 2 && i % 2 === 1) {
+            type = 'goblin';
+          } else if (state.difficulty === 'hard' && i === 0) {
+            type = 'goblin';
+          }
+
+          const baseSpeed = type === 'goblin' ? 2.55 : (type === 'ghost' ? 1.85 : 1.75);
+          state.enemies.push({
+            type,
+            x: sp.c + 0.5,
+            y: sp.r + 0.5,
+            dir: ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)],
+            speed: baseSpeed * cfg.enemySpeedMult * (1 + (state.stage - 1) * 0.05),
+            bob: Math.random() * Math.PI * 2,
+            decisionTimer: 0
+          });
+        }
+
+        updateHUD();
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+      }
+
+      function weightedPick(items, weights) {
+        let r = Math.random();
+        for (let i = 0; i < items.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return items[i];
+        }
+        return items[0];
+      }
+
+      /* =======================================================================
+         7. GAME LIFECYCLE (START, PAUSE, STAGE CLEAR, GAME OVER)
+         ======================================================================= */
+      function startGame(resetAll = true) {
+        const cfg = DIFFICULTIES[state.difficulty];
+        audio.unlock();
+        audio.playUI();
+
+        if (resetAll) {
+          state.stage = 1;
+          state.score = 0;
+          state.player.lives = cfg.lives;
+          state.player.maxBombs = 1;
+          state.player.fireRange = 1;
+          state.player.speedLevel = 1;
+          state.player.shield = false;
+        }
+
+        state.phase = 'playing';
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        stageClearOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+
+        buildStage();
+      }
+
+      function togglePause() {
+        if (state.phase === 'playing') {
+          state.phase = 'paused';
+          pauseOverlay.classList.remove('hidden');
+          audio.playUI();
+        } else if (state.phase === 'paused') {
+          state.phase = 'playing';
+          pauseOverlay.classList.add('hidden');
+          audio.playUI();
+        }
+      }
+
+      function openMenu() {
+        state.phase = 'menu';
+        audio.playUI();
+        pauseOverlay.classList.add('hidden');
+        stageClearOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        syncDifficultyUI();
+      }
+
+      function triggerStageClear() {
+        state.phase = 'stageclear';
+        audio.playStageClear();
+
+        const bonus = addScore(500 + Math.floor(state.timeLeft) * 5);
+        const nextTheme = THEMES[state.stage % THEMES.length];
+
+        scTitle.textContent = `QUA MÀN ${state.stage}!`;
+        scSub.textContent = `Tuyệt vời! Chuẩn bị tiến vào Màn ${state.stage + 1}: ${nextTheme.name}!`;
+        scBonus.textContent = '+' + bonus.toLocaleString('vi-VN');
+        scScore.textContent = state.score.toLocaleString('vi-VN');
+
+        updateHUD();
+        stageClearOverlay.classList.remove('hidden');
+      }
+
+      function triggerGameOver(reasonText) {
+        state.phase = 'gameover';
+        audio.playGameOver();
+
+        const best = getBest();
+        const isNew = state.score > 0 && state.score >= best;
+        goNewRecord.classList.toggle('hidden', !isNew);
+        goReason.textContent = reasonText || `Bạn đã dừng chân tại Màn ${state.stage}!`;
+        goScore.textContent = state.score.toLocaleString('vi-VN');
+        goHigh.textContent = best.toLocaleString('vi-VN');
+
+        syncDifficultyUI();
+        updateHUD();
+        gameOverOverlay.classList.remove('hidden');
+      }
+
+      /* =======================================================================
+         8. BOMBS, EXPLOSIONS & CHAIN REACTIONS
+         ======================================================================= */
+      function placeBomb() {
+        if (state.phase !== 'playing') return;
+        if (state.bombs.length >= state.player.maxBombs) return;
+
+        const r = Math.floor(state.player.y);
+        const c = Math.floor(state.player.x);
+        if (state.bombs.some(b => b.r === r && b.c === c)) return;
+
+        const cfg = DIFFICULTIES[state.difficulty];
+        state.bombs.push({
+          r,
+          c,
+          fuse: cfg.fuseTime,
+          maxFuse: cfg.fuseTime,
+          range: state.player.fireRange,
+          passableByPlayer: true
+        });
+        audio.playBombDrop();
+      }
+
+      function detonateBomb(bomb) {
+        const idx = state.bombs.indexOf(bomb);
+        if (idx === -1) return;
+        state.bombs.splice(idx, 1);
+
+        audio.playExplosion();
+        state.shakeTime = Math.max(state.shakeTime, 0.22);
+        state.shakePower = Math.max(state.shakePower, 6.5);
+
+        // Center flame
+        addFlame(bomb.r, bomb.c, 'center');
+        spawnPopupTile(bomb.c + 0.5, bomb.r + 0.3, 'BÙM!', '#ffeb3b', 18);
+
+        const dirs = [
+          { dr: -1, dc: 0, kind: 'v' },
+          { dr: 1, dc: 0, kind: 'v' },
+          { dr: 0, dc: -1, kind: 'h' },
+          { dr: 0, dc: 1, kind: 'h' }
+        ];
+
+        for (let d = 0; d < dirs.length; d++) {
+          const { dr, dc, kind } = dirs[d];
+          for (let step = 1; step <= bomb.range; step++) {
+            const nr = bomb.r + dr * step;
+            const nc = bomb.c + dc * step;
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+
+            const cell = state.grid[nr][nc];
+            if (cell === TILE_WALL) break;
+
+            // Chain reaction: trigger any other bomb hit by this blast!
+            const otherBomb = state.bombs.find(b => b.r === nr && b.c === nc);
+            if (otherBomb) {
+              detonateBomb(otherBomb);
+            }
+
+            addFlame(nr, nc, kind);
+
+            if (cell === TILE_CRATE) {
+              state.grid[nr][nc] = TILE_EMPTY;
+              addScore(20);
+              spawnCrateDebris(nc + 0.5, nr + 0.5);
+
+              // Reveal portal or hidden power-up
+              if (state.portal.r === nr && state.portal.c === nc) {
+                state.portal.revealed = true;
+              } else {
+                const hiIdx = state.hiddenItems.findIndex(it => it.r === nr && it.c === nc);
+                if (hiIdx !== -1) {
+                  const it = state.hiddenItems.splice(hiIdx, 1)[0];
+                  state.powerups.push({ r: it.r, c: it.c, type: it.type, bob: 0 });
+                }
+              }
+              break; // Blast stops after destroying one wooden crate
+            }
+          }
+        }
+        updateHUD();
+      }
+
+      function addFlame(r, c, kind) {
+        state.flames.push({ r, c, kind, life: 0.42, maxLife: 0.42 });
+      }
+
+      /* =======================================================================
+         9. PLAYER MOVEMENT (CORNER-ASSIST), ENEMIES & COLLISIONS
+         ======================================================================= */
+      function isTileSolidForPlayer(r, c) {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+        if (state.grid[r][c] !== TILE_EMPTY) return true;
+        const bomb = state.bombs.find(b => b.r === r && b.c === c);
+        if (bomb && !bomb.passableByPlayer) return true;
+        return false;
+      }
+
+      function updatePlayer(dt) {
+        const pl = state.player;
+        if (pl.invulnTimer > 0) pl.invulnTimer = Math.max(0, pl.invulnTimer - dt);
+
+        // Update bomb passable status once player leaves the bomb tile
+        for (let i = 0; i < state.bombs.length; i++) {
+          const b = state.bombs[i];
+          if (b.passableByPlayer) {
+            const dist = Math.hypot(pl.x - (b.c + 0.5), pl.y - (b.r + 0.5));
+            if (dist > 0.72) b.passableByPlayer = false;
+          }
+        }
+
+        let dx = 0, dy = 0;
+        if (state.keys.left) dx -= 1;
+        if (state.keys.right) dx += 1;
+        if (state.keys.up) dy -= 1;
+        if (state.keys.down) dy += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          if (Math.abs(dx) >= Math.abs(dy)) pl.dir = dx < 0 ? 'left' : 'right';
+          else pl.dir = dy < 0 ? 'up' : 'down';
+
+          const speed = 3.45 + (pl.speedLevel - 1) * 0.55;
+          const len = Math.hypot(dx, dy);
+          const stepX = (dx / len) * speed * dt;
+          const stepY = (dy / len) * speed * dt;
+
+          movePlayerAxis(stepX, 0);
+          movePlayerAxis(0, stepY);
+          pl.walkCycle += dt * 13;
+        }
+
+        // Collect revealed power-ups
+        const pr = Math.floor(pl.y);
+        const pc = Math.floor(pl.x);
+        for (let i = state.powerups.length - 1; i >= 0; i--) {
+          const pu = state.powerups[i];
+          if (pu.r === pr && pu.c === pc) {
+            state.powerups.splice(i, 1);
+            applyPowerup(pu.type, pu.c + 0.5, pu.r + 0.3);
+          }
+        }
+
+        // Enter open Exit Portal to clear stage
+        if (state.portal.revealed && state.portal.open && state.portal.r === pr && state.portal.c === pc) {
+          triggerStageClear();
+        }
+      }
+
+      // Smooth axis movement with corner-assist snapping around steel pillars
+      function movePlayerAxis(dx, dy) {
+        const pl = state.player;
+        const rad = 0.33;
+        const nx = pl.x + dx;
+        const ny = pl.y + dy;
+
+        const minC = Math.floor(nx - rad);
+        const maxC = Math.floor(nx + rad);
+        const minR = Math.floor(ny - rad);
+        const maxR = Math.floor(ny + rad);
+
+        let blocked = false;
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (isTileSolidForPlayer(r, c)) {
+              blocked = true;
+              break;
+            }
+          }
+          if (blocked) break;
+        }
+
+        if (!blocked) {
+          pl.x = nx;
+          pl.y = ny;
+          return;
+        }
+
+        // Corner-assist: nudge player toward lane center if only slightly misaligned
+        const snapSpeed = Math.abs(dx || dy) * 0.85;
+        if (dx !== 0) {
+          const centerY = Math.floor(pl.y) + 0.5;
+          const diffY = centerY - pl.y;
+          if (Math.abs(diffY) > 0.02 && Math.abs(diffY) < 0.42) {
+            const targetRow = Math.floor(pl.y);
+            const targetCol = Math.floor(nx + Math.sign(dx) * rad);
+            if (!isTileSolidForPlayer(targetRow, targetCol)) {
+              pl.y += Math.sign(diffY) * Math.min(Math.abs(diffY), snapSpeed);
+            }
+          }
+        } else if (dy !== 0) {
+          const centerX = Math.floor(pl.x) + 0.5;
+          const diffX = centerX - pl.x;
+          if (Math.abs(diffX) > 0.02 && Math.abs(diffX) < 0.42) {
+            const targetCol = Math.floor(pl.x);
+            const targetRow = Math.floor(ny + Math.sign(dy) * rad);
+            if (!isTileSolidForPlayer(targetRow, targetCol)) {
+              pl.x += Math.sign(diffX) * Math.min(Math.abs(diffX), snapSpeed);
+            }
+          }
+        }
+      }
+
+      function applyPowerup(type, tx, ty) {
+        audio.playPowerup();
+        addScore(50);
+
+        if (type === 'bomb') {
+          state.player.maxBombs = Math.min(6, state.player.maxBombs + 1);
+          spawnPopupTile(tx, ty, 'BOM +1', '#38bdf8', 16);
+        } else if (type === 'fire') {
+          state.player.fireRange = Math.min(6, state.player.fireRange + 1);
+          spawnPopupTile(tx, ty, 'LỬA +1', '#ff7043', 16);
+        } else if (type === 'speed') {
+          state.player.speedLevel = Math.min(5, state.player.speedLevel + 1);
+          spawnPopupTile(tx, ty, 'TỐC ĐỘ!', '#fde047', 16);
+        } else if (type === 'shield') {
+          state.player.shield = true;
+          spawnPopupTile(tx, ty, 'KHIÊN BẢO VỆ!', '#4ade80', 16);
+        } else if (type === 'life') {
+          state.player.lives = Math.min(5, state.player.lives + 1);
+          spawnPopupTile(tx, ty, '+1 TIM!', '#fb7185', 17);
+        }
+        updateHUD();
+      }
+
+      function hurtPlayer(reason) {
+        const pl = state.player;
+        if (pl.invulnTimer > 0) return;
+
+        audio.playHit();
+        state.shakeTime = 0.25;
+        state.shakePower = 7;
+
+        if (pl.shield) {
+          pl.shield = false;
+          pl.invulnTimer = 1.6;
+          spawnPopupTile(pl.x, pl.y - 0.3, 'VỠ KHIÊN!', '#38bdf8', 17);
+          updateHUD();
+          return;
+        }
+
+        pl.lives--;
+        pl.invulnTimer = 2.0;
+        spawnPopupTile(pl.x, pl.y - 0.3, '-1 ❤️', '#ff5252', 18);
+        updateHUD();
+
+        if (pl.lives <= 0) {
+          triggerGameOver(reason);
+        }
+      }
+
+      function isTileSolidForEnemy(r, c, enemy) {
+        if (r <= 0 || r >= ROWS - 1 || c <= 0 || c >= COLS - 1) return true;
+        if (state.grid[r][c] === TILE_WALL) return true;
+        if (state.grid[r][c] === TILE_CRATE && enemy.type !== 'ghost') return true;
+        if (state.bombs.some(b => b.r === r && b.c === c)) return true;
+        return false;
+      }
+
+      function updateEnemies(dt) {
+        const dirVec = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+        const dirNames = ['up', 'down', 'left', 'right'];
+
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const en = state.enemies[i];
+          en.bob += dt * 9;
+          en.decisionTimer -= dt;
+
+          const [vx, vy] = dirVec[en.dir];
+          const nx = en.x + vx * en.speed * dt;
+          const ny = en.y + vy * en.speed * dt;
+          const rad = 0.36;
+
+          const checkC = Math.floor(nx + vx * rad);
+          const checkR = Math.floor(ny + vy * rad);
+
+          if (!isTileSolidForEnemy(checkR, checkC, en)) {
+            en.x = nx;
+            en.y = ny;
+
+            // At tile centers, smart enemies can turn toward player or pick a new branch
+            const nearCenter = Math.abs(en.x - (Math.floor(en.x) + 0.5)) < 0.08 &&
+                               Math.abs(en.y - (Math.floor(en.y) + 0.5)) < 0.08;
+            if (nearCenter && en.decisionTimer <= 0) {
+              en.decisionTimer = 0.38;
+              const er = Math.floor(en.y);
+              const ec = Math.floor(en.x);
+              const pr = Math.floor(state.player.y);
+              const pc = Math.floor(state.player.x);
+
+              // Goblin chases player when in line of sight
+              if (en.type === 'goblin' && (er === pr || ec === pc)) {
+                const wantDir = er === pr ? (pc < ec ? 'left' : 'right') : (pr < er ? 'up' : 'down');
+                const [wx, wy] = dirVec[wantDir];
+                if (!isTileSolidForEnemy(er + wy, ec + wx, en)) {
+                  en.dir = wantDir;
+                }
+              } else if (Math.random() < 0.25) {
+                const opts = dirNames.filter(d => !isTileSolidForEnemy(er + dirVec[d][1], ec + dirVec[d][0], en));
+                if (opts.length > 0) en.dir = opts[Math.floor(Math.random() * opts.length)];
+              }
+            }
+          } else {
+            // Pick a valid open direction
+            const er = Math.floor(en.y);
+            const ec = Math.floor(en.x);
+            en.x = ec + 0.5;
+            en.y = er + 0.5;
+            const opts = dirNames.filter(d => !isTileSolidForEnemy(er + dirVec[d][1], ec + dirVec[d][0], en));
+            if (opts.length > 0) en.dir = opts[Math.floor(Math.random() * opts.length)];
+          }
+
+          // Check collision with player
+          if (Math.hypot(en.x - state.player.x, en.y - state.player.y) < 0.62) {
+            hurtPlayer('Bạn bị quái vật tóm gọn!');
+            if (state.phase !== 'playing') return;
+          }
+        }
+
+        // Open Exit Portal once all enemies are eliminated
+        if (state.enemies.length === 0 && !state.portal.open) {
+          state.portal.open = true;
+          spawnPopupTile(state.portal.c + 0.5, state.portal.r + 0.3, 'CỔNG ĐÃ MỞ!', '#76ff03', 17);
+        }
+      }
+
+      /* =======================================================================
+         10. PARTICLES & COMIC POPUPS
+         ======================================================================= */
+      function spawnCrateDebris(tx, ty) {
+        for (let i = 0; i < 10; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.random() * 2.8;
+          state.particles.push({
+            x: tx, y: ty,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            color: i % 2 === 0 ? '#e09a4b' : '#a65d1e',
+            size: 4 + Math.random() * 4,
+            life: 0.4, maxLife: 0.4
+          });
+        }
+      }
+
+      function spawnPopupTile(tx, ty, text, color, size) {
+        state.popups.push({ x: tx, y: ty, text, color, size, life: 0.78, maxLife: 0.78 });
+      }
+
+      /* =======================================================================
+         11. MAIN UPDATE LOOP (60FPS DELTA TIME)
+         ======================================================================= */
+      function update(dt) {
+        state.time += dt;
+        if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+
+        if (state.phase !== 'playing') return;
+
+        // Countdown timer
+        state.timeLeft -= dt;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          triggerGameOver('Hết thời gian mất rồi!');
+          return;
+        }
+
+        // Update bombs
+        for (let i = state.bombs.length - 1; i >= 0; i--) {
+          const b = state.bombs[i];
+          b.fuse -= dt;
+          if (b.fuse <= 0) detonateBomb(b);
+        }
+
+        // Update flames & check flame hits on player and enemies
+        const pr = Math.floor(state.player.y);
+        const pc = Math.floor(state.player.x);
+
+        for (let i = state.flames.length - 1; i >= 0; i--) {
+          const f = state.flames[i];
+          f.life -= dt;
+          if (f.life <= 0) {
+            state.flames.splice(i, 1);
+            continue;
+          }
+
+          // Flame hits player
+          if (f.r === pr && f.c === pc) {
+            hurtPlayer('Bạn dính trúng lửa bom nổ tung!');
+            if (state.phase !== 'playing') return;
+          }
+
+          // Flame hits enemies
+          for (let j = state.enemies.length - 1; j >= 0; j--) {
+            const en = state.enemies[j];
+            if (Math.floor(en.y) === f.r && Math.floor(en.x) === f.c) {
+              const pts = en.type === 'ghost' ? 250 : (en.type === 'goblin' ? 150 : 100);
+              const earned = addScore(pts);
+              state.enemies.splice(j, 1);
+              audio.playEnemyDefeat();
+              spawnPopupTile(en.x, en.y - 0.2, `+${earned}`, '#76ff03', 18);
+              updateHUD();
+            }
+          }
+        }
+
+        // Update player, enemies, particles & popups
+        updatePlayer(dt);
+        if (state.phase !== 'playing') return;
+        updateEnemies(dt);
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 6 * dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const p = state.popups[i];
+          p.life -= dt;
+          p.y -= 0.9 * dt;
+          if (p.life <= 0) state.popups.splice(i, 1);
+        }
+
+        // Refresh timer text smoothly
+        hudTimer.textContent = Math.ceil(state.timeLeft) + 's';
+        hudTimer.classList.toggle('danger', state.timeLeft <= 30);
+      }
+
+      /* =======================================================================
+         12. 2000s CARTOON CANVAS 2D RENDERER
+         ======================================================================= */
+      function render() {
+        const ts = state.tileSize;
+        const theme = THEMES[(state.stage - 1) % THEMES.length];
+
+        ctx.save();
+        ctx.fillStyle = '#14261c';
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        if (state.shakeTime > 0) {
+          ctx.translate(
+            (Math.random() - 0.5) * 2 * state.shakePower,
+            (Math.random() - 0.5) * 2 * state.shakePower
+          );
+        }
+
+        ctx.translate(state.offsetX, state.offsetY);
+
+        // 1) Checkered Arena Floor + Walls + Wooden Crates
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * ts;
+            const y = r * ts;
+
+            // Floor tile
+            ctx.fillStyle = (r + c) % 2 === 0 ? theme.floorA : theme.floorB;
+            ctx.fillRect(x, y, ts, ts);
+
+            const cell = state.grid[r] ? state.grid[r][c] : TILE_EMPTY;
+            if (cell === TILE_WALL) {
+              drawSteelBlock(x, y, ts, theme);
+            } else if (cell === TILE_CRATE) {
+              drawWoodenCrate(x, y, ts, theme);
+            }
+          }
+        }
+
+        // 2) Revealed Exit Portal
+        if (state.portal.revealed) {
+          drawPortal(state.portal.c * ts + ts * 0.5, state.portal.r * ts + ts * 0.5, ts);
+        }
+
+        // 3) Revealed Power-ups
+        for (let i = 0; i < state.powerups.length; i++) {
+          drawPowerup(state.powerups[i], ts);
+        }
+
+        // 4) Pulsing Bombs
+        for (let i = 0; i < state.bombs.length; i++) {
+          drawBomb(state.bombs[i], ts);
+        }
+
+        // 5) Fiery Explosion Cross Flames
+        for (let i = 0; i < state.flames.length; i++) {
+          drawFlame(state.flames[i], ts);
+        }
+
+        // 6) Cartoon Enemies
+        for (let i = 0; i < state.enemies.length; i++) {
+          drawEnemy(state.enemies[i], ts);
+        }
+
+        // 7) Bomberman Player Character
+        drawPlayer(ts);
+
+        // 8) Crate Debris Particles
+        for (let i = 0; i < state.particles.length; i++) {
+          const pt = state.particles[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x * ts - pt.size * 0.5, pt.y * ts - pt.size * 0.5, pt.size, pt.size);
+          ctx.restore();
+        }
+
+        // 9) Borderless Fat Comic Popups (NO strokeText!)
+        for (let i = 0; i < state.popups.length; i++) {
+          const p = state.popups[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.font = `800 ${p.size}px Coiny, "Baloo 2", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(10, 18, 36, 0.55)';
+          ctx.shadowBlur = 5;
+          ctx.shadowOffsetY = 3;
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x * ts, p.y * ts);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawSteelBlock(x, y, ts, theme) {
+        const pad = 1.5;
+        ctx.fillStyle = theme.wallFront;
+        ctx.fillRect(x + pad, y + pad, ts - pad * 2, ts - pad * 2);
+
+        ctx.fillStyle = theme.wallTop;
+        ctx.fillRect(x + pad + 2, y + pad + 2, ts - pad * 2 - 4, ts * 0.72);
+
+        // 4 corner rivets
+        ctx.fillStyle = '#1e293b';
+        const r = Math.max(1.8, ts * 0.055);
+        [x + ts * 0.22, x + ts * 0.78].forEach(rx => {
+          [y + ts * 0.22, y + ts * 0.62].forEach(ry => {
+            ctx.beginPath();
+            ctx.arc(rx, ry, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(x + pad, y + pad, ts - pad * 2, ts - pad * 2);
+      }
+
+      function drawWoodenCrate(x, y, ts, theme) {
+        const pad = 2;
+        ctx.fillStyle = theme.crateDark;
+        ctx.fillRect(x + pad, y + pad, ts - pad * 2, ts - pad * 2);
+
+        ctx.fillStyle = theme.crateLight;
+        ctx.fillRect(x + pad + 3, y + pad + 3, ts - pad * 2 - 6, ts - pad * 2 - 8);
+
+        // Plank lines
+        ctx.strokeStyle = '#6b3410';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + pad + 3, y + ts * 0.36); ctx.lineTo(x + ts - pad - 3, y + ts * 0.36);
+        ctx.moveTo(x + pad + 3, y + ts * 0.64); ctx.lineTo(x + ts - pad - 3, y + ts * 0.64);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(x + pad, y + pad, ts - pad * 2, ts - pad * 2);
+      }
+
+      function drawPortal(cx, cy, ts) {
+        const open = state.portal.open;
+        const r = ts * 0.38;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(state.time * (open ? 4.5 : 1.2));
+
+        ctx.fillStyle = open ? '#22d3ee' : '#64748b';
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = open ? '#fef08a' : '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.62, 0, Math.PI * 1.4);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPowerup(pu, ts) {
+        const cx = pu.c * ts + ts * 0.5;
+        const cy = pu.r * ts + ts * 0.5 + Math.sin(state.time * 6 + pu.r) * 3;
+        const sz = ts * 0.66;
+
+        const colors = {
+          bomb: '#38bdf8',
+          fire: '#fb923c',
+          speed: '#facc15',
+          shield: '#4ade80',
+          life: '#fb7185'
+        };
+        const icons = { bomb: '💣', fire: '🔥', speed: '⚡', shield: '🛡️', life: '❤️' };
+
+        ctx.save();
+        ctx.fillStyle = colors[pu.type] || '#fff';
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(cx - sz * 0.5, cy - sz * 0.5, sz, sz, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `${Math.floor(ts * 0.44)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icons[pu.type], cx, cy + 1);
+        ctx.restore();
+      }
+
+      function drawBomb(b, ts) {
+        const cx = b.c * ts + ts * 0.5;
+        const cy = b.r * ts + ts * 0.52;
+        const urgency = 1 - b.fuse / b.maxFuse;
+        const pulse = 1 + Math.sin(state.time * (10 + urgency * 18)) * 0.1;
+        const r = ts * 0.34 * pulse;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.78, r * 0.85, r * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glossy black/red-flashing bomb body
+        ctx.fillStyle = urgency > 0.72 && Math.floor(state.time * 18) % 2 === 0 ? '#dc2626' : '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Specular shine
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.arc(-r * 0.32, -r * 0.32, r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fuse & crackling yellow-red spark
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(r * 0.4, -r * 1.45, r * 0.65, -r * 1.15);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff3b30';
+        ctx.beginPath();
+        ctx.arc(r * 0.65, -r * 1.15, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(r * 0.65, -r * 1.15, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawFlame(f, ts) {
+        const x = f.c * ts;
+        const y = f.r * ts;
+        const alpha = Math.min(1, (f.life / f.maxLife) * 1.4);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#ff5722';
+        ctx.fillRect(x + 3, y + 3, ts - 6, ts - 6);
+        ctx.fillStyle = '#ffeb3b';
+        ctx.fillRect(x + ts * 0.2, y + ts * 0.2, ts * 0.6, ts * 0.6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + ts * 0.35, y + ts * 0.35, ts * 0.3, ts * 0.3);
+        ctx.restore();
+      }
+
+      function drawPlayer(ts) {
+        const pl = state.player;
+        if (pl.invulnTimer > 0 && Math.floor(state.time * 16) % 2 === 0) return;
+
+        const cx = pl.x * ts;
+        const cy = pl.y * ts;
+        const r = ts * 0.36;
+        const bounce = Math.abs(Math.sin(pl.walkCycle)) * 3;
+
+        ctx.save();
+        ctx.translate(cx, cy - bounce);
+
+        // Glowing shield aura
+        if (pl.shield) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(74, 222, 128, 0.26)';
+          ctx.fill();
+          ctx.strokeStyle = '#4ade80';
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+        }
+
+        // Blue outfit body
+        ctx.fillStyle = '#2563eb';
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.72, 0, r * 1.44, r * 0.95, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Classic white Bomberman helmet head
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.28, r * 0.82, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pink antenna pom-pom on top
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, -r * 1.18, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Peach face visor + expressive eyes
+        ctx.fillStyle = '#ffdbac';
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.56, -r * 0.58, r * 1.12, r * 0.62, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1a2238';
+        ctx.fillRect(-r * 0.28, -r * 0.42, r * 0.16, r * 0.3);
+        ctx.fillRect(r * 0.12, -r * 0.42, r * 0.16, r * 0.3);
+
+        ctx.restore();
+      }
+
+      function drawEnemy(en, ts) {
+        const cx = en.x * ts;
+        const cy = en.y * ts + Math.sin(en.bob) * 2.5;
+        const r = ts * 0.36;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (en.type === 'ghost') ctx.globalAlpha = 0.85;
+
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.5;
+
+        if (en.type === 'slime') {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (en.type === 'goblin') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.roundRect(-r, -r * 0.9, r * 2, r * 1.8, 8);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#a855f7';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.15, r * 0.9, Math.PI, 0);
+          ctx.lineTo(r * 0.9, r * 0.85);
+          ctx.lineTo(0, r * 0.55);
+          ctx.lineTo(-r * 0.9, r * 0.85);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Cartoon angry eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-r * 0.32, -r * 0.12, r * 0.24, 0, Math.PI * 2);
+        ctx.arc(r * 0.32, -r * 0.12, r * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1a2238';
+        ctx.beginPath();
+        ctx.arc(-r * 0.32, -r * 0.12, r * 0.11, 0, Math.PI * 2);
+        ctx.arc(r * 0.32, -r * 0.12, r * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         13. INPUT LISTENERS (EVENT.CODE FOR VIETNAMESE IME COMPATIBILITY)
+         ======================================================================= */
+      const CODE_TO_DIR = {
+        ArrowUp: 'up', KeyW: 'up',
+        ArrowDown: 'down', KeyS: 'down',
+        ArrowLeft: 'left', KeyA: 'left',
+        ArrowRight: 'right', KeyD: 'right'
+      };
+
+      window.addEventListener('keydown', (e) => {
+        const dir = CODE_TO_DIR[e.code];
+        if (dir) {
+          e.preventDefault();
+          state.keys[dir] = true;
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ' || e.code === 'KeyJ') {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (state.phase === 'playing') placeBomb();
+          else if (state.phase === 'menu') startGame(true);
+          else if (state.phase === 'stageclear') { state.stage++; startGame(false); }
+          return;
+        }
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+          e.preventDefault();
+          togglePause();
+        } else if (e.code === 'KeyR' && state.phase === 'playing') {
+          e.preventDefault();
+          startGame(true);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const dir = CODE_TO_DIR[e.code];
+        if (dir) state.keys[dir] = false;
+      });
+
+      window.addEventListener('blur', () => {
+        state.keys.up = state.keys.down = state.keys.left = state.keys.right = false;
+      });
+
+      // Touch D-Pad & Bomb button bindings
+      document.querySelectorAll('.pad-btn').forEach(btn => {
+        const dir = btn.dataset.dir;
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); state.keys[dir] = true; });
+        const release = () => { state.keys[dir] = false; };
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+      });
+
+      document.getElementById('btnTouchBomb').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        placeBomb();
+      });
+
+      // UI buttons
+      diffButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.playUI();
+          state.difficulty = btn.dataset.diff;
+          syncDifficultyUI();
+        });
+      });
+
+      btnStart.addEventListener('click', () => startGame(true));
+      btnReplay.addEventListener('click', () => startGame(true));
+      btnRestart.addEventListener('click', () => startGame(true));
+      btnNextStage.addEventListener('click', () => {
+        state.stage++;
+        startGame(false);
+      });
+      btnPause.addEventListener('click', togglePause);
+      btnResume.addEventListener('click', togglePause);
+      btnPauseMenu.addEventListener('click', openMenu);
+
+      btnSound.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundIcon.textContent = on ? '🔊' : '🔇';
+        soundLabel.textContent = on ? 'Âm' : 'Tắt';
+        btnSound.classList.toggle('muted', !on);
+      });
+
+      /* =======================================================================
+         14. MAIN 60FPS ANIMATION LOOP (STARTED ON WINDOW.ONLOAD)
+         ======================================================================= */
+      let lastTs = 0;
+      function gameLoop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+
+        update(dt);
+        render();
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.onload = function () {
+        loadHighScores();
+        syncDifficultyUI();
+        resizeCanvas();
+        buildStage();
+        window.addEventListener('resize', resizeCanvas);
+        if (window.ResizeObserver) {
+          new ResizeObserver(resizeCanvas).observe(stageWrap);
+        }
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

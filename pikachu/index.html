@@ -392,6 +392,10 @@
       75% { transform: translateX(4px); }
     }
 
+    .tile.tile-photo {
+      padding: 2px;
+    }
+
     .tile-empty {
       width: var(--tile-w);
       height: var(--tile-h);
@@ -408,10 +412,24 @@
       overflow: hidden;
     }
 
+    .tile-inner.is-photo {
+      border: 2px solid #f59e0b;
+      background: #fffef5;
+    }
+
     .tile-inner svg {
       width: 92%;
       height: 92%;
       display: block;
+    }
+
+    .tile-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+      display: block;
+      pointer-events: none;
     }
 
     /* Overlay Canvas for Electric Lightning Bolts, Sparks & Comic Popups */
@@ -990,58 +1008,88 @@
       }
 
       /* =======================================================================
-         2. 24 DISTINCT CUTE VECTOR ICONS (UNIQUE SILHOUETTE + BACKGROUND TINT)
+         2. USER PHOTOS (/images/user_1..17) INTERLEAVED WITH POKEMON ICONS
          ======================================================================= */
-      const ICONS = [
-        // 1. Electric Yellow Mouse
-        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><polygon points="10,20 4,4 18,14" fill="#facc15" stroke="#1b2438" stroke-width="2.4"/><polygon points="4,4 9,10 12,8" fill="#1b2438"/><polygon points="38,20 44,4 30,14" fill="#facc15" stroke="#1b2438" stroke-width="2.4"/><polygon points="44,4 39,10 36,8" fill="#1b2438"/><circle cx="24" cy="28" r="15" fill="#fde047" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="25" r="2.5" fill="#1b2438"/><circle cx="30" cy="25" r="2.5" fill="#1b2438"/><circle cx="13" cy="31" r="3.6" fill="#ef4444"/><circle cx="35" cy="31" r="3.6" fill="#ef4444"/><path d="M21 31 Q24 34 27 31" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-        // 2. Fire Lizard
-        { bg: '#fed7aa', svg: `<svg viewBox="0 0 48 48"><path d="M36 36 Q44 28 40 18 Q46 22 44 12 Q36 18 35 28" fill="#ef4444" stroke="#1b2438" stroke-width="2"/><circle cx="22" cy="26" r="14" fill="#fb923c" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="22" cy="32" rx="9" ry="7" fill="#fef08a"/><circle cx="16" cy="22" r="2.6" fill="#1b2438"/><circle cx="28" cy="22" r="2.6" fill="#1b2438"/><path d="M17 29 Q22 33 27 29" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-        // 3. Water Turtle
-        { bg: '#bae6fd', svg: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="14" ry="10" fill="#b45309" stroke="#1b2438" stroke-width="2.5"/><circle cx="24" cy="21" r="12" fill="#38bdf8" stroke="#1b2438" stroke-width="2.6"/><circle cx="19" cy="19" r="2.4" fill="#1b2438"/><circle cx="29" cy="19" r="2.4" fill="#1b2438"/><path d="M19 25 Q24 28 29 25" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-        // 4. Leaf Bulb Dino
-        { bg: '#bbf7d0', svg: `<svg viewBox="0 0 48 48"><path d="M14 22 Q24 4 34 22 Z" fill="#16a34a" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="30" rx="15" ry="12" fill="#4ade80" stroke="#1b2438" stroke-width="2.6"/><circle cx="17" cy="28" r="2.6" fill="#dc2626"/><circle cx="31" cy="28" r="2.6" fill="#dc2626"/><path d="M18 34 Q24 37 30 34" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-        // 5. Pink Singing Puff
-        { bg: '#fbcfe8', svg: `<svg viewBox="0 0 48 48"><polygon points="10,18 9,8 19,13" fill="#f472b6" stroke="#1b2438" stroke-width="2.4"/><polygon points="38,18 39,8 29,13" fill="#f472b6" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="15" fill="#f9a8d4" stroke="#1b2438" stroke-width="2.6"/><circle cx="17" cy="26" r="4.2" fill="#0d9488" stroke="#1b2438" stroke-width="1.8"/><circle cx="31" cy="26" r="4.2" fill="#0d9488" stroke="#1b2438" stroke-width="1.8"/><circle cx="16" cy="24.5" r="1.4" fill="#fff"/><circle cx="30" cy="24.5" r="1.4" fill="#fff"/><path d="M21 16 Q24 11 27 16" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
-        // 6. Sleepy Blue Bear
-        { bg: '#cbd5e1', svg: `<svg viewBox="0 0 48 48"><polygon points="12,18 10,8 20,13" fill="#0f766e" stroke="#1b2438" stroke-width="2.4"/><polygon points="36,18 38,8 28,13" fill="#0f766e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="15" fill="#115e59" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="30" rx="11" ry="9" fill="#fef3c7"/><path d="M16 26 L21 26 M27 26 L32 26" stroke="#1b2438" stroke-width="2.5" stroke-linecap="round"/><path d="M20 33 Q24 36 28 33" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
-        // 7. Purple Grinning Ghost
-        { bg: '#e9d5ff', svg: `<svg viewBox="0 0 48 48"><path d="M9 38 L12 16 L18 22 L24 10 L30 22 L36 16 L39 38 Q32 34 24 38 Q16 34 9 38 Z" fill="#9333ea" stroke="#1b2438" stroke-width="2.6"/><polygon points="15,24 21,26 16,28" fill="#ef4444"/><polygon points="33,24 27,26 32,28" fill="#ef4444"/><path d="M16 32 Q24 37 32 32 Z" fill="#ffffff" stroke="#1b2438" stroke-width="1.8"/></svg>` },
-        // 8. Cute Fox
-        { bg: '#fde68a', svg: `<svg viewBox="0 0 48 48"><polygon points="12,20 7,6 21,15" fill="#d97706" stroke="#1b2438" stroke-width="2.4"/><polygon points="36,20 41,6 27,15" fill="#d97706" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="28" rx="14" ry="13" fill="#f59e0b" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="34" rx="11" ry="6" fill="#fef3c7"/><circle cx="18" cy="26" r="2.4" fill="#1b2438"/><circle cx="30" cy="26" r="2.4" fill="#1b2438"/><circle cx="24" cy="31" r="2" fill="#1b2438"/></svg>` },
-        // 9. Lucky Cat
-        { bg: '#fef3c7', svg: `<svg viewBox="0 0 48 48"><polygon points="11,18 9,8 20,14" fill="#fef9c3" stroke="#1b2438" stroke-width="2.4"/><polygon points="37,18 39,8 28,14" fill="#fef9c3" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="14" fill="#fffbeb" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="18" rx="3.5" ry="5" fill="#facc15" stroke="#1b2438" stroke-width="1.8"/><circle cx="18" cy="27" r="2.3" fill="#1b2438"/><circle cx="30" cy="27" r="2.3" fill="#1b2438"/><path d="M12 29 L6 28 M12 32 L6 33 M36 29 L42 28 M36 32 L42 33" stroke="#1b2438" stroke-width="1.8"/></svg>` },
-        // 10. Psychedelic Duck
-        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><path d="M24 12 L21 5 M24 12 L24 4 M24 12 L27 5" stroke="#1b2438" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="26" r="14" fill="#facc15" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="22" r="3.8" fill="#fff" stroke="#1b2438" stroke-width="1.8"/><circle cx="30" cy="22" r="3.8" fill="#fff" stroke="#1b2438" stroke-width="1.8"/><circle cx="18" cy="22" r="1.4" fill="#1b2438"/><circle cx="30" cy="22" r="1.4" fill="#1b2438"/><ellipse cx="24" cy="32" rx="9" ry="5" fill="#fde68a" stroke="#1b2438" stroke-width="2"/></svg>` },
-        // 11. Star Creature
-        { bg: '#fde047', svg: `<svg viewBox="0 0 48 48"><polygon points="24,5 29,18 43,18 32,27 36,41 24,33 12,41 16,27 5,18 19,18" fill="#fb923c" stroke="#1b2438" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/></svg>` },
-        // 12. Red-White Capture Orb
-        { bg: '#fecaca', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#ffffff" stroke="#1b2438" stroke-width="2.8"/><path d="M8 24 A16 16 0 0 1 40 24 Z" fill="#ef4444" stroke="#1b2438" stroke-width="2.6"/><line x1="8" y1="24" x2="40" y2="24" stroke="#1b2438" stroke-width="3.2"/><circle cx="24" cy="24" r="5.5" fill="#ffffff" stroke="#1b2438" stroke-width="2.8"/><circle cx="24" cy="24" r="2" fill="#1b2438"/></svg>` },
-        // 13. Golden Lightning Bolt
-        { bg: '#fef9c3', svg: `<svg viewBox="0 0 48 48"><polygon points="28,4 11,26 22,26 18,44 37,20 26,20" fill="#facc15" stroke="#1b2438" stroke-width="2.8" stroke-linejoin="round"/></svg>` },
-        // 14. Cute Chick
-        { bg: '#ffedd5', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="14" fill="#fde047" stroke="#1b2438" stroke-width="2.6"/><path d="M21 12 Q24 6 27 12" fill="#fb923c" stroke="#1b2438" stroke-width="2"/><circle cx="18" cy="24" r="2.4" fill="#1b2438"/><circle cx="30" cy="24" r="2.4" fill="#1b2438"/><polygon points="21,28 27,28 24,34" fill="#f97316" stroke="#1b2438" stroke-width="1.8"/></svg>` },
-        // 15. Ice Penguin
-        { bg: '#cffafe', svg: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="14" ry="16" fill="#0284c7" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="29" rx="9" ry="11" fill="#ffffff"/><circle cx="19" cy="22" r="2.3" fill="#1b2438"/><circle cx="29" cy="22" r="2.3" fill="#1b2438"/><polygon points="21,25 27,25 24,30" fill="#facc15" stroke="#1b2438" stroke-width="1.8"/></svg>` },
-        // 16. Dragonfly
-        { bg: '#d9f99d', svg: `<svg viewBox="0 0 48 48"><ellipse cx="14" cy="18" rx="9" ry="5" transform="rotate(-20 14 18)" fill="#bae6fd" stroke="#1b2438" stroke-width="2"/><ellipse cx="34" cy="18" rx="9" ry="5" transform="rotate(20 34 18)" fill="#bae6fd" stroke="#1b2438" stroke-width="2"/><ellipse cx="15" cy="28" rx="8" ry="4" transform="rotate(15 15 28)" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><ellipse cx="33" cy="28" rx="8" ry="4" transform="rotate(-15 33 28)" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><rect x="21" y="12" width="6" height="28" rx="3" fill="#22c55e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="12" r="5" fill="#16a34a" stroke="#1b2438" stroke-width="2.2"/></svg>` },
-        // 17. Pink Flower
-        { bg: '#fce7f3', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="12" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="35" cy="20" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="31" cy="33" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="17" cy="33" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="13" cy="20" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="24" r="7.5" fill="#fde047" stroke="#1b2438" stroke-width="2.4"/></svg>` },
-        // 18. Blue Whale
-        { bg: '#bfdbfe', svg: `<svg viewBox="0 0 48 48"><path d="M24 14 Q20 6 15 9 M24 14 Q28 6 33 9" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="28" rx="16" ry="12" fill="#3b82f6" stroke="#1b2438" stroke-width="2.6"/><path d="M12 34 Q24 39 36 34" fill="#dbeafe"/><circle cx="17" cy="26" r="2.4" fill="#1b2438"/><circle cx="31" cy="26" r="2.4" fill="#1b2438"/></svg>` },
-        // 19. Green Frog
-        { bg: '#dcfce7', svg: `<svg viewBox="0 0 48 48"><circle cx="14" cy="16" r="6" fill="#22c55e" stroke="#1b2438" stroke-width="2.4"/><circle cx="34" cy="16" r="6" fill="#22c55e" stroke="#1b2438" stroke-width="2.4"/><circle cx="14" cy="16" r="2.5" fill="#1b2438"/><circle cx="34" cy="16" r="2.5" fill="#1b2438"/><ellipse cx="24" cy="29" rx="16" ry="12" fill="#4ade80" stroke="#1b2438" stroke-width="2.6"/><path d="M15 31 Q24 37 33 31" fill="none" stroke="#1b2438" stroke-width="2.4" stroke-linecap="round"/></svg>` },
-        // 20. Orange Crab
-        { bg: '#ffedd5', svg: `<svg viewBox="0 0 48 48"><circle cx="11" cy="14" r="6" fill="#ea580c" stroke="#1b2438" stroke-width="2.4"/><circle cx="37" cy="14" r="6" fill="#ea580c" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="29" rx="15" ry="11" fill="#f97316" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="26" r="2.4" fill="#1b2438"/><circle cx="30" cy="26" r="2.4" fill="#1b2438"/><path d="M19 33 Q24 36 29 33" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
-        // 21. Purple Bat
-        { bg: '#ddd6fe', svg: `<svg viewBox="0 0 48 48"><path d="M6 22 Q12 12 18 22 L15 32 Q10 26 6 22 Z" fill="#6d28d9" stroke="#1b2438" stroke-width="2.2"/><path d="M42 22 Q36 12 30 22 L33 32 Q38 26 42 22 Z" fill="#6d28d9" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="26" r="11" fill="#7c3aed" stroke="#1b2438" stroke-width="2.6"/><circle cx="20" cy="24" r="2.2" fill="#fde047"/><circle cx="28" cy="24" r="2.2" fill="#fde047"/><path d="M20 30 L22 33 L24 30 L26 33 L28 30" fill="#ffffff"/></svg>` },
-        // 22. Yellow Bee
-        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><ellipse cx="17" cy="14" rx="7" ry="5" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><ellipse cx="31" cy="14" rx="7" ry="5" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><ellipse cx="24" cy="28" rx="15" ry="12" fill="#facc15" stroke="#1b2438" stroke-width="2.6"/><rect x="19" y="17" width="4" height="22" fill="#1b2438"/><rect x="27" y="17" width="4" height="22" fill="#1b2438"/><circle cx="14" cy="26" r="2.2" fill="#1b2438"/></svg>` },
-        // 23. White Cloud Sheep
-        { bg: '#e2e8f0', svg: `<svg viewBox="0 0 48 48"><circle cx="14" cy="22" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="34" cy="22" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="15" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="31" r="10" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><ellipse cx="24" cy="27" rx="9" ry="8" fill="#fde68a" stroke="#1b2438" stroke-width="2.2"/><circle cx="20" cy="26" r="2" fill="#1b2438"/><circle cx="28" cy="26" r="2" fill="#1b2438"/></svg>` },
-        // 24. Brown Bear
-        { bg: '#fed7aa', svg: `<svg viewBox="0 0 48 48"><circle cx="12" cy="14" r="6" fill="#92400e" stroke="#1b2438" stroke-width="2.4"/><circle cx="36" cy="14" r="6" fill="#92400e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="14" fill="#b45309" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="31" rx="7" ry="5.5" fill="#fde68a"/><circle cx="18" cy="24" r="2.3" fill="#1b2438"/><circle cx="30" cy="24" r="2.3" fill="#1b2438"/><circle cx="24" cy="29" r="2.2" fill="#1b2438"/></svg>` }
+      const USER_ICONS = [
+        { img: '../images/user_1.png',  alt: 'user_1',  bg: '#fce7f3', border: '#ec4899', pos: '70% center' },
+        { img: '../images/user_2.png',  alt: 'user_2',  bg: '#cffafe', border: '#06b6d4', pos: 'center 30%' },
+        { img: '../images/user_3.jpg',  alt: 'user_3',  bg: '#dcfce7', border: '#16a34a', pos: 'center 26%' },
+        { img: '../images/user_4.jpg',  alt: 'user_4',  bg: '#fef3c7', border: '#f59e0b', pos: 'center 28%' },
+        { img: '../images/user_5.jpg',  alt: 'user_5',  bg: '#dbeafe', border: '#2563eb', pos: 'center 28%' },
+        { img: '../images/user_6.jpg',  alt: 'user_6',  bg: '#fee2e2', border: '#ef4444', pos: 'center 38%' },
+        { img: '../images/user_7.jpg',  alt: 'user_7',  bg: '#f3e8ff', border: '#9333ea', pos: 'center 28%' },
+        { img: '../images/user_8.jpg',  alt: 'user_8',  bg: '#ccfbf1', border: '#0d9488', pos: 'center 26%' },
+        { img: '../images/user_9.jpg',  alt: 'user_9',  bg: '#ffedd5', border: '#ea580c', pos: 'center 45%' },
+        { img: '../images/user_10.jpg', alt: 'user_10', bg: '#fae8ff', border: '#d946ef', pos: 'center 30%' },
+        { img: '../images/user_11.jpg', alt: 'user_11', bg: '#ecfccb', border: '#65a30d', pos: 'center 28%' },
+        { img: '../images/user_12.jpg', alt: 'user_12', bg: '#e0e7ff', border: '#4f46e5', pos: 'center 25%' },
+        { img: '../images/user_13.jpg', alt: 'user_13', bg: '#fef9c3', border: '#ca8a04', pos: 'center 30%' },
+        { img: '../images/user_14.jpg', alt: 'user_14', bg: '#e0f2fe', border: '#0284c7', pos: 'center 30%' },
+        { img: '../images/user_15.jpg', alt: 'user_15', bg: '#ffe4e6', border: '#e11d48', pos: 'center 26%' },
+        { img: '../images/user_16.jpg', alt: 'user_16', bg: '#d1fae5', border: '#059669', pos: 'center 28%' },
+        { img: '../images/user_17.jpg', alt: 'user_17', bg: '#ede9fe', border: '#7c3aed', pos: 'center 28%' }
       ];
+
+      const POKEMON_ICONS = [
+        // 1. Electric Yellow Mouse (Pikachu)
+        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><polygon points="10,20 4,4 18,14" fill="#facc15" stroke="#1b2438" stroke-width="2.4"/><polygon points="4,4 9,10 12,8" fill="#1b2438"/><polygon points="38,20 44,4 30,14" fill="#facc15" stroke="#1b2438" stroke-width="2.4"/><polygon points="44,4 39,10 36,8" fill="#1b2438"/><circle cx="24" cy="28" r="15" fill="#fde047" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="25" r="2.5" fill="#1b2438"/><circle cx="30" cy="25" r="2.5" fill="#1b2438"/><circle cx="13" cy="31" r="3.6" fill="#ef4444"/><circle cx="35" cy="31" r="3.6" fill="#ef4444"/><path d="M21 31 Q24 34 27 31" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 2. Fire Lizard (Charmander)
+        { bg: '#fed7aa', svg: `<svg viewBox="0 0 48 48"><path d="M36 36 Q44 28 40 18 Q46 22 44 12 Q36 18 35 28" fill="#ef4444" stroke="#1b2438" stroke-width="2"/><circle cx="22" cy="26" r="14" fill="#fb923c" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="22" cy="32" rx="9" ry="7" fill="#fef08a"/><circle cx="16" cy="22" r="2.6" fill="#1b2438"/><circle cx="28" cy="22" r="2.6" fill="#1b2438"/><path d="M17 29 Q22 33 27 29" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 3. Water Turtle (Squirtle)
+        { bg: '#bae6fd', svg: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="14" ry="10" fill="#b45309" stroke="#1b2438" stroke-width="2.5"/><circle cx="24" cy="21" r="12" fill="#38bdf8" stroke="#1b2438" stroke-width="2.6"/><circle cx="19" cy="19" r="2.4" fill="#1b2438"/><circle cx="29" cy="19" r="2.4" fill="#1b2438"/><path d="M19 25 Q24 28 29 25" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 4. Leaf Bulb Dino (Bulbasaur)
+        { bg: '#bbf7d0', svg: `<svg viewBox="0 0 48 48"><path d="M14 22 Q24 4 34 22 Z" fill="#16a34a" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="30" rx="15" ry="12" fill="#4ade80" stroke="#1b2438" stroke-width="2.6"/><circle cx="17" cy="28" r="2.6" fill="#dc2626"/><circle cx="31" cy="28" r="2.6" fill="#dc2626"/><path d="M18 34 Q24 37 30 34" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 5. Pink Singing Puff (Jigglypuff)
+        { bg: '#fbcfe8', svg: `<svg viewBox="0 0 48 48"><polygon points="10,18 9,8 19,13" fill="#f472b6" stroke="#1b2438" stroke-width="2.4"/><polygon points="38,18 39,8 29,13" fill="#f472b6" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="15" fill="#f9a8d4" stroke="#1b2438" stroke-width="2.6"/><circle cx="17" cy="26" r="4.2" fill="#0d9488" stroke="#1b2438" stroke-width="1.8"/><circle cx="31" cy="26" r="4.2" fill="#0d9488" stroke="#1b2438" stroke-width="1.8"/><circle cx="16" cy="24.5" r="1.4" fill="#fff"/><circle cx="30" cy="24.5" r="1.4" fill="#fff"/><path d="M21 16 Q24 11 27 16" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
+        // 6. Sleepy Blue Bear (Snorlax)
+        { bg: '#cbd5e1', svg: `<svg viewBox="0 0 48 48"><polygon points="12,18 10,8 20,13" fill="#0f766e" stroke="#1b2438" stroke-width="2.4"/><polygon points="36,18 38,8 28,13" fill="#0f766e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="15" fill="#115e59" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="30" rx="11" ry="9" fill="#fef3c7"/><path d="M16 26 L21 26 M27 26 L32 26" stroke="#1b2438" stroke-width="2.5" stroke-linecap="round"/><path d="M20 33 Q24 36 28 33" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
+        // 7. Purple Grinning Ghost (Gengar)
+        { bg: '#e9d5ff', svg: `<svg viewBox="0 0 48 48"><path d="M9 38 L12 16 L18 22 L24 10 L30 22 L36 16 L39 38 Q32 34 24 38 Q16 34 9 38 Z" fill="#9333ea" stroke="#1b2438" stroke-width="2.6"/><polygon points="15,24 21,26 16,28" fill="#ef4444"/><polygon points="33,24 27,26 32,28" fill="#ef4444"/><path d="M16 32 Q24 37 32 32 Z" fill="#ffffff" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 8. Cute Fox (Eevee)
+        { bg: '#fde68a', svg: `<svg viewBox="0 0 48 48"><polygon points="12,20 7,6 21,15" fill="#d97706" stroke="#1b2438" stroke-width="2.4"/><polygon points="36,20 41,6 27,15" fill="#d97706" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="28" rx="14" ry="13" fill="#f59e0b" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="34" rx="11" ry="6" fill="#fef3c7"/><circle cx="18" cy="26" r="2.4" fill="#1b2438"/><circle cx="30" cy="26" r="2.4" fill="#1b2438"/><circle cx="24" cy="31" r="2" fill="#1b2438"/></svg>` },
+        // 9. Lucky Cat (Meowth)
+        { bg: '#fef3c7', svg: `<svg viewBox="0 0 48 48"><polygon points="11,18 9,8 20,14" fill="#fef9c3" stroke="#1b2438" stroke-width="2.4"/><polygon points="37,18 39,8 28,14" fill="#fef9c3" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="14" fill="#fffbeb" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="18" rx="3.5" ry="5" fill="#facc15" stroke="#1b2438" stroke-width="1.8"/><circle cx="18" cy="27" r="2.3" fill="#1b2438"/><circle cx="30" cy="27" r="2.3" fill="#1b2438"/><path d="M12 29 L6 28 M12 32 L6 33 M36 29 L42 28 M36 32 L42 33" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 10. Psychedelic Duck (Psyduck)
+        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><path d="M24 12 L21 5 M24 12 L24 4 M24 12 L27 5" stroke="#1b2438" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="26" r="14" fill="#facc15" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="22" r="3.8" fill="#fff" stroke="#1b2438" stroke-width="1.8"/><circle cx="30" cy="22" r="3.8" fill="#fff" stroke="#1b2438" stroke-width="1.8"/><circle cx="18" cy="22" r="1.4" fill="#1b2438"/><circle cx="30" cy="22" r="1.4" fill="#1b2438"/><ellipse cx="24" cy="32" rx="9" ry="5" fill="#fde68a" stroke="#1b2438" stroke-width="2"/></svg>` },
+        // 11. Star Creature (Starmie)
+        { bg: '#fde047', svg: `<svg viewBox="0 0 48 48"><polygon points="24,5 29,18 43,18 32,27 36,41 24,33 12,41 16,27 5,18 19,18" fill="#fb923c" stroke="#1b2438" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/></svg>` },
+        // 12. Red-White Capture Orb (Pokeball)
+        { bg: '#fecaca', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#ffffff" stroke="#1b2438" stroke-width="2.8"/><path d="M8 24 A16 16 0 0 1 40 24 Z" fill="#ef4444" stroke="#1b2438" stroke-width="2.6"/><line x1="8" y1="24" x2="40" y2="24" stroke="#1b2438" stroke-width="3.2"/><circle cx="24" cy="24" r="5.5" fill="#ffffff" stroke="#1b2438" stroke-width="2.8"/><circle cx="24" cy="24" r="2" fill="#1b2438"/></svg>` },
+        // 13. Cute Chick (Torchic)
+        { bg: '#ffedd5', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="14" fill="#fde047" stroke="#1b2438" stroke-width="2.6"/><path d="M21 12 Q24 6 27 12" fill="#fb923c" stroke="#1b2438" stroke-width="2"/><circle cx="18" cy="24" r="2.4" fill="#1b2438"/><circle cx="30" cy="24" r="2.4" fill="#1b2438"/><polygon points="21,28 27,28 24,34" fill="#f97316" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 14. Ice Penguin (Piplup)
+        { bg: '#cffafe', svg: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="14" ry="16" fill="#0284c7" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="29" rx="9" ry="11" fill="#ffffff"/><circle cx="19" cy="22" r="2.3" fill="#1b2438"/><circle cx="29" cy="22" r="2.3" fill="#1b2438"/><polygon points="21,25 27,25 24,30" fill="#facc15" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 15. Blue Whale (Wailmer)
+        { bg: '#bfdbfe', svg: `<svg viewBox="0 0 48 48"><path d="M24 14 Q20 6 15 9 M24 14 Q28 6 33 9" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="28" rx="16" ry="12" fill="#3b82f6" stroke="#1b2438" stroke-width="2.6"/><path d="M12 34 Q24 39 36 34" fill="#dbeafe"/><circle cx="17" cy="26" r="2.4" fill="#1b2438"/><circle cx="31" cy="26" r="2.4" fill="#1b2438"/></svg>` },
+        // 16. Purple Bat (Zubat)
+        { bg: '#ddd6fe', svg: `<svg viewBox="0 0 48 48"><path d="M6 22 Q12 12 18 22 L15 32 Q10 26 6 22 Z" fill="#6d28d9" stroke="#1b2438" stroke-width="2.2"/><path d="M42 22 Q36 12 30 22 L33 32 Q38 26 42 22 Z" fill="#6d28d9" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="26" r="11" fill="#7c3aed" stroke="#1b2438" stroke-width="2.6"/><circle cx="20" cy="24" r="2.2" fill="#fde047"/><circle cx="28" cy="24" r="2.2" fill="#fde047"/><path d="M20 30 L22 33 L24 30 L26 33 L28 30" fill="#ffffff"/></svg>` },
+        // 17. White Cloud Sheep (Mareep)
+        { bg: '#e2e8f0', svg: `<svg viewBox="0 0 48 48"><circle cx="14" cy="22" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="34" cy="22" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="15" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="31" r="10" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><ellipse cx="24" cy="27" rx="9" ry="8" fill="#fde68a" stroke="#1b2438" stroke-width="2.2"/><circle cx="20" cy="26" r="2" fill="#1b2438"/><circle cx="28" cy="26" r="2" fill="#1b2438"/></svg>` }
+      ];
+
+      // Build interleaved master ICONS table: user_1, pokemon_1, user_2, pokemon_2, ...
+      const ICONS = [];
+      const USER_ICON_IDS = [];
+      const POKEMON_ICON_IDS = [];
+      const PRELOADED_IMAGES = [];
+
+      (function initIconsAndPreload() {
+        const maxLen = Math.max(USER_ICONS.length, POKEMON_ICONS.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (i < USER_ICONS.length) {
+            ICONS.push(USER_ICONS[i]);
+            USER_ICON_IDS.push(ICONS.length);
+            const pre = new Image();
+            pre.src = USER_ICONS[i].img;
+            if (pre.decode) pre.decode().catch(() => {});
+            PRELOADED_IMAGES.push(pre);
+          }
+          if (i < POKEMON_ICONS.length) {
+            ICONS.push(POKEMON_ICONS[i]);
+            POKEMON_ICON_IDS.push(ICONS.length);
+          }
+        }
+      })();
 
       /* =======================================================================
          3. DIFFICULTY PRESETS & 9 CLASSIC SHIFTING LEVELS
@@ -1223,8 +1271,8 @@
 
         const gap = 3;
         const maxTileW = Math.floor((availW - gap * (state.cols - 1)) / state.cols);
-        const maxTileH = Math.floor((availH - gap * (state.rows - 1)) / state.rows);
-        const size = Math.max(24, Math.min(maxTileW, maxTileH, 60));
+        const maxTileH = Math.floor(((availH - gap * (state.rows - 1)) / state.rows) / 1.06);
+        const size = Math.max(24, Math.min(maxTileW, maxTileH, 68));
 
         boardGrid.style.setProperty('--cols', state.cols);
         boardGrid.style.setProperty('--rows', state.rows);
@@ -1335,6 +1383,32 @@
       /* =======================================================================
          8. BOARD GENERATION, SHUFFLING & 9-LEVEL SHIFTING MECHANICS
          ======================================================================= */
+      // Pick an interleaved mix of user photos and Pokemon icons for the level
+      function pickLevelIconIds(typeCount) {
+        const userPool = USER_ICON_IDS.slice();
+        const pokePool = POKEMON_ICON_IDS.slice();
+        shuffleArray(userPool);
+        shuffleArray(pokePool);
+
+        // Prioritize user photos (~70%, up to all 17 on Extreme) interleaved with Pokemon (~30%)
+        const userCount = Math.min(userPool.length, Math.round(typeCount * 0.7));
+        const pokeCount = Math.min(pokePool.length, typeCount - userCount);
+
+        const chosenUsers = userPool.slice(0, userCount);
+        const chosenPokes = pokePool.slice(0, pokeCount);
+
+        const result = [];
+        let u = 0, p = 0;
+        while (u < chosenUsers.length || p < chosenPokes.length) {
+          if (u < chosenUsers.length) result.push(chosenUsers[u++]);
+          if (u < chosenUsers.length && (chosenUsers.length - u) > (chosenPokes.length - p)) {
+            result.push(chosenUsers[u++]);
+          }
+          if (p < chosenPokes.length) result.push(chosenPokes[p++]);
+        }
+        return result;
+      }
+
       function buildLevelBoard() {
         const cfg = DIFFICULTIES[state.difficulty];
         state.rows = cfg.rows;
@@ -1342,10 +1416,11 @@
         const total = state.rows * state.cols;
         state.remaining = total;
 
-        // Create balanced pairs of icon IDs (1..cfg.types)
+        // Create balanced pairs from interleaved user photos + Pokemon icons
+        const levelIconIds = pickLevelIconIds(cfg.types);
         const pool = [];
         for (let i = 0; i < total / 2; i++) {
-          const iconId = (i % cfg.types) + 1;
+          const iconId = levelIconIds[i % levelIconIds.length];
           pool.push(iconId, iconId);
         }
         shuffleArray(pool);
@@ -1481,37 +1556,77 @@
       /* =======================================================================
          9. RENDER BOARD DOM & HANDLE TILE INTERACTIONS
          ======================================================================= */
+      function createCellElement(r, c, val) {
+        if (val === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'tile-empty';
+          empty.dataset.iconId = '0';
+          return empty;
+        }
+        const icon = ICONS[val - 1];
+        const tile = document.createElement('div');
+        tile.className = icon.img ? 'tile tile-photo' : 'tile';
+        tile.dataset.r = r;
+        tile.dataset.c = c;
+        tile.dataset.iconId = String(val);
+        if (icon.img) {
+          const posStyle = icon.pos ? `object-position:${icon.pos};` : '';
+          tile.innerHTML = `<div class="tile-inner is-photo" style="background:${icon.bg};border-color:${icon.border};"><img src="${icon.img}" alt="${icon.alt || ''}" decoding="async" draggable="false" style="${posStyle}"></div>`;
+        } else {
+          tile.innerHTML = `<div class="tile-inner" style="background:${icon.bg};">${icon.svg}</div>`;
+        }
+        return tile;
+      }
+
+      function applyCellClasses(el, r, c, val) {
+        if (val === 0) return;
+        const isSel = !!(state.selected && state.selected.r === r && state.selected.c === c);
+        const isHint = !!(state.hintPair && (
+          (state.hintPair[0].r === r && state.hintPair[0].c === c) ||
+          (state.hintPair[1].r === r && state.hintPair[1].c === c)
+        ));
+        el.classList.toggle('selected', isSel);
+        el.classList.toggle('hinted', isHint);
+        el.classList.remove('mismatch');
+      }
+
+      // In-place diffing prevents recreating unchanged <img> elements (zero flicker)
       function renderBoardDOM() {
-        const frag = document.createDocumentFragment();
+        const total = state.rows * state.cols;
+        const children = boardGrid.children;
+
+        if (children.length !== total) {
+          const frag = document.createDocumentFragment();
+          for (let r = 1; r <= state.rows; r++) {
+            for (let c = 1; c <= state.cols; c++) {
+              const val = state.board[r][c];
+              const el = createCellElement(r, c, val);
+              applyCellClasses(el, r, c, val);
+              frag.appendChild(el);
+            }
+          }
+          boardGrid.innerHTML = '';
+          boardGrid.appendChild(frag);
+          return;
+        }
+
+        let idx = 0;
         for (let r = 1; r <= state.rows; r++) {
           for (let c = 1; c <= state.cols; c++) {
             const val = state.board[r][c];
-            if (val === 0) {
-              const empty = document.createElement('div');
-              empty.className = 'tile-empty';
-              frag.appendChild(empty);
-            } else {
-              const icon = ICONS[val - 1];
-              const tile = document.createElement('div');
-              tile.className = 'tile';
-              tile.dataset.r = r;
-              tile.dataset.c = c;
-              if (state.selected && state.selected.r === r && state.selected.c === c) {
-                tile.classList.add('selected');
-              }
-              if (state.hintPair && (
-                (state.hintPair[0].r === r && state.hintPair[0].c === c) ||
-                (state.hintPair[1].r === r && state.hintPair[1].c === c)
-              )) {
-                tile.classList.add('hinted');
-              }
-              tile.innerHTML = `<div class="tile-inner" style="background:${icon.bg};">${icon.svg}</div>`;
-              frag.appendChild(tile);
+            let el = children[idx];
+            if (el.dataset.iconId !== String(val)) {
+              const nextEl = createCellElement(r, c, val);
+              boardGrid.replaceChild(nextEl, el);
+              el = nextEl;
+            } else if (val !== 0) {
+              el.dataset.r = r;
+              el.dataset.c = c;
             }
+            applyCellClasses(el, r, c, val);
+            idx++;
           }
         }
-        boardGrid.innerHTML = '';
-        boardGrid.appendChild(frag);
       }
 
       function onTileClick(r, c) {

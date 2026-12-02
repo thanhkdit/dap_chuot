@@ -284,6 +284,36 @@
       touch-action: none;
     }
 
+    /* Floating hint banner when all enemies are defeated but portal is still hidden */
+    .portal-hint-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff9c4;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 18px;
+      font-family: var(--font-fat);
+      font-size: clamp(13px, 2.2vw, 16px);
+      box-shadow: 0 5px 0 rgba(10, 22, 38, 0.38), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      z-index: 12;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .portal-hint-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      animation: portalHintPulse 0.85s ease-in-out infinite alternate;
+    }
+    @keyframes portalHintPulse {
+      0% { transform: translateX(-50%) scale(1); filter: brightness(1); }
+      100% { transform: translateX(-50%) scale(1.05); filter: brightness(1.1); }
+    }
+
     /* Overlay Screens */
     .overlay {
       position: absolute;
@@ -601,6 +631,7 @@
       <!-- 13x11 ARENA CANVAS & OVERLAYS -->
       <div class="stage-wrap" id="stageWrap">
         <canvas id="gameCanvas"></canvas>
+        <div class="portal-hint-banner soft-shadow" id="portalHintBanner">🌀 Hãy đi tìm cánh cổng!</div>
 
         <!-- START MENU OVERLAY -->
         <div class="overlay" id="startOverlay">
@@ -1016,6 +1047,7 @@
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const stageWrap = document.getElementById('stageWrap');
+      const portalHintBanner = document.getElementById('portalHintBanner');
 
       const hudStagePill = document.getElementById('hudStagePill');
       const hudScore = document.getElementById('hudScore');
@@ -1171,6 +1203,9 @@
         const sec = Math.ceil(Math.max(0, state.timeLeft));
         hudTimer.textContent = sec + 's';
         hudTimer.classList.toggle('danger', sec <= 30);
+
+        const needFindPortal = state.phase === 'playing' && state.enemies.length === 0 && !state.portal.revealed;
+        portalHintBanner.classList.toggle('show', needFindPortal);
       }
 
       /* =======================================================================
@@ -1340,10 +1375,12 @@
           state.phase = 'paused';
           pauseOverlay.classList.remove('hidden');
           audio.playUI();
+          updateHUD();
         } else if (state.phase === 'paused') {
           state.phase = 'playing';
           pauseOverlay.classList.add('hidden');
           audio.playUI();
+          updateHUD();
         }
       }
 
@@ -1355,6 +1392,7 @@
         gameOverOverlay.classList.add('hidden');
         startOverlay.classList.remove('hidden');
         syncDifficultyUI();
+        updateHUD();
       }
 
       function triggerStageClear() {
@@ -1458,6 +1496,9 @@
               // Reveal portal or hidden power-up
               if (state.portal.r === nr && state.portal.c === nc) {
                 state.portal.revealed = true;
+                if (state.portal.open) {
+                  spawnPopupTile(nc + 0.5, nr + 0.3, 'CỔNG ĐÃ MỞ!', '#76ff03', 17);
+                }
               } else {
                 const hiIdx = state.hiddenItems.findIndex(it => it.r === nr && it.c === nc);
                 if (hiIdx !== -1) {
@@ -1802,7 +1843,12 @@
         // Open Exit Portal once all enemies are eliminated
         if (state.enemies.length === 0 && !state.portal.open) {
           state.portal.open = true;
-          spawnPopupTile(state.portal.c + 0.5, state.portal.r + 0.3, 'CỔNG ĐÃ MỞ!', '#76ff03', 17);
+          if (state.portal.revealed) {
+            spawnPopupTile(state.portal.c + 0.5, state.portal.r + 0.3, 'CỔNG ĐÃ MỞ!', '#76ff03', 17);
+          } else {
+            spawnPopupTile(state.player.x, state.player.y - 0.45, 'HÃY ĐI TÌM CÁNH CỔNG!', '#38e8ff', 17);
+          }
+          updateHUD();
         }
       }
 

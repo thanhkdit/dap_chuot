@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PIKACHU CỔ ĐIỂN 2000 - Web Game Flash</title>
+  <!-- Fat, chubby rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       PIKACHU 2000s FLASH WEB GAME STYLES
+       Strict rule: Fat rounded fonts, NO text-stroke, NO hard text outlines.
+       ========================================================================= */
+    :root {
+      --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+      --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+      --ink: #1b2438;
+      --xp-top: #5ecaff;
+      --xp-mid: #1684eb;
+      --xp-bot: #0b5ec2;
+      --tile-w: 48px;
+      --tile-h: 52px;
+      --cols: 12;
+      --rows: 8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--ink);
+      /* Classic 2000s vibrant green-teal checkered arcade wallpaper */
+      background-color: #1ba87e;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(255, 255, 210, 0.34) 0%, rgba(255, 255, 210, 0) 56%),
+        repeating-conic-gradient(#24bc8e 0% 25%, #179b73 0% 50%);
+      background-size: 100% 100%, 44px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Soft drop shadow only for legibility — NEVER a hard stroke/outline */
+    .soft-shadow {
+      text-shadow: 0 3px 6px rgba(10, 22, 48, 0.28);
+    }
+
+    /* Main 2000s Flash Player Window */
+    .arcade-window {
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      max-height: 820px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ffda47 0%, #f59e0b 55%, #d97706 100%);
+      box-shadow:
+        0 12px 0 rgba(10, 52, 42, 0.42),
+        0 18px 34px rgba(0, 0, 0, 0.36),
+        inset 0 4px 0 rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* -------------------------------------------------------------------------
+       TOP GLOSSY 2000s TITLEBAR & ACTION CONTROLS
+       ------------------------------------------------------------------------- */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1994f4 100%);
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff9a6, #ffae00);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2.3vw, 20px);
+      color: #ffffff;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
+      color: #5c2600;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Glossy 3D Beveled 2000s Action Buttons */
+    .glossy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+      white-space: nowrap;
+    }
+    .glossy-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px; right: 5px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .glossy-btn:hover:not(:disabled) { filter: brightness(1.07); }
+    .glossy-btn:active:not(:disabled) { transform: translateY(2px); }
+    .glossy-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .btn-hint { background: linear-gradient(180deg, #6ef26e 0%, #16a34a 100%); box-shadow: 0 3px 0 #14532d; }
+    .btn-hint:active:not(:disabled) { box-shadow: 0 1px 0 #14532d; }
+
+    .btn-shuffle { background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%); box-shadow: 0 3px 0 #4c1d95; }
+    .btn-shuffle:active:not(:disabled) { box-shadow: 0 1px 0 #4c1d95; }
+
+    .btn-pause { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+    .btn-pause:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+
+    .btn-sound { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
+    .btn-sound:active:not(:disabled) { box-shadow: 0 1px 0 #92400e; }
+    .btn-sound.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
+
+    .btn-menu { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); box-shadow: 0 3px 0 #881337; }
+    .btn-menu:active:not(:disabled) { box-shadow: 0 1px 0 #881337; }
+
+    .count-chip {
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 999px;
+      padding: 0 6px;
+      font-size: 11px;
+    }
+
+    /* -------------------------------------------------------------------------
+       HUD BAR (SCORE, HIGH SCORE, COMBO, TIME PROGRESS BAR)
+       ------------------------------------------------------------------------- */
+    .game-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px 10px;
+    }
+
+    .hud-strip {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: auto auto auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    .hud-stat {
+      background: #1e293b;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 3px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 92px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+
+    .hud-lbl {
+      font-family: var(--font-fat);
+      font-size: 10px;
+      color: #fde047;
+      line-height: 1.1;
+    }
+
+    .hud-val {
+      font-family: var(--font-fat);
+      font-size: 19px;
+      line-height: 1.15;
+    }
+    .val-score { color: #76ff03; }
+    .val-high { color: #ffeb3b; }
+    .val-combo { color: #38bdf8; }
+    .val-combo.hot { color: #ff7043; }
+
+    /* Draining Time Progress Bar */
+    .timer-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 140px;
+    }
+
+    .timer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-fat);
+      font-size: 11.5px;
+      color: #78350f;
+    }
+
+    .timer-track {
+      height: 18px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: #1e293b;
+      overflow: hidden;
+      padding: 2px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
+      transition: width 0.15s linear;
+    }
+    .timer-fill.warn {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    }
+    .timer-fill.danger {
+      background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+      animation: pulseDanger 0.55s ease-in-out infinite alternate;
+    }
+    @keyframes pulseDanger {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.32); }
+    }
+
+    /* -------------------------------------------------------------------------
+       BOARD STAGE & CLASSIC 3D BEVELED PIKACHU 2003 TILES
+       ------------------------------------------------------------------------- */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 16px;
+      border: 4px solid var(--ink);
+      background:
+        radial-gradient(circle at 50% 45%, #166534 0%, #0f4c29 65%, #09331b 100%);
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), var(--tile-w));
+      grid-template-rows: repeat(var(--rows), var(--tile-h));
+      gap: 3px;
+      position: relative;
+      z-index: 2;
+      transition: opacity 0.15s ease;
+    }
+
+    .board-grid.obscured {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    /* Classic Pikachu 2003 3D Beveled Ivory/Cream Tile */
+    .tile {
+      width: var(--tile-w);
+      height: var(--tile-h);
+      border-radius: 9px;
+      border: 2px solid #78350f;
+      background: linear-gradient(180deg, #fffef5 0%, #fdf2d0 78%, #f3d999 100%);
+      box-shadow:
+        0 4px 0 #b4782c,
+        0 5px 5px rgba(0, 0, 0, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+    }
+
+    .tile:hover {
+      transform: translateY(-2px);
+      border-color: #ea580c;
+    }
+
+    .tile.selected {
+      transform: translateY(-4px) scale(1.05);
+      border: 3px solid #ff5722;
+      background: linear-gradient(180deg, #fff9c4 0%, #ffe066 100%);
+      box-shadow:
+        0 6px 0 #c2410c,
+        0 0 14px rgba(255, 224, 64, 0.95),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      z-index: 5;
+    }
+
+    .tile.hinted {
+      border: 3px solid #22c55e;
+      animation: hintPulse 0.6s ease-in-out infinite alternate;
+      z-index: 4;
+    }
+    @keyframes hintPulse {
+      0% { transform: scale(1); box-shadow: 0 4px 0 #15803d, 0 0 6px #4ade80; }
+      100% { transform: translateY(-3px) scale(1.06); box-shadow: 0 6px 0 #15803d, 0 0 18px #86efac; }
+    }
+
+    .tile.mismatch {
+      animation: tileShake 0.24s linear;
+      border-color: #ef4444;
+      background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%);
+    }
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .tile-empty {
+      width: var(--tile-w);
+      height: var(--tile-h);
+      pointer-events: none;
+    }
+
+    .tile-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .tile-inner svg {
+      width: 92%;
+      height: 92%;
+      display: block;
+    }
+
+    /* Overlay Canvas for Electric Lightning Bolts, Sparks & Comic Popups */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Flashy Auto-Shuffle / Status Banner */
+    .stage-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+      color: #fff9c4;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 20px;
+      font-family: var(--font-fat);
+      font-size: 15px;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+      z-index: 14;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+    }
+    .stage-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* -------------------------------------------------------------------------
+       OVERLAYS (START, PAUSE, LEVEL CLEAR, GAME OVER)
+       ------------------------------------------------------------------------- */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 26, 20, 0.68);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+    }
+    .overlay.hidden { display: none !important; }
+
+    .flash-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffef4 0%, #ffeba6 100%);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow:
+        0 10px 0 rgba(10, 20, 35, 0.42),
+        inset 0 4px 0 rgba(255, 255, 255, 0.92);
+    }
+    .flash-card.compact { max-width: 420px; }
+
+    .tag-pill {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff9c4;
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-family: var(--font-fat);
+      font-size: clamp(26px, 4.8vw, 34px);
+      color: #d9480f;
+      line-height: 1.08;
+      margin-bottom: 6px;
+    }
+
+    .card-sub {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #6b3410;
+      margin-bottom: 12px;
+      line-height: 1.38;
+    }
+
+    /* 4 Difficulty Selector Grid */
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .diff-btn {
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 4px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #334155;
+      font-family: var(--font-fat);
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #64748b, inset 0 2px 0 rgba(255,255,255,0.8);
+      transition: transform 0.07s, box-shadow 0.07s;
+    }
+    .diff-btn:active { transform: translateY(2px); }
+
+    .diff-btn.active[data-diff="easy"] {
+      background: linear-gradient(180deg, #6ef26e 0%, #22c55e 100%);
+      color: #054a19;
+      box-shadow: 0 4px 0 #15803d;
+      transform: translateY(-2px);
+    }
+    .diff-btn.active[data-diff="normal"] {
+      background: linear-gradient(180deg, #ffe047 0%, #f59e0b 100%);
+      color: #5c2600;
+      box-shadow: 0 4px 0 #b45309;
+      transform: translateY(-2px);
+    }
+    .diff-btn.active[data-diff="hard"] {
+      background: linear-gradient(180deg, #ff944d 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #9a3412;
+      transform: translateY(-2px);
+    }
+    .diff-btn.active[data-diff="extreme"] {
+      background: linear-gradient(180deg, #ff5e78 0%, #dc2626 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #7f1d1d;
+      transform: translateY(-2px);
+    }
+
+    .diff-info {
+      background: #fffbeb;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cta-big {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 20px;
+      border-radius: 16px;
+      border: 3.5px solid var(--ink);
+      background: linear-gradient(180deg, #74f745 0%, #22c55e 55%, #15803d 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      cursor: pointer;
+      box-shadow: 0 6px 0 #14532d;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-big::before {
+      content: '';
+      position: absolute;
+      top: 3px; left: 8px; right: 8px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+      border-radius: 10px 10px 18px 18px;
+      pointer-events: none;
+    }
+    .cta-big:hover { filter: brightness(1.06); }
+    .cta-big:active { transform: translateY(4px); box-shadow: 0 2px 0 #14532d; }
+
+    .cta-orange {
+      background: linear-gradient(180deg, #ffca3a 0%, #ff8500 58%, #d95d00 100%);
+      box-shadow: 0 5px 0 #7c2d12;
+      font-size: 16px;
+      padding: 10px 14px;
+      margin-top: 8px;
+    }
+    .cta-orange:active { box-shadow: 0 2px 0 #7c2d12; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+    .stat-box .lbl {
+      font-family: var(--font-fat);
+      font-size: 11px;
+      color: #64748b;
+    }
+    .stat-box .num {
+      font-family: var(--font-fat);
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .new-record-pill {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff9c4;
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .new-record-pill.hidden { display: none; }
+
+    @media (max-width: 720px) {
+      body { padding: 4px; }
+      .hud-strip { grid-template-columns: 1fr 1fr; }
+      .timer-wrap { grid-column: span 2; }
+      .diff-grid { grid-template-columns: repeat(2, 1fr); }
+      .btn-txt { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN 2000s FLASH ARCADE WINDOW -->
+  <div class="arcade-window">
+
+    <!-- 1. TOP GLOSSY HEADER & CONTROLS -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <h1 class="brand-title soft-shadow">PIKACHU 2000</h1>
+        <span class="level-pill" id="hudLevelPill">Màn 1: Đứng yên</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-hint soft-shadow" id="btnHint" title="Gợi ý (Phím H)">
+          💡 <span class="btn-txt">Gợi ý (H)</span> <span class="count-chip" id="hintCount">3</span>
+        </button>
+        <button class="glossy-btn btn-shuffle soft-shadow" id="btnShuffle" title="Đảo ô (Phím R)">
+          🔀 <span class="btn-txt">Đảo ô (R)</span> <span class="count-chip" id="shuffleCount">3</span>
+        </button>
+        <button class="glossy-btn btn-pause soft-shadow" id="btnPause" title="Tạm dừng (Phím P)">
+          ⏸️ <span class="btn-txt">Tạm dừng (P)</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" title="Bật / Tắt âm thanh">
+          <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundLabel">Âm thanh</span>
+        </button>
+        <button class="glossy-btn btn-menu soft-shadow" id="btnMenu" title="Về màn hình chính">
+          🏠 <span class="btn-txt">Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. HUD STRIP + GAME BOARD STAGE -->
+    <div class="game-body">
+      <div class="hud-strip">
+        <div class="hud-stat">
+          <span class="hud-lbl">ĐIỂM SỐ</span>
+          <span class="hud-val val-score" id="hudScore">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-lbl">KỶ LỤC</span>
+          <span class="hud-val val-high" id="hudHigh">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-lbl">COMBO</span>
+          <span class="hud-val val-combo" id="hudCombo">x1</span>
+        </div>
+        <div class="timer-wrap">
+          <div class="timer-head">
+            <span>⏱️ THỜI GIAN</span>
+            <span id="hudTimeText">210s</span>
+          </div>
+          <div class="timer-track">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOARD STAGE + ELECTRIC FX CANVAS + OVERLAYS -->
+      <div class="board-stage" id="boardStage">
+        <div class="stage-banner" id="stageBanner">HẾT NƯỚC ĐI — TỰ ĐỘNG ĐẢO Ô!</div>
+        <div class="board-grid" id="boardGrid"></div>
+        <canvas id="fxCanvas"></canvas>
+
+        <!-- START MENU OVERLAY -->
+        <div class="overlay" id="startOverlay">
+          <div class="flash-card">
+            <div class="tag-pill">WEB GAME TUỔI THƠ 2000</div>
+            <div class="card-title">PIKACHU CỔ ĐIỂN</div>
+            <div class="card-sub">
+              Nối 2 hình giống nhau bằng đường gấp khúc tối đa 3 đoạn!<br>
+              Vượt qua 9 màn dịch chuyển kinh điển và săn Combo cực đã!
+            </div>
+
+            <div class="diff-grid" id="startDiffGrid">
+              <button class="diff-btn" data-diff="easy">🌱 Dễ</button>
+              <button class="diff-btn active" data-diff="normal">⚡ Trung bình</button>
+              <button class="diff-btn" data-diff="hard">🔥 Khó</button>
+              <button class="diff-btn" data-diff="extreme">💀 Siêu khó</button>
+            </div>
+
+            <div class="diff-info" id="startDiffInfo">
+              <span>8x12 (96 ô) • 16 hình • 210s</span>
+              <span>🏆 Kỷ lục: 0</span>
+            </div>
+
+            <button class="cta-big soft-shadow" id="btnStart">▶ BẮT ĐẦU CHƠI</button>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY (OBSCURES BOARD) -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="flash-card compact">
+            <div class="card-title" style="color:#0284c7;">TẠM DỪNG</div>
+            <div class="card-sub">Bảng chơi đã được ẩn để giữ công bằng.<br>Nhấn <b>P</b> hoặc nút bên dưới để tiếp tục!</div>
+            <button class="cta-big soft-shadow" id="btnResume">▶ TIẾP TỤC CHƠI</button>
+            <button class="cta-big cta-orange soft-shadow" id="btnPauseMenu">🏠 VỀ MENU CHÍNH</button>
+          </div>
+        </div>
+
+        <!-- LEVEL CLEAR CELEBRATION OVERLAY -->
+        <div class="overlay hidden" id="levelClearOverlay">
+          <div class="flash-card compact">
+            <div class="tag-pill" style="background:#16a34a;">HOÀN THÀNH MÀN CHƠI!</div>
+            <div class="card-title" style="color:#15803d;" id="lcTitle">QUA MÀN 1!</div>
+            <div class="card-sub" id="lcSub">Tuyệt vời! Chuẩn bị sang màn tiếp theo!</div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="lbl">THƯỞNG THỜI GIAN</div>
+                <div class="num" style="color:#d97706;" id="lcBonus">+0</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">TỔNG ĐIỂM</div>
+                <div class="num" style="color:#16a34a;" id="lcScore">0</div>
+              </div>
+            </div>
+
+            <button class="cta-big soft-shadow" id="btnNextLevel">⚡ SANG MÀN TIẾP THEO</button>
+          </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="flash-card compact">
+            <div class="new-record-pill hidden" id="goNewRecord">🏆 KỶ LỤC MỚI! 🏆</div>
+            <div class="card-title" style="color:#dc2626;">HẾT GIỜ RỒI!</div>
+            <div class="card-sub" id="goSub">Bạn đã dừng chân tại Màn 1. Thử lại nhé!</div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="lbl">ĐIỂM CỦA BẠN</div>
+                <div class="num" style="color:#16a34a;" id="goScore">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">KỶ LỤC</div>
+                <div class="num" style="color:#d97706;" id="goHigh">0</div>
+              </div>
+            </div>
+
+            <div class="diff-grid" id="goDiffGrid">
+              <button class="diff-btn" data-diff="easy">🌱 Dễ</button>
+              <button class="diff-btn active" data-diff="normal">⚡ Trung bình</button>
+              <button class="diff-btn" data-diff="hard">🔥 Khó</button>
+              <button class="diff-btn" data-diff="extreme">💀 Siêu khó</button>
+            </div>
+
+            <button class="cta-big soft-shadow" id="btnReplay">🔄 CHƠI LẠI NGAY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. RETRO WEB AUDIO API SOUND SYNTHESIZER
+         Synthesizes tile select blip, combo-scaled electric zap + chime,
+         mismatch buzzer, shuffle whoosh, hint twinkle, level clear fanfare,
+         and game over descending jingle.
+         ======================================================================= */
+      class RetroAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        unlock() {
+          if (!this.enabled) return;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) { /* Ignore audio restrictions */ }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.unlock();
+            this.playSelect();
+          }
+          return this.enabled;
+        }
+
+        playSelect() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(580, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.05);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.065);
+        }
+
+        playMatch(combo = 1) {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const semitoneBoost = Math.pow(1.06, Math.min(combo - 1, 12));
+
+          // Electric zap crackle
+          this._noise(t, 0.075, 2400, 0.16);
+
+          // Cheerful 2-note chime scaling up with combo
+          [523.25, 783.99].forEach((baseFreq, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            const st = t + i * 0.055;
+            osc.frequency.setValueAtTime(baseFreq * semitoneBoost, st);
+            g.gain.setValueAtTime(0.18, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + 0.17);
+          });
+        }
+
+        playMismatch() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(175, t);
+          osc.frequency.linearRampToValueAtTime(120, t + 0.13);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.15);
+        }
+
+        playShuffle() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          this._noise(t, 0.22, 1100, 0.18);
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.exponentialRampToValueAtTime(640, t + 0.18);
+          g.gain.setValueAtTime(0.12, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.21);
+        }
+
+        playHint() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [880, 1174.66, 1567.98].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            const st = t + i * 0.045;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.12, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.14);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + 0.15);
+          });
+        }
+
+        playLevelClear() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            const st = t + i * 0.09;
+            const dur = i === 3 ? 0.32 : 0.1;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.11, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + dur + 0.02);
+          });
+        }
+
+        playGameOver() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [392, 349.23, 329.63, 261.63].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            const st = t + i * 0.12;
+            const dur = i === 3 ? 0.34 : 0.11;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.11, st);
+            g.gain.exponentialRampToValueAtTime(0.001, st + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(st); osc.stop(st + dur + 0.02);
+          });
+        }
+
+        _noise(start, dur, cutoff, vol) {
+          const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(cutoff, start);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(vol, start);
+          g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+          src.start(start); src.stop(start + dur);
+        }
+      }
+
+      /* =======================================================================
+         2. 24 DISTINCT CUTE VECTOR ICONS (UNIQUE SILHOUETTE + BACKGROUND TINT)
+         ======================================================================= */
+      const ICONS = [
+        // 1. Electric Yellow Mouse
+        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><polygon points="10,20 4,4 18,14" fill="#facc15" stroke="#1b2438" stroke-width="2.4"/><polygon points="4,4 9,10 12,8" fill="#1b2438"/><polygon points="38,20 44,4 30,14" fill="#facc15" stroke="#1b2438" stroke-width="2.4"/><polygon points="44,4 39,10 36,8" fill="#1b2438"/><circle cx="24" cy="28" r="15" fill="#fde047" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="25" r="2.5" fill="#1b2438"/><circle cx="30" cy="25" r="2.5" fill="#1b2438"/><circle cx="13" cy="31" r="3.6" fill="#ef4444"/><circle cx="35" cy="31" r="3.6" fill="#ef4444"/><path d="M21 31 Q24 34 27 31" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 2. Fire Lizard
+        { bg: '#fed7aa', svg: `<svg viewBox="0 0 48 48"><path d="M36 36 Q44 28 40 18 Q46 22 44 12 Q36 18 35 28" fill="#ef4444" stroke="#1b2438" stroke-width="2"/><circle cx="22" cy="26" r="14" fill="#fb923c" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="22" cy="32" rx="9" ry="7" fill="#fef08a"/><circle cx="16" cy="22" r="2.6" fill="#1b2438"/><circle cx="28" cy="22" r="2.6" fill="#1b2438"/><path d="M17 29 Q22 33 27 29" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 3. Water Turtle
+        { bg: '#bae6fd', svg: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="14" ry="10" fill="#b45309" stroke="#1b2438" stroke-width="2.5"/><circle cx="24" cy="21" r="12" fill="#38bdf8" stroke="#1b2438" stroke-width="2.6"/><circle cx="19" cy="19" r="2.4" fill="#1b2438"/><circle cx="29" cy="19" r="2.4" fill="#1b2438"/><path d="M19 25 Q24 28 29 25" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 4. Leaf Bulb Dino
+        { bg: '#bbf7d0', svg: `<svg viewBox="0 0 48 48"><path d="M14 22 Q24 4 34 22 Z" fill="#16a34a" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="30" rx="15" ry="12" fill="#4ade80" stroke="#1b2438" stroke-width="2.6"/><circle cx="17" cy="28" r="2.6" fill="#dc2626"/><circle cx="31" cy="28" r="2.6" fill="#dc2626"/><path d="M18 34 Q24 37 30 34" fill="none" stroke="#1b2438" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+        // 5. Pink Singing Puff
+        { bg: '#fbcfe8', svg: `<svg viewBox="0 0 48 48"><polygon points="10,18 9,8 19,13" fill="#f472b6" stroke="#1b2438" stroke-width="2.4"/><polygon points="38,18 39,8 29,13" fill="#f472b6" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="15" fill="#f9a8d4" stroke="#1b2438" stroke-width="2.6"/><circle cx="17" cy="26" r="4.2" fill="#0d9488" stroke="#1b2438" stroke-width="1.8"/><circle cx="31" cy="26" r="4.2" fill="#0d9488" stroke="#1b2438" stroke-width="1.8"/><circle cx="16" cy="24.5" r="1.4" fill="#fff"/><circle cx="30" cy="24.5" r="1.4" fill="#fff"/><path d="M21 16 Q24 11 27 16" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
+        // 6. Sleepy Blue Bear
+        { bg: '#cbd5e1', svg: `<svg viewBox="0 0 48 48"><polygon points="12,18 10,8 20,13" fill="#0f766e" stroke="#1b2438" stroke-width="2.4"/><polygon points="36,18 38,8 28,13" fill="#0f766e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="15" fill="#115e59" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="30" rx="11" ry="9" fill="#fef3c7"/><path d="M16 26 L21 26 M27 26 L32 26" stroke="#1b2438" stroke-width="2.5" stroke-linecap="round"/><path d="M20 33 Q24 36 28 33" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
+        // 7. Purple Grinning Ghost
+        { bg: '#e9d5ff', svg: `<svg viewBox="0 0 48 48"><path d="M9 38 L12 16 L18 22 L24 10 L30 22 L36 16 L39 38 Q32 34 24 38 Q16 34 9 38 Z" fill="#9333ea" stroke="#1b2438" stroke-width="2.6"/><polygon points="15,24 21,26 16,28" fill="#ef4444"/><polygon points="33,24 27,26 32,28" fill="#ef4444"/><path d="M16 32 Q24 37 32 32 Z" fill="#ffffff" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 8. Cute Fox
+        { bg: '#fde68a', svg: `<svg viewBox="0 0 48 48"><polygon points="12,20 7,6 21,15" fill="#d97706" stroke="#1b2438" stroke-width="2.4"/><polygon points="36,20 41,6 27,15" fill="#d97706" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="28" rx="14" ry="13" fill="#f59e0b" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="34" rx="11" ry="6" fill="#fef3c7"/><circle cx="18" cy="26" r="2.4" fill="#1b2438"/><circle cx="30" cy="26" r="2.4" fill="#1b2438"/><circle cx="24" cy="31" r="2" fill="#1b2438"/></svg>` },
+        // 9. Lucky Cat
+        { bg: '#fef3c7', svg: `<svg viewBox="0 0 48 48"><polygon points="11,18 9,8 20,14" fill="#fef9c3" stroke="#1b2438" stroke-width="2.4"/><polygon points="37,18 39,8 28,14" fill="#fef9c3" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="14" fill="#fffbeb" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="18" rx="3.5" ry="5" fill="#facc15" stroke="#1b2438" stroke-width="1.8"/><circle cx="18" cy="27" r="2.3" fill="#1b2438"/><circle cx="30" cy="27" r="2.3" fill="#1b2438"/><path d="M12 29 L6 28 M12 32 L6 33 M36 29 L42 28 M36 32 L42 33" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 10. Psychedelic Duck
+        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><path d="M24 12 L21 5 M24 12 L24 4 M24 12 L27 5" stroke="#1b2438" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="26" r="14" fill="#facc15" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="22" r="3.8" fill="#fff" stroke="#1b2438" stroke-width="1.8"/><circle cx="30" cy="22" r="3.8" fill="#fff" stroke="#1b2438" stroke-width="1.8"/><circle cx="18" cy="22" r="1.4" fill="#1b2438"/><circle cx="30" cy="22" r="1.4" fill="#1b2438"/><ellipse cx="24" cy="32" rx="9" ry="5" fill="#fde68a" stroke="#1b2438" stroke-width="2"/></svg>` },
+        // 11. Star Creature
+        { bg: '#fde047', svg: `<svg viewBox="0 0 48 48"><polygon points="24,5 29,18 43,18 32,27 36,41 24,33 12,41 16,27 5,18 19,18" fill="#fb923c" stroke="#1b2438" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="#ef4444" stroke="#fde047" stroke-width="2.4"/></svg>` },
+        // 12. Red-White Capture Orb
+        { bg: '#fecaca', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#ffffff" stroke="#1b2438" stroke-width="2.8"/><path d="M8 24 A16 16 0 0 1 40 24 Z" fill="#ef4444" stroke="#1b2438" stroke-width="2.6"/><line x1="8" y1="24" x2="40" y2="24" stroke="#1b2438" stroke-width="3.2"/><circle cx="24" cy="24" r="5.5" fill="#ffffff" stroke="#1b2438" stroke-width="2.8"/><circle cx="24" cy="24" r="2" fill="#1b2438"/></svg>` },
+        // 13. Golden Lightning Bolt
+        { bg: '#fef9c3', svg: `<svg viewBox="0 0 48 48"><polygon points="28,4 11,26 22,26 18,44 37,20 26,20" fill="#facc15" stroke="#1b2438" stroke-width="2.8" stroke-linejoin="round"/></svg>` },
+        // 14. Cute Chick
+        { bg: '#ffedd5', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="14" fill="#fde047" stroke="#1b2438" stroke-width="2.6"/><path d="M21 12 Q24 6 27 12" fill="#fb923c" stroke="#1b2438" stroke-width="2"/><circle cx="18" cy="24" r="2.4" fill="#1b2438"/><circle cx="30" cy="24" r="2.4" fill="#1b2438"/><polygon points="21,28 27,28 24,34" fill="#f97316" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 15. Ice Penguin
+        { bg: '#cffafe', svg: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="14" ry="16" fill="#0284c7" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="29" rx="9" ry="11" fill="#ffffff"/><circle cx="19" cy="22" r="2.3" fill="#1b2438"/><circle cx="29" cy="22" r="2.3" fill="#1b2438"/><polygon points="21,25 27,25 24,30" fill="#facc15" stroke="#1b2438" stroke-width="1.8"/></svg>` },
+        // 16. Dragonfly
+        { bg: '#d9f99d', svg: `<svg viewBox="0 0 48 48"><ellipse cx="14" cy="18" rx="9" ry="5" transform="rotate(-20 14 18)" fill="#bae6fd" stroke="#1b2438" stroke-width="2"/><ellipse cx="34" cy="18" rx="9" ry="5" transform="rotate(20 34 18)" fill="#bae6fd" stroke="#1b2438" stroke-width="2"/><ellipse cx="15" cy="28" rx="8" ry="4" transform="rotate(15 15 28)" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><ellipse cx="33" cy="28" rx="8" ry="4" transform="rotate(-15 33 28)" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><rect x="21" y="12" width="6" height="28" rx="3" fill="#22c55e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="12" r="5" fill="#16a34a" stroke="#1b2438" stroke-width="2.2"/></svg>` },
+        // 17. Pink Flower
+        { bg: '#fce7f3', svg: `<svg viewBox="0 0 48 48"><circle cx="24" cy="12" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="35" cy="20" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="31" cy="33" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="17" cy="33" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="13" cy="20" r="7" fill="#ec4899" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="24" r="7.5" fill="#fde047" stroke="#1b2438" stroke-width="2.4"/></svg>` },
+        // 18. Blue Whale
+        { bg: '#bfdbfe', svg: `<svg viewBox="0 0 48 48"><path d="M24 14 Q20 6 15 9 M24 14 Q28 6 33 9" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="24" cy="28" rx="16" ry="12" fill="#3b82f6" stroke="#1b2438" stroke-width="2.6"/><path d="M12 34 Q24 39 36 34" fill="#dbeafe"/><circle cx="17" cy="26" r="2.4" fill="#1b2438"/><circle cx="31" cy="26" r="2.4" fill="#1b2438"/></svg>` },
+        // 19. Green Frog
+        { bg: '#dcfce7', svg: `<svg viewBox="0 0 48 48"><circle cx="14" cy="16" r="6" fill="#22c55e" stroke="#1b2438" stroke-width="2.4"/><circle cx="34" cy="16" r="6" fill="#22c55e" stroke="#1b2438" stroke-width="2.4"/><circle cx="14" cy="16" r="2.5" fill="#1b2438"/><circle cx="34" cy="16" r="2.5" fill="#1b2438"/><ellipse cx="24" cy="29" rx="16" ry="12" fill="#4ade80" stroke="#1b2438" stroke-width="2.6"/><path d="M15 31 Q24 37 33 31" fill="none" stroke="#1b2438" stroke-width="2.4" stroke-linecap="round"/></svg>` },
+        // 20. Orange Crab
+        { bg: '#ffedd5', svg: `<svg viewBox="0 0 48 48"><circle cx="11" cy="14" r="6" fill="#ea580c" stroke="#1b2438" stroke-width="2.4"/><circle cx="37" cy="14" r="6" fill="#ea580c" stroke="#1b2438" stroke-width="2.4"/><ellipse cx="24" cy="29" rx="15" ry="11" fill="#f97316" stroke="#1b2438" stroke-width="2.6"/><circle cx="18" cy="26" r="2.4" fill="#1b2438"/><circle cx="30" cy="26" r="2.4" fill="#1b2438"/><path d="M19 33 Q24 36 29 33" fill="none" stroke="#1b2438" stroke-width="2.2"/></svg>` },
+        // 21. Purple Bat
+        { bg: '#ddd6fe', svg: `<svg viewBox="0 0 48 48"><path d="M6 22 Q12 12 18 22 L15 32 Q10 26 6 22 Z" fill="#6d28d9" stroke="#1b2438" stroke-width="2.2"/><path d="M42 22 Q36 12 30 22 L33 32 Q38 26 42 22 Z" fill="#6d28d9" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="26" r="11" fill="#7c3aed" stroke="#1b2438" stroke-width="2.6"/><circle cx="20" cy="24" r="2.2" fill="#fde047"/><circle cx="28" cy="24" r="2.2" fill="#fde047"/><path d="M20 30 L22 33 L24 30 L26 33 L28 30" fill="#ffffff"/></svg>` },
+        // 22. Yellow Bee
+        { bg: '#fef08a', svg: `<svg viewBox="0 0 48 48"><ellipse cx="17" cy="14" rx="7" ry="5" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><ellipse cx="31" cy="14" rx="7" ry="5" fill="#e0f2fe" stroke="#1b2438" stroke-width="2"/><ellipse cx="24" cy="28" rx="15" ry="12" fill="#facc15" stroke="#1b2438" stroke-width="2.6"/><rect x="19" y="17" width="4" height="22" fill="#1b2438"/><rect x="27" y="17" width="4" height="22" fill="#1b2438"/><circle cx="14" cy="26" r="2.2" fill="#1b2438"/></svg>` },
+        // 23. White Cloud Sheep
+        { bg: '#e2e8f0', svg: `<svg viewBox="0 0 48 48"><circle cx="14" cy="22" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="34" cy="22" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="15" r="8" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><circle cx="24" cy="31" r="10" fill="#ffffff" stroke="#1b2438" stroke-width="2.2"/><ellipse cx="24" cy="27" rx="9" ry="8" fill="#fde68a" stroke="#1b2438" stroke-width="2.2"/><circle cx="20" cy="26" r="2" fill="#1b2438"/><circle cx="28" cy="26" r="2" fill="#1b2438"/></svg>` },
+        // 24. Brown Bear
+        { bg: '#fed7aa', svg: `<svg viewBox="0 0 48 48"><circle cx="12" cy="14" r="6" fill="#92400e" stroke="#1b2438" stroke-width="2.4"/><circle cx="36" cy="14" r="6" fill="#92400e" stroke="#1b2438" stroke-width="2.4"/><circle cx="24" cy="27" r="14" fill="#b45309" stroke="#1b2438" stroke-width="2.6"/><ellipse cx="24" cy="31" rx="7" ry="5.5" fill="#fde68a"/><circle cx="18" cy="24" r="2.3" fill="#1b2438"/><circle cx="30" cy="24" r="2.3" fill="#1b2438"/><circle cx="24" cy="29" r="2.2" fill="#1b2438"/></svg>` }
+      ];
+
+      /* =======================================================================
+         3. DIFFICULTY PRESETS & 9 CLASSIC SHIFTING LEVELS
+         ======================================================================= */
+      const STORAGE_KEY = 'pikachu_2000_highscores_v1';
+
+      const DIFFICULTIES = {
+        easy:    { id: 'easy',    label: '🌱 Dễ',         rows: 6, cols: 10, types: 12, time: 180, hints: 5, shuffles: 5, mult: 1.0 },
+        normal:  { id: 'normal',  label: '⚡ Trung bình', rows: 8, cols: 12, types: 16, time: 210, hints: 3, shuffles: 3, mult: 1.5 },
+        hard:    { id: 'hard',    label: '🔥 Khó',        rows: 8, cols: 14, types: 20, time: 220, hints: 3, shuffles: 2, mult: 2.0 },
+        extreme: { id: 'extreme', label: '💀 Siêu khó',   rows: 9, cols: 16, types: 24, time: 240, hints: 2, shuffles: 2, mult: 3.0 }
+      };
+
+      const LEVEL_RULES = [
+        { name: 'Đứng yên',          icon: '•',  fn: 'static' },
+        { name: 'Dồn xuống',         icon: '↓',  fn: 'down' },
+        { name: 'Dồn lên',           icon: '↑',  fn: 'up' },
+        { name: 'Dồn trái',          icon: '←',  fn: 'left' },
+        { name: 'Dồn phải',          icon: '→',  fn: 'right' },
+        { name: 'Tách đôi ngang',    icon: '↔',  fn: 'splitH' },
+        { name: 'Tách đôi dọc',      icon: '↕',  fn: 'splitV' },
+        { name: 'Hút giữa ngang',    icon: '→←', fn: 'centerH' },
+        { name: 'Hút giữa dọc',      icon: '↓↑', fn: 'centerV' }
+      ];
+
+      const audio = new RetroAudio();
+
+      /* =======================================================================
+         4. DOM REFERENCES & GAME STATE
+         ======================================================================= */
+      const boardStage = document.getElementById('boardStage');
+      const boardGrid = document.getElementById('boardGrid');
+      const fxCanvas = document.getElementById('fxCanvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const stageBanner = document.getElementById('stageBanner');
+
+      const hudLevelPill = document.getElementById('hudLevelPill');
+      const hudScore = document.getElementById('hudScore');
+      const hudHigh = document.getElementById('hudHigh');
+      const hudCombo = document.getElementById('hudCombo');
+      const hudTimeText = document.getElementById('hudTimeText');
+      const timerFill = document.getElementById('timerFill');
+
+      const btnHint = document.getElementById('btnHint');
+      const btnShuffle = document.getElementById('btnShuffle');
+      const btnPause = document.getElementById('btnPause');
+      const btnSound = document.getElementById('btnSound');
+      const btnMenu = document.getElementById('btnMenu');
+      const hintCountEl = document.getElementById('hintCount');
+      const shuffleCountEl = document.getElementById('shuffleCount');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const levelClearOverlay = document.getElementById('levelClearOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+      const startDiffInfo = document.getElementById('startDiffInfo');
+      const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
+      const btnStart = document.getElementById('btnStart');
+      const btnResume = document.getElementById('btnResume');
+      const btnPauseMenu = document.getElementById('btnPauseMenu');
+      const btnNextLevel = document.getElementById('btnNextLevel');
+      const btnReplay = document.getElementById('btnReplay');
+
+      const lcTitle = document.getElementById('lcTitle');
+      const lcSub = document.getElementById('lcSub');
+      const lcBonus = document.getElementById('lcBonus');
+      const lcScore = document.getElementById('lcScore');
+
+      const goNewRecord = document.getElementById('goNewRecord');
+      const goSub = document.getElementById('goSub');
+      const goScore = document.getElementById('goScore');
+      const goHigh = document.getElementById('goHigh');
+
+      const state = {
+        phase: 'menu',       // 'menu' | 'playing' | 'paused' | 'levelclear' | 'gameover'
+        difficulty: 'normal',
+        level: 1,
+        rows: 8,
+        cols: 12,
+        board: [],           // Padded (rows + 2) x (cols + 2) array; 0 = empty, 1..24 = icon id
+        remaining: 0,
+        score: 0,
+        highScores: { easy: 0, normal: 0, hard: 0, extreme: 0 },
+        timeLeft: 210,
+        maxTime: 210,
+        hints: 3,
+        shuffles: 3,
+        combo: 0,
+        lastMatchTime: 0,
+        selected: null,      // { r, c }
+        hintPair: null,      // [{ r, c }, { r, c }]
+        // Visual FX state for overlay canvas
+        bolts: [],
+        particles: [],
+        popups: [],
+        bannerTimer: 0
+      };
+
+      /* =======================================================================
+         5. HIGH SCORE STORAGE & HUD UPDATES
+         ======================================================================= */
+      function loadHighScores() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.highScores = Object.assign({ easy: 0, normal: 0, hard: 0, extreme: 0 }, parsed);
+          }
+        } catch (e) { /* Ignore storage errors */ }
+      }
+
+      function saveHighScores() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.highScores));
+        } catch (e) { /* Ignore storage errors */ }
+      }
+
+      function getCurrentHigh() {
+        return state.highScores[state.difficulty] || 0;
+      }
+
+      function syncDifficultyUI() {
+        const cfg = DIFFICULTIES[state.difficulty];
+        diffButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.diff === state.difficulty);
+        });
+        startDiffInfo.innerHTML = `
+          <span>${cfg.rows}×${cfg.cols} (${cfg.rows * cfg.cols} ô) • ${cfg.types} hình • ${cfg.time}s • Điểm x${cfg.mult}</span>
+          <span>🏆 Kỷ lục: ${getCurrentHigh().toLocaleString('vi-VN')}</span>
+        `;
+        hudHigh.textContent = getCurrentHigh().toLocaleString('vi-VN');
+      }
+
+      function updateHUD() {
+        const rule = LEVEL_RULES[(state.level - 1) % LEVEL_RULES.length];
+        hudLevelPill.textContent = `Màn ${state.level}: ${rule.name} ${rule.icon}`;
+        hudScore.textContent = state.score.toLocaleString('vi-VN');
+        hudHigh.textContent = getCurrentHigh().toLocaleString('vi-VN');
+
+        const displayCombo = Math.max(1, state.combo);
+        hudCombo.textContent = `x${displayCombo}`;
+        hudCombo.classList.toggle('hot', state.combo >= 3);
+
+        hintCountEl.textContent = state.hints;
+        shuffleCountEl.textContent = state.shuffles;
+        btnHint.disabled = state.phase !== 'playing' || state.hints <= 0;
+        btnShuffle.disabled = state.phase !== 'playing' || state.shuffles <= 0;
+        btnPause.disabled = state.phase !== 'playing' && state.phase !== 'paused';
+
+        const pct = Math.max(0, Math.min(100, (state.timeLeft / state.maxTime) * 100));
+        timerFill.style.width = pct + '%';
+        timerFill.classList.remove('warn', 'danger');
+        if (pct < 22) timerFill.classList.add('danger');
+        else if (pct < 48) timerFill.classList.add('warn');
+        hudTimeText.textContent = Math.ceil(Math.max(0, state.timeLeft)) + 's';
+      }
+
+      function showBanner(text) {
+        stageBanner.textContent = text;
+        stageBanner.classList.add('show');
+        clearTimeout(state.bannerTimer);
+        state.bannerTimer = setTimeout(() => {
+          stageBanner.classList.remove('show');
+        }, 1900);
+      }
+
+      /* =======================================================================
+         6. RESPONSIVE BOARD SIZING & OVERLAY CANVAS SYNC
+         ======================================================================= */
+      function resizeBoard() {
+        const rect = boardStage.getBoundingClientRect();
+        const padX = 36; // Extra breathing room for outer border lightning paths
+        const padY = 36;
+        const availW = Math.max(200, rect.width - padX);
+        const availH = Math.max(180, rect.height - padY);
+
+        const gap = 3;
+        const maxTileW = Math.floor((availW - gap * (state.cols - 1)) / state.cols);
+        const maxTileH = Math.floor((availH - gap * (state.rows - 1)) / state.rows);
+        const size = Math.max(24, Math.min(maxTileW, maxTileH, 60));
+
+        boardGrid.style.setProperty('--cols', state.cols);
+        boardGrid.style.setProperty('--rows', state.rows);
+        boardGrid.style.setProperty('--tile-w', size + 'px');
+        boardGrid.style.setProperty('--tile-h', Math.round(size * 1.06) + 'px');
+
+        // Resize FX overlay canvas to match boardStage in DPR pixels
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = Math.floor(rect.width * dpr);
+        fxCanvas.height = Math.floor(rect.height * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Convert padded grid coordinate (r, c) to pixel center relative to boardStage
+      function getCellCenterPx(r, c) {
+        const stageRect = boardStage.getBoundingClientRect();
+        const gridRect = boardGrid.getBoundingClientRect();
+        const cellW = (gridRect.width + 3) / state.cols;
+        const cellH = (gridRect.height + 3) / state.rows;
+        const originX = gridRect.left - stageRect.left;
+        const originY = gridRect.top - stageRect.top;
+        return {
+          x: originX + (c - 1) * cellW + (cellW - 3) * 0.5,
+          y: originY + (r - 1) * cellH + (cellH - 3) * 0.5
+        };
+      }
+
+      /* =======================================================================
+         7. ROCK-SOLID BFS PATHFINDING (MAX 2 TURNS / 3 STRAIGHT SEGMENTS)
+         Operates on padded (rows + 2) x (cols + 2) grid where border is 0.
+         Returns array of corner waypoints [{r,c}, ...] or null if invalid.
+         ======================================================================= */
+      function findPath(r1, c1, r2, c2) {
+        if (r1 === r2 && c1 === c2) return null;
+        if (state.board[r1][c1] === 0 || state.board[r1][c1] !== state.board[r2][c2]) return null;
+
+        const R = state.rows + 2;
+        const C = state.cols + 2;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        // Track minimum turns needed to reach each cell
+        const visited = Array.from({ length: R }, () => new Int8Array(C).fill(99));
+        visited[r1][c1] = -1;
+
+        // Turn-layered BFS: layer 0 = 1 segment, layer 1 = 2 segments, layer 2 = 3 segments
+        let frontier = [{ r: r1, c: c1, path: [{ r: r1, c: c1 }] }];
+
+        for (let turns = 0; turns <= 2; turns++) {
+          const nextFrontier = [];
+          for (let i = 0; i < frontier.length; i++) {
+            const cur = frontier[i];
+            for (let d = 0; d < 4; d++) {
+              const dr = dirs[d][0];
+              const dc = dirs[d][1];
+              let nr = cur.r + dr;
+              let nc = cur.c + dc;
+
+              while (nr >= 0 && nr < R && nc >= 0 && nc < C) {
+                if (nr === r2 && nc === c2) {
+                  return cur.path.concat([{ r: r2, c: c2 }]);
+                }
+                if (state.board[nr][nc] !== 0) break;
+                if (visited[nr][nc] > turns) {
+                  visited[nr][nc] = turns;
+                  nextFrontier.push({
+                    r: nr,
+                    c: nc,
+                    path: cur.path.concat([{ r: nr, c: nc }])
+                  });
+                }
+                nr += dr;
+                nc += dc;
+              }
+            }
+          }
+          frontier = nextFrontier;
+          if (frontier.length === 0) break;
+        }
+        return null;
+      }
+
+      // Scan board for any valid matching pair (used for Hints and Deadlock Detection)
+      function findAnyValidPair() {
+        const positionsByType = {};
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            const val = state.board[r][c];
+            if (val !== 0) {
+              if (!positionsByType[val]) positionsByType[val] = [];
+              positionsByType[val].push({ r, c });
+            }
+          }
+        }
+
+        const types = Object.keys(positionsByType);
+        for (let t = 0; t < types.length; t++) {
+          const list = positionsByType[types[t]];
+          for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+              const path = findPath(list[i].r, list[i].c, list[j].r, list[j].c);
+              if (path) return { a: list[i], b: list[j], path };
+            }
+          }
+        }
+        return null;
+      }
+
+      /* =======================================================================
+         8. BOARD GENERATION, SHUFFLING & 9-LEVEL SHIFTING MECHANICS
+         ======================================================================= */
+      function buildLevelBoard() {
+        const cfg = DIFFICULTIES[state.difficulty];
+        state.rows = cfg.rows;
+        state.cols = cfg.cols;
+        const total = state.rows * state.cols;
+        state.remaining = total;
+
+        // Create balanced pairs of icon IDs (1..cfg.types)
+        const pool = [];
+        for (let i = 0; i < total / 2; i++) {
+          const iconId = (i % cfg.types) + 1;
+          pool.push(iconId, iconId);
+        }
+        shuffleArray(pool);
+
+        // Allocate padded (rows + 2) x (cols + 2) grid
+        state.board = Array.from({ length: state.rows + 2 }, () => new Int16Array(state.cols + 2));
+        let idx = 0;
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            state.board[r][c] = pool[idx++];
+          }
+        }
+
+        // Guarantee at least one playable move on start
+        let safety = 0;
+        while (!findAnyValidPair() && safety < 20) {
+          shuffleRemainingTiles(false);
+          safety++;
+        }
+
+        state.selected = null;
+        state.hintPair = null;
+        resizeBoard();
+        renderBoardDOM();
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+      }
+
+      function shuffleRemainingTiles(playSound = true) {
+        const vals = [];
+        const coords = [];
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            if (state.board[r][c] !== 0) {
+              vals.push(state.board[r][c]);
+              coords.push({ r, c });
+            }
+          }
+        }
+        if (vals.length < 2) return;
+
+        let attempts = 0;
+        do {
+          shuffleArray(vals);
+          for (let i = 0; i < coords.length; i++) {
+            state.board[coords[i].r][coords[i].c] = vals[i];
+          }
+          attempts++;
+        } while (!findAnyValidPair() && attempts < 25);
+
+        state.selected = null;
+        state.hintPair = null;
+        if (playSound) audio.playShuffle();
+        renderBoardDOM();
+      }
+
+      // Apply the active level's shifting rule after a match
+      function applyLevelShift() {
+        const rule = LEVEL_RULES[(state.level - 1) % LEVEL_RULES.length].fn;
+        if (rule === 'static') return;
+
+        const R = state.rows;
+        const C = state.cols;
+        const midR = Math.floor(R / 2);
+        const midC = Math.floor(C / 2);
+
+        if (rule === 'down') {
+          for (let c = 1; c <= C; c++) {
+            const col = [];
+            for (let r = R; r >= 1; r--) if (state.board[r][c] !== 0) col.push(state.board[r][c]);
+            for (let r = R, i = 0; r >= 1; r--, i++) state.board[r][c] = col[i] || 0;
+          }
+        } else if (rule === 'up') {
+          for (let c = 1; c <= C; c++) {
+            const col = [];
+            for (let r = 1; r <= R; r++) if (state.board[r][c] !== 0) col.push(state.board[r][c]);
+            for (let r = 1, i = 0; r <= R; r++, i++) state.board[r][c] = col[i] || 0;
+          }
+        } else if (rule === 'left') {
+          for (let r = 1; r <= R; r++) {
+            const row = [];
+            for (let c = 1; c <= C; c++) if (state.board[r][c] !== 0) row.push(state.board[r][c]);
+            for (let c = 1, i = 0; c <= C; c++, i++) state.board[r][c] = row[i] || 0;
+          }
+        } else if (rule === 'right') {
+          for (let r = 1; r <= R; r++) {
+            const row = [];
+            for (let c = C; c >= 1; c--) if (state.board[r][c] !== 0) row.push(state.board[r][c]);
+            for (let c = C, i = 0; c >= 1; c--, i++) state.board[r][c] = row[i] || 0;
+          }
+        } else if (rule === 'splitH') {
+          for (let r = 1; r <= R; r++) {
+            const left = [], right = [];
+            for (let c = 1; c <= midC; c++) if (state.board[r][c] !== 0) left.push(state.board[r][c]);
+            for (let c = C; c > midC; c--) if (state.board[r][c] !== 0) right.push(state.board[r][c]);
+            for (let c = 1, i = 0; c <= midC; c++, i++) state.board[r][c] = left[i] || 0;
+            for (let c = C, i = 0; c > midC; c--, i++) state.board[r][c] = right[i] || 0;
+          }
+        } else if (rule === 'splitV') {
+          for (let c = 1; c <= C; c++) {
+            const top = [], bot = [];
+            for (let r = 1; r <= midR; r++) if (state.board[r][c] !== 0) top.push(state.board[r][c]);
+            for (let r = R; r > midR; r--) if (state.board[r][c] !== 0) bot.push(state.board[r][c]);
+            for (let r = 1, i = 0; r <= midR; r++, i++) state.board[r][c] = top[i] || 0;
+            for (let r = R, i = 0; r > midR; r--, i++) state.board[r][c] = bot[i] || 0;
+          }
+        } else if (rule === 'centerH') {
+          for (let r = 1; r <= R; r++) {
+            const left = [], right = [];
+            for (let c = midC; c >= 1; c--) if (state.board[r][c] !== 0) left.push(state.board[r][c]);
+            for (let c = midC + 1; c <= C; c++) if (state.board[r][c] !== 0) right.push(state.board[r][c]);
+            for (let c = midC, i = 0; c >= 1; c--, i++) state.board[r][c] = left[i] || 0;
+            for (let c = midC + 1, i = 0; c <= C; c++, i++) state.board[r][c] = right[i] || 0;
+          }
+        } else if (rule === 'centerV') {
+          for (let c = 1; c <= C; c++) {
+            const top = [], bot = [];
+            for (let r = midR; r >= 1; r--) if (state.board[r][c] !== 0) top.push(state.board[r][c]);
+            for (let r = midR + 1; r <= R; r++) if (state.board[r][c] !== 0) bot.push(state.board[r][c]);
+            for (let r = midR, i = 0; r >= 1; r--, i++) state.board[r][c] = top[i] || 0;
+            for (let r = midR + 1, i = 0; r <= R; r++, i++) state.board[r][c] = bot[i] || 0;
+          }
+        }
+      }
+
+      /* =======================================================================
+         9. RENDER BOARD DOM & HANDLE TILE INTERACTIONS
+         ======================================================================= */
+      function renderBoardDOM() {
+        const frag = document.createDocumentFragment();
+        for (let r = 1; r <= state.rows; r++) {
+          for (let c = 1; c <= state.cols; c++) {
+            const val = state.board[r][c];
+            if (val === 0) {
+              const empty = document.createElement('div');
+              empty.className = 'tile-empty';
+              frag.appendChild(empty);
+            } else {
+              const icon = ICONS[val - 1];
+              const tile = document.createElement('div');
+              tile.className = 'tile';
+              tile.dataset.r = r;
+              tile.dataset.c = c;
+              if (state.selected && state.selected.r === r && state.selected.c === c) {
+                tile.classList.add('selected');
+              }
+              if (state.hintPair && (
+                (state.hintPair[0].r === r && state.hintPair[0].c === c) ||
+                (state.hintPair[1].r === r && state.hintPair[1].c === c)
+              )) {
+                tile.classList.add('hinted');
+              }
+              tile.innerHTML = `<div class="tile-inner" style="background:${icon.bg};">${icon.svg}</div>`;
+              frag.appendChild(tile);
+            }
+          }
+        }
+        boardGrid.innerHTML = '';
+        boardGrid.appendChild(frag);
+      }
+
+      function onTileClick(r, c) {
+        if (state.phase !== 'playing') return;
+        if (state.board[r][c] === 0) return;
+
+        audio.unlock();
+
+        // Deselect if clicking the same tile
+        if (state.selected && state.selected.r === r && state.selected.c === c) {
+          state.selected = null;
+          audio.playSelect();
+          renderBoardDOM();
+          return;
+        }
+
+        // First tile selection
+        if (!state.selected) {
+          state.selected = { r, c };
+          audio.playSelect();
+          renderBoardDOM();
+          return;
+        }
+
+        // Second tile selection: check valid path
+        const a = state.selected;
+        const b = { r, c };
+        const path = findPath(a.r, a.c, b.r, b.c);
+
+        if (path) {
+          handleValidMatch(a, b, path);
+        } else {
+          // Mismatch feedback
+          audio.playMismatch();
+          const elA = boardGrid.querySelector(`.tile[data-r="${a.r}"][data-c="${a.c}"]`);
+          const elB = boardGrid.querySelector(`.tile[data-r="${b.r}"][data-c="${b.c}"]`);
+          if (elA) elA.classList.add('mismatch');
+          if (elB) elB.classList.add('mismatch');
+          state.selected = null;
+          setTimeout(() => {
+            if (state.phase === 'playing') renderBoardDOM();
+          }, 220);
+        }
+      }
+
+      function handleValidMatch(a, b, path) {
+        const cfg = DIFFICULTIES[state.difficulty];
+        const now = performance.now();
+
+        // Combo within 3.5 seconds
+        if (now - state.lastMatchTime <= 3500) {
+          state.combo++;
+        } else {
+          state.combo = 1;
+        }
+        state.lastMatchTime = now;
+
+        const earned = Math.round(100 * cfg.mult * state.combo);
+        state.score += earned;
+        if (state.score > getCurrentHigh()) {
+          state.highScores[state.difficulty] = state.score;
+          saveHighScores();
+        }
+
+        // Small time bonus on combo (+1.5s to +3s)
+        if (state.combo >= 2) {
+          const bonusSec = Math.min(3.0, 1.0 + state.combo * 0.5);
+          state.timeLeft = Math.min(state.maxTime, state.timeLeft + bonusSec);
+        }
+
+        // Spawn electric lightning bolt & sparks along the exact matched path
+        const pts = path.map(p => getCellCenterPx(p.r, p.c));
+        spawnElectricBolt(pts);
+        spawnSparks(pts[0].x, pts[0].y, 10);
+        spawnSparks(pts[pts.length - 1].x, pts[pts.length - 1].y, 10);
+
+        const midPt = pts[Math.floor(pts.length / 2)];
+        const label = state.combo >= 2 ? `COMBO x${state.combo}! +${earned}` : `+${earned}`;
+        spawnPopup(midPt.x, midPt.y, label, state.combo >= 3 ? '#ffeb3b' : '#76ff03');
+
+        audio.playMatch(state.combo);
+
+        // Remove matched tiles and apply level shift
+        state.board[a.r][a.c] = 0;
+        state.board[b.r][b.c] = 0;
+        state.remaining -= 2;
+        state.selected = null;
+        state.hintPair = null;
+
+        applyLevelShift();
+        renderBoardDOM();
+        updateHUD();
+
+        // Check level clear
+        if (state.remaining <= 0) {
+          triggerLevelClear();
+          return;
+        }
+
+        // Automatic deadlock detection & free shuffle
+        if (!findAnyValidPair()) {
+          shuffleRemainingTiles(true);
+          showBanner('HẾT NƯỚC ĐI — TỰ ĐỘNG ĐẢO Ô!');
+        }
+      }
+
+      /* =======================================================================
+         10. GAME LIFECYCLE (START, PAUSE, LEVEL CLEAR, GAME OVER)
+         ======================================================================= */
+      function startGame(resetScore = true) {
+        const cfg = DIFFICULTIES[state.difficulty];
+        audio.unlock();
+        audio.playSelect();
+
+        if (resetScore) {
+          state.level = 1;
+          state.score = 0;
+          state.hints = cfg.hints;
+          state.shuffles = cfg.shuffles;
+        } else {
+          // Grant +1 hint and +1 shuffle on advancing level
+          state.hints = Math.min(cfg.hints + 2, state.hints + 1);
+          state.shuffles = Math.min(cfg.shuffles + 2, state.shuffles + 1);
+        }
+
+        state.maxTime = cfg.time;
+        state.timeLeft = cfg.time;
+        state.combo = 0;
+        state.lastMatchTime = 0;
+        state.phase = 'playing';
+
+        boardGrid.classList.remove('obscured');
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        levelClearOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+
+        buildLevelBoard();
+        updateHUD();
+      }
+
+      function togglePause() {
+        if (state.phase === 'playing') {
+          state.phase = 'paused';
+          boardGrid.classList.add('obscured');
+          pauseOverlay.classList.remove('hidden');
+          audio.playSelect();
+          updateHUD();
+        } else if (state.phase === 'paused') {
+          state.phase = 'playing';
+          boardGrid.classList.remove('obscured');
+          pauseOverlay.classList.add('hidden');
+          audio.playSelect();
+          updateHUD();
+        }
+      }
+
+      function triggerLevelClear() {
+        state.phase = 'levelclear';
+        audio.playLevelClear();
+
+        const cfg = DIFFICULTIES[state.difficulty];
+        const timeBonus = Math.round(state.timeLeft * 15 * cfg.mult);
+        state.score += timeBonus;
+        if (state.score > getCurrentHigh()) {
+          state.highScores[state.difficulty] = state.score;
+          saveHighScores();
+        }
+
+        lcTitle.textContent = `QUA MÀN ${state.level}!`;
+        const nextRule = LEVEL_RULES[state.level % LEVEL_RULES.length];
+        lcSub.textContent = `Màn tiếp theo: Màn ${state.level + 1} — ${nextRule.name} ${nextRule.icon}`;
+        lcBonus.textContent = '+' + timeBonus.toLocaleString('vi-VN');
+        lcScore.textContent = state.score.toLocaleString('vi-VN');
+
+        updateHUD();
+        levelClearOverlay.classList.remove('hidden');
+      }
+
+      function triggerGameOver() {
+        state.phase = 'gameover';
+        audio.playGameOver();
+
+        const prevBest = getCurrentHigh();
+        const isNew = state.score > 0 && state.score >= prevBest;
+        goNewRecord.classList.toggle('hidden', !isNew);
+        goSub.textContent = `Bạn đã chinh phục đến Màn ${state.level}. Thử sức lại nào!`;
+        goScore.textContent = state.score.toLocaleString('vi-VN');
+        goHigh.textContent = prevBest.toLocaleString('vi-VN');
+
+        syncDifficultyUI();
+        updateHUD();
+        gameOverOverlay.classList.remove('hidden');
+      }
+
+      function openMenu() {
+        state.phase = 'menu';
+        audio.playSelect();
+        boardGrid.classList.remove('obscured');
+        pauseOverlay.classList.add('hidden');
+        levelClearOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        syncDifficultyUI();
+        updateHUD();
+      }
+
+      function useHint() {
+        if (state.phase !== 'playing' || state.hints <= 0) return;
+        const pair = findAnyValidPair();
+        if (!pair) return;
+        state.hints--;
+        state.hintPair = [pair.a, pair.b];
+        audio.playHint();
+        renderBoardDOM();
+        updateHUD();
+      }
+
+      function useShuffle() {
+        if (state.phase !== 'playing' || state.shuffles <= 0) return;
+        state.shuffles--;
+        shuffleRemainingTiles(true);
+        updateHUD();
+      }
+
+      /* =======================================================================
+         11. ELECTRIC LIGHTNING BOLT, SPARKS & COMIC POPUPS (CANVAS FX LOOP)
+         ======================================================================= */
+      function spawnElectricBolt(points) {
+        state.bolts.push({ points, life: 0.28, maxLife: 0.28 });
+      }
+
+      function spawnSparks(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 70 + Math.random() * 160;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: i % 2 === 0 ? '#fff04d' : '#38e8ff',
+            size: 3 + Math.random() * 3.5,
+            life: 0.34,
+            maxLife: 0.34
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        state.popups.push({ x, y, text, color, life: 0.72, maxLife: 0.72 });
+      }
+
+      function drawJaggedLine(x1, y1, x2, y2, color, width) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const segs = Math.max(2, Math.floor(dist / 22));
+        fxCtx.strokeStyle = color;
+        fxCtx.lineWidth = width;
+        fxCtx.lineCap = 'round';
+        fxCtx.lineJoin = 'round';
+        fxCtx.beginPath();
+        fxCtx.moveTo(x1, y1);
+        for (let i = 1; i < segs; i++) {
+          const t = i / segs;
+          const jx = (Math.random() - 0.5) * 10;
+          const jy = (Math.random() - 0.5) * 10;
+          fxCtx.lineTo(x1 + (x2 - x1) * t + jx, y1 + (y2 - y1) * t + jy);
+        }
+        fxCtx.lineTo(x2, y2);
+        fxCtx.stroke();
+      }
+
+      let lastTs = 0;
+      function mainLoop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+
+        // Update countdown timer while playing
+        if (state.phase === 'playing') {
+          state.timeLeft -= dt;
+          if (state.combo > 0 && performance.now() - state.lastMatchTime > 3500) {
+            state.combo = 0;
+          }
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            triggerGameOver();
+          }
+          updateHUD();
+        }
+
+        // Render FX overlay canvas
+        const rect = boardStage.getBoundingClientRect();
+        fxCtx.clearRect(0, 0, rect.width, rect.height);
+
+        // Draw electric bolts
+        for (let i = state.bolts.length - 1; i >= 0; i--) {
+          const b = state.bolts[i];
+          b.life -= dt;
+          if (b.life <= 0) { state.bolts.splice(i, 1); continue; }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, b.life / b.maxLife);
+          for (let j = 0; j < b.points.length - 1; j++) {
+            const p1 = b.points[j], p2 = b.points[j + 1];
+            drawJaggedLine(p1.x, p1.y, p2.x, p2.y, '#38e8ff', 7);
+            drawJaggedLine(p1.x, p1.y, p2.x, p2.y, '#fff04d', 3.5);
+          }
+          fxCtx.restore();
+        }
+
+        // Draw spark particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 260 * dt;
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        // Draw borderless fat comic score popups
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.life -= dt;
+          if (pop.life <= 0) { state.popups.splice(i, 1); continue; }
+          pop.y -= 42 * dt;
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          fxCtx.font = '800 22px Coiny, "Baloo 2", sans-serif';
+          fxCtx.textAlign = 'center';
+          fxCtx.textBaseline = 'middle';
+          fxCtx.shadowColor = 'rgba(10, 20, 40, 0.45)';
+          fxCtx.shadowBlur = 6;
+          fxCtx.shadowOffsetY = 3;
+          fxCtx.fillStyle = pop.color;
+          fxCtx.fillText(pop.text, pop.x, pop.y);
+          fxCtx.restore();
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =======================================================================
+         12. EVENT LISTENERS & INITIALIZATION
+         ======================================================================= */
+      boardGrid.addEventListener('click', (e) => {
+        const tile = e.target.closest('.tile');
+        if (!tile) return;
+        onTileClick(parseInt(tile.dataset.r, 10), parseInt(tile.dataset.c, 10));
+      });
+
+      diffButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.playSelect();
+          state.difficulty = btn.dataset.diff;
+          syncDifficultyUI();
+        });
+      });
+
+      btnStart.addEventListener('click', () => startGame(true));
+      btnReplay.addEventListener('click', () => startGame(true));
+      btnNextLevel.addEventListener('click', () => {
+        state.level++;
+        startGame(false);
+      });
+      btnHint.addEventListener('click', useHint);
+      btnShuffle.addEventListener('click', useShuffle);
+      btnPause.addEventListener('click', togglePause);
+      btnResume.addEventListener('click', togglePause);
+      btnPauseMenu.addEventListener('click', openMenu);
+      btnMenu.addEventListener('click', openMenu);
+
+      btnSound.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundIcon.textContent = on ? '🔊' : '🔇';
+        soundLabel.textContent = on ? 'Âm thanh' : 'Đã tắt';
+        btnSound.classList.toggle('muted', !on);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyH') { e.preventDefault(); useHint(); }
+        else if (e.code === 'KeyR') { e.preventDefault(); useShuffle(); }
+        else if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); togglePause(); }
+      });
+
+      window.onload = function () {
+        loadHighScores();
+        syncDifficultyUI();
+        resizeBoard();
+        window.addEventListener('resize', resizeBoard);
+        if (window.ResizeObserver) {
+          new ResizeObserver(resizeBoard).observe(boardStage);
+        }
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

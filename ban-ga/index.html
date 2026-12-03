@@ -1752,19 +1752,24 @@
           }
         }
 
-        // Enemy Bullets
+        // Enemy Bullets (move first, then check player hit safely so filtering eBullets never breaks the loop)
         for (let i = state.eBullets.length - 1; i >= 0; i--) {
           const eb = state.eBullets[i];
           eb.x += eb.vx * dt;
           eb.y += eb.vy * dt;
           if (eb.y > H + 25 || eb.y < -30 || eb.x < -30 || eb.x > W + 30) {
             state.eBullets.splice(i, 1);
-            continue;
           }
-          // Fair tight core hitbox (8px radius on player)
-          if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < eb.r + 8) {
-            state.eBullets.splice(i, 1);
-            hitPlayer();
+        }
+        if (pl.invuln <= 0) {
+          for (let i = state.eBullets.length - 1; i >= 0; i--) {
+            const eb = state.eBullets[i];
+            // Fair tight core hitbox (8px radius on player)
+            if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < eb.r + 8) {
+              state.eBullets.splice(i, 1);
+              hitPlayer();
+              break;
+            }
           }
         }
 
@@ -2426,11 +2431,15 @@
          ======================================================================= */
       let lastTime = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt);
-        render();
         requestAnimationFrame(loop);
+        const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+        lastTime = now;
+        try {
+          update(dt);
+          render();
+        } catch (err) {
+          console.error('Game loop error:', err);
+        }
       }
 
       function togglePause() {

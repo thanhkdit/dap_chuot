@@ -420,6 +420,12 @@
       transition: transform 0.07s, box-shadow 0.07s;
     }
     .diff-btn:active { transform: translateY(2px); }
+    .diff-btn.active[data-diff="easy"] {
+      background: linear-gradient(180deg, #6ef26e 0%, #22c55e 100%);
+      color: #064e1b;
+      box-shadow: 0 4px 0 #15803d;
+      transform: translateY(-2px);
+    }
     .diff-btn.active[data-diff="hard"] {
       background: linear-gradient(180deg, #ffe047 0%, #f59e0b 100%);
       color: #5c2600;
@@ -427,12 +433,6 @@
       transform: translateY(-2px);
     }
     .diff-btn.active[data-diff="insane"] {
-      background: linear-gradient(180deg, #ff7b29 0%, #ea580c 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 0 #7c2d12;
-      transform: translateY(-2px);
-    }
-    .diff-btn.active[data-diff="hell"] {
       background: linear-gradient(180deg, #ff4757 0%, #b91c1c 100%);
       color: #ffffff;
       box-shadow: 0 4px 0 #7f1d1d;
@@ -560,7 +560,7 @@
         </div>
         <div class="hud-cell">
           <span class="hud-lbl">❤️ MẠNG</span>
-          <span class="hud-val" id="hudLives">❤️❤️❤️</span>
+          <span class="hud-val" id="hudLives">❤️❤️❤️❤️</span>
         </div>
         <div class="hud-cell">
           <span class="hud-lbl" id="hudWeaponLbl">🔴 TỎA CẤP 1</span>
@@ -569,7 +569,7 @@
           </div>
         </div>
         <button class="btn-bomb-hud soft-shadow" id="btnBomb" type="button" title="Quăng Siêu Dép Tông Lào quét sạch đạn (Chuột phải / Shift / E)">
-          <span>🩴 SIÊU DÉP: <span id="hudBombs">2</span></span>
+          <span>🩴 SIÊU DÉP: <span id="hudBombs">3</span></span>
           <span class="bomb-sub">Chuột phải / E quét màn!</span>
         </button>
         <div class="hud-cell hide-sm">
@@ -584,17 +584,17 @@
         <!-- START MENU OVERLAY -->
         <div class="overlay" id="overlayMenu">
           <div class="modal-card">
-            <div class="modal-banner soft-shadow">WEB GAME 2000 • SIÊU GẮT</div>
+            <div class="modal-banner soft-shadow">WEB GAME 2000 • VUI NHỘN</div>
             <h1 class="modal-title soft-shadow">BẮN GÀ XÓM TRỌ</h1>
             <p class="modal-sub">
-              Thanh Niên Tóc Dựng lái Phi Thuyền Nồi Cơm chống đàn Gà Điên thả trứng thối &amp; cục shit! 5 màn cực gắt, coi chừng súng quá nhiệt!
+              Thanh Niên Tóc Dựng lái Phi Thuyền Nồi Cơm chống đàn Gà Điên thả trứng thối &amp; cục shit! 5 màn gọn gàng kèm Boss Đại Ca Gà Trống!
             </p>
 
-            <div class="diff-label">CHỌN ĐỘ KHÓ (TĂNG CƯỜNG)</div>
+            <div class="diff-label">CHỌN ĐỘ KHÓ</div>
             <div class="diff-row" id="diffRow">
-              <button class="diff-btn active" data-diff="hard" type="button">🔥 Gắt</button>
+              <button class="diff-btn active" data-diff="easy" type="button">🟢 Vừa</button>
+              <button class="diff-btn" data-diff="hard" type="button">🔥 Gắt</button>
               <button class="diff-btn" data-diff="insane" type="button">💀 Siêu Gắt</button>
-              <button class="diff-btn" data-diff="hell" type="button">⚡ Địa Ngục</button>
             </div>
 
             <div class="legend-grid">
@@ -812,29 +812,29 @@
       const BEST_KEY = 'ban_ga_xom_tro_2000_best_v1';
 
       const DIFFICULTIES = {
+        easy: {
+          label: 'VỪA',
+          hpMult: 0.72,
+          fireRateMult: 0.62,
+          bulletSpeedMult: 0.76,
+          diveFreq: 0.52,
+          scoreMult: 1.0
+        },
         hard: {
           label: 'GẮT',
-          hpMult: 1.0,
-          fireRateMult: 1.05,
-          bulletSpeedMult: 1.05,
-          diveFreq: 1.0,
-          scoreMult: 1.0
+          hpMult: 0.95,
+          fireRateMult: 0.9,
+          bulletSpeedMult: 0.92,
+          diveFreq: 0.82,
+          scoreMult: 1.3
         },
         insane: {
           label: 'SIÊU GẮT',
-          hpMult: 1.32,
-          fireRateMult: 1.4,
-          bulletSpeedMult: 1.22,
-          diveFreq: 1.45,
-          scoreMult: 1.35
-        },
-        hell: {
-          label: 'ĐỊA NGỤC',
-          hpMult: 1.65,
-          fireRateMult: 1.8,
-          bulletSpeedMult: 1.38,
-          diveFreq: 1.9,
-          scoreMult: 1.8
+          hpMult: 1.25,
+          fireRateMult: 1.22,
+          bulletSpeedMult: 1.08,
+          diveFreq: 1.2,
+          scoreMult: 1.7
         }
       };
 
@@ -881,7 +881,7 @@
 
       const state = {
         phase: 'menu', // 'menu' | 'playing' | 'paused' | 'victory' | 'gameover'
-        difficulty: 'hard',
+        difficulty: 'easy',
         loopCount: 1, // NG+ multiplier if player beats stage 5 and continues
         stage: 1,
         score: 0,
@@ -894,10 +894,10 @@
           targetX: W / 2,
           targetY: H - 64,
           usingMouse: false,
-          lives: 3,
+          lives: 4,
           weaponType: 'spread', // 'spread' | 'laser'
           weaponLevel: 1,       // 1..4
-          bombs: 2,
+          bombs: 3,
           heat: 0,              // 0..100
           overheated: false,
           fireCooldown: 0,
@@ -967,7 +967,7 @@
         hudScore.textContent = state.score.toLocaleString('en-US');
         hudBest.textContent = state.best.toLocaleString('en-US');
 
-        const hearts = '❤️'.repeat(Math.max(0, state.player.lives)) + '🖤'.repeat(Math.max(0, 3 - state.player.lives));
+        const hearts = '❤️'.repeat(Math.max(0, state.player.lives)) + '🖤'.repeat(Math.max(0, 4 - state.player.lives));
         hudLives.textContent = hearts;
 
         const wIcon = state.player.weaponType === 'spread' ? '🔴 TỎA' : '🔵 LASER';
@@ -1027,10 +1027,10 @@
         const cfg = DIFFICULTIES[state.difficulty];
         const loopBoost = 1 + (state.loopCount - 1) * 0.45;
         const baseStats = {
-          normal:  { hp: 22,  r: 22, score: 120, fireCD: 2.3 },
-          shades:  { hp: 46,  r: 24, score: 220, fireCD: 1.85 }, // Sunglasses chicken: twin eggs
-          taser:   { hp: 42,  r: 23, score: 260, fireCD: 1.95 }, // Taser chicken: aims fast electric bolt & dives!
-          armored: { hp: 85,  r: 26, score: 340, fireCD: 2.0 }   // Rice-cooker helmet chicken: 3-way eggs
+          normal:  { hp: 16,  r: 22, score: 120, fireCD: 3.1 },
+          shades:  { hp: 32,  r: 24, score: 220, fireCD: 2.6 }, // Sunglasses chicken: twin eggs
+          taser:   { hp: 30,  r: 23, score: 260, fireCD: 2.7 }, // Taser chicken: aims electric bolt & dives
+          armored: { hp: 62,  r: 26, score: 340, fireCD: 2.8 }  // Rice-cooker helmet chicken: 3-way eggs
         };
         const st = baseStats[type] || baseStats.normal;
         return {
@@ -1128,7 +1128,7 @@
         } else if (stageNum === 5) {
           // BOSS: ĐẠI CA GÀ TRỐNG KHỔNG LỒ!
           const cfg = DIFFICULTIES[state.difficulty];
-          const bossHp = Math.round(1650 * cfg.hpMult * (1 + (state.loopCount - 1) * 0.55));
+          const bossHp = Math.round(1200 * cfg.hpMult * (1 + (state.loopCount - 1) * 0.45));
           state.boss = {
             x: W / 2,
             y: -120,
@@ -1163,14 +1163,14 @@
         if (!keepLoop) {
           state.loopCount = 1;
           state.score = 0;
-          state.player.lives = 3;
+          state.player.lives = 4;
           state.player.weaponType = 'spread';
           state.player.weaponLevel = 1;
-          state.player.bombs = 2;
+          state.player.bombs = 3;
         } else {
           state.loopCount++;
-          state.player.lives = Math.min(3, state.player.lives + 1);
-          state.player.bombs = Math.min(4, state.player.bombs + 1);
+          state.player.lives = Math.min(4, state.player.lives + 1);
+          state.player.bombs = Math.min(5, state.player.bombs + 1);
         }
 
         state.player.x = W / 2;
@@ -1205,8 +1205,8 @@
 
         const isLaser = pl.weaponType === 'laser';
         const lvl = pl.weaponLevel;
-        pl.fireCooldown = isLaser ? 0.145 : 0.165;
-        pl.heat = Math.min(100, pl.heat + (isLaser ? 7.8 : 7.2));
+        pl.fireCooldown = isLaser ? 0.14 : 0.155;
+        pl.heat = Math.min(100, pl.heat + (isLaser ? 4.6 : 4.2));
         if (pl.heat >= 100) {
           pl.overheated = true;
           audio.playOverheat();
@@ -1218,13 +1218,13 @@
         if (!isLaser) {
           // Red Spread Shot (1 -> 2 -> 3 -> 5 pellets)
           const patterns = {
-            1: [{ dx: 0, vx: 0, dmg: 15 }],
-            2: [{ dx: -10, vx: -30, dmg: 13 }, { dx: 10, vx: 30, dmg: 13 }],
-            3: [{ dx: 0, vx: 0, dmg: 14 }, { dx: -12, vx: -95, dmg: 12 }, { dx: 12, vx: 95, dmg: 12 }],
+            1: [{ dx: 0, vx: 0, dmg: 18 }],
+            2: [{ dx: -10, vx: -28, dmg: 15 }, { dx: 10, vx: 28, dmg: 15 }],
+            3: [{ dx: 0, vx: 0, dmg: 16 }, { dx: -12, vx: -90, dmg: 14 }, { dx: 12, vx: 90, dmg: 14 }],
             4: [
-              { dx: 0, vx: 0, dmg: 14 },
-              { dx: -10, vx: -70, dmg: 12 }, { dx: 10, vx: 70, dmg: 12 },
-              { dx: -16, vx: -150, dmg: 11 }, { dx: 16, vx: 150, dmg: 11 }
+              { dx: 0, vx: 0, dmg: 16 },
+              { dx: -10, vx: -68, dmg: 14 }, { dx: 10, vx: 68, dmg: 14 },
+              { dx: -16, vx: -145, dmg: 13 }, { dx: 16, vx: 145, dmg: 13 }
             ]
           };
           for (const p of patterns[lvl]) {
@@ -1241,7 +1241,7 @@
         } else {
           // Blue High-Voltage Laser Beams (high DPS, fast travel!)
           const offsets = lvl === 1 ? [0] : lvl === 2 ? [-11, 11] : lvl === 3 ? [-16, 0, 16] : [-20, -7, 7, 20];
-          const dmg = lvl === 1 ? 19 : lvl === 2 ? 15 : lvl === 3 ? 13 : 12;
+          const dmg = lvl === 1 ? 22 : lvl === 2 ? 18 : lvl === 3 ? 16 : 14;
           for (const ox of offsets) {
             state.pBullets.push({
               x: pl.x + ox,
@@ -1296,16 +1296,16 @@
 
       function spawnDrop(x, y, forcePower = false) {
         const roll = Math.random();
-        if (forcePower || roll < 0.14) {
+        if (forcePower || roll < 0.19) {
           // Weapon upgrade gift box (Red Spread or Blue Laser)
           const wType = Math.random() < 0.52 ? 'spread' : 'laser';
-          state.drops.push({ x, y, vy: 125, kind: wType, r: 16 });
-        } else if (roll < 0.168) {
-          // Rare Super Yellow Sandal!
-          state.drops.push({ x, y, vy: 118, kind: 'sandal', r: 17 });
-        } else if (roll < 0.48) {
+          state.drops.push({ x, y, vy: 118, kind: wType, r: 16 });
+        } else if (roll < 0.23) {
+          // Super Yellow Sandal!
+          state.drops.push({ x, y, vy: 112, kind: 'sandal', r: 17 });
+        } else if (roll < 0.54) {
           // Roasted Chicken Drumstick (points + instant gun cooling!)
-          state.drops.push({ x, y, vy: 138, kind: 'drumstick', r: 14 });
+          state.drops.push({ x, y, vy: 128, kind: 'drumstick', r: 14 });
         }
       }
 
@@ -1358,7 +1358,7 @@
         if (pl.invuln > 0 || state.phase !== 'playing') return;
 
         pl.lives--;
-        pl.invuln = 2.1;
+        pl.invuln = 2.5;
         pl.shockTimer = 0.65;
         pl.weaponLevel = Math.max(1, pl.weaponLevel - 1);
         pl.heat = 0;
@@ -1480,7 +1480,7 @@
         if (wantsFire && !pl.overheated) {
           firePlayerWeapon();
         }
-        const coolRate = pl.overheated ? 52 : (wantsFire ? 18 : 48);
+        const coolRate = pl.overheated ? 65 : (wantsFire ? 26 : 62);
         pl.heat = Math.max(0, pl.heat - coolRate * dt);
         if (pl.overheated && pl.heat <= 18) {
           pl.overheated = false;
@@ -1571,19 +1571,19 @@
 
         // Dive-bomber trigger (chickens swoop toward player!)
         const aliveEnemies = state.enemies.filter(e => e.alive);
-        if (aliveEnemies.length > 0 && state.waveTimer > 1.8) {
+        if (aliveEnemies.length > 0 && state.waveTimer > 2.6) {
           state.diveTimer -= dt;
           if (state.diveTimer <= 0) {
-            const baseInterval = state.stage === 1 ? 3.2 : state.stage === 2 ? 1.85 : 1.55;
-            state.diveTimer = Math.max(0.65, baseInterval / cfg.diveFreq);
+            const baseInterval = state.stage === 1 ? 4.8 : state.stage === 2 ? 3.2 : 2.6;
+            state.diveTimer = Math.max(1.2, baseInterval / cfg.diveFreq);
             const candidates = aliveEnemies.filter(e => e.diveState === 'form' && e.y > 40);
             if (candidates.length > 0) {
               // Prefer taser chickens for dive-bombing!
               const tasers = candidates.filter(e => e.type === 'taser');
-              const pickPool = tasers.length > 0 && Math.random() < 0.7 ? tasers : candidates;
+              const pickPool = tasers.length > 0 && Math.random() < 0.65 ? tasers : candidates;
               const diver = pickPool[Math.floor(Math.random() * pickPool.length)];
               diver.diveState = 'warn';
-              diver.diveTimer = 0.52;
+              diver.diveTimer = 0.72;
             }
           }
         }
@@ -1617,7 +1617,7 @@
               const dx = pl.x - en.x;
               const dy = Math.max(120, pl.y - en.y);
               const d = Math.hypot(dx, dy) || 1;
-              const spd = (en.type === 'taser' ? 375 : 315) * cfg.bulletSpeedMult;
+              const spd = (en.type === 'taser' ? 300 : 255) * cfg.bulletSpeedMult;
               en.vx = (dx / d) * spd;
               en.vy = (dy / d) * spd;
             }
@@ -1636,7 +1636,7 @@
           if (en.fireTimer <= 0 && en.y > 24 && en.y < H - 150) {
             const swarmScale = Math.max(0.45, Math.min(1.5, aliveEnemies.length / 16));
             en.fireTimer = ((en.baseFireCD * swarmScale) + Math.random() * 1.4) / cfg.fireRateMult;
-            const bSpd = 235 * cfg.bulletSpeedMult;
+            const bSpd = 195 * cfg.bulletSpeedMult;
 
             if (en.type === 'normal') {
               // Drops rotten egg or occasional stinky poop!
@@ -1689,27 +1689,27 @@
           // Primary Fan / Spiral Egg-Volt Barrage
           b.attackTimer -= dt;
           if (b.attackTimer <= 0 && b.y >= b.targetY - 10) {
-            b.attackTimer = (phase === 3 ? 0.58 : phase === 2 ? 0.85 : 1.15) / cfg.fireRateMult;
-            const spd = 250 * cfg.bulletSpeedMult;
+            b.attackTimer = (phase === 3 ? 0.92 : phase === 2 ? 1.15 : 1.45) / cfg.fireRateMult;
+            const spd = 210 * cfg.bulletSpeedMult;
             if (phase === 1) {
-              // 5-way egg fan
-              for (let k = -2; k <= 2; k++) {
-                const ang = Math.PI / 2 + k * 0.24;
+              // 3-way egg fan
+              for (let k = -1; k <= 1; k++) {
+                const ang = Math.PI / 2 + k * 0.28;
                 state.eBullets.push({ x: b.x, y: b.y + 44, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, kind: 'egg' });
               }
             } else if (phase === 2) {
-              // Aimed 5-way volt burst + giant exploding poop!
+              // Aimed 3-way volt burst
               const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
-              for (let k = -2; k <= 2; k++) {
-                const a = baseAng + k * 0.2;
-                state.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * spd * 1.18, vy: Math.sin(a) * spd * 1.18, r: 8.5, kind: 'volt' });
+              for (let k = -1; k <= 1; k++) {
+                const a = baseAng + k * 0.24;
+                state.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * spd * 1.12, vy: Math.sin(a) * spd * 1.12, r: 8.5, kind: 'volt' });
               }
             } else {
-              // Phase 3 RAGE: dense rotating spiral of eggs & bolts!
+              // Phase 3 RAGE: cleaner 5-way rotating spiral
               b.spiralAng += 0.45;
-              for (let k = 0; k < 7; k++) {
-                const a = b.spiralAng + (k / 7) * Math.PI * 2;
-                state.eBullets.push({ x: b.x, y: b.y + 20, vx: Math.cos(a) * spd * 1.05, vy: Math.sin(a) * spd * 1.05, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'poop' });
+              for (let k = 0; k < 5; k++) {
+                const a = b.spiralAng + (k / 5) * Math.PI * 2;
+                state.eBullets.push({ x: b.x, y: b.y + 20, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'poop' });
               }
             }
           }
@@ -1731,9 +1731,9 @@
             } else {
               b.specialTimer -= dt;
               if (b.specialTimer <= 0) {
-                b.specialTimer = (phase === 3 ? 3.2 : 4.5) / cfg.fireRateMult;
+                b.specialTimer = (phase === 3 ? 4.4 : 5.6) / cfg.fireRateMult;
                 b.laserX = pl.x;
-                b.laserWarn = 0.85;
+                b.laserWarn = 1.1;
                 addPopup(b.laserX, 220, '⚠️ NÉ SÉT CAO ÁP!', '#38e8ff', true);
               }
             }
@@ -1761,8 +1761,8 @@
             state.eBullets.splice(i, 1);
             continue;
           }
-          // Fair tight core hitbox (10px radius on player)
-          if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < eb.r + 10) {
+          // Fair tight core hitbox (8px radius on player)
+          if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < eb.r + 8) {
             state.eBullets.splice(i, 1);
             hitPlayer();
           }

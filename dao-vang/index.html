@@ -664,7 +664,7 @@
           <span class="hud-lbl">⏱ GIỜ CÒN</span>
           <span class="hud-val val-time" id="hudTime">65s</span>
         </div>
-        <button class="btn-sandal-hud soft-shadow" id="btnSandal" type="button" disabled title="Ném Dép Tổ Ong đập nát cục shit / bê tông đang kéo (Phím W hoặc Mũi tên Lên)">
+        <button class="btn-sandal-hud soft-shadow" id="btnSandal" type="button" disabled title="Ném Dép Tông Lào đập nát cục shit / bê tông đang kéo (Phím W hoặc Mũi tên Lên)">
           <span>🩴 NÉM DÉP: <span id="hudSandal">2</span></span>
           <span class="sandal-sub">Phím ↑ / W đập nát rác!</span>
         </button>
@@ -684,7 +684,7 @@
             <div class="modal-banner soft-shadow">WEB GAME HÀI HƯỚC 2000</div>
             <h1 class="modal-title soft-shadow">THÁNH GẮP XÓM TRỌ</h1>
             <p class="modal-sub">
-              Hóa thân thành Thanh Niên Tóc Dựng quay cần cẩu vớt Heo Đất, Cọc Tiền 500k, Nhẫn Vàng — gắp nhầm <b>Cục Shit</b> thì ném <b>Dép Tổ Ong</b> đập nát ngay!
+              Hóa thân thành Thanh Niên Tóc Dựng quay cần cẩu vớt Heo Đất, Cọc Tiền 500k, Nhẫn Vàng — gắp nhầm <b>Cục Shit</b> thì ném <b>Dép Tông Lào</b> đập nát ngay!
             </p>
 
             <div class="legend-grid">
@@ -702,7 +702,7 @@
               </div>
               <div class="legend-item">
                 <span class="legend-ico">📦</span>
-                <div class="legend-txt"><b>Hộp Túi Mù ?</b>Tiền / Dép / Bò Húc</div>
+                <div class="legend-txt"><b>Hộp Túi Mù ?</b>Tiền / Dép / Trà sữa</div>
               </div>
               <div class="legend-item">
                 <span class="legend-ico">💩</span>
@@ -749,7 +749,7 @@
               <div class="merchant-box">
                 <div class="merchant-avatar" aria-hidden="true">👵</div>
                 <div class="merchant-speech" id="merchantSpeech">
-                  "Mới trúng đậm hả cháu? Mua thêm đôi Dép Tổ Ong với lon Bò Húc để màn sau quẩy tới bến!"
+                  "Mới trúng đậm hả cháu? Mua thêm đôi Dép Tông Lào vàng với lon Trà sữa để màn sau quẩy tới bến!"
                 </div>
               </div>
               <div class="shop-wallet">
@@ -809,7 +809,7 @@
         <div>
           <span class="kbd">Space</span> / <span class="kbd">↓</span> / <span class="kbd">Click</span> Thả móc gắp
           &nbsp;•&nbsp;
-          <span class="kbd">↑</span> / <span class="kbd">W</span> Ném Dép Tổ Ong đập rác
+          <span class="kbd">↑</span> / <span class="kbd">W</span> Ném Dép Tông Lào đập rác
         </div>
         <div>
           <span class="kbd">P</span> Dừng &nbsp;•&nbsp; <span class="kbd">M</span> Âm thanh
@@ -1094,7 +1094,7 @@
         sandals: 2, // Start with 2 Dép Tổ Ong so player immediately enjoys slapping poop!
 
         buffs: {
-          redbull: false,   // Bò Húc Tăng Lực x2
+          redbull: false,   // Trà sữa Tăng Lực x2
           luckyEnv: false,  // Bao Lì Xì Hên Xui
           loupe: false,     // Kính Lúp Tiệm Vàng (+60% jewelry/rat)
           laser: false      // Đèn Laser Ngắm Chuẩn
@@ -1352,7 +1352,7 @@
 
       function renderBuffChips() {
         const chips = [];
-        if (state.buffs.redbull) chips.push('🧋 Bò Húc x2');
+        if (state.buffs.redbull) chips.push('🧋 Trà sữa x2');
         if (state.buffs.loupe) chips.push('🔍 Vàng +60%');
         if (state.buffs.luckyEnv) chips.push('🧧 Lì Xì Hên');
         if (state.buffs.laser) chips.push('🔴 Đèn Laser');
@@ -1468,7 +1468,7 @@
             state.heroMoodTimer = 2.0;
             renderBuffChips();
             audio.playCollect(600);
-            addPopup(ANCHOR_X, GROUND_Y - 46, '🧋 BÒ HÚC TỨC THÌ!', '#38bdf8', true);
+            addPopup(ANCHOR_X, GROUND_Y - 46, '🧋 Trà sữa TỨC THÌ!', '#38bdf8', true);
           } else if (roll < 0.48 && state.sandals < 5) {
             state.sandals++;
             const bonus = luck ? 260 : 140;
@@ -1574,7 +1574,7 @@
           {
             id: 'sandal',
             icon: '🩴',
-            name: 'Dép Tổ Ong Huyền Thoại',
+            name: 'Dép Tông Lào Vàng',
             desc: 'Ném đập nát Cục Shit / Bê Tông nặng khi đang kéo! (Tối đa 5)',
             price: r10(110 * scale),
             bought: false
@@ -1582,7 +1582,7 @@
           {
             id: 'redbull',
             icon: '🧋',
-            name: 'Bò Húc Tăng Lực',
+            name: 'Trà sữa Tăng Lực',
             desc: 'Kéo Heo Đất & đồ nặng nhanh gấp 2 lần suốt màn sau!',
             price: r10(210 * scale),
             bought: false
@@ -1615,7 +1615,7 @@
 
         shopStageBanner.textContent = `🎉 QUA MÀN ${state.stage} NGON Ơ!`;
         merchantSpeech.textContent =
-          '"Mới trúng đậm hả cháu? Sắm đôi Dép Tổ Ong phòng gắp trúng cục shit màn sau nha!"';
+          '"Mới trúng đậm hả cháu? Sắm đôi Dép Tông Lào vàng phòng gắp trúng cục shit màn sau nha!"';
         shopNextTarget.textContent = `Chỉ tiêu Màn ${nextStageNum}: ${formatMoney(nextTarget)}`;
         renderShop();
 
@@ -1666,12 +1666,12 @@
 
         if (item.id === 'sandal') {
           state.sandals++;
-          merchantSpeech.textContent = `"Dép Tổ Ong chính hãng đây! Cháu đang có ${state.sandals} chiếc sẵn sàng ném!"`;
+          merchantSpeech.textContent = `"Dép Tông Lào vàng chính hãng đây! Cháu đang có ${state.sandals} chiếc sẵn sàng ném!"`;
         } else {
           item.bought = true;
           state.buffs[item.id] = true;
           const quotes = {
-            redbull: '"Làm lon Bò Húc này là tay khỏe như lực sĩ, kéo heo đất vù vù!"',
+            redbull: '"Làm lon Trà sữa này là tay khỏe như lực sĩ, kéo heo đất vù vù!"',
             loupe: '"Có kính lúp tiệm vàng rồi, nhẫn với đồng hồ màn sau bán hời lắm!"',
             luckyEnv: '"Bà chúc cháu mở Hộp Túi Mù toàn trúng cọc 500k nha!"',
             laser: '"Đèn laser gắn cần cẩu xịn chưa kìa, ngắm phát nào dính phát đó!"'
@@ -2147,7 +2147,7 @@
         ctx.save();
         ctx.translate(ANCHOR_X - 44 + jx, GROUND_Y - 26 + bob + jy);
 
-        // Power aura when Bò Húc is active
+        // Power aura when Trà sữa is active
         if (state.buffs.redbull && !isShocked) {
           ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
           ctx.beginPath();
@@ -2320,33 +2320,76 @@
         ctx.restore();
       }
 
-      // Reusable Cartoon Dép Tổ Ong (Iconic Vietnamese White Honeycomb Sandal!)
+      // Reusable Cartoon Yellow Dép Tông Lào (Iconic Yellow Flip-Flop!)
       function drawMiniSandal(x, y, scale = 1) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
+
+        // 1) Foot-shaped ergonomic rubber sole (wider rounded toe, gently tapered heel)
+        const soleGrad = ctx.createLinearGradient(0, -22, 0, 22);
+        soleGrad.addColorStop(0, '#fef08a');
+        soleGrad.addColorStop(0.5, '#facc15');
+        soleGrad.addColorStop(1, '#eab308');
+        ctx.fillStyle = soleGrad;
         ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 3;
-
-        // Sandal sole (cream/white rubber)
-        ctx.fillStyle = '#fefce8';
         ctx.beginPath();
-        ctx.ellipse(0, 0, 12, 22, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(0, -22);
+        ctx.bezierCurveTo(13, -22, 15, -9, 12, 4);
+        ctx.bezierCurveTo(10, 15, 9, 22, 0, 22);
+        ctx.bezierCurveTo(-9, 22, -10, 15, -11, 4);
+        ctx.bezierCurveTo(-14, -9, -12, -22, 0, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-        // Honeycomb strap across middle
-        ctx.fillStyle = '#e2e8f0';
+        // Inner footbed rim at heel
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.roundRect(-12, -9, 24, 15, 6);
-        ctx.fill(); ctx.stroke();
+        ctx.ellipse(0, 10, 6.2, 7.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
 
-        // Classic tổ ong holes!
-        ctx.fillStyle = '#1b2234';
-        [[-5, -4], [0, -4], [5, -4], [-5, 2], [0, 2], [5, 2]].forEach(([hx, hy]) => {
+        // 2) Iconic Y-shaped flip-flop thong strap (quai chữ Y tông Lào màu vàng đậm)
+        const drawYStrapPath = () => {
           ctx.beginPath();
-          ctx.arc(hx, hy, 1.7, 0, Math.PI * 2);
-          ctx.fill();
-        });
+          ctx.moveTo(-10.5, 4);
+          ctx.quadraticCurveTo(-7.5, -7, 0, -11.5);
+          ctx.quadraticCurveTo(7.5, -7, 10.5, 4);
+          ctx.moveTo(0, -11.5);
+          ctx.lineTo(0, -14.5);
+        };
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Bold dark comic outline
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 8.4;
+        drawYStrapPath();
+        ctx.stroke();
+
+        // Vivid golden-yellow strap body
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 4.4;
+        drawYStrapPath();
+        ctx.stroke();
+
+        // Bright glossy yellow sheen along strap
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.6;
+        drawYStrapPath();
+        ctx.stroke();
+
+        // Toe-post center button
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, -12, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
         ctx.restore();
       }
 

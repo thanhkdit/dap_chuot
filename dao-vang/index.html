@@ -1,0 +1,3026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>THÁNH GẮP XÓM TRỌ 2000 - Web Game Hài Hước</title>
+  <!-- Fat, chunky rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <style>
+    /* =========================================================================
+       2000s FLASH WEB GAME UI — MATCHING FLAPPY-BOY & BOMBERMAN COMEDY STYLE
+       Strict typography rule: Fat rounded fonts, NO text-stroke / hard outline.
+       ========================================================================= */
+    :root {
+      --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+      --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+      --ink: #1b2234;
+      --xp-top: #5ec8ff;
+      --xp-mid: #1684eb;
+      --xp-bot: #0b5ec2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-stroke: 0 transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--ink);
+      /* Classic 2000s retro sky-blue checkered wallpaper (same as flappy-boy & bomberman) */
+      background-color: #1994d6;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(255, 255, 220, 0.34) 0%, rgba(255, 255, 220, 0) 56%),
+        repeating-conic-gradient(#26a8eb 0% 25%, #168ccf 0% 50%);
+      background-size: 100% 100%, 44px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Soft drop shadow only for legibility — NEVER a hard stroke */
+    .soft-shadow {
+      text-shadow: 0 3px 6px rgba(15, 23, 42, 0.3);
+    }
+
+    /* Main 2000s Flash Arcade Frame */
+    .arcade-window {
+      width: 100%;
+      max-width: 960px;
+      height: 100%;
+      max-height: 825px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ffda47 0%, #f59e0b 52%, #d97706 100%);
+      box-shadow:
+        0 12px 0 rgba(10, 42, 74, 0.42),
+        0 18px 34px rgba(0, 0, 0, 0.36),
+        inset 0 4px 0 rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* -------------------------------------------------------------------------
+       TOP GLOSSY 2000s TITLEBAR
+       ------------------------------------------------------------------------- */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1993f2 100%);
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff799, #ff8800);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2.3vw, 20px);
+      color: #ffffff;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
+      color: #5c2600;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      white-space: nowrap;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .glossy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #ffffff;
+      cursor: pointer;
+      text-decoration: none;
+      overflow: hidden;
+      transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+      white-space: nowrap;
+    }
+    .glossy-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px; right: 5px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .glossy-btn:hover { filter: brightness(1.07); }
+    .glossy-btn:active { transform: translateY(2px); }
+
+    .btn-portal { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); box-shadow: 0 3px 0 #881337; }
+    .btn-portal:active { box-shadow: 0 1px 0 #881337; }
+
+    .btn-pause { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+    .btn-pause:active { box-shadow: 0 1px 0 #075985; }
+
+    .btn-restart { background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%); box-shadow: 0 3px 0 #4c1d95; }
+    .btn-restart:active { box-shadow: 0 1px 0 #4c1d95; }
+
+    .btn-sound { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
+    .btn-sound:active { box-shadow: 0 1px 0 #92400e; }
+    .btn-sound.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
+
+    /* -------------------------------------------------------------------------
+       HUD BAR + SANDAL THROW BUTTON
+       ------------------------------------------------------------------------- */
+    .game-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px 9px;
+    }
+
+    .hud-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 0.85fr 1.35fr 1fr;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .hud-cell {
+      background: #1e293b;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .hud-lbl {
+      font-family: var(--font-fat);
+      font-size: 9.5px;
+      color: #fde047;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .hud-val {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2vw, 19px);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .val-money { color: #76ff03; }
+    .val-target { color: #ffb74d; }
+    .val-target.reached { color: #69f0ae; }
+    .val-time { color: #38bdf8; }
+    .val-time.danger { color: #ff5252; animation: pulseDanger 0.52s ease-in-out infinite alternate; }
+    .val-best { color: #fff176; }
+
+    @keyframes pulseDanger {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    .btn-sandal-hud {
+      width: 100%;
+      height: 100%;
+      padding: 4px 8px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #ff7b29 0%, #ef4444 60%, #b91c1c 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: clamp(11.5px, 1.45vw, 14px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #7f1d1d, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.07s, filter 0.1s;
+    }
+    .btn-sandal-hud:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-sandal-hud:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #7f1d1d; }
+    .btn-sandal-hud:disabled {
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+      box-shadow: 0 2px 0 #1e293b;
+      opacity: 0.72;
+      cursor: default;
+    }
+    .btn-sandal-hud.ready-glow {
+      animation: sandalGlow 0.55s ease-in-out infinite alternate;
+    }
+    @keyframes sandalGlow {
+      from { box-shadow: 0 3px 0 #7f1d1d, 0 0 6px #fde047; }
+      to { box-shadow: 0 3px 0 #7f1d1d, 0 0 18px #fef08a; transform: scale(1.03); }
+    }
+    .sandal-sub {
+      font-family: var(--font-body);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1;
+    }
+
+    /* -------------------------------------------------------------------------
+       CANVAS STAGE CONTAINER
+       ------------------------------------------------------------------------- */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 16px;
+      border: 3.5px solid var(--ink);
+      background: #48b8ff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .buffs-strip {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .buff-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fffef0 0%, #fde68a 100%);
+      color: #5c2600;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .controls-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      font-size: 12px;
+      font-weight: 800;
+      color: #5c2800;
+      flex-wrap: wrap;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      color: var(--ink);
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+
+    /* -------------------------------------------------------------------------
+       RETRO 2000s MODAL OVERLAYS (START, PAUSE, SHOP, GAMEOVER)
+       ------------------------------------------------------------------------- */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 26, 48, 0.62);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+    }
+    .overlay.hidden { display: none !important; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 555px;
+      max-height: 96%;
+      overflow-y: auto;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #fffef2 0%, #ffeba8 100%);
+      box-shadow: 0 11px 0 rgba(15, 23, 42, 0.45), inset 0 4px 0 rgba(255, 255, 255, 0.92);
+      padding: 16px 18px 18px;
+      text-align: center;
+    }
+
+    .modal-card.shop-card { max-width: 730px; }
+
+    .modal-banner {
+      display: inline-block;
+      padding: 3px 15px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: #ff4757;
+      color: #fff9c4;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      margin-bottom: 6px;
+      box-shadow: 0 3px 0 #881337;
+    }
+
+    .modal-title {
+      font-family: var(--font-fat);
+      font-size: clamp(24px, 4.2vw, 34px);
+      line-height: 1.08;
+      color: #e64a19;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #5c3415;
+      margin-bottom: 13px;
+      line-height: 1.38;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .legend-item {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 3px 0 rgba(26, 36, 59, 0.14);
+    }
+    .legend-ico { font-size: 21px; flex-shrink: 0; }
+    .legend-txt { font-size: 11px; font-weight: 800; line-height: 1.22; color: #475569; }
+    .legend-txt b { display: block; font-family: var(--font-fat); font-size: 12px; color: var(--ink); }
+
+    .cta-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .cta-big {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: 15px;
+      border: 3.5px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: clamp(16px, 2.3vw, 19px);
+      color: #ffffff;
+      cursor: pointer;
+      text-decoration: none;
+      overflow: hidden;
+      transition: transform 0.08s, box-shadow 0.08s, filter 0.1s;
+    }
+    .cta-big::before {
+      content: '';
+      position: absolute;
+      top: 3px; left: 8px; right: 8px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+    .cta-big:hover { filter: brightness(1.07); }
+    .cta-big:active { transform: translateY(3px); }
+
+    .cta-green { background: linear-gradient(180deg, #74f745 0%, #24ba16 55%, #168f0b 100%); box-shadow: 0 5px 0 #0d5207; }
+    .cta-green:active { box-shadow: 0 2px 0 #0d5207; }
+
+    .cta-orange { background: linear-gradient(180deg, #ffca3a 0%, #ff8500 58%, #d95d00 100%); box-shadow: 0 5px 0 #7c2d12; }
+    .cta-orange:active { box-shadow: 0 2px 0 #7c2d12; }
+
+    .cta-blue { background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 58%, #0369a1 100%); box-shadow: 0 5px 0 #0c4a6e; }
+    .cta-blue:active { box-shadow: 0 2px 0 #0c4a6e; }
+
+    /* -------------------------------------------------------------------------
+       BÀ TƯ GROCERY SHOP UI
+       ------------------------------------------------------------------------- */
+    .shop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: left;
+      flex-wrap: wrap;
+    }
+    .merchant-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .merchant-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 0 #7c2d12;
+    }
+    .merchant-speech {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      flex: 1;
+    }
+    .shop-wallet {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .wallet-money { font-family: var(--font-fat); font-size: 22px; color: #15803d; line-height: 1.1; }
+    .wallet-next { font-family: var(--font-fat); font-size: 12px; color: #b45309; }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .shop-item {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 5px 0 rgba(26, 36, 59, 0.18);
+      transition: transform 0.1s;
+    }
+    .shop-item:hover:not(.sold) { transform: translateY(-3px); }
+    .shop-item.sold { background: #e2e8f0; opacity: 0.65; }
+
+    .shop-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .shop-name { font-family: var(--font-fat); font-size: 13.5px; color: var(--ink); line-height: 1.15; }
+    .shop-desc { font-size: 11px; font-weight: 700; color: #475569; line-height: 1.25; flex: 1; }
+    .shop-buy-btn {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #14532d;
+    }
+    .shop-buy-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #14532d; }
+    .shop-buy-btn:disabled { background: #94a3b8; box-shadow: 0 2px 0 #475569; cursor: not-allowed; }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .stat-box {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 13px;
+      padding: 8px 6px;
+    }
+    .stat-box .s-lbl { font-family: var(--font-fat); font-size: 11px; color: #64748b; }
+    .stat-box .s-val { font-family: var(--font-fat); font-size: 20px; color: #ea580c; }
+
+    @media (max-width: 680px) {
+      body { padding: 4px; }
+      .arcade-window { border-radius: 14px; }
+      .hud-bar { grid-template-columns: repeat(3, 1fr); }
+      .hud-cell.hide-sm { display: none; }
+      .legend-grid { grid-template-columns: repeat(2, 1fr); }
+      .controls-footer { font-size: 11px; }
+      .btn-txt { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+  <div class="arcade-window">
+    <!-- TOP GLOSSY 2000s TITLEBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🩴</div>
+        <div class="brand-title soft-shadow">THÁNH GẮP XÓM TRỌ</div>
+        <div class="stage-pill" id="stagePill">MÀN 1</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-pause soft-shadow" id="btnPause" type="button" title="Tạm dừng (P)">
+          ⏸ <span class="btn-txt">Dừng</span>
+        </button>
+        <button class="glossy-btn btn-restart soft-shadow" id="btnRestart" type="button" title="Chơi lại từ đầu">
+          🔄 <span class="btn-txt">Chơi lại</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm thanh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME BODY -->
+    <div class="game-body">
+      <div class="hud-bar">
+        <div class="hud-cell">
+          <span class="hud-lbl">💵 TIỀN MẶT</span>
+          <span class="hud-val val-money" id="hudMoney">0k</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">🎯 CHỈ TIÊU</span>
+          <span class="hud-val val-target" id="hudTarget">650k</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">⏱ GIỜ CÒN</span>
+          <span class="hud-val val-time" id="hudTime">65s</span>
+        </div>
+        <button class="btn-sandal-hud soft-shadow" id="btnSandal" type="button" disabled title="Ném Dép Tổ Ong đập nát cục shit / bê tông đang kéo (Phím W hoặc Mũi tên Lên)">
+          <span>🩴 NÉM DÉP: <span id="hudSandal">2</span></span>
+          <span class="sandal-sub">Phím ↑ / W đập nát rác!</span>
+        </button>
+        <div class="hud-cell hide-sm">
+          <span class="hud-lbl">🏆 KỶ LỤC</span>
+          <span class="hud-val val-best" id="hudBest">0k</span>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+        <div class="buffs-strip" id="buffsStrip"></div>
+
+        <!-- START MENU OVERLAY -->
+        <div class="overlay" id="overlayMenu">
+          <div class="modal-card">
+            <div class="modal-banner soft-shadow">WEB GAME HÀI HƯỚC 2000</div>
+            <h1 class="modal-title soft-shadow">THÁNH GẮP XÓM TRỌ</h1>
+            <p class="modal-sub">
+              Hóa thân thành Thanh Niên Tóc Dựng quay cần cẩu vớt Heo Đất, Cọc Tiền 500k, Nhẫn Vàng — gắp nhầm <b>Cục Shit</b> thì ném <b>Dép Tổ Ong</b> đập nát ngay!
+            </p>
+
+            <div class="legend-grid">
+              <div class="legend-item">
+                <span class="legend-ico">🐷</span>
+                <div class="legend-txt"><b>Heo Đất Béo</b>500k • Nặng trĩu</div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-ico">💍</span>
+                <div class="legend-txt"><b>Nhẫn Vàng 9999</b>680k • Nhẹ tênh!</div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-ico">🐀</span>
+                <div class="legend-txt"><b>Chuột Ôm Vàng</b>620k • Chạy lẹ</div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-ico">📦</span>
+                <div class="legend-txt"><b>Hộp Túi Mù ?</b>Tiền / Dép / Bò Húc</div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-ico">💩</span>
+                <div class="legend-txt"><b>Cục Shit Bốc Mùi</b>Nặng + thối! Ném dép!</div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-ico">⚡</span>
+                <div class="legend-txt"><b>Ổ Điện Hở</b>Đụng là giật lộ xương!</div>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <button class="cta-big cta-green soft-shadow" id="btnStartGame" type="button">
+                🏗️ BẮT ĐẦU GẮP NGAY!
+              </button>
+              <a href="../index.html" class="cta-big cta-orange soft-shadow">
+                🏠 VỀ KHO GAME
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div class="overlay hidden" id="overlayPause">
+          <div class="modal-card">
+            <div class="modal-banner soft-shadow">⏸ TẠM DỪNG</div>
+            <h2 class="modal-title soft-shadow">NGHỈ UỐNG TRÀ ĐÁ XÍU!</h2>
+            <p class="modal-sub">Cần cẩu đang khóa chốt an toàn. Quẩy tiếp kiếm tiền đóng trọ nào!</p>
+            <div class="cta-row">
+              <button class="cta-big cta-green soft-shadow" id="btnResume" type="button">▶ CHƠI TIẾP</button>
+              <button class="cta-big cta-blue soft-shadow" id="btnPauseRestart" type="button">🔄 CHƠI LẠI</button>
+              <a href="../index.html" class="cta-big cta-orange soft-shadow">🏠 KHO GAME</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- BÀ TƯ GROCERY SHOP OVERLAY -->
+        <div class="overlay hidden" id="overlayShop">
+          <div class="modal-card shop-card">
+            <div class="modal-banner soft-shadow" id="shopStageBanner">🎉 QUA MÀN 1 NGON LÀNH!</div>
+            <h2 class="modal-title soft-shadow">TẠP HÓA BÀ TƯ ĐẦU NGÕ</h2>
+
+            <div class="shop-header">
+              <div class="merchant-box">
+                <div class="merchant-avatar" aria-hidden="true">👵</div>
+                <div class="merchant-speech" id="merchantSpeech">
+                  "Mới trúng đậm hả cháu? Mua thêm đôi Dép Tổ Ong với lon Bò Húc để màn sau quẩy tới bến!"
+                </div>
+              </div>
+              <div class="shop-wallet">
+                <div class="wallet-money" id="shopMoney">0k</div>
+                <div class="wallet-next" id="shopNextTarget">Chỉ tiêu Màn 2: 1,350k</div>
+              </div>
+            </div>
+
+            <div class="shop-grid" id="shopGrid"></div>
+
+            <div class="cta-row">
+              <button class="cta-big cta-green soft-shadow" id="btnNextStage" type="button">
+                🏗️ SANG MÀN TIẾP THEO ▶
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div class="overlay hidden" id="overlayGameOver">
+          <div class="modal-card">
+            <div class="modal-banner soft-shadow">⏰ HẾT GIỜ ĐÓNG TRỌ RỒI!</div>
+            <h2 class="modal-title soft-shadow">THIẾU TIỀN TRẢ CHỦ TRỌ!</h2>
+            <p class="modal-sub" id="gameOverReason">
+              Còn thiếu một chút nữa thôi! Làm lại ván mới gắp heo đất gỡ gạc nhé!
+            </p>
+
+            <div class="summary-stats">
+              <div class="stat-box">
+                <div class="s-lbl">MÀN ĐẠT ĐƯỢC</div>
+                <div class="s-val" id="endStage">1</div>
+              </div>
+              <div class="stat-box">
+                <div class="s-lbl">TỔNG TIỀN GẮP</div>
+                <div class="s-val" id="endMoney" style="color:#16a34a;">0k</div>
+              </div>
+              <div class="stat-box">
+                <div class="s-lbl">KỶ LỤC XÓM TRỌ</div>
+                <div class="s-val" id="endBest" style="color:#d97706;">0k</div>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <button class="cta-big cta-green soft-shadow" id="btnTryAgain" type="button">
+                🔄 GẮP LẠI TỪ ĐẦU
+              </button>
+              <a href="../index.html" class="cta-big cta-orange soft-shadow">
+                🏠 VỀ KHO GAME
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM CONTROLS HINT -->
+      <div class="controls-footer">
+        <div>
+          <span class="kbd">Space</span> / <span class="kbd">↓</span> / <span class="kbd">Click</span> Thả móc gắp
+          &nbsp;•&nbsp;
+          <span class="kbd">↑</span> / <span class="kbd">W</span> Ném Dép Tổ Ong đập rác
+        </div>
+        <div>
+          <span class="kbd">P</span> Dừng &nbsp;•&nbsp; <span class="kbd">M</span> Âm thanh
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. RETRO 2000s COMEDY WEB AUDIO API SYNTHESIZER
+         Includes cartoon sandal slap "CHÁT!", fart/squish for poop, classic
+         flappy-boy electrocution buzz, coin cha-ching, and shop chimes!
+         ======================================================================= */
+      class ComedyAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.lastReelTick = 0;
+        }
+
+        unlock() {
+          if (!this.enabled) return;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          } catch (e) {}
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.unlock();
+            this.playTone(580, 880, 0.06, 'triangle', 0.13);
+          }
+          return this.enabled;
+        }
+
+        playTone(f1, f2, dur, type = 'triangle', vol = 0.12, delay = 0) {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const t = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f1, t);
+            if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + dur);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + dur + 0.015);
+          } catch (e) {}
+        }
+
+        playShoot() {
+          this.unlock();
+          this.playTone(520, 220, 0.12, 'sawtooth', 0.1);
+          this.playTone(300, 150, 0.1, 'triangle', 0.12, 0.02);
+        }
+
+        playGrab(item) {
+          if (item.isPoop) {
+            // Comical squishy splat sound when hooking poop!
+            this.playTone(190, 72, 0.19, 'sawtooth', 0.16);
+            this.playTone(125, 58, 0.22, 'square', 0.09, 0.03);
+          } else if (item.valuable) {
+            this.playTone(520, 780, 0.08, 'triangle', 0.15);
+            this.playTone(780, 1080, 0.1, 'sine', 0.13, 0.05);
+          } else {
+            this.playTone(165, 95, 0.14, 'square', 0.12);
+          }
+        }
+
+        playReelTick(heavy) {
+          const now = performance.now();
+          if (now - this.lastReelTick < (heavy ? 180 : 105)) return;
+          this.lastReelTick = now;
+          this.playTone(heavy ? 175 : 340, heavy ? 140 : 410, 0.04, 'triangle', 0.055);
+        }
+
+        // Whoosh of spinning sandal flying down the rope
+        playSandalThrow() {
+          this.unlock();
+          this.playTone(320, 780, 0.09, 'sine', 0.14, 0);
+          this.playTone(780, 380, 0.09, 'sine', 0.12, 0.08);
+        }
+
+        // Crisp loud comic SLAP "CHÁT!!" when sandal smashes poop/concrete!
+        playSandalSlap() {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const t = this.ctx.currentTime;
+            const len = Math.floor(this.ctx.sampleRate * 0.18);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const flt = this.ctx.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(1600, t);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.38, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+            src.start(t);
+
+            this.playTone(260, 75, 0.14, 'triangle', 0.2);
+          } catch (e) {}
+        }
+
+        // Classic flappy-boy cartoon high-voltage electrocution buzz!
+        playElectrocute() {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const t = this.ctx.currentTime;
+            const dur = 0.68;
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            const master = this.ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            osc1.frequency.setValueAtTime(115, t);
+            osc2.frequency.setValueAtTime(175, t);
+
+            lfo.type = 'square';
+            lfo.frequency.setValueAtTime(28, t);
+            lfoGain.gain.setValueAtTime(55, t);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc1.frequency);
+            lfoGain.connect(osc2.frequency);
+
+            master.gain.setValueAtTime(0.22, t);
+            master.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+            osc1.connect(master); osc2.connect(master);
+            master.connect(this.ctx.destination);
+            osc1.start(t); osc2.start(t); lfo.start(t);
+            osc1.stop(t + dur); osc2.stop(t + dur); lfo.stop(t + dur);
+          } catch (e) {}
+        }
+
+        playCollect(val) {
+          if (val >= 500) {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              this.playTone(f, f * 1.02, 0.14, 'triangle', 0.14, i * 0.055);
+            });
+          } else if (val >= 100) {
+            this.playTone(620, 740, 0.08, 'triangle', 0.13, 0);
+            this.playTone(920, 1020, 0.13, 'triangle', 0.14, 0.06);
+          } else {
+            // Sad trombone-ish tiny blip for collecting poop/junk
+            this.playTone(230, 165, 0.15, 'sawtooth', 0.1);
+          }
+        }
+
+        playBuy() {
+          this.unlock();
+          this.playTone(659.25, 659.25, 0.07, 'triangle', 0.14, 0);
+          this.playTone(987.77, 1046.5, 0.14, 'triangle', 0.15, 0.06);
+        }
+
+        playError() {
+          this.unlock();
+          this.playTone(210, 145, 0.14, 'sawtooth', 0.12);
+        }
+
+        playStageClear() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+          const times = [0, 0.085, 0.17, 0.26, 0.39, 0.49];
+          notes.forEach((f, i) => {
+            this.playTone(f, f, i === 5 ? 0.28 : 0.1, 'triangle', 0.15, times[i]);
+          });
+        }
+
+        playGameOver() {
+          [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+            this.playTone(f, f * 0.96, 0.22, 'square', 0.1, i * 0.14);
+          });
+        }
+
+        playTickUrgent() {
+          this.playTone(880, 660, 0.05, 'square', 0.06);
+        }
+      }
+
+      const audio = new ComedyAudio();
+
+      /* =======================================================================
+         2. CONSTANTS & GAME STATE
+         ======================================================================= */
+      const W = 900;
+      const H = 600;
+      const GROUND_Y = 128;   // Top of bright green grass curb (flappy-boy style!)
+      const ANCHOR_X = W / 2;
+      const ANCHOR_Y = 122;   // Pulley pivot right above the excavation pit
+      const CLAW_BASE_LEN = 34;
+      const MAX_SWING_ANGLE = 1.28;
+      const BEST_KEY = 'thanh_gap_xom_tro_2000_best_v1';
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // DOM References
+      const stagePill = document.getElementById('stagePill');
+      const hudMoney = document.getElementById('hudMoney');
+      const hudTarget = document.getElementById('hudTarget');
+      const hudTime = document.getElementById('hudTime');
+      const hudSandal = document.getElementById('hudSandal');
+      const hudBest = document.getElementById('hudBest');
+      const btnSandal = document.getElementById('btnSandal');
+      const buffsStrip = document.getElementById('buffsStrip');
+
+      const overlayMenu = document.getElementById('overlayMenu');
+      const overlayPause = document.getElementById('overlayPause');
+      const overlayShop = document.getElementById('overlayShop');
+      const overlayGameOver = document.getElementById('overlayGameOver');
+
+      const shopStageBanner = document.getElementById('shopStageBanner');
+      const merchantSpeech = document.getElementById('merchantSpeech');
+      const shopMoney = document.getElementById('shopMoney');
+      const shopNextTarget = document.getElementById('shopNextTarget');
+      const shopGrid = document.getElementById('shopGrid');
+
+      const endStage = document.getElementById('endStage');
+      const endMoney = document.getElementById('endMoney');
+      const endBest = document.getElementById('endBest');
+      const gameOverReason = document.getElementById('gameOverReason');
+
+      const btnPause = document.getElementById('btnPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnSound = document.getElementById('btnSound');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundTxt = document.getElementById('soundTxt');
+
+      function loadBest() {
+        try {
+          const val = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
+          return Number.isFinite(val) ? val : 0;
+        } catch (e) { return 0; }
+      }
+      function saveBest(val) {
+        try { localStorage.setItem(BEST_KEY, String(val)); } catch (e) {}
+      }
+
+      // Hilarious Everyday Vietnamese Items! (value in "k" VND, e.g. 500 = 500k)
+      const ITEM_DEFS = {
+        piggyBig:   { label: 'Heo Đất Béo Ú',     value: 500, weight: 4.9, radius: 34, valuable: true },
+        cashStack:  { label: 'Cọc Tiền 500k',     value: 260, weight: 2.6, radius: 25, valuable: true },
+        coin5k:     { label: 'Xu 5000 Sáng Loáng',value: 110, weight: 1.35, radius: 17, valuable: true },
+        goldRing:   { label: 'Nhẫn Vàng 9999',    value: 680, weight: 1.2, radius: 17, valuable: true, isJewelry: true },
+        watchLux:   { label: 'Đồng Hồ Hiệu Xịn',  value: 820, weight: 1.15, radius: 16, valuable: true, isJewelry: true },
+        mysteryBox: { label: 'Hộp Túi Mù ?',      value: 0,   weight: 2.0, radius: 22, valuable: true, isMystery: true },
+        ratGold:    { label: 'Chuột Ôm Vàng',     value: 620, weight: 1.45, radius: 22, valuable: true, isJewelry: true, mobile: true, speed: 82 },
+        chicken:    { label: 'Gà Đẻ Trứng Vàng',  value: 220, weight: 1.25, radius: 20, valuable: true, mobile: true, speed: 108 },
+        poopBig:    { label: 'Cục Shit Khổng Lồ', value: 5,   weight: 5.5, radius: 31, valuable: false, isJunk: true, isPoop: true },
+        poopMed:    { label: 'Cục Shit Bốc Mùi',  value: 3,   weight: 3.3, radius: 22, valuable: false, isJunk: true, isPoop: true },
+        concrete:   { label: 'Khối Bê Tông',      value: 20,  weight: 4.8, radius: 29, valuable: false, isJunk: true },
+        oldSandal:  { label: 'Dép Đứt Quai',      value: 12,  weight: 1.5, radius: 19, valuable: false, isJunk: true },
+        voltBox:    { label: 'Ổ Điện Cao Áp Hở',  value: 0,   weight: 1.0, radius: 22, valuable: false, isShock: true }
+      };
+
+      const state = {
+        phase: 'menu', // 'menu' | 'playing' | 'paused' | 'shop' | 'gameover'
+        stage: 1,
+        money: 0,
+        target: 650,
+        best: loadBest(),
+        timeLeft: 65,
+        lastWholeSecond: 65,
+        sandals: 2, // Start with 2 Dép Tổ Ong so player immediately enjoys slapping poop!
+
+        buffs: {
+          redbull: false,   // Bò Húc Tăng Lực x2
+          luckyEnv: false,  // Bao Lì Xì Hên Xui
+          loupe: false,     // Kính Lúp Tiệm Vàng (+60% jewelry/rat)
+          laser: false      // Đèn Laser Ngắm Chuẩn
+        },
+
+        claw: {
+          mode: 'swing', // 'swing' | 'extend' | 'retract'
+          angle: 0,
+          swingDir: 1,
+          swingSpeed: 1.5,
+          length: CLAW_BASE_LEN,
+          caught: null,
+          winchRot: 0
+        },
+
+        // Flying spinning Dép Tổ Ong down the rope
+        sandalThrow: null, // { t, duration }
+
+        // Hero comedy animation states (just like flappy-boy!)
+        heroMood: 'normal', // 'normal' | 'strain' | 'happy' | 'gross' | 'power' | 'shock'
+        heroMoodTimer: 0,
+        shockTimer: 0,      // X-ray skeleton flicker timer when hitting exposed power box!
+        singedTimer: 0,     // Frizzy smoking afro hair right after getting zapped!
+        shockSource: null,  // { x, y }
+        flashAlpha: 0,
+        flashColor: '#7df9ff',
+
+        items: [],
+        particles: [],
+        starbursts: [],
+        popups: [],
+        smoke: [],
+        clouds: [],
+        houses: [],
+        pebbles: [],
+        shakeTime: 0,
+        shakeMag: 0,
+        elapsed: 0,
+        stageClearDelay: 0,
+        shopItems: []
+      };
+
+      /* =======================================================================
+         3. NEIGHBORHOOD SCENERY INITIALIZATION (FLAPPY-BOY STYLE!)
+         ======================================================================= */
+      function initScenery() {
+        state.clouds = [
+          { x: 95, y: 34, s: 0.9, v: 13 },
+          { x: 320, y: 26, s: 0.7, v: 9 },
+          { x: 640, y: 36, s: 1.0, v: 14 },
+          { x: 825, y: 24, s: 0.75, v: 10 }
+        ];
+
+        // Distant Vietnamese neighborhood tube houses (nhà ống) — exact flappy-boy style!
+        state.houses = [];
+        const colors = ['#74a9d8', '#689cc9', '#82b4de', '#5f91bd'];
+        let hx = 0;
+        while (hx < W + 40) {
+          const w = 36 + Math.floor(Math.random() * 34);
+          const h = 42 + Math.floor(Math.random() * 54);
+          state.houses.push({
+            x: hx,
+            w,
+            h,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            slanted: Math.random() < 0.45
+          });
+          hx += w + 4;
+        }
+
+        // Subtle dirt pebbles & buried pipe details underground
+        state.pebbles = [];
+        for (let i = 0; i < 42; i++) {
+          state.pebbles.push({
+            x: 20 + Math.random() * (W - 40),
+            y: GROUND_Y + 46 + Math.random() * (H - GROUND_Y - 62),
+            rx: 4 + Math.random() * 8,
+            ry: 2.5 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI,
+            alpha: 0.1 + Math.random() * 0.12
+          });
+        }
+      }
+
+      /* =======================================================================
+         4. STAGE GENERATOR
+         ======================================================================= */
+      function computeTargetForStage(stageNum, prevTarget) {
+        if (stageNum === 1) return 650;
+        return prevTarget + 700 + (stageNum - 1) * 260;
+      }
+
+      function spawnItemNonOverlapping(type, minY, maxY, minX = 56, maxX = W - 56) {
+        const def = ITEM_DEFS[type];
+        for (let attempt = 0; attempt < 65; attempt++) {
+          const x = minX + Math.random() * (maxX - minX);
+          const y = minY + Math.random() * (maxY - minY);
+          if (Math.hypot(x - ANCHOR_X, y - ANCHOR_Y) < 120) continue;
+
+          let overlap = false;
+          for (const it of state.items) {
+            if (Math.hypot(x - it.x, y - it.y) < it.radius + def.radius + 14) {
+              overlap = true;
+              break;
+            }
+          }
+          if (!overlap) {
+            const item = {
+              type,
+              x,
+              y,
+              radius: def.radius,
+              value: def.value,
+              weight: def.weight,
+              valuable: !!def.valuable,
+              isJewelry: !!def.isJewelry,
+              isMystery: !!def.isMystery,
+              isShock: !!def.isShock,
+              isJunk: !!def.isJunk,
+              isPoop: !!def.isPoop,
+              mobile: !!def.mobile,
+              speed: def.speed ? def.speed * (1 + Math.min(0.45, (state.stage - 1) * 0.05)) : 0,
+              dir: Math.random() < 0.5 ? 1 : -1,
+              minX: Math.max(50, x - 145),
+              maxX: Math.min(W - 50, x + 145),
+              rot: (Math.random() - 0.5) * 0.25,
+              phase: Math.random() * Math.PI * 2,
+              alive: true
+            };
+            state.items.push(item);
+            return item;
+          }
+        }
+        return null;
+      }
+
+      function generateStage(stageNum) {
+        state.items = [];
+        state.particles = [];
+        state.starbursts = [];
+        state.popups = [];
+        state.smoke = [];
+        state.sandalThrow = null;
+        state.shockTimer = 0;
+        state.singedTimer = 0;
+        state.stageClearDelay = 0;
+        state.timeLeft = stageNum === 1 ? 65 : 60;
+        state.lastWholeSecond = Math.ceil(state.timeLeft);
+        state.claw = {
+          mode: 'swing',
+          angle: 0,
+          swingDir: 1,
+          swingSpeed: Math.min(2.05, 1.48 + (stageNum - 1) * 0.06),
+          length: CLAW_BASE_LEN,
+          caught: null,
+          winchRot: 0
+        };
+        state.heroMood = state.buffs.redbull ? 'power' : 'normal';
+        state.heroMoodTimer = 0;
+
+        const pool = [];
+        if (stageNum === 1) {
+          pool.push(
+            ['piggyBig', 385, 545],
+            ['piggyBig', 385, 545],
+            ['cashStack', 275, 455],
+            ['cashStack', 275, 455],
+            ['cashStack', 255, 430],
+            ['goldRing', 360, 545],
+            ['coin5k', 210, 345],
+            ['coin5k', 210, 345],
+            ['coin5k', 225, 360],
+            ['mysteryBox', 270, 465],
+            ['poopBig', 330, 505],
+            ['poopMed', 235, 385],
+            ['oldSandal', 215, 345]
+          );
+        } else {
+          const piggies = Math.min(4, 2 + Math.floor(stageNum / 2));
+          const cash = 3 + (stageNum % 2);
+          const coins = 3;
+          const rings = Math.min(3, 1 + Math.floor(stageNum / 2));
+          const watches = stageNum >= 3 ? Math.min(3, Math.floor((stageNum - 1) / 2)) : 0;
+          const rats = Math.min(3, 1 + Math.floor(stageNum / 3));
+          const chickens = stageNum >= 2 ? Math.min(2, Math.floor(stageNum / 2)) : 0;
+          const boxes = Math.min(3, 1 + (stageNum >= 4 ? 1 : 0));
+          const volts = stageNum >= 2 ? Math.min(3, 1 + Math.floor(stageNum / 3)) : 0;
+          const poopBigs = Math.min(3, 1 + Math.floor(stageNum / 2));
+          const poopMeds = 2;
+          const concretes = stageNum >= 2 ? Math.min(2, Math.floor(stageNum / 2)) : 0;
+          const sandalsJunk = 1;
+
+          for (let i = 0; i < watches; i++) pool.push(['watchLux', 415, 555]);
+          for (let i = 0; i < rings; i++) pool.push(['goldRing', 345, 545]);
+          for (let i = 0; i < piggies; i++) pool.push(['piggyBig', 375, 545]);
+          for (let i = 0; i < rats; i++) pool.push(['ratGold', 275 + i * 75, 335 + i * 75]);
+          for (let i = 0; i < chickens; i++) pool.push(['chicken', 210 + i * 70, 265 + i * 70]);
+          for (let i = 0; i < cash; i++) pool.push(['cashStack', 255, 465]);
+          for (let i = 0; i < boxes; i++) pool.push(['mysteryBox', 255, 470]);
+          for (let i = 0; i < coins; i++) pool.push(['coin5k', 205, 355]);
+          for (let i = 0; i < volts; i++) pool.push(['voltBox', 270, 465]);
+          for (let i = 0; i < poopBigs; i++) pool.push(['poopBig', 305, 520]);
+          for (let i = 0; i < concretes; i++) pool.push(['concrete', 320, 520]);
+          for (let i = 0; i < poopMeds; i++) pool.push(['poopMed', 220, 395]);
+          for (let i = 0; i < sandalsJunk; i++) pool.push(['oldSandal', 215, 345]);
+        }
+
+        for (const [type, minY, maxY] of pool) {
+          spawnItemNonOverlapping(type, minY, maxY);
+        }
+
+        const needed = Math.max(400, state.target - state.money);
+        let totalVal = state.items.reduce((s, it) => s + (it.isMystery ? 300 : it.value), 0);
+        let guard = 0;
+        while (totalVal < needed * 1.95 && guard < 8) {
+          const extra = spawnItemNonOverlapping(guard % 2 === 0 ? 'goldRing' : 'piggyBig', 345, 545);
+          if (extra) totalVal += extra.value;
+          guard++;
+        }
+
+        updateHUD();
+        renderBuffChips();
+      }
+
+      /* =======================================================================
+         5. HUD & EFFECT HELPERS
+         ======================================================================= */
+      function formatMoney(n) {
+        return Math.floor(n).toLocaleString('en-US') + 'k';
+      }
+
+      function updateHUD() {
+        stagePill.textContent = 'MÀN ' + state.stage;
+        hudMoney.textContent = formatMoney(state.money);
+        hudTarget.textContent = formatMoney(state.target);
+        hudTarget.classList.toggle('reached', state.money >= state.target);
+
+        const sec = Math.max(0, Math.ceil(state.timeLeft));
+        hudTime.textContent = sec + 's';
+        hudTime.classList.toggle('danger', sec <= 10 && state.phase === 'playing');
+
+        hudSandal.textContent = state.sandals;
+        hudBest.textContent = formatMoney(state.best);
+
+        const canThrowSandal =
+          state.phase === 'playing' &&
+          state.sandals > 0 &&
+          state.claw.mode === 'retract' &&
+          state.claw.caught !== null &&
+          !state.sandalThrow &&
+          state.shockTimer <= 0;
+        btnSandal.disabled = !canThrowSandal;
+        btnSandal.classList.toggle('ready-glow', canThrowSandal && state.claw.caught.isJunk);
+      }
+
+      function renderBuffChips() {
+        const chips = [];
+        if (state.buffs.redbull) chips.push('🧋 Bò Húc x2');
+        if (state.buffs.loupe) chips.push('🔍 Vàng +60%');
+        if (state.buffs.luckyEnv) chips.push('🧧 Lì Xì Hên');
+        if (state.buffs.laser) chips.push('🔴 Đèn Laser');
+        buffsStrip.innerHTML = chips.map(c => `<div class="buff-chip">${c}</div>`).join('');
+      }
+
+      function hideAllOverlays() {
+        overlayMenu.classList.add('hidden');
+        overlayPause.classList.add('hidden');
+        overlayShop.classList.add('hidden');
+        overlayGameOver.classList.add('hidden');
+      }
+
+      function addPopup(x, y, text, color = '#fff04d', big = false) {
+        state.popups.push({ x, y, text, color, big, life: 1.35, maxLife: 1.35 });
+      }
+
+      function addStarburst(x, y, text, fill = '#ffe600', textCol = '#dc2626') {
+        state.starbursts.push({ x, y, text, fill, textCol, life: 0.62, maxLife: 0.62 });
+      }
+
+      function spawnParticles(x, y, color, count = 14, speed = 165) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = speed * (0.35 + Math.random() * 0.85);
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 45,
+            r: 3 + Math.random() * 5,
+            color,
+            life: 0.45 + Math.random() * 0.4,
+            maxLife: 0.85
+          });
+        }
+      }
+
+      function triggerShake(duration = 0.3, mag = 8) {
+        state.shakeTime = Math.max(state.shakeTime, duration);
+        state.shakeMag = Math.max(state.shakeMag, mag);
+      }
+
+      /* =======================================================================
+         6. GAMEPLAY ACTIONS (SHOOT, THROW DÉP TỔ ONG, ELECTROCUTE, COLLECT)
+         ======================================================================= */
+      function startNewGame() {
+        audio.unlock();
+        audio.playBuy();
+        state.stage = 1;
+        state.money = 0;
+        state.target = computeTargetForStage(1, 0);
+        state.sandals = 2;
+        state.buffs = { redbull: false, luckyEnv: false, loupe: false, laser: false };
+        state.phase = 'playing';
+        hideAllOverlays();
+        generateStage(1);
+      }
+
+      function shootClaw() {
+        if (state.phase !== 'playing' || state.shockTimer > 0) return;
+        if (state.claw.mode !== 'swing') return;
+        audio.playShoot();
+        state.claw.mode = 'extend';
+      }
+
+      function throwSandal() {
+        if (state.phase !== 'playing' || state.shockTimer > 0) return;
+        if (state.sandals <= 0) return;
+        if (state.claw.mode !== 'retract' || !state.claw.caught || state.sandalThrow) return;
+
+        state.sandals--;
+        state.sandalThrow = { t: 0, duration: 0.21 };
+        audio.playSandalThrow();
+        updateHUD();
+      }
+
+      function triggerVoltShock(voltBox) {
+        if (!voltBox.alive) return;
+        voltBox.alive = false;
+        audio.playElectrocute();
+        triggerShake(0.62, 11);
+        state.shockTimer = 0.68;
+        state.singedTimer = 2.4;
+        state.shockSource = { x: voltBox.x, y: voltBox.y };
+        state.flashAlpha = 0.55;
+        state.flashColor = '#7df9ff';
+
+        spawnParticles(voltBox.x, voltBox.y, '#38e8ff', 22, 230);
+        spawnParticles(voltBox.x, voltBox.y, '#fff04d', 18, 190);
+        addStarburst(voltBox.x, voltBox.y, 'TÊ TÁI!', '#38e8ff', '#1b2234');
+        addPopup(ANCHOR_X - 40, GROUND_Y - 58, '⚡ GIẬT LỘ XƯƠNG!', '#fff04d', true);
+
+        // Zap nearby items in a 132px electric radius
+        const blastR = 132;
+        for (const other of state.items) {
+          if (!other.alive || other === voltBox) continue;
+          if (Math.hypot(other.x - voltBox.x, other.y - voltBox.y) <= blastR + other.radius) {
+            other.alive = false;
+            spawnParticles(other.x, other.y, '#fff04d', 8, 130);
+          }
+        }
+      }
+
+      function collectCaughtItem(item) {
+        if (!item) return;
+
+        if (item.isMystery) {
+          const luck = state.buffs.luckyEnv;
+          const roll = Math.random();
+          if (roll < 0.25 && !state.buffs.redbull) {
+            state.buffs.redbull = true;
+            state.heroMood = 'power';
+            state.heroMoodTimer = 2.0;
+            renderBuffChips();
+            audio.playCollect(600);
+            addPopup(ANCHOR_X, GROUND_Y - 46, '🧋 BÒ HÚC TỨC THÌ!', '#38bdf8', true);
+          } else if (roll < 0.48 && state.sandals < 5) {
+            state.sandals++;
+            const bonus = luck ? 260 : 140;
+            state.money += bonus;
+            state.heroMood = 'happy';
+            state.heroMoodTimer = 1.4;
+            audio.playCollect(550);
+            addPopup(ANCHOR_X, GROUND_Y - 46, `🩴 +1 DÉP & +${bonus}k!`, '#fbbf24', true);
+          } else {
+            const minCash = luck ? 420 : 180;
+            const maxCash = luck ? 950 : 720;
+            const cash = Math.round((minCash + Math.random() * (maxCash - minCash)) / 10) * 10;
+            state.money += cash;
+            state.heroMood = 'happy';
+            state.heroMoodTimer = 1.4;
+            audio.playCollect(cash);
+            addPopup(ANCHOR_X, GROUND_Y - 46, `📦 TÚI MÙ: +${cash}k!`, '#76ff03', true);
+          }
+        } else if (item.isPoop) {
+          state.money += item.value;
+          audio.playCollect(item.value);
+          state.heroMood = 'gross';
+          state.heroMoodTimer = 1.6;
+          spawnParticles(ANCHOR_X, GROUND_Y - 12, '#84cc16', 10, 110);
+          addPopup(ANCHOR_X, GROUND_Y - 46, `💩 EO ÔI THỐI QUÁ! (+${item.value}k)`, '#bef264', true);
+        } else {
+          let earned = item.value;
+          if (item.isJewelry && state.buffs.loupe) {
+            earned = Math.round(earned * 1.6);
+          }
+          state.money += earned;
+          audio.playCollect(earned);
+          if (earned >= 200) {
+            state.heroMood = 'happy';
+            state.heroMoodTimer = 1.3;
+            spawnParticles(ANCHOR_X, GROUND_Y - 15, '#ffe600', 14, 140);
+          }
+          addPopup(
+            ANCHOR_X,
+            GROUND_Y - 42,
+            `+${earned}k`,
+            earned >= 500 ? '#ffeb3b' : earned >= 100 ? '#76ff03' : '#e2e8f0',
+            earned >= 400
+          );
+        }
+
+        if (state.money > state.best) {
+          state.best = state.money;
+          saveBest(state.best);
+        }
+        updateHUD();
+
+        const hasValuablesLeft = state.items.some(it => it.alive && it.valuable);
+        if (!hasValuablesLeft && state.money >= state.target) {
+          const timeBonus = Math.ceil(state.timeLeft) * 8;
+          if (timeBonus > 0) {
+            state.money += timeBonus;
+            if (state.money > state.best) {
+              state.best = state.money;
+              saveBest(state.best);
+            }
+            addPopup(ANCHOR_X, 230, `🔥 DỌN SẠCH NGÕ! +${timeBonus}k`, '#38bdf8', true);
+          }
+          state.stageClearDelay = 0.85;
+        }
+      }
+
+      function finishStageCheck() {
+        if (state.money >= state.target) openShop();
+        else triggerGameOver();
+      }
+
+      function triggerGameOver() {
+        state.phase = 'gameover';
+        audio.playGameOver();
+        const deficit = Math.max(0, state.target - state.money);
+        gameOverReason.textContent =
+          `Còn thiếu ${formatMoney(deficit)} nữa mới đủ qua Màn ${state.stage}! Đừng gắp cục shit nữa nha!`;
+        endStage.textContent = state.stage;
+        endMoney.textContent = formatMoney(state.money);
+        endBest.textContent = formatMoney(state.best);
+        hideAllOverlays();
+        overlayGameOver.classList.remove('hidden');
+        updateHUD();
+      }
+
+      /* =======================================================================
+         7. TẠP HÓA BÀ TƯ (SHOP BETWEEN STAGES)
+         ======================================================================= */
+      function openShop() {
+        state.phase = 'shop';
+        audio.playStageClear();
+
+        const nextStageNum = state.stage + 1;
+        const nextTarget = computeTargetForStage(nextStageNum, state.target);
+        state.buffs = { redbull: false, luckyEnv: false, loupe: false, laser: false };
+        renderBuffChips();
+
+        const scale = 1 + (state.stage - 1) * 0.14;
+        const r10 = v => Math.round(v / 10) * 10;
+
+        state.shopItems = [
+          {
+            id: 'sandal',
+            icon: '🩴',
+            name: 'Dép Tổ Ong Huyền Thoại',
+            desc: 'Ném đập nát Cục Shit / Bê Tông nặng khi đang kéo! (Tối đa 5)',
+            price: r10(110 * scale),
+            bought: false
+          },
+          {
+            id: 'redbull',
+            icon: '🧋',
+            name: 'Bò Húc Tăng Lực',
+            desc: 'Kéo Heo Đất & đồ nặng nhanh gấp 2 lần suốt màn sau!',
+            price: r10(210 * scale),
+            bought: false
+          },
+          {
+            id: 'loupe',
+            icon: '🔍',
+            name: 'Kính Lúp Tiệm Vàng',
+            desc: 'Nhẫn Vàng, Đồng Hồ & Chuột Ôm Vàng bán đắt hơn +60%!',
+            price: r10(240 * scale),
+            bought: false
+          },
+          {
+            id: 'luckyEnv',
+            icon: '🧧',
+            name: 'Bao Lì Xì Hên Xui',
+            desc: 'Khui Hộp Túi Mù (?) màn sau toàn trúng tiền khủng!',
+            price: r10(150 * scale),
+            bought: false
+          },
+          {
+            id: 'laser',
+            icon: '🔴',
+            name: 'Đèn Laser Ngắm Chuẩn',
+            desc: 'Chiếu tia laser đỏ dài giúp gắp chuẩn không trượt phát nào!',
+            price: r10(170 * scale),
+            bought: false
+          }
+        ];
+
+        shopStageBanner.textContent = `🎉 QUA MÀN ${state.stage} NGON Ơ!`;
+        merchantSpeech.textContent =
+          '"Mới trúng đậm hả cháu? Sắm đôi Dép Tổ Ong phòng gắp trúng cục shit màn sau nha!"';
+        shopNextTarget.textContent = `Chỉ tiêu Màn ${nextStageNum}: ${formatMoney(nextTarget)}`;
+        renderShop();
+
+        hideAllOverlays();
+        overlayShop.classList.remove('hidden');
+        updateHUD();
+      }
+
+      function renderShop() {
+        shopMoney.textContent = formatMoney(state.money);
+        shopGrid.innerHTML = '';
+
+        state.shopItems.forEach((item, idx) => {
+          const isMaxSandal = item.id === 'sandal' && state.sandals >= 5;
+          const disabled = item.bought || isMaxSandal || state.money < item.price;
+
+          const card = document.createElement('div');
+          card.className = 'shop-item' + (item.bought || isMaxSandal ? ' sold' : '');
+          card.innerHTML = `
+            <div class="shop-ico">${item.icon}</div>
+            <div class="shop-name">${item.name}</div>
+            <div class="shop-desc">${item.desc}</div>
+            <button class="shop-buy-btn soft-shadow" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
+              ${item.bought ? 'ĐÃ MUA ✓' : isMaxSandal ? 'ĐẦY TÚI (5)' : formatMoney(item.price)}
+            </button>
+          `;
+          shopGrid.appendChild(card);
+        });
+
+        shopGrid.querySelectorAll('.shop-buy-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            buyShopItem(state.shopItems[parseInt(btn.dataset.idx, 10)]);
+          });
+        });
+      }
+
+      function buyShopItem(item) {
+        if (!item || item.bought) return;
+        if (item.id === 'sandal' && state.sandals >= 5) return;
+        if (state.money < item.price) {
+          audio.playError();
+          merchantSpeech.textContent = '"Cháu ơi thiếu tiền rồi! Mua món khác hoặc đi gắp tiếp nha!"';
+          return;
+        }
+
+        state.money -= item.price;
+        audio.playBuy();
+
+        if (item.id === 'sandal') {
+          state.sandals++;
+          merchantSpeech.textContent = `"Dép Tổ Ong chính hãng đây! Cháu đang có ${state.sandals} chiếc sẵn sàng ném!"`;
+        } else {
+          item.bought = true;
+          state.buffs[item.id] = true;
+          const quotes = {
+            redbull: '"Làm lon Bò Húc này là tay khỏe như lực sĩ, kéo heo đất vù vù!"',
+            loupe: '"Có kính lúp tiệm vàng rồi, nhẫn với đồng hồ màn sau bán hời lắm!"',
+            luckyEnv: '"Bà chúc cháu mở Hộp Túi Mù toàn trúng cọc 500k nha!"',
+            laser: '"Đèn laser gắn cần cẩu xịn chưa kìa, ngắm phát nào dính phát đó!"'
+          };
+          merchantSpeech.textContent = quotes[item.id] || '"Cảm ơn cháu mở hàng nha!"';
+        }
+
+        renderShop();
+        updateHUD();
+        renderBuffChips();
+      }
+
+      function startNextStage() {
+        audio.unlock();
+        audio.playShoot();
+        state.stage++;
+        state.target = computeTargetForStage(state.stage, state.target);
+        state.phase = 'playing';
+        hideAllOverlays();
+        generateStage(state.stage);
+      }
+
+      /* =======================================================================
+         8. PHYSICS & UPDATE LOOP
+         ======================================================================= */
+      function getClawTip() {
+        return {
+          x: ANCHOR_X + Math.sin(state.claw.angle) * state.claw.length,
+          y: ANCHOR_Y + Math.cos(state.claw.angle) * state.claw.length
+        };
+      }
+
+      function update(dt) {
+        state.elapsed += dt;
+
+        // Clouds drift continuously
+        for (const c of state.clouds) {
+          c.x += c.v * dt;
+          if (c.x > W + 85) c.x = -85;
+        }
+
+        if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.4);
+
+        // Particles, comic starbursts, smoke & popups
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.starbursts.length - 1; i >= 0; i--) {
+          state.starbursts[i].life -= dt;
+          if (state.starbursts[i].life <= 0) state.starbursts.splice(i, 1);
+        }
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          state.popups[i].y -= 42 * dt;
+          state.popups[i].life -= dt;
+          if (state.popups[i].life <= 0) state.popups.splice(i, 1);
+        }
+        for (let i = state.smoke.length - 1; i >= 0; i--) {
+          const sm = state.smoke[i];
+          sm.x += sm.vx * dt; sm.y += sm.vy * dt; sm.r += 10 * dt; sm.life -= dt;
+          if (sm.life <= 0) state.smoke.splice(i, 1);
+        }
+
+        if (state.phase !== 'playing') return;
+
+        if (state.stageClearDelay > 0) {
+          state.stageClearDelay -= dt;
+          if (state.stageClearDelay <= 0) openShop();
+          return;
+        }
+
+        // Countdown timer
+        state.timeLeft -= dt;
+        const wholeSec = Math.ceil(state.timeLeft);
+        if (wholeSec !== state.lastWholeSecond) {
+          state.lastWholeSecond = wholeSec;
+          if (wholeSec <= 10 && wholeSec > 0) audio.playTickUrgent();
+          updateHUD();
+        }
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateHUD();
+          finishStageCheck();
+          return;
+        }
+
+        // Electrocution freeze flicker (flappy-boy X-ray shock!)
+        if (state.shockTimer > 0) {
+          state.shockTimer -= dt;
+          if (Math.random() < 0.35) {
+            state.flashAlpha = 0.22;
+            state.flashColor = Math.random() < 0.5 ? '#fff04d' : '#38e8ff';
+          }
+          if (state.shockTimer <= 0) {
+            state.shockSource = null;
+          }
+          return;
+        }
+
+        // Rising smoke from singed afro hair after shock
+        if (state.singedTimer > 0) {
+          state.singedTimer -= dt;
+          if (Math.random() < 0.32) {
+            state.smoke.push({
+              x: ANCHOR_X - 42 + (Math.random() - 0.5) * 16,
+              y: GROUND_Y - 58,
+              vx: (Math.random() - 0.5) * 20,
+              vy: -42 - Math.random() * 25,
+              r: 5 + Math.random() * 5,
+              life: 0.6,
+              maxLife: 0.6
+            });
+          }
+        }
+
+        if (state.heroMoodTimer > 0) {
+          state.heroMoodTimer -= dt;
+          if (state.heroMoodTimer <= 0) {
+            state.heroMood = state.buffs.redbull ? 'power' : 'normal';
+          }
+        }
+
+        // Update moving rats & chickens
+        for (const it of state.items) {
+          if (!it.alive || !it.mobile || state.claw.caught === it) continue;
+          it.x += it.dir * it.speed * dt;
+          if (it.x < it.minX) { it.x = it.minX; it.dir = 1; }
+          else if (it.x > it.maxX) { it.x = it.maxX; it.dir = -1; }
+        }
+
+        // Flying spinning Dép Tổ Ong animation!
+        if (state.sandalThrow) {
+          state.sandalThrow.t += dt;
+          if (state.sandalThrow.t >= state.sandalThrow.duration) {
+            state.sandalThrow = null;
+            const tip = getClawTip();
+            const wasPoop = state.claw.caught && state.claw.caught.isPoop;
+            if (state.claw.caught) {
+              state.claw.caught.alive = false;
+              state.claw.caught = null;
+            }
+            audio.playSandalSlap();
+            triggerShake(0.28, 8);
+            spawnParticles(tip.x, tip.y, wasPoop ? '#854d0e' : '#94a3b8', 22, 220);
+            spawnParticles(tip.x, tip.y, '#fef08a', 14, 170);
+            addStarburst(tip.x, tip.y, wasPoop ? 'CHÁT!!' : 'BỐP!!', '#ffe600', '#dc2626');
+            state.heroMood = state.buffs.redbull ? 'power' : 'normal';
+            updateHUD();
+          }
+          return;
+        }
+
+        // Claw state machine
+        const claw = state.claw;
+        if (claw.mode === 'swing') {
+          claw.angle += claw.swingDir * claw.swingSpeed * dt;
+          if (claw.angle > MAX_SWING_ANGLE) { claw.angle = MAX_SWING_ANGLE; claw.swingDir = -1; }
+          else if (claw.angle < -MAX_SWING_ANGLE) { claw.angle = -MAX_SWING_ANGLE; claw.swingDir = 1; }
+        } else if (claw.mode === 'extend') {
+          claw.length += 565 * dt;
+          claw.winchRot += 12 * dt;
+          const tip = getClawTip();
+
+          for (const it of state.items) {
+            if (!it.alive) continue;
+            if (Math.hypot(tip.x - it.x, tip.y - it.y) <= it.radius + 11) {
+              if (it.isShock) {
+                triggerVoltShock(it);
+                claw.mode = 'retract';
+                claw.caught = null;
+              } else {
+                claw.caught = it;
+                claw.mode = 'retract';
+                audio.playGrab(it);
+                spawnParticles(it.x, it.y, it.isPoop ? '#a3e635' : '#ffffff', 8, 95);
+                if (it.isPoop) {
+                  state.heroMood = 'gross';
+                  state.heroMoodTimer = 99;
+                } else if (it.weight >= 3.0 && !state.buffs.redbull) {
+                  state.heroMood = 'strain';
+                  state.heroMoodTimer = 99;
+                }
+                updateHUD();
+              }
+              break;
+            }
+          }
+
+          if (claw.mode === 'extend' && (tip.x < 18 || tip.x > W - 18 || tip.y > H - 14)) {
+            claw.mode = 'retract';
+            audio.playTone(230, 170, 0.08, 'triangle', 0.08);
+          }
+        } else if (claw.mode === 'retract') {
+          let pullSpeed = 630;
+          let isHeavy = false;
+          if (claw.caught) {
+            const boost = state.buffs.redbull ? 2.15 : 1.0;
+            pullSpeed = Math.min(545, Math.max(76, (560 / claw.caught.weight) * boost));
+            isHeavy = claw.caught.weight >= 3.0 && !state.buffs.redbull;
+            audio.playReelTick(isHeavy);
+          }
+
+          claw.length -= pullSpeed * dt;
+          claw.winchRot -= (pullSpeed / 40) * dt;
+
+          if (claw.caught) {
+            const tip = getClawTip();
+            claw.caught.x = tip.x + Math.sin(claw.angle) * (claw.caught.radius * 0.55);
+            claw.caught.y = tip.y + Math.cos(claw.angle) * (claw.caught.radius * 0.55);
+          }
+
+          if (claw.length <= CLAW_BASE_LEN) {
+            claw.length = CLAW_BASE_LEN;
+            claw.mode = 'swing';
+            if (claw.caught) {
+              const item = claw.caught;
+              item.alive = false;
+              claw.caught = null;
+              if (state.heroMood === 'strain' || state.heroMood === 'gross') {
+                state.heroMood = state.buffs.redbull ? 'power' : 'normal';
+                state.heroMoodTimer = 0;
+              }
+              collectCaughtItem(item);
+            }
+            updateHUD();
+          }
+        }
+      }
+
+      /* =======================================================================
+         9. FLAPPY-BOY & BOMBERMAN 2000s CARTOON RENDERER
+         ======================================================================= */
+      function drawJaggedArc(x1, y1, x2, y2, color, width, jitter) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const segs = Math.max(4, Math.floor(dist / 16));
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        for (let i = 1; i < segs; i++) {
+          const t = i / segs;
+          ctx.lineTo(
+            x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter,
+            y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter
+          );
+        }
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawBackground() {
+        // 1) Exact Flappy-Boy 2000s Sky Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        skyGrad.addColorStop(0, '#2ea8ff');
+        skyGrad.addColorStop(0.65, '#8ee0ff');
+        skyGrad.addColorStop(1, '#fff1b8');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, GROUND_Y);
+
+        // Fluffy Cartoon Clouds
+        for (const c of state.clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.s, c.s);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.beginPath();
+          ctx.arc(-18, 4, 15, 0, Math.PI * 2);
+          ctx.arc(0, -4, 20, 0, Math.PI * 2);
+          ctx.arc(20, 4, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Distant Vietnamese Tube Houses (Nhà ống) & Sagging Power Lines!
+        ctx.strokeStyle = 'rgba(42, 68, 102, 0.35)';
+        ctx.lineWidth = 1.6;
+        for (let row = 0; row < 2; row++) {
+          const wy = GROUND_Y - 76 + row * 12;
+          ctx.beginPath();
+          for (let x = 0; x < W; x += 150) {
+            ctx.moveTo(x, wy);
+            ctx.quadraticCurveTo(x + 75, wy + 18, x + 150, wy);
+          }
+          ctx.stroke();
+        }
+        for (const hs of state.houses) {
+          const y = GROUND_Y - hs.h;
+          ctx.fillStyle = hs.color;
+          ctx.fillRect(hs.x, y, hs.w, hs.h);
+          if (hs.slanted) {
+            ctx.beginPath();
+            ctx.moveTo(hs.x - 3, y);
+            ctx.lineTo(hs.x + hs.w * 0.5, y - 12);
+            ctx.lineTo(hs.x + hs.w + 3, y);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(255, 244, 179, 0.55)';
+          for (let wy = y + 9; wy < GROUND_Y - 12; wy += 16) {
+            ctx.fillRect(hs.x + 6, wy, 6, 8);
+            if (hs.w > 46) ctx.fillRect(hs.x + hs.w - 13, wy, 6, 8);
+          }
+        }
+
+        // Tiny classic Electric Utility Pole silhouette on far left & right for xóm trọ vibe!
+        [46, W - 46].forEach(px => {
+          ctx.fillStyle = '#94a3b8';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.2;
+          ctx.fillRect(px - 7, 26, 14, GROUND_Y - 26);
+          ctx.strokeRect(px - 7, 26, 14, GROUND_Y - 26);
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(px - 22, 36, 44, 7);
+          ctx.strokeRect(px - 22, 36, 44, 7);
+          ctx.fillStyle = '#9a3412';
+          ctx.fillRect(px - 19, 28, 6, 8);
+          ctx.fillRect(px + 13, 28, 6, 8);
+        });
+
+        // 2) Vibrant Underground Neighborhood Cross-Section (warm readable comic earth)
+        const earthGrad = ctx.createLinearGradient(0, GROUND_Y + 26, 0, H);
+        earthGrad.addColorStop(0, '#d9934c');
+        earthGrad.addColorStop(0.32, '#c27435');
+        earthGrad.addColorStop(0.75, '#925124');
+        earthGrad.addColorStop(1, '#693717');
+        ctx.fillStyle = earthGrad;
+        ctx.fillRect(0, GROUND_Y + 26, W, H - GROUND_Y - 26);
+
+        // Subtle wavy strata bands for 2000s Flash cartoon depth
+        ctx.fillStyle = 'rgba(255, 224, 160, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(0, 275);
+        ctx.quadraticCurveTo(220, 255, 450, 282);
+        ctx.quadraticCurveTo(680, 305, W, 270);
+        ctx.lineTo(W, 330);
+        ctx.quadraticCurveTo(680, 360, 450, 335);
+        ctx.quadraticCurveTo(220, 310, 0, 332);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(40, 18, 5, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(0, 445);
+        ctx.quadraticCurveTo(260, 472, 520, 440);
+        ctx.quadraticCurveTo(730, 418, W, 452);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle cartoon pebbles in soil
+        for (const pb of state.pebbles) {
+          ctx.save();
+          ctx.translate(pb.x, pb.y);
+          ctx.rotate(pb.rot);
+          ctx.fillStyle = `rgba(45, 22, 8, ${pb.alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pb.rx, pb.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3) Exact Flappy-Boy Green Striped Grass + Yellow/Black Caution Curb!
+        const grassH = 16;
+        ctx.fillStyle = '#3ad63c';
+        ctx.fillRect(0, GROUND_Y, W, grassH);
+        ctx.fillStyle = '#24b026';
+        for (let gx = -24; gx < W + 48; gx += 44) {
+          ctx.beginPath();
+          ctx.moveTo(gx, GROUND_Y);
+          ctx.lineTo(gx + 18, GROUND_Y);
+          ctx.lineTo(gx + 7, GROUND_Y + grassH);
+          ctx.lineTo(gx - 11, GROUND_Y + grassH);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Caution curb stripe
+        const curbY = GROUND_Y + grassH;
+        const curbH = 10;
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, curbY, W, curbH);
+        ctx.fillStyle = '#1b2234';
+        for (let cx = 0; cx < W; cx += 44) {
+          ctx.fillRect(cx, curbY, 22, curbH);
+        }
+
+        // Crisp dark ground borders
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y);
+        ctx.moveTo(0, curbY + curbH); ctx.lineTo(W, curbY + curbH);
+        ctx.stroke();
+
+        // Dark Excavation Pit cutout right under the winch
+        ctx.fillStyle = '#3b1f0e';
+        ctx.beginPath();
+        ctx.roundRect(ANCHOR_X - 42, GROUND_Y + 4, 84, 28, [6, 6, 18, 18]);
+        ctx.fill();
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      /* =======================================================================
+         10. SPIKY-HAIRED FLAPPY-BOY HERO & HOMEMADE CRANE WINCH!
+         ======================================================================= */
+      function drawHeroAndWinch() {
+        const isShocked = state.shockTimer > 0;
+        const showXRay = isShocked && (Math.floor(state.elapsed * 28) % 2 === 0);
+        const singed = state.singedTimer > 0;
+
+        // --- HOMEMADE YELLOW-BLACK CONSTRUCTION WINCH FRAME ---
+        ctx.save();
+        ctx.translate(ANCHOR_X, GROUND_Y);
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+
+        // Wooden plank platform
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.roundRect(-84, -8, 168, 12, 4);
+        ctx.fill(); ctx.stroke();
+
+        // Yellow-black caution crane stand legs
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.roundRect(-24, -36, 10, 30, 3);
+        ctx.roundRect(14, -36, 10, 30, 3);
+        ctx.fill(); ctx.stroke();
+
+        // Spinning steel winch drum
+        ctx.save();
+        ctx.translate(0, -18);
+        ctx.rotate(state.claw.winchRot);
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-12, 0); ctx.lineTo(12, 0);
+        ctx.moveTo(0, -12); ctx.lineTo(0, 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // --- STACK OF SPARE DÉP TỔ ONG BESIDE HERO (Visual Ammo!) ---
+        for (let i = 0; i < Math.min(5, state.sandals); i++) {
+          ctx.save();
+          ctx.translate(44 + i * 7, -14 - (i % 2) * 3);
+          ctx.rotate(0.25);
+          drawMiniSandal(0, 0, 0.58);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // --- FLAPPY-BOY STYLE HERO CHARACTER (Standing left of winch) ---
+        const jx = isShocked ? (Math.random() - 0.5) * 10 : 0;
+        const jy = isShocked ? (Math.random() - 0.5) * 10 : 0;
+        const bob = isShocked ? 0 : Math.sin(state.elapsed * (state.heroMood === 'strain' ? 22 : 5)) * 1.5;
+
+        ctx.save();
+        ctx.translate(ANCHOR_X - 44 + jx, GROUND_Y - 26 + bob + jy);
+
+        // Power aura when Bò Húc is active
+        if (state.buffs.redbull && !isShocked) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+          ctx.beginPath();
+          ctx.arc(0, -10, 36 + Math.sin(state.elapsed * 12) * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // X-RAY SKELETON FLASH (Signature flappy-boy / bomberman gag!)
+        if (showXRay) {
+          ctx.fillStyle = '#09152b';
+          ctx.strokeStyle = '#38e8ff';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, -24, 17, 0, Math.PI * 2);
+          ctx.roundRect(-16, -9, 32, 30, 8);
+          ctx.fill(); ctx.stroke();
+
+          // Glowing skull
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, -25, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(-5, -16, 10, 5);
+          ctx.fillStyle = '#09152b';
+          ctx.beginPath();
+          ctx.arc(-3.5, -25, 3, 0, Math.PI * 2);
+          ctx.arc(3.5, -25, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Spine & ribs
+          ctx.strokeStyle = '#7df9ff';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -9); ctx.lineTo(0, 16);
+          [-4, 2, 8].forEach(ry => { ctx.moveTo(-10, ry); ctx.lineTo(10, ry); });
+          ctx.stroke();
+
+          drawJaggedArc(-26, -30, 26, -24, '#fff04d', 2.4, 8);
+          drawJaggedArc(-24, 6, 26, 2, '#38e8ff', 2.4, 8);
+          ctx.restore();
+          return;
+        }
+
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.8;
+
+        // Blue Shorts + Red Sneakers (Exact flappy-boy outfit!)
+        ctx.fillStyle = singed ? '#334155' : '#2563eb';
+        ctx.beginPath();
+        ctx.roundRect(-13, 6, 26, 11, 4);
+        ctx.fill(); ctx.stroke();
+
+        [-7, 7].forEach(lx => {
+          ctx.fillStyle = singed ? '#1e293b' : '#ef4444';
+          ctx.beginPath();
+          ctx.ellipse(lx, 19, 7, 4, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        });
+
+        // Orange T-shirt with bright yellow stripe
+        ctx.fillStyle = singed ? '#475569' : '#ff6b2b';
+        ctx.beginPath();
+        ctx.roundRect(-15, -11, 30, 20, 7);
+        ctx.fill(); ctx.stroke();
+        if (!singed) {
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(-14, -3, 28, 5);
+        }
+
+        // Crank Arm reaching to the winch!
+        const crankX = 44 + Math.cos(state.claw.winchRot) * 8;
+        const crankY = 8 + Math.sin(state.claw.winchRot) * 8;
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(12, -2); ctx.lineTo(crankX, crankY);
+        ctx.stroke();
+        ctx.strokeStyle = singed ? '#64748b' : '#ffdbac';
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+
+        // Cartoon Head
+        ctx.fillStyle = singed ? '#64748b' : (state.heroMood === 'strain' ? '#fca5a5' : (state.heroMood === 'gross' ? '#bef264' : '#ffdbac'));
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(0, -25, 16, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Signature Flappy-Boy Hair (Spiky normally, poofy frizzy afro when singed!)
+        ctx.fillStyle = '#1e293b';
+        if (singed) {
+          ctx.beginPath();
+          for (let a = Math.PI * 0.82; a <= Math.PI * 2.18; a += 0.36) {
+            ctx.arc(Math.cos(a) * 18, -28 + Math.sin(a) * 16, 6.8, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-15, -28);
+          ctx.lineTo(-18, -42);
+          ctx.lineTo(-7, -38);
+          ctx.lineTo(-2, -49);
+          ctx.lineTo(6, -39);
+          ctx.lineTo(15, -45);
+          ctx.lineTo(16, -31);
+          ctx.quadraticCurveTo(0, -37, -15, -28);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
+
+        // Expressive Cartoon Eyes & Mouth
+        if (state.heroMood === 'strain') {
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(-8, -29); ctx.lineTo(-1, -25); ctx.lineTo(-8, -22);
+          ctx.moveTo(11, -29); ctx.lineTo(4, -25); ctx.lineTo(11, -22);
+          ctx.stroke();
+          // Gritted teeth
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.roundRect(-3, -19, 12, 6, 2);
+          ctx.fill(); ctx.stroke();
+          // Flying sweat drop
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(-20, -30 + Math.sin(state.elapsed * 18) * 3, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (state.heroMood === 'gross') {
+          // Disgusted dizzy eyes when pulling poop!
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.4;
+          [-2, 8].forEach(ex => {
+            ctx.beginPath();
+            ctx.moveTo(ex - 3, -29); ctx.lineTo(ex + 3, -23);
+            ctx.moveTo(ex + 3, -29); ctx.lineTo(ex - 3, -23);
+            ctx.stroke();
+          });
+          // Wavy disgusted mouth
+          ctx.beginPath();
+          ctx.moveTo(-2, -16); ctx.quadraticCurveTo(3, -20, 9, -16);
+          ctx.stroke();
+        } else {
+          // Big expressive white flappy-boy cartoon eyes!
+          [1, 9.5].forEach(ex => {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(ex, -26, 4.2, 5.2, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath();
+            ctx.arc(ex + 1.4, -25.5, 2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Cheeky grin
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          if (state.heroMood === 'happy') {
+            ctx.arc(5, -18, 5, 0, Math.PI);
+          } else {
+            ctx.arc(5, -18, 3.2, 0, Math.PI);
+          }
+          ctx.fill(); ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // Reusable Cartoon Dép Tổ Ong (Iconic Vietnamese White Honeycomb Sandal!)
+      function drawMiniSandal(x, y, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+
+        // Sandal sole (cream/white rubber)
+        ctx.fillStyle = '#fefce8';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 22, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Honeycomb strap across middle
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(-12, -9, 24, 15, 6);
+        ctx.fill(); ctx.stroke();
+
+        // Classic tổ ong holes!
+        ctx.fillStyle = '#1b2234';
+        [[-5, -4], [0, -4], [5, -4], [-5, 2], [0, 2], [5, 2]].forEach(([hx, hy]) => {
+          ctx.beginPath();
+          ctx.arc(hx, hy, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         11. CLAW, LASER SIGHTLINE & SPINNING DÉP TỔ ONG RENDERER
+         ======================================================================= */
+      function drawClawAndRope() {
+        const claw = state.claw;
+        const tip = getClawTip();
+
+        // Aim Laser / Guide
+        if (claw.mode === 'swing' && state.phase === 'playing') {
+          const sightLen = state.buffs.laser ? 440 : (state.stage === 1 ? 115 : 65);
+          ctx.save();
+          ctx.strokeStyle = state.buffs.laser ? 'rgba(255, 59, 48, 0.9)' : 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = state.buffs.laser ? 3.2 : 2.2;
+          ctx.setLineDash([9, 7]);
+          ctx.beginPath();
+          ctx.moveTo(tip.x, tip.y);
+          ctx.lineTo(
+            ANCHOR_X + Math.sin(claw.angle) * (claw.length + sightLen),
+            ANCHOR_Y + Math.cos(claw.angle) * (claw.length + sightLen)
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Steel Cable
+        ctx.save();
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ANCHOR_X, ANCHOR_Y);
+        ctx.lineTo(tip.x, tip.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ANCHOR_X, ANCHOR_Y);
+        ctx.lineTo(tip.x, tip.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Spinning Dép Tổ Ong flying down the cable to slap poop/concrete!
+        if (state.sandalThrow) {
+          const frac = Math.min(1, state.sandalThrow.t / state.sandalThrow.duration);
+          const sx = ANCHOR_X - 30 + (tip.x - (ANCHOR_X - 30)) * frac;
+          const sy = GROUND_Y - 30 + (tip.y - (GROUND_Y - 30)) * frac;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(state.elapsed * 32);
+          drawMiniSandal(0, 0, 1.05);
+          ctx.restore();
+        }
+
+        // Steel Grabber Claw
+        ctx.save();
+        ctx.translate(tip.x, tip.y);
+        ctx.rotate(-claw.angle);
+        const openAng = claw.caught ? 0.24 : 0.62;
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+        ctx.fillStyle = '#facc15';
+
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.rotate(-side * openAng);
+          ctx.beginPath();
+          ctx.moveTo(side * 4, 0);
+          ctx.quadraticCurveTo(side * 18, 12, side * 8, 25);
+          ctx.lineTo(side * 2, 19);
+          ctx.quadraticCurveTo(side * 9, 12, side * 1, 4);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Electrocution arcs racing up the cable during shock!
+        if (state.shockTimer > 0 && state.shockSource) {
+          drawJaggedArc(state.shockSource.x, state.shockSource.y, ANCHOR_X - 42, GROUND_Y - 32, '#38e8ff', 6, 18);
+          drawJaggedArc(state.shockSource.x, state.shockSource.y, ANCHOR_X - 42, GROUND_Y - 32, '#fff04d', 3, 14);
+        }
+      }
+
+      /* =======================================================================
+         12. HILARIOUS EVERYDAY ITEMS RENDERER
+         ======================================================================= */
+      function drawItem(it) {
+        ctx.save();
+        const wobble = it.mobile ? Math.sin(state.elapsed * 14 + it.phase) * 2.2 : 0;
+        ctx.translate(it.x, it.y + (state.claw.caught === it ? 0 : wobble));
+        if (!it.mobile) ctx.rotate(it.rot);
+
+        const r = it.radius;
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+
+        switch (it.type) {
+          case 'piggyBig': {
+            // Chubby Pink Cartoon Piggy Bank (Heo Đất Béo Ú!)
+            // Little legs
+            ctx.fillStyle = '#f472b6';
+            ctx.fillRect(-16, 16, 9, 12); ctx.strokeRect(-16, 16, 9, 12);
+            ctx.fillRect(8, 16, 9, 12); ctx.strokeRect(8, 16, 9, 12);
+            // Ears
+            ctx.beginPath();
+            ctx.moveTo(-18, -16); ctx.lineTo(-24, -30); ctx.lineTo(-6, -24); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(14, -18); ctx.lineTo(22, -30); ctx.lineTo(4, -24); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Round chubby body
+            const pg = ctx.createRadialGradient(-8, -8, 4, 0, 0, r * 1.05);
+            pg.addColorStop(0, '#fbcfe8');
+            pg.addColorStop(0.65, '#f472b6');
+            pg.addColorStop(1, '#db2777');
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 1.02, r * 0.84, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Coin slot on back with sticking gold coin!
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.82, 8.5, Math.PI, 0);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1b2234';
+            ctx.fillRect(-9, -r * 0.84, 18, 4);
+            // Cute snout
+            ctx.fillStyle = '#f9a8d4';
+            ctx.beginPath();
+            ctx.ellipse(-20, 4, 9.5, 7.5, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#831843';
+            ctx.beginPath();
+            ctx.arc(-23, 4, 2, 0, Math.PI * 2);
+            ctx.arc(-17, 4, 2, 0, Math.PI * 2);
+            ctx.fill();
+            // Happy cartoon eyes
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath();
+            ctx.arc(-10, -7, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-11, -8.5, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+            // "$" printed on tummy
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '800 18px Coiny, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('500k', 9, 4);
+            break;
+          }
+
+          case 'cashStack': {
+            // Thick Stack of 500k Polymer Banknotes with Red Rubber Band!
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.roundRect(-r * 1.08, -r * 0.52 + 6, r * 2.16, r * 1.08, 6);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.roundRect(-r * 1.08, -r * 0.65, r * 2.16, r * 1.08, 6);
+            ctx.fill(); ctx.stroke();
+            // Inner crisp note frame
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-r * 0.9, -r * 0.5, r * 1.8, r * 0.78);
+            // Red rubber band
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 2.4;
+            ctx.fillRect(-7, -r * 0.68, 14, r * 1.38);
+            ctx.strokeRect(-7, -r * 0.68, 14, r * 1.38);
+            // "500" label
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 13px Coiny, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('500k', 0, -3);
+            break;
+          }
+
+          case 'coin5k': {
+            const cg = ctx.createRadialGradient(-4, -4, 2, 0, 0, r);
+            cg.addColorStop(0, '#fff799');
+            cg.addColorStop(0.55, '#facc15');
+            cg.addColorStop(1, '#ca8a04');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#92400e';
+            ctx.font = '800 13px Coiny, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('5K', 0, 1);
+            break;
+          }
+
+          case 'goldRing': {
+            // Bling 9999 Gold Ring with Huge Sparkling Diamond!
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(0, 4, r * 0.7, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            // Sparkling cyan gem on top
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 1.05);
+            ctx.lineTo(10, -r * 0.35);
+            ctx.lineTo(0, -r * 0.05);
+            ctx.lineTo(-10, -r * 0.35);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            drawSparkle(0, -r * 0.95, 7, state.elapsed * 5 + it.phase);
+            break;
+          }
+
+          case 'watchLux': {
+            // Golden Luxury Watch
+            ctx.fillStyle = '#ca8a04';
+            ctx.fillRect(-7, -r * 1.15, 14, r * 2.3);
+            ctx.strokeRect(-7, -r * 1.15, 14, r * 2.3);
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(0, -6);
+            ctx.moveTo(0, 0); ctx.lineTo(5, 2);
+            ctx.stroke();
+            drawSparkle(8, -10, 6.5, state.elapsed * 5.2 + it.phase);
+            break;
+          }
+
+          case 'mysteryBox': {
+            // Shopee-style Cardboard Mystery Parcel "?"
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.95, -r * 0.85, r * 1.9, r * 1.7, 6);
+            ctx.fill(); ctx.stroke();
+            // Packing tape strip
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-r * 0.95, -5, r * 1.9, 10);
+            ctx.strokeRect(-r * 0.95, -5, r * 1.9, 10);
+            ctx.fillStyle = '#dc2626';
+            ctx.font = '800 24px Coiny, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('?', 0, 2);
+            break;
+          }
+
+          case 'ratGold': {
+            // Cheeky Sewer Rat scurrying with a shiny Gold Ring!
+            ctx.scale(it.dir, 1);
+            // Tail
+            ctx.strokeStyle = '#f472b6';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.8, 4);
+            ctx.quadraticCurveTo(-r * 1.4, -4 + Math.sin(state.elapsed * 16) * 5, -r * 1.5, 6);
+            ctx.stroke();
+            // Ears
+            ctx.fillStyle = '#94a3b8';
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(5, -13, 7, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Body
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.ellipse(0, 2, r * 0.95, r * 0.62, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Cute pink nose & sneaky eye
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(r * 0.92, 0, 3.8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath();
+            ctx.arc(10, -3, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            // Gold ring carried on back!
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.arc(-4, -12, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            drawSparkle(-4, -20, 5.5, state.elapsed * 6);
+            break;
+          }
+
+          case 'chicken': {
+            // Panicking Fat Chicken running horizontally!
+            ctx.scale(it.dir, 1);
+            // Red comb on head
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(8, -16, 5.5, 0, Math.PI * 2);
+            ctx.arc(13, -13, 4.5, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Plump white body
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(0, 2, r * 0.9, r * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Golden beak
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(15, -4); ctx.lineTo(25, 0); ctx.lineTo(15, 4); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Wide cartoon eye
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath();
+            ctx.arc(10, -4, 3, 0, Math.PI * 2);
+            ctx.fill();
+            // Little yellow egg on back
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.ellipse(-6, -10, 6.5, 8, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            break;
+          }
+
+          case 'poopBig':
+          case 'poopMed': {
+            // HILARIOUS CARTOON POOP WITH GOOFY EYES, GREEN STINK WAVES & BUZZING FLIES!!
+            const s = r / 26;
+            ctx.save();
+            ctx.scale(s, s);
+
+            // Animated green stink waves rising above poop
+            ctx.strokeStyle = '#a3e635';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            [-10, 0, 10].forEach((sx, idx) => {
+              const wave = Math.sin(state.elapsed * 6 + idx + it.phase) * 3.5;
+              ctx.beginPath();
+              ctx.moveTo(sx, -24);
+              ctx.quadraticCurveTo(sx + wave, -31, sx - wave, -38);
+              ctx.stroke();
+            });
+
+            // 3-tier classic cartoon poop swirl
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 3;
+            // Bottom tier
+            ctx.beginPath();
+            ctx.ellipse(0, 12, 24, 11, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Middle tier
+            ctx.fillStyle = '#854d0e';
+            ctx.beginPath();
+            ctx.ellipse(0, 1, 18, 9.5, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            // Top swirl tip
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.moveTo(-11, -4);
+            ctx.quadraticCurveTo(-8, -18, 3, -23);
+            ctx.quadraticCurveTo(2, -13, 11, -5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Cheeky cartoon eyes & goofy grin on the poop!
+            [-6, 6].forEach(ex => {
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(ex, 2, 4.4, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#1b2234';
+              ctx.beginPath();
+              ctx.arc(ex + 1, 2, 2, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 10, 5.5, 0, Math.PI);
+            ctx.stroke();
+
+            // 2 Tiny buzzing flies orbiting!
+            for (let f = 0; f < 2; f++) {
+              const fa = state.elapsed * (4.5 + f * 1.4) + it.phase + f * Math.PI;
+              const fx = Math.cos(fa) * 26;
+              const fy = -12 + Math.sin(fa * 1.7) * 10;
+              ctx.fillStyle = '#1b2234';
+              ctx.beginPath();
+              ctx.arc(fx, fy, 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.restore();
+            break;
+          }
+
+          case 'concrete': {
+            // Chunky Neighborhood Concrete Block with rebar poking out
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.9, r * 0.4);
+            ctx.lineTo(-r * 0.72, -r * 0.75);
+            ctx.lineTo(r * 0.25, -r * 0.88);
+            ctx.lineTo(r * 0.9, -r * 0.25);
+            ctx.lineTo(r * 0.78, r * 0.75);
+            ctx.lineTo(-r * 0.35, r * 0.82);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Poking rusty rebar rods
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(r * 0.5, -r * 0.5); ctx.lineTo(r * 1.1, -r * 0.95);
+            ctx.moveTo(-r * 0.5, -r * 0.55); ctx.lineTo(-r * 1.05, -r * 0.85);
+            ctx.stroke();
+            break;
+          }
+
+          case 'oldSandal': {
+            drawMiniSandal(0, 0, 0.88);
+            break;
+          }
+
+          case 'voltBox': {
+            // High-Voltage Exposed Electrical Box (Ổ Điện Cao Áp — exact flappy-boy vibe!)
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.92, -r * 0.92, r * 1.84, r * 1.84, 7);
+            ctx.fill(); ctx.stroke();
+
+            // Red-black danger stripes
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-r * 0.92, -r * 0.92, r * 1.84, 8);
+            ctx.strokeRect(-r * 0.92, -r * 0.92, r * 1.84, 8);
+
+            // Bold lightning icon in center
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath();
+            ctx.moveTo(3, -10);
+            ctx.lineTo(-8, 3);
+            ctx.lineTo(0, 3);
+            ctx.lineTo(-4, 15);
+            ctx.lineTo(9, 0);
+            ctx.lineTo(1, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Crackling live cyan spark around the box!
+            if (Math.sin(state.elapsed * 18 + it.phase) > 0.25) {
+              drawJaggedArc(-r, -r * 0.3, r, -r * 0.5, '#38e8ff', 2.8, 7);
+            }
+            break;
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawSparkle(x, y, size, phase) {
+        const s = size * (0.55 + 0.45 * Math.sin(phase));
+        if (s < 1.5) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, -s); ctx.lineTo(s * 0.28, -s * 0.28);
+        ctx.lineTo(s, 0); ctx.lineTo(s * 0.28, s * 0.28);
+        ctx.lineTo(0, s); ctx.lineTo(-s * 0.28, s * 0.28);
+        ctx.lineTo(-s, 0); ctx.lineTo(-s * 0.28, -s * 0.28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawEffects() {
+        // Sooty smoke puffs from hero's electrocuted hair
+        for (const sm of state.smoke) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, (sm.life / sm.maxLife) * 0.78);
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Particles
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        // Comic Starbursts ("CHÁT!!", "BỐP!!", "TÊ TÁI!")
+        for (const sb of state.starbursts) {
+          const frac = sb.life / sb.maxLife;
+          const sc = 0.75 + (1 - frac) * 0.55;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, frac * 1.8);
+          ctx.translate(sb.x, sb.y);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = sb.fill;
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          const spikes = 10;
+          for (let i = 0; i < spikes * 2; i++) {
+            const rad = i % 2 === 0 ? 44 : 24;
+            const a = (i * Math.PI) / spikes;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = sb.textCol;
+          ctx.font = '800 18px Coiny, "Baloo 2", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(sb.text, 0, 2);
+          ctx.restore();
+        }
+
+        // Borderless Fat Score Popups (soft shadow only, NO strokeText!)
+        for (const pp of state.popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (pp.life / pp.maxLife) * 1.4);
+          ctx.font = `800 ${pp.big ? 27 : 22}px Coiny, "Baloo 2", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(10, 20, 42, 0.58)';
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 3;
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.restore();
+        }
+
+        // Cyan/yellow shock strobe overlay
+        if (state.flashAlpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = state.flashAlpha;
+          ctx.fillStyle = state.flashColor;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (state.shakeTime > 0) {
+          ctx.translate(
+            (Math.random() - 0.5) * 2 * state.shakeMag,
+            (Math.random() - 0.5) * 2 * state.shakeMag
+          );
+        }
+
+        drawBackground();
+        for (const it of state.items) {
+          if (it.alive) drawItem(it);
+        }
+        drawClawAndRope();
+        drawHeroAndWinch();
+        drawEffects();
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         13. MAIN LOOP & CONTROLS
+         ======================================================================= */
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      function togglePause() {
+        if (state.phase === 'playing') {
+          state.phase = 'paused';
+          overlayPause.classList.remove('hidden');
+        } else if (state.phase === 'paused') {
+          state.phase = 'playing';
+          overlayPause.classList.add('hidden');
+        }
+      }
+
+      function toggleSound() {
+        const on = audio.toggle();
+        soundIcon.textContent = on ? '🔊' : '🔇';
+        soundTxt.textContent = on ? 'Âm thanh' : 'Đã tắt';
+        btnSound.classList.toggle('muted', !on);
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowDown', 'ArrowUp'].includes(e.code)) e.preventDefault();
+        if (e.code === 'KeyM') { toggleSound(); return; }
+        if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
+
+        if (state.phase === 'playing') {
+          if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'KeyS') shootClaw();
+          else if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'KeyE') throwSandal();
+        } else if (state.phase === 'menu' && (e.code === 'Space' || e.code === 'Enter')) {
+          startNewGame();
+        }
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        audio.unlock();
+        if (state.phase === 'playing') {
+          if (e.button === 2) throwSandal();
+          else shootClaw();
+        }
+      });
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+      document.getElementById('btnStartGame').addEventListener('click', startNewGame);
+      document.getElementById('btnResume').addEventListener('click', togglePause);
+      document.getElementById('btnPauseRestart').addEventListener('click', startNewGame);
+      document.getElementById('btnNextStage').addEventListener('click', startNextStage);
+      document.getElementById('btnTryAgain').addEventListener('click', startNewGame);
+
+      btnPause.addEventListener('click', togglePause);
+      btnRestart.addEventListener('click', startNewGame);
+      btnSound.addEventListener('click', toggleSound);
+      btnSandal.addEventListener('click', throwSandal);
+
+      initScenery();
+      generateStage(1);
+      updateHUD();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

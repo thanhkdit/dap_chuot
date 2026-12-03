@@ -1,0 +1,64 @@
+(function () {
+  'use strict';
+
+  const GAMES = [
+    { id: 'dap-chuot',  icon: '🔨', label: 'Đập Chuột',  path: '../dap-chuot/index.html' },
+    { id: 'flappy-boy', icon: '⚡', label: 'Cột Điện',   path: '../flappy-boy/index.html' },
+    { id: 'pikachu',    icon: '🧩', label: 'Pikachu',    path: '../pikachu/index.html' },
+    { id: 'bomberman',  icon: '💣', label: 'Đặt Bom',    path: '../bomberman/index.html' },
+    { id: 'dao-vang',   icon: '🩴', label: 'Đào Vàng',   path: '../dao-vang/index.html' }
+  ];
+
+  function detectCurrentGameId() {
+    const pathname = (window.location.pathname || '').replace(/\\/g, '/').toLowerCase();
+    for (const g of GAMES) {
+      if (pathname.includes('/' + g.id + '/')) return g.id;
+    }
+    return '';
+  }
+
+  function mountPortalHeader() {
+    if (document.getElementById('portalSharedHeader')) return;
+
+    const currentId = detectCurrentGameId();
+    document.body.classList.add('has-portal-header');
+
+    const header = document.createElement('nav');
+    header.id = 'portalSharedHeader';
+    header.className = 'portal-shared-header';
+    header.setAttribute('aria-label', 'Điều hướng Kho Game 2000');
+
+    const pillsHtml = GAMES.map(g => {
+      const isActive = g.id === currentId;
+      return `<a href="${g.path}" class="psh-pill${isActive ? ' active' : ''}"${isActive ? ' aria-current="page"' : ''}>${g.icon} <span>${g.label}</span></a>`;
+    }).join('');
+
+    header.innerHTML = `
+      <div class="psh-left">
+        <a href="../index.html" class="psh-menu-btn" title="Quay về Menu Kho Game 2000">
+          ⬅️ <span>Menu Chính</span>
+        </a>
+        <a href="../index.html" class="psh-brand" title="Về trang chủ Kho Game 2000">
+          <span class="psh-brand-dot" aria-hidden="true">🕹️</span>
+          <span>KHO GAME 2000</span>
+        </a>
+      </div>
+      <div class="psh-nav">
+        ${pillsHtml}
+      </div>
+    `;
+
+    document.body.insertBefore(header, document.body.firstChild);
+
+    // Notify games with dynamic canvas sizing after header mounts
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+  }
+
+  if (document.body) {
+    mountPortalHeader();
+  } else {
+    document.addEventListener('DOMContentLoaded', mountPortalHeader);
+  }
+})();

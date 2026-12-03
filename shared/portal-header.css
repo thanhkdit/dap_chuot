@@ -1,0 +1,184 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap');
+
+/* =========================================================================
+   SHARED 2000s PORTAL HEADER & BACK-TO-MENU BAR
+   Works seamlessly across all 5 games without breaking full-viewport flex.
+   ========================================================================= */
+body.has-portal-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+body.has-portal-header > .flash-window,
+body.has-portal-header > .arcade-frame,
+body.has-portal-header > .arcade-window {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 8px !important;
+  width: calc(100% - 16px) !important;
+}
+
+.portal-shared-header {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, #5ecaff 0%, #1686eb 48%, #0a5ec2 52%, #1994f4 100%);
+  border-bottom: 3.5px solid #1a243b;
+  box-shadow:
+    0 4px 10px rgba(8, 28, 56, 0.32),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  z-index: 1000;
+  -webkit-text-stroke: 0 transparent;
+}
+
+.psh-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.psh-menu-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 12px;
+  border: 2.5px solid #1a243b;
+  background: linear-gradient(180deg, #ff7eb3 0%, #f43f5e 58%, #be123c 100%);
+  color: #ffffff !important;
+  font-family: 'Coiny', 'Baloo 2', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.1;
+  text-decoration: none;
+  text-shadow: 0 2px 4px rgba(10, 20, 42, 0.35);
+  box-shadow: 0 3px 0 #7f1d1d;
+  overflow: hidden;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.1s ease;
+  white-space: nowrap;
+}
+
+.psh-menu-btn::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.psh-menu-btn:hover {
+  filter: brightness(1.08);
+}
+
+.psh-menu-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7f1d1d;
+}
+
+.psh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  font-family: 'Coiny', 'Baloo 2', sans-serif;
+  font-size: 15px;
+  text-decoration: none;
+  text-shadow: 0 2px 5px rgba(10, 24, 52, 0.32);
+  white-space: nowrap;
+}
+
+.psh-brand-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  border: 2.2px solid #1a243b;
+  background: linear-gradient(180deg, #fff275 0%, #ffad1f 65%, #e67300 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 2px 0 #7a3500;
+}
+
+.psh-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.psh-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.psh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2.2px solid #1a243b;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: #1e293b !important;
+  font-family: 'Coiny', 'Baloo 2', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.15;
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: 0 2px 0 #64748b;
+  white-space: nowrap;
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+
+.psh-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.psh-pill.active {
+  background: linear-gradient(180deg, #ffe566 0%, #ffb300 100%);
+  color: #5c2600 !important;
+  box-shadow: 0 2px 0 #92400e;
+}
+
+@media (max-width: 720px) {
+  .portal-shared-header {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .psh-brand {
+    display: none;
+  }
+  .psh-menu-btn {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+  .psh-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  body.has-portal-header > .flash-window,
+  body.has-portal-header > .arcade-frame,
+  body.has-portal-header > .arcade-window {
+    margin: 4px !important;
+    width: calc(100% - 8px) !important;
+  }
+}

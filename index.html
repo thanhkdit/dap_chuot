@@ -530,7 +530,7 @@
         </div>
         <div class="brand-text">
           <h1 class="soft-shadow">KHO GAME 2000</h1>
-          <p>Cổng Game Tuổi Thơ • <span id="totalGamesCount">4</span> trò chơi miễn phí trên trình duyệt</p>
+          <p>Cổng Game Tuổi Thơ • <span id="totalGamesCount">5</span> trò chơi miễn phí trên trình duyệt</p>
         </div>
       </div>
 
@@ -548,7 +548,7 @@
     <!-- CLASSIC 2000s MARQUEE ANNOUNCEMENT BANNER -->
     <div class="marquee-bar" aria-label="Thông báo mới">
       <div class="marquee-track">
-        💣 MỚI RA MẮT: ĐẶT BOM SIÊU QUẬY 2000 PHONG CÁCH BOOM ONLINE — ⚡ THÁCH ĐẤU KỶ LỤC CÙNG PIKACHU, ĐẬP CHUỘT SIÊU TỐC &amp; BAY QUA CỘT ĐIỆN — CHƠI MIỄN PHÍ KHÔNG CẦN CÀI ĐẶT! 💣
+        🩴 MỚI RA MẮT: THÁNH GẮP XÓM TRỌ 2000 — ĐÀO VÀNG ĐỜI THƯỜNG NÉM DÉP TỔ ONG ĐẬP CỤC SHIT, VỚT HEO ĐẤT &amp; NÉ Ổ ĐIỆN LỘ XƯƠNG — CHƠI MIỄN PHÍ KHÔNG CẦN CÀI ĐẶT! 💩
       </div>
     </div>
 
@@ -556,7 +556,7 @@
     <main class="portal-main">
       <div class="toolbar">
         <div class="filter-tabs" id="filterTabs" role="tablist">
-          <button class="tab-btn active" data-filter="all" type="button">Tất cả (4)</button>
+          <button class="tab-btn active" data-filter="all" type="button">Tất cả (5)</button>
           <button class="tab-btn" data-filter="phan-xa" type="button">⚡ Phản xạ</button>
           <button class="tab-btn" data-filter="hai-huoc" type="button">😂 Hài hước</button>
           <button class="tab-btn" data-filter="tri-tue" type="button">🧩 Trí tuệ</button>
@@ -583,7 +583,7 @@
     <footer class="portal-footer">
       <div>© 2000–2026 Cổng Game Tuổi Thơ 2000 • Tự động lưu kỷ lục trên trình duyệt</div>
       <div class="footer-right">
-        <span class="pixel-badge">/whack-a-mole/ • /flappy-boy/ • /pikachu/ • /bomberman/</span>
+        <span class="pixel-badge">/dap-chuot/ • /flappy-boy/ • /pikachu/ • /bomberman/ • /dao-vang/</span>
       </div>
     </footer>
 
@@ -922,7 +922,7 @@
           url: './bomberman/',
           category: 'hanh-dong',
           categoryLabel: '💣 Hành động',
-          badge: { text: 'MỚI!', className: 'ribbon-new' },
+          badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
           controls: 'WASD / Space',
           description: 'Phá thùng gỗ, ăn vật phẩm Bom/Lửa/Tốc Độ và diệt hết quái vật mở cổng thoát!',
           ctaClass: 'cta-green',
@@ -959,6 +959,96 @@
                 <rect x="-12" y="-17" width="24" height="14" rx="5" fill="#ffdbac" stroke="#1a243b" stroke-width="2.2"/>
                 <rect x="-6" y="-13" width="4" height="7" fill="#1a243b"/>
                 <rect x="3" y="-13" width="4" height="7" fill="#1a243b"/>
+              </g>
+            </svg>
+          `
+        },
+        {
+          id: 'dao-vang',
+          title: 'Thánh Gắp Xóm Trọ',
+          url: './dao-vang/',
+          category: 'hai-huoc',
+          categoryLabel: '😂 Hài hước',
+          badge: { text: 'MỚI!', className: 'ribbon-new' },
+          controls: 'Space / ↑-↓ / Chuột',
+          description: 'Quay cần cẩu vớt Heo Đất, Cọc 500k, gắp nhầm Cục Shit thì ném Dép Tổ Ong đập nát!',
+          ctaClass: 'cta-orange',
+          // Custom 16:10 inline SVG cover art: Flappy-boy hero cranking crane, flying Dép Tổ Ong, grinning poop & piggy bank
+          thumbnailSVG: `
+            <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="xSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2ea8ff"/>
+                  <stop offset="70%" stop-color="#8ee0ff"/>
+                  <stop offset="100%" stop-color="#fff1b8"/>
+                </linearGradient>
+                <linearGradient id="xEarth" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d9934c"/>
+                  <stop offset="60%" stop-color="#a85c28"/>
+                  <stop offset="100%" stop-color="#693717"/>
+                </linearGradient>
+              </defs>
+              <!-- Flappy-boy neighborhood sky + tube houses -->
+              <rect width="320" height="60" fill="url(#xSky)"/>
+              <rect x="16" y="26" width="28" height="34" fill="#689cc9"/>
+              <rect x="48" y="34" width="24" height="26" fill="#74a9d8"/>
+              <rect x="250" y="24" width="32" height="36" fill="#689cc9"/>
+              <rect x="285" y="34" width="24" height="26" fill="#82b4de"/>
+              <!-- Underground soil -->
+              <rect x="0" y="72" width="320" height="128" fill="url(#xEarth)"/>
+              <!-- Green grass & caution curb -->
+              <rect x="0" y="58" width="320" height="9" fill="#3ad63c" stroke="#1b2234" stroke-width="2.2"/>
+              <rect x="0" y="67" width="320" height="7" fill="#facc15" stroke="#1b2234" stroke-width="2.2"/>
+              <rect x="20" y="67" width="18" height="7" fill="#1b2234"/>
+              <rect x="64" y="67" width="18" height="7" fill="#1b2234"/>
+              <rect x="236" y="67" width="18" height="7" fill="#1b2234"/>
+              <rect x="280" y="67" width="18" height="7" fill="#1b2234"/>
+              <!-- Crane & Flappy-boy Spiky-Haired Hero -->
+              <g transform="translate(158, 58)">
+                <rect x="-42" y="-5" width="84" height="8" rx="3" fill="#d97706" stroke="#1b2234" stroke-width="2.4"/>
+                <circle cx="0" cy="-12" r="9" fill="#94a3b8" stroke="#1b2234" stroke-width="2.4"/>
+                <circle cx="0" cy="-12" r="3.5" fill="#facc15" stroke="#1b2234" stroke-width="1.8"/>
+                <!-- Hero -->
+                <g transform="translate(-24, -14)">
+                  <rect x="-9" y="-4" width="18" height="14" rx="5" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.2"/>
+                  <rect x="-8" y="1" width="16" height="3.5" fill="#fde047"/>
+                  <circle cx="0" cy="-14" r="10.5" fill="#ffdbac" stroke="#1b2234" stroke-width="2.2"/>
+                  <path d="M-10,-16 L-12,-25 L-4,-22 L0,-29 L5,-22 L11,-26 L11,-17 Q0,-21 -10,-16 Z" fill="#1e293b" stroke="#1b2234" stroke-width="1.8"/>
+                  <circle cx="1.5" cy="-14.5" r="2.2" fill="#fff" stroke="#1b2234" stroke-width="1.4"/>
+                  <circle cx="6.5" cy="-14.5" r="2.2" fill="#fff" stroke="#1b2234" stroke-width="1.4"/>
+                </g>
+              </g>
+              <!-- Steel cable & claw grabbing grinning cartoon poop -->
+              <line x1="158" y1="60" x2="112" y2="132" stroke="#1b2234" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="158" y1="60" x2="112" y2="132" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,4"/>
+              <!-- Flying White Dép Tổ Ong slapping down! -->
+              <g transform="translate(142, 95) rotate(38)">
+                <ellipse cx="0" cy="0" rx="9" ry="17" fill="#fefce8" stroke="#1b2234" stroke-width="2.6"/>
+                <rect x="-9" y="-7" width="18" height="11" rx="4" fill="#e2e8f0" stroke="#1b2234" stroke-width="2.2"/>
+                <circle cx="-3.5" cy="-2" r="1.4" fill="#1b2234"/><circle cx="0" cy="-2" r="1.4" fill="#1b2234"/><circle cx="3.5" cy="-2" r="1.4" fill="#1b2234"/>
+              </g>
+              <!-- Comic "CHÁT!" starburst -->
+              <g transform="translate(198, 104)">
+                <polygon points="0,-24 7,-10 22,-14 12,-2 24,9 9,10 11,24 0,13 -11,24 -9,10 -24,9 -12,-2 -22,-14 -7,-10" fill="#ffe600" stroke="#1b2234" stroke-width="2.5" stroke-linejoin="round"/>
+                <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">CHÁT!</text>
+              </g>
+              <!-- Cheeky Cartoon Poop with stink waves -->
+              <g transform="translate(94, 152)">
+                <path d="M-8,-24 Q-5,-30 -9,-35 M0,-25 Q3,-31 -1,-36 M8,-24 Q11,-30 7,-35" fill="none" stroke="#a3e635" stroke-width="2.4" stroke-linecap="round"/>
+                <ellipse cx="0" cy="10" rx="22" ry="10" fill="#78350f" stroke="#1b2234" stroke-width="2.8"/>
+                <ellipse cx="0" cy="0" rx="16" ry="9" fill="#854d0e" stroke="#1b2234" stroke-width="2.6"/>
+                <path d="M-10,-4 Q-7,-17 3,-21 Q2,-12 10,-5 Z" fill="#92400e" stroke="#1b2234" stroke-width="2.6"/>
+                <circle cx="-5.5" cy="1" r="3.8" fill="#ffffff" stroke="#1b2234" stroke-width="2"/>
+                <circle cx="5.5" cy="1" r="3.8" fill="#ffffff" stroke="#1b2234" stroke-width="2"/>
+                <circle cx="-4.5" cy="1" r="1.7" fill="#1b2234"/><circle cx="6.5" cy="1" r="1.7" fill="#1b2234"/>
+              </g>
+              <!-- Chubby Pink Piggy Bank -->
+              <g transform="translate(244, 156)">
+                <ellipse cx="0" cy="0" rx="28" ry="22" fill="#f472b6" stroke="#1b2234" stroke-width="3"/>
+                <ellipse cx="-16" cy="3" rx="8" ry="6" fill="#f9a8d4" stroke="#1b2234" stroke-width="2.2"/>
+                <circle cx="-18.5" cy="3" r="1.6" fill="#831843"/><circle cx="-13.5" cy="3" r="1.6" fill="#831843"/>
+                <circle cx="-8" cy="-6" r="2.8" fill="#1b2234"/>
+                <text x="8" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="12" font-weight="800" fill="#fef08a">500k</text>
               </g>
             </svg>
           `

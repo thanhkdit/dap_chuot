@@ -6,7 +6,8 @@
     { id: 'flappy-boy', icon: '⚡', label: 'Cột Điện',   path: '../flappy-boy/index.html' },
     { id: 'pikachu',    icon: '🧩', label: 'Pikachu',    path: '../pikachu/index.html' },
     { id: 'bomberman',  icon: '💣', label: 'Đặt Bom',    path: '../bomberman/index.html' },
-    { id: 'dao-vang',   icon: '🩴', label: 'Đào Vàng',   path: '../dao-vang/index.html' }
+    { id: 'dao-vang',   icon: '🩴', label: 'Đào Vàng',   path: '../dao-vang/index.html' },
+    { id: 'ban-ga',     icon: '🐔', label: 'Bắn Gà',     path: '../ban-ga/index.html' }
   ];
 
   function detectCurrentGameId() {

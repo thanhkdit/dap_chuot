@@ -173,6 +173,38 @@
       box-shadow: 0 5px 0 #475569;
     }
 
+    /* Live Online Total Counter Pill in Header */
+    .online-total-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: #17253d;
+      color: #76ff03;
+      font-family: var(--font-fat);
+      font-size: 13px;
+      line-height: 1.1;
+      box-shadow: 0 4px 0 rgba(10, 24, 52, 0.36), inset 0 2px 5px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+      flex-shrink: 0;
+      animation: livePulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.65; }
+    }
+
     /* -------------------------------------------------------------------------
        CLASSIC 2000s SCROLLING MARQUEE BANNER
        ------------------------------------------------------------------------- */
@@ -362,6 +394,43 @@
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       animation: newBounceGlow 1.1s ease-in-out infinite alternate;
     }
+
+    /* Live Players Counter Badge (Top-Right of Card Thumbnail) */
+    .players-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: rgba(23, 37, 61, 0.92);
+      color: #cbd5e1;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      line-height: 1.15;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32);
+      z-index: 2;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .players-badge .live-dot {
+      width: 7px;
+      height: 7px;
+      background: #94a3b8;
+      box-shadow: none;
+      animation: none;
+    }
+    .players-badge.is-active {
+      background: linear-gradient(180deg, #166534 0%, #14532d 100%);
+      color: #fef08a;
+    }
+    .players-badge.is-active .live-dot {
+      background: #4ade80;
+      box-shadow: 0 0 7px rgba(74, 222, 128, 0.95);
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
     @keyframes newBounceGlow {
       0% {
         transform: translateY(0) scale(1);
@@ -535,6 +604,10 @@
       </div>
 
       <div class="header-actions">
+        <span class="online-total-pill" id="onlineTotalPill" title="Số người đang online trên Kho Game 2000">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span><span id="onlineTotalCount">1</span> đang online</span>
+        </span>
         <button class="glossy-btn btn-random soft-shadow" id="btnRandom" type="button">
           🎲 Chơi Ngẫu Nhiên
         </button>
@@ -589,6 +662,7 @@
 
   </div>
 
+  <script src="./shared/presence.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1497,10 +1571,14 @@
       const soundIcon = document.getElementById('soundIcon');
       const soundText = document.getElementById('soundText');
       const totalGamesCount = document.getElementById('totalGamesCount');
+      const onlineTotalCount = document.getElementById('onlineTotalCount');
+      const onlineTotalPill = document.getElementById('onlineTotalPill');
 
       let currentFilter = 'all';
       let searchQuery = '';
       let isSpinning = false;
+      let livePlayerCounts = {};
+      let lastTotalOnline = 1;
 
       totalGamesCount.textContent = GAMES.length;
 
@@ -1530,10 +1608,16 @@
 
         let html = '';
         filtered.forEach((game, index) => {
+          const playingCount = livePlayerCounts[game.id] || 0;
+          const activeCls = playingCount > 0 ? ' is-active' : '';
           html += `
             <article class="game-card" data-game-id="${game.id}" style="animation-delay:${index * 55}ms">
               <a href="${game.url}" class="thumb-wrap" aria-label="Chơi ${game.title}">
                 <span class="ribbon-badge ${game.badge.className}">${game.badge.text}</span>
+                <span class="players-badge${activeCls}" data-players-for="${game.id}">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span><span class="players-num">${playingCount}</span> đang chơi</span>
+                </span>
                 ${game.thumbnailSVG}
               </a>
               <div class="card-body">
@@ -1636,8 +1720,41 @@
 
       window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 
+      function updatePresenceUI(snapshot) {
+        if (!snapshot) return;
+        livePlayerCounts = snapshot.counts || {};
+        const total = Math.max(1, snapshot.total || 1);
+        if (total !== lastTotalOnline) {
+          lastTotalOnline = total;
+          onlineTotalCount.textContent = total.toLocaleString('vi-VN');
+        }
+        onlineTotalPill.title = snapshot.mode === 'p2p'
+          ? 'Số người đang online (Đồng bộ realtime P2P toàn sảnh)'
+          : 'Số người đang online (Đồng bộ tab trình duyệt)';
+
+        const badges = gamesGrid.querySelectorAll('.players-badge[data-players-for]');
+        badges.forEach(badge => {
+          const gid = badge.dataset.playersFor;
+          const count = livePlayerCounts[gid] || 0;
+          const numEl = badge.querySelector('.players-num');
+          const nextText = String(count);
+          if (numEl && numEl.textContent !== nextText) {
+            numEl.textContent = nextText;
+          }
+          badge.classList.toggle('is-active', count > 0);
+        });
+      }
+
       // Initial render
       renderGames();
+
+      // Start realtime lobby presence tracking
+      if (window.KhoGamePresence && typeof window.KhoGamePresence.start === 'function') {
+        window.KhoGamePresence.start({
+          gameId: 'lobby',
+          onUpdate: updatePresenceUI
+        });
+      }
     })();
   </script>
 </body>

@@ -56,6 +56,26 @@
 
     document.body.insertBefore(header, document.body.firstChild);
 
+    // Tự động bật báo danh người đang chơi cho sảnh menu chính
+    if (currentId) {
+      const startPresence = () => {
+        if (window.KhoGamePresence && typeof window.KhoGamePresence.start === 'function') {
+          window.KhoGamePresence.start({ gameId: currentId });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = '../shared/presence.js';
+        script.async = true;
+        script.onload = () => {
+          if (window.KhoGamePresence && typeof window.KhoGamePresence.start === 'function') {
+            window.KhoGamePresence.start({ gameId: currentId });
+          }
+        };
+        document.head.appendChild(script);
+      };
+      setTimeout(startPresence, 250);
+    }
+
     // Notify games with dynamic canvas sizing after header mounts
     requestAnimationFrame(() => {
       window.dispatchEvent(new Event('resize'));

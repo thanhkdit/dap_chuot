@@ -10,7 +10,8 @@
     { id: 'ban-ga',           icon: '🐔', label: 'Bắn Gà',     path: '../ban-ga/index.html' },
     { id: 'do-min',           icon: '💩', label: 'Dò Mìn',     path: '../do-min/index.html' },
     { id: 'ca-lon-nuot-ca-be', icon: '🐟', label: 'Cá Lớn',    path: '../ca-lon-nuot-ca-be/index.html' },
-    { id: 'co-caro',          icon: '⭕', label: 'Cờ Caro',    path: '../co-caro/index.html' }
+    { id: 'co-caro',          icon: '⭕', label: 'Cờ Caro',    path: '../co-caro/index.html' },
+    { id: 'do-nuoc',          icon: '🧪', label: 'Đổ Nước',    path: '../do-nuoc/index.html' }
   ];
 
   function detectCurrentGameId() {

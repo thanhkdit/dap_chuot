@@ -37,7 +37,6 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
-      -webkit-text-stroke: 0 transparent;
     }
 
     html, body {
@@ -207,6 +206,13 @@
       box-shadow: 0 3px 0 #075985;
     }
     .xp-btn.blue:active { box-shadow: 0 1px 0 #075985; }
+    .xp-btn.purple {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(10, 20, 42, 0.3);
+      box-shadow: 0 3px 0 #4c1d95;
+    }
+    .xp-btn.purple:active { box-shadow: 0 1px 0 #4c1d95; }
     .xp-btn.muted {
       background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
       color: #334155;
@@ -337,12 +343,11 @@
       cursor: none !important;
     }
 
-    /* Overlay nền tối bán trong suốt */
+    /* Overlay nền tối bán trong suốt (không dùng backdrop-filter để tránh lag GPU) */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(12, 24, 10, 0.64);
-      backdrop-filter: blur(2px);
+      background: rgba(12, 24, 14, 0.74);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -816,6 +821,9 @@
       </div>
       <div class="title-actions">
         <span class="mode-diff-pill" id="hudModeDiffBadge">⌨️ Phím • 🔥 Khó</span>
+        <button class="xp-btn purple stroke-sm" id="btnWeapon" title="Đổi vũ khí: Búa Đồ Chơi / Dép Tông Lào (W)">
+          <span id="weaponIcon">🔨</span> <span id="weaponText">Búa</span>
+        </button>
         <button class="xp-btn blue stroke-sm" id="btnPause" title="Tạm dừng (P / ESC)" style="display:none;">⏸ <span class="btn-lbl">Dừng</span></button>
         <button class="xp-btn" id="btnSound" title="Bật / Tắt Âm thanh">
           <span id="soundIcon">🔊</span> <span id="soundText">Âm</span>
@@ -903,17 +911,22 @@
               <!-- Chuột Xám -->
               <div class="legend-item">
                 <svg class="legend-svg" viewBox="0 0 48 48">
-                  <circle cx="13" cy="15" r="7.5" fill="#9ca3af" stroke="#1a120b" stroke-width="2.5"/>
-                  <circle cx="13" cy="15" r="4" fill="#fda4af"/>
-                  <circle cx="35" cy="15" r="7.5" fill="#9ca3af" stroke="#1a120b" stroke-width="2.5"/>
-                  <circle cx="35" cy="15" r="4" fill="#fda4af"/>
-                  <ellipse cx="24" cy="27" rx="13.5" ry="14.5" fill="#a8b1bd" stroke="#1a120b" stroke-width="2.6"/>
-                  <circle cx="19" cy="24" r="2.5" fill="#1a120b"/><circle cx="18.3" cy="23.2" r="0.9" fill="#fff"/>
-                  <circle cx="29" cy="24" r="2.5" fill="#1a120b"/><circle cx="28.3" cy="23.2" r="0.9" fill="#fff"/>
-                  <ellipse cx="24" cy="31.5" rx="3.4" ry="2.4" fill="#ef4444" stroke="#1a120b" stroke-width="1.6"/>
+                  <circle cx="13" cy="14" r="7.5" fill="#94a3b8" stroke="#1b2234" stroke-width="2.6"/>
+                  <circle cx="13" cy="14" r="4" fill="#fda4af"/>
+                  <circle cx="35" cy="14" r="7.5" fill="#94a3b8" stroke="#1b2234" stroke-width="2.6"/>
+                  <circle cx="35" cy="14" r="4" fill="#fda4af"/>
+                  <ellipse cx="24" cy="27" rx="13.5" ry="14" fill="#cbd5e1" stroke="#1b2234" stroke-width="2.8"/>
+                  <ellipse cx="20" cy="22" rx="4" ry="5" fill="#f1f5f9"/>
+                  <circle cx="18.5" cy="24" r="3.4" fill="#ffffff" stroke="#1b2234" stroke-width="1.8"/>
+                  <circle cx="29.5" cy="24" r="3.4" fill="#ffffff" stroke="#1b2234" stroke-width="1.8"/>
+                  <circle cx="19" cy="24.5" r="1.7" fill="#1b2234"/>
+                  <circle cx="30" cy="24.5" r="1.7" fill="#1b2234"/>
+                  <rect x="21" y="34" width="3" height="4" rx="1" fill="#ffffff" stroke="#1b2234" stroke-width="1.4"/>
+                  <rect x="24" y="34" width="3" height="4" rx="1" fill="#ffffff" stroke="#1b2234" stroke-width="1.4"/>
+                  <ellipse cx="24" cy="31.5" rx="3.5" ry="2.4" fill="#ef4444" stroke="#1b2234" stroke-width="1.8"/>
                 </svg>
                 <div>
-                  <div class="legend-name">Chuột Xám (Thường)</div>
+                  <div class="legend-name">Chuột Xám Răng Thỏ</div>
                   <div class="legend-desc">+10đ • Đừng để chạy thoát!</div>
                 </div>
               </div>
@@ -921,13 +934,14 @@
               <!-- Chuột Ninja Đỏ -->
               <div class="legend-item">
                 <svg class="legend-svg" viewBox="0 0 48 48">
-                  <circle cx="13" cy="15" r="7.5" fill="#dc2626" stroke="#1a120b" stroke-width="2.5"/>
-                  <circle cx="35" cy="15" r="7.5" fill="#dc2626" stroke="#1a120b" stroke-width="2.5"/>
-                  <ellipse cx="24" cy="27" rx="13.5" ry="14.5" fill="#ef4444" stroke="#1a120b" stroke-width="2.6"/>
-                  <rect x="10" y="16" width="28" height="6.5" rx="2.5" fill="#b91c1c" stroke="#1a120b" stroke-width="2"/>
-                  <circle cx="24" cy="19.2" r="2.2" fill="#fde047"/>
-                  <path d="M15 24 L21 26.5 M33 24 L27 26.5" stroke="#1a120b" stroke-width="2.5" stroke-linecap="round"/>
-                  <ellipse cx="24" cy="32" rx="3" ry="2.2" fill="#1a120b"/>
+                  <circle cx="13" cy="14" r="7.5" fill="#dc2626" stroke="#1b2234" stroke-width="2.6"/>
+                  <circle cx="35" cy="14" r="7.5" fill="#dc2626" stroke="#1b2234" stroke-width="2.6"/>
+                  <ellipse cx="24" cy="27" rx="13.5" ry="14" fill="#ef4444" stroke="#1b2234" stroke-width="2.8"/>
+                  <rect x="10" y="15.5" width="28" height="6.5" rx="2.5" fill="#fde047" stroke="#1b2234" stroke-width="2.2"/>
+                  <rect x="18.5" y="16" width="11" height="5.5" rx="1.5" fill="#e2e8f0" stroke="#1b2234" stroke-width="1.6"/>
+                  <circle cx="24" cy="18.8" r="1.6" fill="#dc2626"/>
+                  <path d="M15 24 L21 26.5 M33 24 L27 26.5" stroke="#1b2234" stroke-width="2.8" stroke-linecap="round"/>
+                  <ellipse cx="24" cy="32" rx="3.2" ry="2.2" fill="#1b2234"/>
                 </svg>
                 <div>
                   <div class="legend-name" style="color:#dc2626;">Chuột Ninja Đỏ</div>
@@ -938,15 +952,18 @@
               <!-- Chuột Vàng May Mắn -->
               <div class="legend-item">
                 <svg class="legend-svg" viewBox="0 0 48 48">
-                  <circle cx="14" cy="17" r="6.8" fill="#facc15" stroke="#1a120b" stroke-width="2.4"/>
-                  <circle cx="34" cy="17" r="6.8" fill="#facc15" stroke="#1a120b" stroke-width="2.4"/>
-                  <ellipse cx="24" cy="29" rx="12.5" ry="13" fill="#fde047" stroke="#1a120b" stroke-width="2.6"/>
-                  <polygon points="15,16 18,7 24,13 30,7 33,16" fill="#ffae00" stroke="#1a120b" stroke-width="2" stroke-linejoin="round"/>
-                  <circle cx="20" cy="27" r="2.2" fill="#1a120b"/><circle cx="28" cy="27" r="2.2" fill="#1a120b"/>
-                  <ellipse cx="24" cy="33" rx="3" ry="2" fill="#f97316" stroke="#1a120b" stroke-width="1.4"/>
+                  <circle cx="14" cy="17" r="6.8" fill="#eab308" stroke="#1b2234" stroke-width="2.5"/>
+                  <circle cx="34" cy="17" r="6.8" fill="#eab308" stroke="#1b2234" stroke-width="2.5"/>
+                  <ellipse cx="24" cy="29" rx="12.5" ry="13" fill="#facc15" stroke="#1b2234" stroke-width="2.8"/>
+                  <polygon points="15,16 18,7 24,13 30,7 33,16" fill="#ffae00" stroke="#1b2234" stroke-width="2.2" stroke-linejoin="round"/>
+                  <circle cx="24" cy="13.5" r="2" fill="#ef4444"/>
+                  <circle cx="19.5" cy="26.5" r="3" fill="#ffffff" stroke="#1b2234" stroke-width="1.6"/>
+                  <circle cx="28.5" cy="26.5" r="3" fill="#ffffff" stroke="#1b2234" stroke-width="1.6"/>
+                  <circle cx="20" cy="27" r="1.4" fill="#1b2234"/><circle cx="29" cy="27" r="1.4" fill="#1b2234"/>
+                  <ellipse cx="24" cy="33.5" rx="3" ry="2" fill="#f97316" stroke="#1b2234" stroke-width="1.6"/>
                 </svg>
                 <div>
-                  <div class="legend-name" style="color:#b45309;">Chuột Vàng May Mắn</div>
+                  <div class="legend-name" style="color:#b45309;">Chuột Vàng Thần Tài</div>
                   <div class="legend-desc" style="color:#d97706;">+50đ &amp; Hồi +1 ❤️</div>
                 </div>
               </div>
@@ -954,12 +971,12 @@
               <!-- Chuột Bom TNT -->
               <div class="legend-item danger">
                 <svg class="legend-svg" viewBox="0 0 48 48">
-                  <circle cx="24" cy="28" r="13.5" fill="#27272a" stroke="#1a120b" stroke-width="2.5"/>
-                  <path d="M12,21 A12,11 0 0,1 36,21 Z" fill="#facc15" stroke="#1a120b" stroke-width="2.2"/>
-                  <path d="M18,12 L15,21 M25,11 L22,21 M31,13 L29,21" stroke="#1a120b" stroke-width="2.4"/>
-                  <path d="M24,11 Q30,4 37,6" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
-                  <circle cx="38" cy="6" r="4" fill="#ef4444"/><circle cx="38" cy="6" r="2" fill="#fef08a"/>
-                  <text x="24" y="34" text-anchor="middle" fill="#ff3b3b" font-size="11" font-weight="900">TNT</text>
+                  <circle cx="24" cy="28" r="13.5" fill="#1e293b" stroke="#1b2234" stroke-width="2.8"/>
+                  <path d="M12,21 A12,11 0 0,1 36,21 Z" fill="#facc15" stroke="#1b2234" stroke-width="2.4"/>
+                  <path d="M18,12 L15,21 M25,11 L22,21 M31,13 L29,21" stroke="#1b2234" stroke-width="2.5"/>
+                  <path d="M24,11 Q30,4 37,6" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="38" cy="6" r="4.2" fill="#ef4444"/><circle cx="38" cy="6" r="2" fill="#fef08a"/>
+                  <text x="24" y="34" text-anchor="middle" fill="#ff3b3b" font-family="Coiny, Baloo 2, sans-serif" font-size="10.5" font-weight="800">TNT</text>
                 </svg>
                 <div>
                   <div class="legend-name">Chuột Bom TNT ⚠️</div>
@@ -1081,12 +1098,15 @@
       'use strict';
 
       /* -------------------------------------------------------------------
-         1. HỆ THỐNG ÂM THANH RETRO WEB AUDIO API (TỰ TỔNG HỢP 100%)
+         1. HỆ THỐNG ÂM THANH RETRO WEB AUDIO API (TỐI ƯU REUSE NOISE BUFFER)
          ------------------------------------------------------------------- */
       class RetroSound {
         constructor() {
           this.ctx = null;
+          this.noiseBuffer = null;
           this.enabled = true;
+          this.lastWhackAt = 0;
+          this.lastMissAt = 0;
         }
 
         unlock() {
@@ -1094,7 +1114,15 @@
           try {
             if (!this.ctx) {
               const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (AudioCtx) this.ctx = new AudioCtx();
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+                // Tạo sẵn 1 buffer nhiễu 0.5s dùng lại vĩnh viễn — không cấp phát rác mỗi cú đập!
+                const len = Math.floor(this.ctx.sampleRate * 0.5);
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                this.noiseBuffer = buf;
+              }
             }
             if (this.ctx && this.ctx.state === 'suspended') {
               this.ctx.resume();
@@ -1111,182 +1139,191 @@
           return this.enabled;
         }
 
-        // Tiếng bấm nút Flash UI
         playUI() {
           if (!this.enabled) return;
           this.unlock();
           if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(540, t);
-          osc.frequency.exponentialRampToValueAtTime(920, t + 0.055);
-          g.gain.setValueAtTime(0.15, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.07);
-        }
-
-        // Tiếng đập búa "BỐP!" + tiếng chuột kêu "CHÍT!"
-        playWhack(combo = 1, isNinja = false) {
-          if (!this.enabled) return;
-          this.unlock();
-          if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-
-          // Tiếng "BỐP" trầm mạnh của búa
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(isNinja ? 310 : 240, t);
-          osc.frequency.exponentialRampToValueAtTime(52, t + 0.11);
-          g.gain.setValueAtTime(0.42, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.125);
-
-          // Tiếng vỗ giòn của búa
-          this._noise(0.06, 1500, 0.22);
-
-          // Tiếng chuột kêu "CHÍT!" tăng nhẹ cao độ theo combo
-          const sq = this.ctx.createOscillator();
-          const sg = this.ctx.createGain();
-          sq.type = 'sine';
-          const f0 = Math.min(1850, 920 + combo * 24);
-          sq.frequency.setValueAtTime(f0, t + 0.015);
-          sq.frequency.exponentialRampToValueAtTime(f0 * 1.48, t + 0.065);
-          sq.frequency.exponentialRampToValueAtTime(f0 * 0.85, t + 0.11);
-          sg.gain.setValueAtTime(0.14, t + 0.015);
-          sg.gain.exponentialRampToValueAtTime(0.001, t + 0.115);
-          sq.connect(sg); sg.connect(this.ctx.destination);
-          sq.start(t + 0.015); sq.stop(t + 0.12);
-        }
-
-        // Tiếng chuông lấp lánh khi đập Chuột Vàng
-        playGolden() {
-          if (!this.enabled) return;
-          this.unlock();
-          if (!this.ctx) return;
-          this.playWhack(12, true);
-          const t = this.ctx.currentTime;
-          const notes = [659.25, 880, 1174.66, 1567.98, 2093];
-          notes.forEach((f, idx) => {
+          try {
+            const t = this.ctx.currentTime;
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(f, t + idx * 0.042);
-            g.gain.setValueAtTime(0.09, t + idx * 0.042);
-            g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.042 + 0.13);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(540, t);
+            osc.frequency.exponentialRampToValueAtTime(920, t + 0.055);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
             osc.connect(g); g.connect(this.ctx.destination);
-            osc.start(t + idx * 0.042); osc.stop(t + idx * 0.042 + 0.14);
-          });
+            osc.start(t); osc.stop(t + 0.07);
+          } catch (e) {}
         }
 
-        // Tiếng "TẠCH" khi đập hụt
-        playMiss() {
+        playWhack(combo = 1, isNinja = false, isSandal = false) {
+          if (!this.enabled) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastWhackAt < 32) return;
+          this.lastWhackAt = nowMs;
+          this.unlock();
+          if (!this.ctx) return;
+          try {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = isSandal ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(isSandal ? 380 : (isNinja ? 310 : 240), t);
+            osc.frequency.exponentialRampToValueAtTime(isSandal ? 95 : 52, t + 0.095);
+            g.gain.setValueAtTime(0.36, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.105);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.11);
+
+            this._noise(isSandal ? 0.075 : 0.055, isSandal ? 2400 : 1500, isSandal ? 0.28 : 0.20);
+
+            const sq = this.ctx.createOscillator();
+            const sg = this.ctx.createGain();
+            sq.type = 'sine';
+            const f0 = Math.min(1850, 920 + combo * 24);
+            sq.frequency.setValueAtTime(f0, t + 0.015);
+            sq.frequency.exponentialRampToValueAtTime(f0 * 1.48, t + 0.06);
+            sq.frequency.exponentialRampToValueAtTime(f0 * 0.85, t + 0.10);
+            sg.gain.setValueAtTime(0.13, t + 0.015);
+            sg.gain.exponentialRampToValueAtTime(0.001, t + 0.105);
+            sq.connect(sg); sg.connect(this.ctx.destination);
+            sq.start(t + 0.015); sq.stop(t + 0.11);
+          } catch (e) {}
+        }
+
+        playGolden(isSandal = false) {
           if (!this.enabled) return;
           this.unlock();
           if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, t);
-          osc.frequency.linearRampToValueAtTime(105, t + 0.09);
-          g.gain.setValueAtTime(0.16, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.11);
-          this._noise(0.045, 700, 0.12);
+          this.playWhack(12, true, isSandal);
+          try {
+            const t = this.ctx.currentTime;
+            const notes = [659.25, 880, 1174.66, 1567.98, 2093];
+            for (let idx = 0; idx < notes.length; idx++) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'square';
+              const st = t + idx * 0.04;
+              osc.frequency.setValueAtTime(notes[idx], st);
+              g.gain.setValueAtTime(0.085, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.12);
+              osc.connect(g); g.connect(this.ctx.destination);
+              osc.start(st); osc.stop(st + 0.13);
+            }
+          } catch (e) {}
         }
 
-        // Tiếng nổ "BÙM!" khi đập trúng Chuột Bom TNT
+        playMiss() {
+          if (!this.enabled) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastMissAt < 45) return;
+          this.lastMissAt = nowMs;
+          this.unlock();
+          if (!this.ctx) return;
+          try {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, t);
+            osc.frequency.linearRampToValueAtTime(105, t + 0.085);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.10);
+            this._noise(0.04, 700, 0.10);
+          } catch (e) {}
+        }
+
         playBomb() {
           if (!this.enabled) return;
           this.unlock();
           if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(145, t);
-          osc.frequency.exponentialRampToValueAtTime(22, t + 0.45);
-          g.gain.setValueAtTime(0.48, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.5);
-          this._noise(0.42, 420, 0.44);
+          try {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(145, t);
+            osc.frequency.exponentialRampToValueAtTime(22, t + 0.42);
+            g.gain.setValueAtTime(0.42, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.46);
+            this._noise(0.38, 420, 0.38);
+          } catch (e) {}
         }
 
-        // Tiếng còi báo khi chuột chạy thoát
         playEscape() {
           if (!this.enabled) return;
           this.unlock();
           if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(480, t);
-          osc.frequency.exponentialRampToValueAtTime(145, t + 0.24);
-          g.gain.setValueAtTime(0.22, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.27);
+          try {
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(480, t);
+            osc.frequency.exponentialRampToValueAtTime(145, t + 0.22);
+            g.gain.setValueAtTime(0.20, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.25);
+          } catch (e) {}
         }
 
-        // Fanfare ngắn khi lên bậc Combo x2 / x3 / x4
         playComboUp() {
           if (!this.enabled) return;
           this.unlock();
           if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            const osc = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(f, t + i * 0.036);
-            g.gain.setValueAtTime(0.14, t + i * 0.036);
-            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.036 + 0.18);
-            osc.connect(g); g.connect(this.ctx.destination);
-            osc.start(t + i * 0.036); osc.stop(t + i * 0.036 + 0.19);
-          });
+          try {
+            const t = this.ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            for (let i = 0; i < notes.length; i++) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'triangle';
+              const st = t + i * 0.036;
+              osc.frequency.setValueAtTime(notes[i], st);
+              g.gain.setValueAtTime(0.13, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+              osc.connect(g); g.connect(this.ctx.destination);
+              osc.start(st); osc.stop(st + 0.17);
+            }
+          } catch (e) {}
         }
 
-        // Giai điệu Game Over kiểu Arcade 8-bit/Flash
         playGameOver() {
           if (!this.enabled) return;
           this.unlock();
           if (!this.ctx) return;
-          const t = this.ctx.currentTime;
-          const melody = [392.0, 349.23, 329.63, 293.66, 261.63];
-          melody.forEach((f, i) => {
-            const osc = this.ctx.createOscillator();
-            const g = this.ctx.createGain();
-            osc.type = 'square';
-            const st = t + i * 0.12;
-            const dur = i === melody.length - 1 ? 0.36 : 0.11;
-            osc.frequency.setValueAtTime(f, st);
-            if (i === melody.length - 1) {
-              osc.frequency.linearRampToValueAtTime(f * 0.84, st + dur);
+          try {
+            const t = this.ctx.currentTime;
+            const melody = [392.0, 349.23, 329.63, 293.66, 261.63];
+            for (let i = 0; i < melody.length; i++) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'square';
+              const st = t + i * 0.12;
+              const dur = i === melody.length - 1 ? 0.34 : 0.11;
+              osc.frequency.setValueAtTime(melody[i], st);
+              if (i === melody.length - 1) {
+                osc.frequency.linearRampToValueAtTime(melody[i] * 0.84, st + dur);
+              }
+              g.gain.setValueAtTime(0.11, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + dur);
+              osc.connect(g); g.connect(this.ctx.destination);
+              osc.start(st); osc.stop(st + dur + 0.02);
             }
-            g.gain.setValueAtTime(0.12, st);
-            g.gain.exponentialRampToValueAtTime(0.001, st + dur);
-            osc.connect(g); g.connect(this.ctx.destination);
-            osc.start(st); osc.stop(st + dur + 0.02);
-          });
+          } catch (e) {}
         }
 
         _noise(duration, cutoff, volume) {
-          if (!this.ctx) return;
+          if (!this.ctx || !this.noiseBuffer) return;
           const t = this.ctx.currentTime;
-          const len = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
-          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
           const src = this.ctx.createBufferSource();
-          src.buffer = buf;
+          src.buffer = this.noiseBuffer;
           const flt = this.ctx.createBiquadFilter();
           flt.type = 'lowpass';
           flt.frequency.setValueAtTime(cutoff, t);
@@ -1460,6 +1497,9 @@
       const gameOverOverlay = document.getElementById('gameOverOverlay');
 
       const btnStart = document.getElementById('btnStart');
+      const btnWeapon = document.getElementById('btnWeapon');
+      const weaponIcon = document.getElementById('weaponIcon');
+      const weaponText = document.getElementById('weaponText');
       const btnPause = document.getElementById('btnPause');
       const btnResume = document.getElementById('btnResume');
       const btnPauseRestart = document.getElementById('btnPauseRestart');
@@ -1495,6 +1535,7 @@
         screen: 'menu',         // 'menu' | 'playing' | 'paused' | 'gameover'
         controlMode: 'keyboard',// 'keyboard' | 'mouse'
         difficulty: 'hard',     // 'easiest' | 'easy' | 'medium' | 'hard' | 'extreme'
+        weapon: 'mallet',       // 'mallet' (🔨 Búa) | 'sandal' (🩴 Dép Tông Lào)
 
         score: 0,
         highScore: 0,
@@ -1508,10 +1549,12 @@
         validHits: 0,
         elapsed: 0,
         speedMult: 1.0,
+        lastSpeedLabel: '1.0x',
         gameOverStamp: 0,
         lastDamageReason: '',
+        needsRender: true,
 
-        // Thực thể trong sân chơi
+        // Thực thể trong sân chơi (có giới hạn số lượng chống lag GC)
         mice: [],
         squashed: [],
         popups: [],
@@ -1547,11 +1590,23 @@
         damageFlash: 0,
         healFlash: 0,
 
-        // Kích thước Canvas (CSS px)
+        // Kích thước Canvas, cached layout & cached rect (không gọi getBoundingClientRect mỗi pointermove!)
         width: 600,
         height: 520,
-        dpr: 1
+        dpr: 1,
+        canvasRect: { left: 0, top: 0, width: 600, height: 520 },
+        layout: { fenceW: 16, grassSide: 8, marginX: 24, dividerW: 12, laneW: 129, wallH: 62, laneLefts: [24, 165, 306, 447], laneCenters: [88.5, 229.5, 370.5, 511.5] }
       };
+
+      // Offscreen caches để 1 frame chỉ cần 1 lệnh drawImage thay vì vẽ lại hàng chục gradient/đường nét!
+      const bgCache = document.createElement('canvas');
+      const bgCtx = bgCache.getContext('2d');
+      const weaponSprites = { mallet: null, sandal: null };
+      const MAX_PARTICLES = 90;
+      const MAX_POPUPS = 14;
+      const MAX_SHOCKWAVES = 10;
+      const MAX_SQUASHED = 8;
+      const MAX_HOLE_PUFFS = 8;
 
       /* -------------------------------------------------------------------
          4. LƯU KỶ LỤC RIÊNG THEO TỪNG CHẾ ĐỘ + ĐỘ KHÓ & CẬP NHẬT GIAO DIỆN
@@ -1688,8 +1743,289 @@
       }
 
       /* -------------------------------------------------------------------
-         5. KÍCH THƯỚC CANVAS & HỆ TỌA ĐỘ 4 CỘT
+         5. KÍCH THƯỚC CANVAS, CACHED LAYOUT & OFFSCREEN SPRITE/BG CACHE
          ------------------------------------------------------------------- */
+      function refreshCanvasRect() {
+        const r = canvas.getBoundingClientRect();
+        state.canvasRect = { left: r.left, top: r.top, width: r.width || state.width, height: r.height || state.height };
+      }
+
+      function buildWeaponSprites() {
+        // Pre-render 2x HiDPI sprites cho Búa Đồ Chơi & Dép Tông Lào -> vẽ 4 búa chỉ tốn 4 lệnh drawImage()!
+        const sw = 128, sh = 148, sc = 2;
+
+        // 1) Búa Đồ Chơi 2000 bóng bẩy (pivot ở (64, 128))
+        const mc = document.createElement('canvas');
+        mc.width = sw * sc; mc.height = sh * sc;
+        const mctx = mc.getContext('2d');
+        mctx.scale(sc, sc);
+        mctx.translate(64, 128);
+
+        // Cán gỗ ấm 2 tông sáng
+        mctx.fillStyle = '#d97706';
+        mctx.strokeStyle = '#1b2234';
+        mctx.lineWidth = 3.2;
+        roundRectPath(mctx, -7, -64, 14, 70, 6);
+        mctx.fill(); mctx.stroke();
+        mctx.fillStyle = '#fbbf24';
+        roundRectPath(mctx, -4, -60, 4.5, 62, 2.5);
+        mctx.fill();
+
+        // Đầu búa đỏ hoạt hình
+        const hw = 56, hh = 32, hy = -76;
+        mctx.fillStyle = '#ef4444';
+        mctx.strokeStyle = '#1b2234';
+        mctx.lineWidth = 3.4;
+        roundRectPath(mctx, -hw / 2, hy, hw, hh, 10);
+        mctx.fill(); mctx.stroke();
+
+        // Đáy đỏ đậm tạo khối 3D
+        mctx.fillStyle = '#b91c1c';
+        roundRectPath(mctx, -hw / 2 + 3, hy + hh - 10, hw - 6, 7.5, 4);
+        mctx.fill();
+
+        // 2 Đầu đệm vàng chanh
+        mctx.fillStyle = '#facc15';
+        mctx.lineWidth = 3.2;
+        roundRectPath(mctx, -hw / 2 - 4, hy - 2, 12, hh + 4, 5);
+        mctx.fill(); mctx.stroke();
+        roundRectPath(mctx, hw / 2 - 8, hy - 2, 12, hh + 4, 5);
+        mctx.fill(); mctx.stroke();
+
+        // Vệt sáng trắng Flash 2000
+        mctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        roundRectPath(mctx, -hw / 2 + 11, hy + 4.5, hw - 22, 7.5, 4);
+        mctx.fill();
+        weaponSprites.mallet = mc;
+
+        // 2) Dép Tông Lào Màu Vàng Huyền Thoại (pivot ở (64, 128))
+        const scCan = document.createElement('canvas');
+        scCan.width = sw * sc; scCan.height = sh * sc;
+        const sctx = scCan.getContext('2d');
+        sctx.scale(sc, sc);
+        sctx.translate(64, 128);
+
+        // Đế dép cong ôm dáng bàn chân màu vàng rực
+        sctx.fillStyle = '#facc15';
+        sctx.strokeStyle = '#1b2234';
+        sctx.lineWidth = 3.4;
+        sctx.beginPath();
+        sctx.moveTo(0, -86);
+        sctx.bezierCurveTo(26, -86, 28, -56, 22, -26);
+        sctx.bezierCurveTo(18, -2, 15, 10, 0, 10);
+        sctx.bezierCurveTo(-15, 10, -18, -2, -22, -26);
+        sctx.bezierCurveTo(-28, -56, -24, -86, 0, -86);
+        sctx.closePath();
+        sctx.fill(); sctx.stroke();
+
+        // Lòng dép sáng
+        sctx.fillStyle = '#fef08a';
+        sctx.beginPath();
+        sctx.ellipse(0, -40, 14, 34, 0, 0, Math.PI * 2);
+        sctx.fill();
+
+        // Quai kẹp chữ Y màu vàng cam đặc trưng
+        sctx.lineCap = 'round';
+        sctx.lineJoin = 'round';
+        sctx.strokeStyle = '#1b2234';
+        sctx.lineWidth = 12;
+        sctx.beginPath();
+        sctx.moveTo(-19, -30);
+        sctx.quadraticCurveTo(-12, -55, 0, -64);
+        sctx.quadraticCurveTo(12, -55, 19, -30);
+        sctx.moveTo(0, -64);
+        sctx.lineTo(0, -70);
+        sctx.stroke();
+
+        sctx.strokeStyle = '#f59e0b';
+        sctx.lineWidth = 6.5;
+        sctx.stroke();
+
+        // Nút kẹp ngón sáng
+        sctx.fillStyle = '#fef08a';
+        sctx.strokeStyle = '#1b2234';
+        sctx.lineWidth = 2.2;
+        sctx.beginPath();
+        sctx.arc(0, -64, 4.5, 0, Math.PI * 2);
+        sctx.fill(); sctx.stroke();
+        weaponSprites.sandal = scCan;
+      }
+
+      function buildBackgroundCache() {
+        const w = state.width;
+        const h = state.height;
+        const dpr = state.dpr;
+        bgCache.width = Math.floor(w * dpr);
+        bgCache.height = Math.floor(h * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const { fenceW, marginX, dividerW, laneW, wallH, laneLefts, laneCenters } = state.layout;
+
+        // 1) Sân cỏ xanh sọc ngang hai tông tươi sáng kiểu flappy-boy / do-min
+        const stripeH = 38;
+        for (let y = 0; y < h; y += stripeH) {
+          bgCtx.fillStyle = (Math.floor(y / stripeH) % 2 === 0) ? '#4ade80' : '#22c55e';
+          bgCtx.fillRect(0, y, w, stripeH);
+        }
+
+        // 2) Hoa dại & bụi cỏ nhỏ trên dải phân cách giữa 4 làn
+        for (let i = 0; i < NUM_LANES - 1; i++) {
+          const dx = laneLefts[i] + laneW + dividerW * 0.5;
+          for (let y = wallH + 34; y < h - 22; y += 58) {
+            bgCtx.strokeStyle = '#15803d';
+            bgCtx.lineWidth = 2.2;
+            bgCtx.lineCap = 'round';
+            bgCtx.beginPath();
+            bgCtx.moveTo(dx, y); bgCtx.lineTo(dx - 3.5, y - 7);
+            bgCtx.moveTo(dx, y); bgCtx.lineTo(dx + 3.5, y - 6);
+            bgCtx.stroke();
+
+            if (Math.floor(y + i * 19) % 2 === 0) {
+              bgCtx.fillStyle = (i % 2 === 0) ? '#ffffff' : '#fef08a';
+              bgCtx.beginPath();
+              bgCtx.arc(dx, y - 9, 2.6, 0, Math.PI * 2);
+              bgCtx.fill();
+            }
+          }
+        }
+
+        // 3) Hàng rào vỉa hè / gỗ xóm trọ 2 bên trái & phải
+        const fenceXs = [0, w - fenceW];
+        for (let fi = 0; fi < 2; fi++) {
+          const fx = fenceXs[fi];
+          bgCtx.fillStyle = '#f59e0b';
+          bgCtx.fillRect(fx, 0, fenceW, h);
+          bgCtx.fillStyle = '#fde68a';
+          bgCtx.fillRect(fx + 2, 0, fenceW * 0.35, h);
+
+          bgCtx.strokeStyle = '#1b2234';
+          bgCtx.lineWidth = 2.4;
+          for (let y = wallH + 14; y < h; y += 48) {
+            bgCtx.fillStyle = '#b45309';
+            bgCtx.fillRect(fx + 1, y, fenceW - 2, 9);
+            bgCtx.strokeRect(fx + 1, y, fenceW - 2, 9);
+          }
+
+          const edgeX = fi === 0 ? fenceW : fx;
+          bgCtx.beginPath();
+          bgCtx.moveTo(edgeX, 0);
+          bgCtx.lineTo(edgeX, h);
+          bgCtx.stroke();
+        }
+
+        // 4) 4 Làn đường ngõ cát vàng sáng độ tương phản cao (chuột nào chạy cũng nổi bật!)
+        for (let i = 0; i < NUM_LANES; i++) {
+          const lx = laneLefts[i];
+          const laneGrad = bgCtx.createLinearGradient(lx, 0, lx + laneW, 0);
+          laneGrad.addColorStop(0, '#eab308');
+          laneGrad.addColorStop(0.10, '#fde68a');
+          laneGrad.addColorStop(0.50, '#fef9c3');
+          laneGrad.addColorStop(0.90, '#fde68a');
+          laneGrad.addColorStop(1, '#eab308');
+          bgCtx.fillStyle = laneGrad;
+          bgCtx.fillRect(lx, wallH, laneW, h - wallH);
+
+          // Đá sỏi nhỏ trang trí tĩnh trên làn
+          bgCtx.fillStyle = 'rgba(180, 83, 9, 0.14)';
+          for (let py = wallH + 26; py < h - 40; py += 52) {
+            const px = lx + 12 + ((i * 29 + py * 13) % Math.max(20, Math.floor(laneW - 24)));
+            bgCtx.beginPath();
+            bgCtx.ellipse(px, py, 4.5, 2.5, 0.2, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+
+          // Viền nét mực #1b2234 hai bên làn
+          bgCtx.strokeStyle = '#1b2234';
+          bgCtx.lineWidth = 3;
+          bgCtx.beginPath();
+          bgCtx.moveTo(lx, wallH); bgCtx.lineTo(lx, h);
+          bgCtx.moveTo(lx + laneW, wallH); bgCtx.lineTo(lx + laneW, h);
+          bgCtx.stroke();
+        }
+
+        // 5) Tường gạch xóm trọ + mái hiên sọc đỏ-vàng phía trên chứa 4 hang chuột
+        const awningH = Math.max(12, wallH * 0.28);
+        bgCtx.fillStyle = '#fb923c';
+        bgCtx.fillRect(0, 0, w, wallH);
+
+        // Nét gạch xây so le kiểu hoạt hình
+        bgCtx.strokeStyle = 'rgba(124, 45, 18, 0.34)';
+        bgCtx.lineWidth = 1.8;
+        const brickRows = 3;
+        const rowH = (wallH - awningH) / brickRows;
+        for (let r = 0; r < brickRows; r++) {
+          const by = awningH + r * rowH;
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, by); bgCtx.lineTo(w, by);
+          bgCtx.stroke();
+          const offset = (r % 2) * 18;
+          for (let bx = offset; bx < w; bx += 36) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(bx, by); bgCtx.lineTo(bx, by + rowH);
+            bgCtx.stroke();
+          }
+        }
+
+        // Mái hiên tạp hóa Bà Tư sọc đỏ - vàng phía trên cùng
+        const stripeW = 26;
+        for (let sx = 0; sx < w; sx += stripeW) {
+          bgCtx.fillStyle = (Math.floor(sx / stripeW) % 2 === 0) ? '#ef4444' : '#fef08a';
+          bgCtx.fillRect(sx, 0, stripeW, awningH);
+        }
+        bgCtx.strokeStyle = '#1b2234';
+        bgCtx.lineWidth = 2.6;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, awningH); bgCtx.lineTo(w, awningH);
+        bgCtx.stroke();
+
+        // Viền chân tường đậm
+        bgCtx.strokeStyle = '#1b2234';
+        bgCtx.lineWidth = 3.2;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, wallH); bgCtx.lineTo(w, wallH);
+        bgCtx.stroke();
+
+        // 6) 4 Hang chuột vòm gạch ống cống + bụi cỏ xanh
+        for (let i = 0; i < NUM_LANES; i++) {
+          const cx = laneCenters[i];
+          const holeW = Math.min(laneW * 0.66, 76);
+
+          // Vòm gạch viền hang
+          bgCtx.fillStyle = '#92400e';
+          bgCtx.strokeStyle = '#1b2234';
+          bgCtx.lineWidth = 3;
+          bgCtx.beginPath();
+          bgCtx.arc(cx, wallH, holeW * 0.55, Math.PI, 0, false);
+          bgCtx.closePath();
+          bgCtx.fill();
+          bgCtx.stroke();
+
+          // Lòng hang tối sâu
+          bgCtx.fillStyle = '#0f172a';
+          bgCtx.beginPath();
+          bgCtx.arc(cx, wallH, holeW * 0.43, Math.PI, 0, false);
+          bgCtx.closePath();
+          bgCtx.fill();
+
+          // Bụi cỏ 2 bên cửa hang
+          for (let s = -1; s <= 1; s += 2) {
+            const gx = cx + s * holeW * 0.52;
+            bgCtx.fillStyle = '#4ade80';
+            bgCtx.strokeStyle = '#1b2234';
+            bgCtx.lineWidth = 2.2;
+            bgCtx.beginPath();
+            bgCtx.moveTo(gx - 6, wallH + 2);
+            bgCtx.lineTo(gx - 2, wallH - 10);
+            bgCtx.lineTo(gx + 2, wallH - 3);
+            bgCtx.lineTo(gx + 6, wallH - 11);
+            bgCtx.lineTo(gx + 9, wallH + 2);
+            bgCtx.closePath();
+            bgCtx.fill();
+            bgCtx.stroke();
+          }
+        }
+      }
+
       function resizeCanvas() {
         const rect = stageWrap.getBoundingClientRect();
         const w = Math.max(260, Math.floor(rect.width));
@@ -1703,32 +2039,44 @@
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const fenceW = Math.max(12, Math.min(20, w * 0.028));
+        const grassSide = Math.max(6, w * 0.012);
+        const dividerW = Math.max(9, w * 0.02);
+        const marginX = fenceW + grassSide;
+        const laneW = (w - marginX * 2 - dividerW * (NUM_LANES - 1)) / NUM_LANES;
+        const wallH = h * (HOLE_Y + 0.032);
+        const laneLefts = [];
+        const laneCenters = [];
+        for (let i = 0; i < NUM_LANES; i++) {
+          const lx = marginX + i * (laneW + dividerW);
+          laneLefts.push(lx);
+          laneCenters.push(lx + laneW * 0.5);
+        }
+        state.layout = { fenceW, grassSide, marginX, dividerW, laneW, wallH, laneLefts, laneCenters };
+
+        refreshCanvasRect();
+        buildBackgroundCache();
+        state.needsRender = true;
       }
 
       function getLayout() {
-        const fenceW = Math.max(12, Math.min(20, state.width * 0.028));
-        const grassSide = Math.max(6, state.width * 0.012);
-        const dividerW = Math.max(9, state.width * 0.02);
-        const marginX = fenceW + grassSide;
-        const laneW = (state.width - marginX * 2 - dividerW * (NUM_LANES - 1)) / NUM_LANES;
-        return { fenceW, grassSide, marginX, dividerW, laneW };
+        return state.layout;
       }
 
       function getLaneLeft(lane) {
-        const { marginX, dividerW, laneW } = getLayout();
-        return marginX + lane * (laneW + dividerW);
+        return state.layout.laneLefts[lane];
       }
 
       function getLaneCenter(lane) {
-        const { laneW } = getLayout();
-        return getLaneLeft(lane) + laneW * 0.5;
+        return state.layout.laneCenters[lane];
       }
 
       function getMouseScreenPos(m) {
-        const { laneW } = getLayout();
+        const laneW = state.layout.laneW;
         const wobbleX = Math.sin(m.age * m.wobbleFreq) * laneW * m.wobbleAmp;
         return {
-          x: getLaneCenter(m.lane) + wobbleX,
+          x: state.layout.laneCenters[m.lane] + wobbleX,
           y: m.y * state.height,
           radius: Math.min(laneW * 0.34, 34) * m.radiusScale
         };
@@ -1807,7 +2155,8 @@
           age: 0
         });
 
-        // Hiệu ứng bụi cỏ bắn ra từ hang khi chuột chui ra
+        // Hiệu ứng bụi cỏ bắn ra từ hang khi chuột chui ra (có cap chống lag)
+        if (state.holePuffs.length >= MAX_HOLE_PUFFS) state.holePuffs.shift();
         state.holePuffs.push({
           lane,
           life: 0.24,
@@ -1888,7 +2237,8 @@
         const idx = state.mice.indexOf(target);
         if (idx !== -1) state.mice.splice(idx, 1);
 
-        // Sóng xung kích ngay điểm đập
+        // Sóng xung kích ngay điểm đập (có cap)
+        if (state.shockwaves.length >= MAX_SHOCKWAVES) state.shockwaves.shift();
         state.shockwaves.push({
           x: impactX, y: impactY,
           radius: 10, maxRadius: target.type === 'bomb' ? 92 : 52,
@@ -1959,13 +2309,15 @@
           renderHearts(state.hearts - 1);
         }
 
-        if (target.type === 'gold') sound.playGolden();
-        else sound.playWhack(state.combo, target.type === 'ninja');
+        const isSandal = state.weapon === 'sandal';
+        if (target.type === 'gold') sound.playGolden(isSandal);
+        else sound.playWhack(state.combo, target.type === 'ninja', isSandal);
 
         if (laneIdxForFlash >= 0) state.lanes[laneIdxForFlash].hitFlash = 0.22;
         addShake(0.11, target.type === 'ninja' ? 6.5 : 4.2);
 
-        // Chuột bị đập bẹp dúm tại chỗ với mắt xoắn ốc & sao quay
+        // Chuột bị đập bẹp dúm tại chỗ với mắt xoắn ốc & sao quay (có cap)
+        if (state.squashed.length >= MAX_SQUASHED) state.squashed.shift();
         state.squashed.push({
           x: impactX,
           y: impactY,
@@ -1975,12 +2327,13 @@
           starAngle: Math.random() * Math.PI * 2
         });
 
-        spawnStarParticles(impactX, impactY, burstBg, target.type === 'gold' ? 20 : 12);
+        spawnStarParticles(impactX, impactY, burstBg, target.type === 'gold' ? 16 : 10);
 
         if (healed) {
           addPopup(impactX, impactY - 46, '+1 ❤️ HỒI MÁU!', '#4ade80', 20, true, '#15803d');
         }
-        addPopup(impactX, impactY - 16, `${hitWord} +${earned}`, popColor, target.type === 'normal' ? 22 : 25, true, burstBg);
+        const finalWord = isSandal && target.type !== 'gold' ? 'CHÁT!' : hitWord;
+        addPopup(impactX, impactY - 16, `${finalWord} +${earned}`, popColor, target.type === 'normal' ? 22 : 25, true, burstBg);
 
         updateHUD();
       }
@@ -2095,6 +2448,7 @@
       }
 
       function addPopup(x, y, text, color, size, hasStar, starColor) {
+        if (state.popups.length >= MAX_POPUPS) state.popups.shift();
         const clampedX = Math.max(70, Math.min(state.width - 70, x));
         const clampedY = Math.max(46, Math.min(state.height - 34, y));
         state.popups.push({
@@ -2112,12 +2466,17 @@
         });
       }
 
+      function pushParticle(pt) {
+        if (state.particles.length >= MAX_PARTICLES) state.particles.shift();
+        state.particles.push(pt);
+      }
+
       function spawnStarParticles(x, y, mainColor, count) {
         const colors = [mainColor, '#ffffff', '#ffea00', '#ff5722'];
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
           const spd = 90 + Math.random() * 185;
-          state.particles.push({
+          pushParticle({
             x, y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd - 35,
@@ -2135,20 +2494,21 @@
 
       function spawnExplosion(x, y, count) {
         const colors = ['#ff2e4c', '#ff7b00', '#ffea00', '#3f3f46', '#fb923c', '#ffffff'];
-        for (let i = 0; i < count; i++) {
+        const capped = Math.min(count, 24);
+        for (let i = 0; i < capped; i++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 65 + Math.random() * 290;
-          state.particles.push({
+          pushParticle({
             x, y,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd - 40,
-            size: 8 + Math.random() * 13,
+            size: 8 + Math.random() * 12,
             color: colors[i % colors.length],
             shape: i % 4 === 0 ? 'star' : 'smoke',
             rot: Math.random() * Math.PI * 2,
             vRot: (Math.random() - 0.5) * 10,
-            life: 0.45 + Math.random() * 0.32,
-            maxLife: 0.77,
+            life: 0.45 + Math.random() * 0.30,
+            maxLife: 0.75,
             gravity: 160
           });
         }
@@ -2158,7 +2518,7 @@
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 40 + Math.random() * 95;
-          state.particles.push({
+          pushParticle({
             x: x + (Math.random() - 0.5) * 16,
             y,
             vx: Math.cos(ang) * spd,
@@ -2298,11 +2658,15 @@
         const cfg = DIFFICULTIES[state.difficulty];
         state.elapsed += dt;
 
-        // Tăng tốc mượt dần theo thời gian sống sót & điểm số
+        // Tăng tốc mượt dần theo thời gian sống sót & điểm số (dirty-check tránh ghi DOM 60 lần/giây!)
         const timeBoost = state.elapsed * cfg.rampPerSec;
         const scoreBoost = (state.score / 2500) * 0.14;
         state.speedMult = Math.min(cfg.maxSpeedMult, 1.0 + timeBoost + scoreBoost);
-        hudSpeedText.textContent = state.speedMult.toFixed(1) + 'x';
+        const speedLabel = state.speedMult.toFixed(1) + 'x';
+        if (speedLabel !== state.lastSpeedLabel) {
+          state.lastSpeedLabel = speedLabel;
+          hudSpeedText.textContent = speedLabel;
+        }
 
         // Xử lý hàng đợi sinh chuột theo mẫu (ziczac, song song, nhịp)
         for (let i = state.spawnQueue.length - 1; i >= 0; i--) {
@@ -2436,12 +2800,12 @@
       }
 
       /* -------------------------------------------------------------------
-         11. ĐỒ HỌA VECTOR CANVAS 2D PHONG CÁCH WEB GAME FLASH 2000
+         11. ĐỒ HỌA VECTOR CANVAS 2D HOẠT HÌNH XÓM TRỌ 2000 (TỐI ƯU 60FPS)
          ------------------------------------------------------------------- */
       function render() {
         const w = state.width;
         const h = state.height;
-        const { fenceW, marginX, dividerW, laneW } = getLayout();
+        const { marginX, dividerW, laneW, wallH, laneLefts, laneCenters } = state.layout;
 
         ctx.save();
 
@@ -2453,100 +2817,51 @@
           );
         }
 
-        // 1) Thảm cỏ xanh sáng đặc trưng Flash 2000
-        const grassGrad = ctx.createLinearGradient(0, 0, 0, h);
-        grassGrad.addColorStop(0, '#5ce63c');
-        grassGrad.addColorStop(1, '#2ea620');
-        ctx.fillStyle = grassGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        // 2) Rào gỗ 2 bên trái & phải sân chơi
-        drawWoodenFences(w, h, fenceW);
-
-        // Bụi cỏ nhỏ trang trí trên các dải phân cách giữa 4 cột
-        drawGrassTufts(h, marginX, dividerW, laneW);
-
-        // 3) Tường gỗ chuồng phía trên chứa 4 hang chuột
-        const wallH = h * (HOLE_Y + 0.032);
-        const wallGrad = ctx.createLinearGradient(0, 0, 0, wallH);
-        wallGrad.addColorStop(0, '#ba6b2c');
-        wallGrad.addColorStop(0.55, '#8f4716');
-        wallGrad.addColorStop(1, '#662e0a');
-        ctx.fillStyle = wallGrad;
-        ctx.fillRect(0, 0, w, wallH);
-
-        ctx.strokeStyle = 'rgba(26, 18, 11, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, wallH * 0.48); ctx.lineTo(w, wallH * 0.48);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#1a120b';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(0, wallH); ctx.lineTo(w, wallH);
-        ctx.stroke();
-
-        // 4) Vẽ 4 làn đường đất dọc & 4 hang chuột trên cùng
-        const scrollOff = (state.elapsed * 135 * state.speedMult) % 44;
-
-        for (let i = 0; i < NUM_LANES; i++) {
-          const lx = getLaneLeft(i);
-          const cx = lx + laneW * 0.5;
-
-          const laneGrad = ctx.createLinearGradient(lx, 0, lx + laneW, 0);
-          laneGrad.addColorStop(0, '#bc7a3b');
-          laneGrad.addColorStop(0.18, '#e3ac68');
-          laneGrad.addColorStop(0.5, '#f2c688');
-          laneGrad.addColorStop(0.82, '#e3ac68');
-          laneGrad.addColorStop(1, '#b57133');
-          ctx.fillStyle = laneGrad;
-          ctx.fillRect(lx, wallH, laneW, h - wallH);
-
-          // Sọc đường đất trôi nhẹ tạo cảm giác tốc độ
-          ctx.fillStyle = 'rgba(130, 65, 16, 0.13)';
-          for (let y = wallH + scrollOff; y < h; y += 44) {
-            ctx.fillRect(lx + 7, y, laneW - 14, 6);
-          }
-
-          // Vạch kẻ đứt đoạn giữa làn
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([8, 12]);
-          ctx.beginPath();
-          ctx.moveTo(cx, wallH + 10);
-          ctx.lineTo(cx, h * (state.controlMode === 'mouse' ? MOUSE_ESCAPE_LINE_Y - 0.02 : 0.72));
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Viền đen đậm 2 bên làn
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(lx, wallH); ctx.lineTo(lx, h);
-          ctx.moveTo(lx + laneW, wallH); ctx.lineTo(lx + laneW, h);
-          ctx.stroke();
-
-          // Hang chuột hình vòm + bụi cỏ xung quanh
-          drawMouseHole(cx, wallH, laneW);
+        // 1) Dán toàn bộ sân nền tĩnh từ Offscreen Canvas trong 1 lệnh drawImage duy nhất!
+        if (bgCache.width > 0 && bgCache.height > 0) {
+          ctx.drawImage(bgCache, 0, 0, w, h);
         }
 
-        // 5) Vẽ Vùng đích (Mode Bàn phím) HOẶC Vạch Thoát đỏ (Mode Dùng Chuột)
+        // 2) Sọc tốc độ trôi nhẹ dọc 4 làn (batch fillRect nhẹ, không tạo gradient)
+        const scrollOff = (state.elapsed * 135 * state.speedMult) % 48;
+        const lineEndY = h * (state.controlMode === 'mouse' ? MOUSE_ESCAPE_LINE_Y - 0.02 : 0.72);
+        ctx.fillStyle = 'rgba(180, 83, 9, 0.10)';
+        for (let i = 0; i < NUM_LANES; i++) {
+          const lx = laneLefts[i] + 8;
+          const lw = laneW - 16;
+          for (let y = wallH + scrollOff; y < h; y += 48) {
+            ctx.fillRect(lx, y, lw, 5);
+          }
+        }
+        // Vạch kẻ trắng mờ giữa làn (1 path batch cho cả 4 làn)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 14]);
+        ctx.beginPath();
+        for (let i = 0; i < NUM_LANES; i++) {
+          const cx = laneCenters[i];
+          ctx.moveTo(cx, wallH + 10);
+          ctx.lineTo(cx, lineEndY);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 3) Vẽ Vùng đích (Mode Bàn phím) HOẶC Vạch Thoát đỏ (Mode Dùng Chuột)
         if (state.controlMode === 'keyboard') {
           drawKeyboardHitZones(h, laneW);
         } else {
           drawMouseEscapeLine(w, h, marginX, dividerW, laneW);
         }
 
-        // 6) Khói bụi từ hang chuột
+        // 4) Khói bụi từ hang chuột
         for (let i = 0; i < state.holePuffs.length; i++) {
           const p = state.holePuffs[i];
           const prog = 1 - p.life / p.maxLife;
-          const cx = getLaneCenter(p.lane);
+          const cx = laneCenters[p.lane];
           ctx.save();
           ctx.globalAlpha = 1 - prog;
           ctx.fillStyle = p.isBomb ? '#ff5252' : '#fff8dc';
-          ctx.strokeStyle = '#1a120b';
+          ctx.strokeStyle = '#1b2234';
           ctx.lineWidth = 2;
           const r = 7 + prog * 15;
           ctx.beginPath();
@@ -2557,20 +2872,20 @@
           ctx.restore();
         }
 
-        // 7) Vẽ chuột bị đập bẹp dúm (mắt xoắn ốc + sao quay)
+        // 5) Vẽ chuột bị đập bẹp dúm (mắt xoắn ốc + lè lưỡi + sao quay)
         for (let i = 0; i < state.squashed.length; i++) {
           drawSquashedMouse(state.squashed[i], laneW);
         }
 
-        // 8) Vẽ đàn chuột đang chạy (sắp xếp từ trên xuống dưới)
-        state.mice.sort((a, b) => a.y - b.y);
+        // 6) Vẽ đàn chuột đang chạy (sắp xếp từ trên xuống dưới)
+        if (state.mice.length > 1) state.mice.sort((a, b) => a.y - b.y);
         for (let i = 0; i < state.mice.length; i++) {
           const m = state.mice[i];
           const isHovered = state.controlMode === 'mouse' && state.cursor.hoverTarget === m;
           drawRunningMouse(m, laneW, isHovered);
         }
 
-        // 9) Vẽ sóng xung kích khi đập
+        // 7) Vẽ sóng xung kích khi đập
         for (let i = 0; i < state.shockwaves.length; i++) {
           const sw = state.shockwaves[i];
           ctx.save();
@@ -2583,117 +2898,35 @@
           ctx.restore();
         }
 
-        // 10) Vẽ Búa hoạt hình (4 búa ở đáy cho Mode Phím HOẶC 1 búa lớn theo con trỏ cho Mode Chuột)
+        // 8) Vẽ Vũ khí hoạt hình (4 Búa/Dép ở đáy cho Mode Phím)
         if (state.controlMode === 'keyboard') {
           for (let i = 0; i < NUM_LANES; i++) {
             drawLaneMallet(i, laneW);
           }
         }
 
-        // 11) Hạt nổ sao & khói cam đỏ
+        // 9) Hạt nổ sao & khói cam đỏ
         drawParticles();
 
-        // 12) Chữ Comic nổ gai ('BỐP!', 'CHÁT!', 'HỤT!', 'BÙM!')
+        // 10) Chữ Comic nổ gai ('BỐP!', 'CHÁT!', 'HỤT!', 'BÙM!')
         drawPopups();
 
-        // 13) Vẽ Búa con trỏ chuột lên trên cùng (Mode Dùng Chuột)
+        // 11) Vẽ Vũ khí con trỏ chuột lên trên cùng (Mode Dùng Chuột)
         if (state.controlMode === 'mouse' && state.screen === 'playing' && state.cursor.visible) {
           drawCursorMallet();
         }
 
-        // 14) Nháy viền đỏ khi mất tim / xanh khi hồi máu
+        // 12) Nháy viền đỏ khi mất tim / xanh khi hồi máu
         if (state.damageFlash > 0) {
-          ctx.fillStyle = `rgba(255, 25, 45, ${state.damageFlash * 0.62})`;
+          ctx.fillStyle = `rgba(255, 25, 45, ${state.damageFlash * 0.58})`;
           ctx.fillRect(0, 0, w, h);
         }
         if (state.healFlash > 0) {
-          ctx.fillStyle = `rgba(56, 230, 80, ${state.healFlash * 0.42})`;
+          ctx.fillStyle = `rgba(56, 230, 80, ${state.healFlash * 0.40})`;
           ctx.fillRect(0, 0, w, h);
         }
 
         ctx.restore();
-      }
-
-      function drawWoodenFences(w, h, fenceW) {
-        [0, w - fenceW].forEach(fx => {
-          // Cọc dọc
-          const g = ctx.createLinearGradient(fx, 0, fx + fenceW, 0);
-          g.addColorStop(0, '#c97c38');
-          g.addColorStop(0.5, '#e09a52');
-          g.addColorStop(1, '#7d3e11');
-          ctx.fillStyle = g;
-          ctx.fillRect(fx, 0, fenceW, h);
-
-          // Đốt rào gỗ ngang
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 2.5;
-          for (let y = 34; y < h; y += 52) {
-            ctx.fillStyle = '#9e5017';
-            ctx.fillRect(fx + 1, y, fenceW - 2, 10);
-            ctx.strokeRect(fx + 1, y, fenceW - 2, 10);
-          }
-
-          ctx.beginPath();
-          ctx.moveTo(fx === 0 ? fenceW : fx, 0);
-          ctx.lineTo(fx === 0 ? fenceW : fx, h);
-          ctx.stroke();
-        });
-      }
-
-      function drawGrassTufts(h, marginX, dividerW, laneW) {
-        ctx.strokeStyle = '#1a7012';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < NUM_LANES - 1; i++) {
-          const dx = marginX + (i + 1) * laneW + i * dividerW + dividerW * 0.5;
-          for (let y = h * 0.18; y < h * 0.94; y += 62) {
-            ctx.beginPath();
-            ctx.moveTo(dx, y); ctx.lineTo(dx - 3.5, y - 7);
-            ctx.moveTo(dx, y); ctx.lineTo(dx + 3.5, y - 6);
-            ctx.stroke();
-          }
-        }
-      }
-
-      function drawMouseHole(cx, wallBottomY, laneW) {
-        const holeW = Math.min(laneW * 0.66, 76);
-
-        // Viền gỗ hang chuột
-        ctx.fillStyle = '#57280b';
-        ctx.strokeStyle = '#1a120b';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(cx, wallBottomY, holeW * 0.55, Math.PI, 0, false);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Lòng hang tối sâu
-        const inner = ctx.createRadialGradient(cx, wallBottomY - 4, 2, cx, wallBottomY, holeW * 0.46);
-        inner.addColorStop(0, '#000000');
-        inner.addColorStop(1, '#261408');
-        ctx.fillStyle = inner;
-        ctx.beginPath();
-        ctx.arc(cx, wallBottomY, holeW * 0.44, Math.PI, 0, false);
-        ctx.closePath();
-        ctx.fill();
-
-        // Bụi cỏ xanh mọc 2 bên cửa hang
-        [-1, 1].forEach(side => {
-          const gx = cx + side * holeW * 0.52;
-          ctx.fillStyle = '#38d938';
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(gx - 6, wallBottomY + 2);
-          ctx.lineTo(gx - 2, wallBottomY - 9);
-          ctx.lineTo(gx + 2, wallBottomY - 2);
-          ctx.lineTo(gx + 6, wallBottomY - 10);
-          ctx.lineTo(gx + 9, wallBottomY + 2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
       }
 
       function drawKeyboardHitZones(h, laneW) {
@@ -2827,7 +3060,7 @@
       }
 
       /* -------------------------------------------------------------------
-         VẼ 4 LOẠI CHUỘT PHONG CÁCH VECTOR FLASH 2000 CHI TIẾT
+         VẼ 4 LOẠI CHUỘT HOẠT HÌNH XÓM TRỌ 2000 (2-TONE VECTOR — KHÔNG GRADIENT / CLIP)
          ------------------------------------------------------------------- */
       function drawRunningMouse(m, laneW, isHovered) {
         const pos = getMouseScreenPos(m);
@@ -2839,191 +3072,177 @@
 
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(runSin * 0.075);
+        ctx.rotate(runSin * 0.08);
 
-        // Vòng sáng ngắm khi đưa búa chuột lên trên (Mode Dùng Chuột)
+        // Vòng sáng ngắm khi đưa vũ khí chuột lên trên (Mode Dùng Chuột)
         if (isHovered) {
-          ctx.save();
           ctx.beginPath();
           ctx.arc(0, 0, s * 1.32, 0, Math.PI * 2);
           ctx.fillStyle = m.type === 'bomb' ? 'rgba(255, 40, 40, 0.34)' : 'rgba(255, 240, 60, 0.36)';
           ctx.fill();
-          ctx.strokeStyle = m.type === 'bomb' ? '#ff2e4c' : '#ffe600';
+          ctx.strokeStyle = m.type === 'bomb' ? '#ef4444' : '#facc15';
           ctx.lineWidth = 3;
           ctx.setLineDash([6, 4]);
           ctx.stroke();
-          ctx.restore();
+          ctx.setLineDash([]);
         }
 
         // Hiệu ứng đặc trưng phía sau từng loại chuột
         if (m.type === 'ninja') {
-          // Vệt gió tốc độ phía sau
-          ctx.strokeStyle = 'rgba(255, 240, 120, 0.88)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
           ctx.lineWidth = 3;
           ctx.lineCap = 'round';
+          ctx.beginPath();
           for (let k = -1; k <= 1; k++) {
             const sx = k * s * 0.52;
-            const len = s * (1.25 + (k === 0 ? 0.55 : 0.15));
-            ctx.beginPath();
+            const len = s * (1.2 + (k === 0 ? 0.5 : 0.15));
             ctx.moveTo(sx, -s * 0.82);
             ctx.lineTo(sx, -s * 0.82 - len);
-            ctx.stroke();
           }
+          ctx.stroke();
         } else if (m.type === 'bomb') {
-          // Vầng sáng đỏ cảnh báo nhấp nháy
           const pulse = 0.5 + 0.5 * Math.sin(m.age * 24);
           ctx.beginPath();
-          ctx.arc(0, 0, s * (1.26 + pulse * 0.14), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 30, 50, ${0.18 + pulse * 0.22})`;
+          ctx.arc(0, 0, s * (1.24 + pulse * 0.14), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(239, 68, 68, ${0.18 + pulse * 0.22})`;
           ctx.fill();
-          ctx.strokeStyle = `rgba(255, 30, 50, ${0.65 + pulse * 0.35})`;
+          ctx.strokeStyle = `rgba(239, 68, 68, ${0.65 + pulse * 0.35})`;
           ctx.lineWidth = 2.8;
           ctx.stroke();
         } else if (m.type === 'gold') {
-          // Hào quang vàng kim lấp lánh
           ctx.beginPath();
-          ctx.arc(0, 0, s * 1.25, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 232, 70, 0.32)';
+          ctx.arc(0, 0, s * 1.24, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
           ctx.fill();
         }
 
-        // Bóng đổ trên nền đất
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+        // Bóng đổ trên nền sân
+        ctx.fillStyle = 'rgba(27, 34, 52, 0.22)';
         ctx.beginPath();
-        ctx.ellipse(0, s * 0.14, s * 0.82, s * 0.96, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, s * 0.15, s * 0.82, s * 0.96, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Đuôi ngoe nguẩy phía trên (vì chuột lao đầu xuống dưới)
-        ctx.strokeStyle = '#1a120b';
-        ctx.lineWidth = 5;
+        // Đuôi ngoe nguẩy phía trên
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 5.2;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(0, -s * 0.84);
         ctx.quadraticCurveTo(runSin * s * 0.72, -s * 1.35, -runSin * s * 0.45, -s * 1.72);
         ctx.stroke();
-
-        ctx.strokeStyle = m.type === 'gold' ? '#fbbf24' : (m.type === 'bomb' ? '#52525b' : '#f9a8d4');
+        ctx.strokeStyle = m.type === 'gold' ? '#fbbf24' : (m.type === 'bomb' ? '#475569' : '#f472b6');
         ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        // 4 Bàn chân guồng nhanh khi chạy
-        const pawCol = m.type === 'gold' ? '#f59e0b' : (m.type === 'bomb' ? '#3f3f46' : '#fda4af');
-        drawPaw(-s * 0.68, -s * 0.35 + runSin * 6, s * 0.22, pawCol);
-        drawPaw( s * 0.68, -s * 0.35 - runSin * 6, s * 0.22, pawCol);
+        // 4 Bàn chân guồng nhanh
+        const pawCol = m.type === 'gold' ? '#f59e0b' : (m.type === 'bomb' ? '#334155' : '#fda4af');
+        drawPaw(-s * 0.68, -s * 0.34 + runSin * 6, s * 0.22, pawCol);
+        drawPaw( s * 0.68, -s * 0.34 - runSin * 6, s * 0.22, pawCol);
         drawPaw(-s * 0.64,  s * 0.42 - runSin * 6, s * 0.22, pawCol);
         drawPaw( s * 0.64,  s * 0.42 + runSin * 6, s * 0.22, pawCol);
 
-        // Màu thân chuyển sắc bóng loáng theo từng loại
-        let cTop = '#d1d5db', cBot = '#6b7280', earIn = '#fda4af';
-        if (m.type === 'ninja') { cTop = '#ff7b7b'; cBot = '#b91c1c'; earIn = '#fecaca'; }
-        else if (m.type === 'gold') { cTop = '#fff59d'; cBot = '#d97706'; earIn = '#fffbeb'; }
-        else if (m.type === 'bomb') { cTop = '#52525b'; cBot = '#18181b'; earIn = '#ef4444'; }
+        // Màu thân phẳng 2-tông sáng rực kiểu flappy-boy / bomberman (ZERO createRadialGradient!)
+        let bodyCol = '#cbd5e1', shadeCol = '#94a3b8', hiCol = '#f1f5f9', earIn = '#fda4af';
+        if (m.type === 'ninja') { bodyCol = '#ef4444'; shadeCol = '#dc2626'; hiCol = '#fca5a5'; earIn = '#fecaca'; }
+        else if (m.type === 'gold') { bodyCol = '#facc15'; shadeCol = '#eab308'; hiCol = '#fef9c3'; earIn = '#fffbeb'; }
+        else if (m.type === 'bomb') { bodyCol = '#1e293b'; shadeCol = '#0f172a'; hiCol = '#475569'; earIn = '#ef4444'; }
 
-        const bodyGrad = ctx.createRadialGradient(-s * 0.25, -s * 0.22, s * 0.1, 0, 0, s * 1.1);
-        bodyGrad.addColorStop(0, cTop);
-        bodyGrad.addColorStop(1, cBot);
-
-        ctx.fillStyle = bodyGrad;
-        ctx.strokeStyle = '#1a120b';
+        ctx.fillStyle = bodyCol;
+        ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(0, 0, s * 0.78, s * 0.98, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Vệt sáng bóng specular kiểu Flash
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        // Mảng sáng cartoon trên lưng
+        ctx.fillStyle = hiCol;
         ctx.beginPath();
-        ctx.ellipse(-s * 0.22, -s * 0.34, s * 0.22, s * 0.35, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(-s * 0.16, -s * 0.22, s * 0.30, s * 0.42, -0.22, 0, Math.PI * 2);
         ctx.fill();
 
         // Đôi tai tròn lớn
-        [-1, 1].forEach(side => {
-          ctx.fillStyle = cBot;
-          ctx.strokeStyle = '#1a120b';
+        for (let side = -1; side <= 1; side += 2) {
+          ctx.fillStyle = shadeCol;
+          ctx.strokeStyle = '#1b2234';
           ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.arc(side * s * 0.62, s * 0.12, s * 0.35, 0, Math.PI * 2);
+          ctx.arc(side * s * 0.62, s * 0.10, s * 0.35, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = earIn;
           ctx.beginPath();
-          ctx.arc(side * s * 0.62, s * 0.13, s * 0.19, 0, Math.PI * 2);
+          ctx.arc(side * s * 0.62, s * 0.11, s * 0.19, 0, Math.PI * 2);
           ctx.fill();
-        });
+        }
 
         // --- PHỤ KIỆN ĐẶC TRƯNG CỦA TỪNG LOẠI CHUỘT ---
         if (m.type === 'ninja') {
-          // Dây băng đô đỏ bay phấp phới phía sau
-          ctx.strokeStyle = '#dc2626';
-          ctx.lineWidth = 4.5;
+          // Dây băng đô vàng-đỏ bay phấp phới
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4.4;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(-s * 0.12, -s * 0.15);
-          ctx.quadraticCurveTo(-s * 0.55, -s * 0.95, -s * 0.35 + runCos * 7, -s * 1.48);
-          ctx.moveTo(s * 0.12, -s * 0.15);
-          ctx.quadraticCurveTo(s * 0.55, -s * 0.95, s * 0.38 + runSin * 7, -s * 1.38);
+          ctx.moveTo(-s * 0.12, -s * 0.12);
+          ctx.quadraticCurveTo(-s * 0.55, -s * 0.95, -s * 0.35 + runCos * 7, -s * 1.46);
+          ctx.moveTo(s * 0.12, -s * 0.12);
+          ctx.quadraticCurveTo(s * 0.55, -s * 0.95, s * 0.38 + runSin * 7, -s * 1.36);
           ctx.stroke();
 
-          // Băng đô đỏ ngang trán + phù hiệu vàng
-          ctx.fillStyle = '#b91c1c';
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 2.2;
-          roundRectPath(ctx, -s * 0.68, s * 0.16, s * 1.36, s * 0.27, 4);
-          ctx.fill();
-          ctx.stroke();
-
+          // Băng đô vàng + tấm kim loại ninja
           ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.2;
+          roundRectPath(ctx, -s * 0.68, s * 0.14, s * 1.36, s * 0.26, 4);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#e2e8f0';
+          roundRectPath(ctx, -s * 0.28, s * 0.16, s * 0.56, s * 0.22, 3);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#dc2626';
           ctx.beginPath();
-          ctx.arc(0, s * 0.295, s * 0.12, 0, Math.PI * 2);
+          ctx.arc(0, s * 0.27, s * 0.08, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
         } else if (m.type === 'gold') {
-          // Vương miện nhỏ bằng vàng gắn ngọc đỏ trên đầu
-          ctx.save();
-          ctx.translate(0, -s * 0.18);
+          // Vương miện vàng gắn ngọc ruby
           ctx.fillStyle = '#ffae00';
-          ctx.strokeStyle = '#1a120b';
+          ctx.strokeStyle = '#1b2234';
           ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.moveTo(-s * 0.38, s * 0.18);
-          ctx.lineTo(-s * 0.44, -s * 0.24);
-          ctx.lineTo(-s * 0.16, -s * 0.02);
-          ctx.lineTo(0, -s * 0.32);
-          ctx.lineTo(s * 0.16, -s * 0.02);
-          ctx.lineTo(s * 0.44, -s * 0.24);
-          ctx.lineTo(s * 0.38, s * 0.18);
+          ctx.moveTo(-s * 0.38, 0);
+          ctx.lineTo(-s * 0.44, -s * 0.42);
+          ctx.lineTo(-s * 0.16, -s * 0.20);
+          ctx.lineTo(0, -s * 0.50);
+          ctx.lineTo(s * 0.16, -s * 0.20);
+          ctx.lineTo(s * 0.44, -s * 0.42);
+          ctx.lineTo(s * 0.38, 0);
           ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.fill(); ctx.stroke();
 
-          // Viên ngọc ruby giữa vương miện
           ctx.fillStyle = '#ef4444';
           ctx.beginPath();
-          ctx.arc(0, s * 0.05, s * 0.08, 0, Math.PI * 2);
+          ctx.arc(0, -s * 0.13, s * 0.09, 0, Math.PI * 2);
           ctx.fill();
-          ctx.restore();
 
-          // Tia sao lấp lánh
           const glint = 0.5 + 0.5 * Math.sin(m.age * 16);
-          drawMiniStar(s * 0.66, -s * 0.56, 4.5 + glint * 4.5, '#ffffff', '#d97706');
-          drawMiniStar(-s * 0.62, s * 0.55, 3 + (1 - glint) * 3.5, '#fff9c4', '#d97706');
+          drawMiniStar(s * 0.66, -s * 0.56, 4.5 + glint * 4, '#ffffff', '#d97706');
+          drawMiniStar(-s * 0.62, s * 0.55, 3 + (1 - glint) * 3, '#fff9c4', '#d97706');
         } else if (m.type === 'bomb') {
-          // Quả bom TNT đen ôm trên lưng + dây cháy tóe lửa xèo xèo
+          // Quả bom TNT đen trên lưng (flat 2-tone + highlight, ZERO radialGradient & ZERO ctx.clip)
           const br = s * 0.54;
-          const bGrad = ctx.createRadialGradient(-br * 0.3, -s * 0.42, 2, 0, -s * 0.3, br);
-          bGrad.addColorStop(0, '#64748b');
-          bGrad.addColorStop(0.55, '#18181b');
-          bGrad.addColorStop(1, '#09090b');
-
-          ctx.fillStyle = bGrad;
-          ctx.strokeStyle = '#1a120b';
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#1b2234';
           ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.arc(0, -s * 0.3, br, 0, Math.PI * 2);
+          ctx.arc(0, -s * 0.30, br, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(-br * 0.28, -s * 0.42, br * 0.26, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
 
           ctx.fillStyle = '#ff3b3b';
           ctx.font = `800 ${Math.max(9, Math.floor(s * 0.38))}px Coiny, "Baloo 2", sans-serif`;
@@ -3031,110 +3250,114 @@
           ctx.textBaseline = 'middle';
           ctx.fillText('TNT', 0, -s * 0.28);
 
-          // Dây cháy xèo xèo + tia lửa tóe liên tục
+          // Dây cháy xèo xèo + tia lửa
           ctx.strokeStyle = '#f59e0b';
           ctx.lineWidth = 2.6;
           ctx.beginPath();
-          ctx.moveTo(0, -s * 0.3 - br);
-          ctx.quadraticCurveTo(s * 0.34, -s * 1.2, s * 0.55, -s * 0.98);
+          ctx.moveTo(0, -s * 0.30 - br);
+          ctx.quadraticCurveTo(s * 0.34, -s * 1.18, s * 0.55, -s * 0.96);
           ctx.stroke();
 
-          const sparkR = 4.5 + Math.sin(m.age * 42) * 2.3;
-          ctx.fillStyle = '#ff2e4c';
+          const sparkR = 4.4 + Math.sin(m.age * 42) * 2.2;
+          ctx.fillStyle = '#ef4444';
           ctx.beginPath();
-          ctx.arc(s * 0.55, -s * 0.98, sparkR + 2.2, 0, Math.PI * 2);
+          ctx.arc(s * 0.55, -s * 0.96, sparkR + 2.2, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#fef08a';
           ctx.beginPath();
-          ctx.arc(s * 0.55, -s * 0.98, sparkR * 0.72, 0, Math.PI * 2);
+          ctx.arc(s * 0.55, -s * 0.96, sparkR * 0.72, 0, Math.PI * 2);
           ctx.fill();
 
-          // Mũ bảo hiểm sọc vàng đen cảnh báo trên trán chuột!
-          ctx.save();
-          ctx.beginPath();
-          ctx.ellipse(0, s * 0.28, s * 0.62, s * 0.34, 0, Math.PI, 0, false);
-          ctx.closePath();
-          ctx.save();
-          ctx.clip();
+          // Mũ bảo hộ vàng có sọc cảnh báo đen (vẽ trực tiếp, không dùng ctx.clip!)
           ctx.fillStyle = '#facc15';
-          ctx.fillRect(-s * 0.7, -s * 0.1, s * 1.4, s * 0.5);
-          ctx.fillStyle = '#1a120b';
-          for (let sx = -s * 0.65; sx < s * 0.7; sx += s * 0.32) {
-            ctx.beginPath();
-            ctx.moveTo(sx, -s * 0.1);
-            ctx.lineTo(sx + s * 0.14, -s * 0.1);
-            ctx.lineTo(sx + s * 0.02, s * 0.35);
-            ctx.lineTo(sx - s * 0.12, s * 0.35);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(0, s * 0.28, s * 0.62, s * 0.32, 0, Math.PI, 0, false);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = Math.max(2.6, s * 0.11);
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.28, s * 0.02); ctx.lineTo(-s * 0.38, s * 0.26);
+          ctx.moveTo(0, -s * 0.02);        ctx.lineTo(-s * 0.10, s * 0.26);
+          ctx.moveTo(s * 0.28, s * 0.02);  ctx.lineTo(s * 0.18, s * 0.26);
           ctx.stroke();
-          ctx.restore();
         }
 
-        // Khuôn mặt chuột hướng xuống dưới
-        const eyeY = s * 0.55;
+        // Đôi mắt hoạt hình trắng to biểu cảm hướng xuống dưới
+        const eyeY = s * 0.54;
         const eyeX = s * 0.27;
-        [-1, 1].forEach(side => {
-          ctx.fillStyle = m.type === 'bomb' ? '#ff2e4c' : '#1a120b';
+        for (let side = -1; side <= 1; side += 2) {
+          ctx.fillStyle = m.type === 'bomb' ? '#ff2e4c' : '#ffffff';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.9;
           ctx.beginPath();
-          ctx.arc(side * eyeX, eyeY, s * 0.13, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(side * eyeX - 1.4, eyeY - 1.4, s * 0.048, 0, Math.PI * 2);
-          ctx.fill();
-        });
+          ctx.arc(side * eyeX, eyeY, s * 0.17, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
 
-        // Lông mày sắc lẹm cho Chuột Ninja Đỏ
-        if (m.type === 'ninja') {
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 2.5;
+          ctx.fillStyle = m.type === 'bomb' ? '#fef08a' : '#1b2234';
           ctx.beginPath();
-          ctx.moveTo(-eyeX - 5, eyeY - 6); ctx.lineTo(-eyeX + 4, eyeY - 2);
-          ctx.moveTo(eyeX + 5, eyeY - 6);  ctx.lineTo(eyeX - 4, eyeY - 2);
+          ctx.arc(side * eyeX, eyeY + s * 0.04, s * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Lông mày sắc lẹm cho Chuột Ninja
+        if (m.type === 'ninja') {
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-eyeX - 5, eyeY - 7); ctx.lineTo(-eyeX + 4, eyeY - 2);
+          ctx.moveTo(eyeX + 5, eyeY - 7);  ctx.lineTo(eyeX - 4, eyeY - 2);
           ctx.stroke();
+        }
+
+        // Hai chiếc răng thỏ nhô ra cực dễ thương (cho Chuột Xám & Chuột Vàng)
+        if (m.type === 'normal' || m.type === 'gold') {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(-s * 0.14, s * 0.88, s * 0.13, s * 0.20);
+          ctx.strokeRect(-s * 0.14, s * 0.88, s * 0.13, s * 0.20);
+          ctx.fillRect(s * 0.01, s * 0.88, s * 0.13, s * 0.20);
+          ctx.strokeRect(s * 0.01, s * 0.88, s * 0.13, s * 0.20);
         }
 
         // Râu vểnh rung theo nhịp chạy
-        const wVib = Math.sin(m.age * 32) * 2.5;
-        ctx.strokeStyle = '#1a120b';
+        const wVib = Math.sin(m.age * 32) * 2.4;
+        ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 1.8;
-        [-1, 1].forEach(side => {
-          ctx.beginPath();
-          ctx.moveTo(side * s * 0.25, s * 0.78);
+        ctx.beginPath();
+        for (let side = -1; side <= 1; side += 2) {
+          ctx.moveTo(side * s * 0.24, s * 0.78);
           ctx.lineTo(side * s * 0.86, s * 0.72 + wVib);
-          ctx.moveTo(side * s * 0.25, s * 0.86);
+          ctx.moveTo(side * s * 0.24, s * 0.86);
           ctx.lineTo(side * s * 0.84, s * 0.96 - wVib);
-          ctx.stroke();
-        });
+        }
+        ctx.stroke();
 
         // Mũi đỏ bóng loáng
         ctx.fillStyle = m.type === 'gold' ? '#f97316' : '#ef4444';
-        ctx.strokeStyle = '#1a120b';
+        ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(0, s * 0.92, s * 0.18, s * 0.13, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.ellipse(0, s * 0.90, s * 0.18, s * 0.13, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
 
         ctx.restore();
       }
 
       function drawPaw(x, y, r, color) {
         ctx.fillStyle = color;
-        ctx.strokeStyle = '#1a120b';
+        ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
       }
 
-      // Chuột bị đập bẹp dúm với ĐÔI MẮT XOẮN ỐC & SAO VÀNG QUAY TRÒN
+      // Chuột bị đập bẹp dúm với mắt chữ X / xoắn ốc, lè lưỡi hồng & sao quay!
       function drawSquashedMouse(s, laneW) {
         const alpha = Math.min(1, (s.life / s.maxLife) * 1.35);
         const r = Math.min(laneW * 0.36, 36);
@@ -3143,118 +3366,73 @@
         ctx.globalAlpha = alpha;
         ctx.translate(s.x, s.y);
 
-        let fill = '#9ca3af';
+        let fill = '#cbd5e1';
         if (s.type === 'ninja') fill = '#ef4444';
         else if (s.type === 'gold') fill = '#facc15';
 
         // Thân bẹp dí như bánh kếp
         ctx.fillStyle = fill;
-        ctx.strokeStyle = '#1a120b';
+        ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(0, 4, r * 1.18, r * 0.48, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
 
         // Đôi tai bẹp hai bên
-        [-1, 1].forEach(side => {
+        for (let side = -1; side <= 1; side += 2) {
           ctx.beginPath();
           ctx.ellipse(side * r * 0.95, 2, r * 0.25, r * 0.18, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
+          ctx.fill(); ctx.stroke();
+        }
 
-        // Đôi mắt xoắn ốc (Spiral Eyes) đặc trưng phim hoạt hình 2000!
-        [-10, 10].forEach(ex => {
-          drawSpiralEye(ex, 4, 5.2, s.starAngle * 0.7);
-        });
+        // Lè lưỡi hồng hài hước
+        ctx.fillStyle = '#fb7185';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(4, 15, 5.5, 6.5, 0.2, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Đôi mắt xoắn chữ X hoạt hình siêu nhẹ
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let side = -1; side <= 1; side += 2) {
+          const ex = side * 11;
+          ctx.moveTo(ex - 4.5, 0); ctx.lineTo(ex + 4.5, 8);
+          ctx.moveTo(ex + 4.5, 0); ctx.lineTo(ex - 4.5, 8);
+        }
+        ctx.stroke();
 
         // 3 Ngôi sao vàng quay tròn trên đầu
         for (let k = 0; k < 3; k++) {
           const ang = s.starAngle + (k * Math.PI * 2) / 3;
           const sx = Math.cos(ang) * (r * 0.74);
           const sy = -15 + Math.sin(ang) * 7;
-          drawMiniStar(sx, sy, 6.5, '#ffea00', '#1a120b');
+          drawMiniStar(sx, sy, 6.5, '#ffea00', '#1b2234');
         }
 
-        ctx.restore();
-      }
-
-      function drawSpiralEye(cx, cy, maxR, rot) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(rot);
-        ctx.strokeStyle = '#1a120b';
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        const turns = 2.2;
-        const steps = 20;
-        for (let i = 0; i <= steps; i++) {
-          const frac = i / steps;
-          const ang = frac * turns * Math.PI * 2;
-          const r = frac * maxR;
-          const px = Math.cos(ang) * r;
-          const py = Math.sin(ang) * r;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
         ctx.restore();
       }
 
       /* -------------------------------------------------------------------
-         VẼ BÚA HOẠT HÌNH BÓNG LOÁNG (DÙNG CHUNG CHO CẢ 2 CHẾ ĐỘ)
+         VẼ VŨ KHÍ TỪ OFFSCREEN SPRITE CACHE (1 LỆNH drawImage — SIÊU MƯỢT!)
          ------------------------------------------------------------------- */
       function drawMalletGraphic(scale, stunned) {
+        const sprite = state.weapon === 'sandal' ? weaponSprites.sandal : weaponSprites.mallet;
+        if (!sprite) return;
         ctx.save();
         ctx.scale(scale, scale);
-        if (stunned) ctx.globalAlpha = 0.65;
-
-        // Cán gỗ bóng loáng
-        const hGrad = ctx.createLinearGradient(-7, 0, 7, 0);
-        hGrad.addColorStop(0, '#9c5218');
-        hGrad.addColorStop(0.4, '#e6a04e');
-        hGrad.addColorStop(1, '#75390d');
-
-        ctx.fillStyle = hGrad;
-        ctx.strokeStyle = '#1a120b';
-        ctx.lineWidth = 3.2;
-        roundRectPath(ctx, -7, -64, 14, 70, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        // Đầu búa đỏ hoạt hình 3D
-        const hw = 56, hh = 32, hy = -76;
-        const headGrad = ctx.createLinearGradient(0, hy, 0, hy + hh);
-        headGrad.addColorStop(0, '#ff6e6e');
-        headGrad.addColorStop(0.5, '#e62229');
-        headGrad.addColorStop(1, '#990e15');
-
-        ctx.fillStyle = headGrad;
-        ctx.lineWidth = 3.4;
-        roundRectPath(ctx, -hw / 2, hy, hw, hh, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        // 2 Đầu đệm vàng bóng
-        ctx.fillStyle = '#ffd93d';
-        roundRectPath(ctx, -hw / 2 - 4, hy - 2, 12, hh + 4, 5);
-        ctx.fill(); ctx.stroke();
-        roundRectPath(ctx, hw / 2 - 8, hy - 2, 12, hh + 4, 5);
-        ctx.fill(); ctx.stroke();
-
-        // Vệt bóng sáng Flash 2000 phía trên đầu búa
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
-        roundRectPath(ctx, -hw / 2 + 11, hy + 4.5, hw - 22, 7.5, 4);
-        ctx.fill();
-
+        if (stunned) ctx.globalAlpha = 0.62;
+        // Pivot gốc của sprite là (64, 128) với kích thước logic 128x148
+        ctx.drawImage(sprite, -64, -128, 128, 148);
         ctx.restore();
       }
 
-      // Búa ở đáy 4 cột (Mode Bàn phím)
+      // Vũ khí ở đáy 4 cột (Mode Bàn phím)
       function drawLaneMallet(laneIndex, laneW) {
         const laneObj = state.lanes[laneIndex];
-        const cx = getLaneCenter(laneIndex);
+        const cx = state.layout.laneCenters[laneIndex];
         const cy = state.height * HIT_CENTER_Y;
         const scale = Math.min(laneW / 122, 1.02);
 
@@ -3298,23 +3476,19 @@
         ctx.restore();
 
         if (laneObj.stunTimer > 0) {
-          ctx.save();
           ctx.font = '800 18px Coiny, "Baloo 2", sans-serif';
           ctx.textAlign = 'center';
-          ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
-          ctx.shadowBlur = 4;
-          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+          ctx.fillText('✖', cx, cy - 20);
           ctx.fillStyle = '#ef4444';
           ctx.fillText('✖', cx, cy - 22);
-          ctx.restore();
         }
       }
 
-      // Cây búa cỡ lớn đi theo con trỏ chuột (Mode Dùng Chuột)
+      // Vũ khí cỡ lớn đi theo con trỏ chuột (Mode Dùng Chuột)
       function drawCursorMallet() {
         const cur = state.cursor;
         const scale = 1.08;
-        // Tâm đập ngay đầu búa đặt đúng tọa độ (cur.x, cur.y)
         const pivotX = cur.x + 42 * scale;
         const pivotY = cur.y + 34 * scale;
 
@@ -3336,19 +3510,16 @@
         }
 
         ctx.save();
-
-        // Chấm ngắm nhỏ tinh tế ngay điểm click
         ctx.beginPath();
         ctx.arc(cur.x, cur.y, cur.hoverTarget ? 7 : 5, 0, Math.PI * 2);
         ctx.fillStyle = cur.hoverTarget
           ? (cur.hoverTarget.type === 'bomb' ? 'rgba(255, 40, 40, 0.85)' : 'rgba(255, 234, 0, 0.9)')
           : 'rgba(255, 255, 255, 0.72)';
         ctx.fill();
-        ctx.strokeStyle = '#1a120b';
+        ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Vệt vung búa trắng mờ
         if (smear > 0.15) {
           ctx.save();
           ctx.translate(pivotX, pivotY);
@@ -3368,15 +3539,12 @@
         ctx.restore();
 
         if (cur.stunTimer > 0) {
-          ctx.save();
           ctx.font = '800 19px Coiny, "Baloo 2", sans-serif';
           ctx.textAlign = 'center';
-          ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
-          ctx.shadowBlur = 4;
-          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+          ctx.fillText('✖', cur.x, cur.y - 14);
           ctx.fillStyle = '#ef4444';
           ctx.fillText('✖', cur.x, cur.y - 16);
-          ctx.restore();
         }
       }
 
@@ -3486,9 +3654,9 @@
           ctx.font = `800 ${p.size}px Coiny, "Baloo 2", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
-          ctx.shadowBlur = 6;
-          ctx.shadowOffsetY = 3;
+          // Bóng đổ mềm siêu nhẹ thay cho shadowBlur nặng GPU
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+          ctx.fillText(p.text, 0, 3);
           ctx.fillStyle = p.color;
           ctx.fillText(p.text, 0, 0);
           ctx.restore();
@@ -3535,6 +3703,11 @@
           return;
         }
 
+        if (e.code === 'KeyW') {
+          btnWeapon.click();
+          return;
+        }
+
         const lane = CODE_TO_LANE[e.code];
         if (lane !== undefined && state.controlMode === 'keyboard') {
           e.preventDefault();
@@ -3568,9 +3741,9 @@
         btn.addEventListener('pointercancel', up);
       });
 
-      // Tương tác trực tiếp trên Canvas cho cả 2 chế độ
+      // Tương tác trực tiếp trên Canvas (dùng cached canvasRect, KHÔNG gọi getBoundingClientRect mỗi pointermove!)
       canvas.addEventListener('pointermove', (e) => {
-        const rect = canvas.getBoundingClientRect();
+        const rect = state.canvasRect;
         state.cursor.x = e.clientX - rect.left;
         state.cursor.y = e.clientY - rect.top;
         state.cursor.visible = true;
@@ -3586,7 +3759,7 @@
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
 
-        const rect = canvas.getBoundingClientRect();
+        const rect = state.canvasRect;
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
@@ -3640,6 +3813,15 @@
         else if (state.screen === 'paused') resumeGame();
       });
 
+      btnWeapon.addEventListener('click', () => {
+        sound.playUI();
+        state.weapon = state.weapon === 'mallet' ? 'sandal' : 'mallet';
+        const isSandal = state.weapon === 'sandal';
+        weaponIcon.textContent = isSandal ? '🩴' : '🔨';
+        weaponText.textContent = isSandal ? 'Dép Lào' : 'Búa';
+        state.needsRender = true;
+      });
+
       btnSound.addEventListener('click', () => {
         const on = sound.toggle();
         soundIcon.textContent = on ? '🔊' : '🔇';
@@ -3648,27 +3830,40 @@
       });
 
       /* -------------------------------------------------------------------
-         13. VÒNG LẶP CHÍNH 60FPS (KHỞI CHẠY SAU WINDOW.ONLOAD)
+         13. VÒNG LẶP CHÍNH 60FPS AN TOÀN CHỐNG ĐƠ & TIẾT KIỆM GPU KHI DỪNG
          ------------------------------------------------------------------- */
       let lastTime = 0;
       function gameLoop(ts) {
-        if (!lastTime) lastTime = ts;
-        const dt = Math.min(0.05, Math.max(0, (ts - lastTime) / 1000));
-        lastTime = ts;
-
-        update(dt);
-        render();
         requestAnimationFrame(gameLoop);
+        try {
+          if (!lastTime) lastTime = ts;
+          const dt = Math.min(0.05, Math.max(0, (ts - lastTime) / 1000));
+          lastTime = ts;
+
+          if (state.screen === 'playing') {
+            update(dt);
+            render();
+            state.needsRender = false;
+          } else if (state.needsRender) {
+            render();
+            state.needsRender = false;
+          }
+        } catch (err) {
+          console.error('Game loop error:', err);
+        }
       }
 
       window.onload = function () {
+        buildWeaponSprites();
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('scroll', refreshCanvasRect, { passive: true });
         if (window.ResizeObserver) {
           new ResizeObserver(resizeCanvas).observe(stageWrap);
         }
 
         refreshConfigUI();
+        state.needsRender = true;
         requestAnimationFrame(gameLoop);
       };
     })();

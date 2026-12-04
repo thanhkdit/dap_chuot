@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CỜ CARO XÓM TRỌ 2000 - 5 Phòng Online 2 Người</title>
+  <!-- Fat, chunky rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <!-- Zero-setup WebRTC P2P library for GitHub Pages (no DB, no backend, no API key) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    /* =========================================================================
+       2000s FLASH WEB GAME UI — CỜ CARO XÓM TRỌ (5 PHÒNG P2P ONLINE)
+       Fat rounded Coiny + Baloo 2 typography, glossy candy bevels, NO text-stroke.
+       ========================================================================= */
+    :root {
+      --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+      --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+      --ink: #1b2234;
+      --xp-top: #5ec8ff;
+      --xp-mid: #1684eb;
+      --xp-bot: #0b5ec2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--ink);
+      /* Classic 2000s sunny school-notebook blue checkered arcade wallpaper */
+      background-color: #1989d6;
+      background-image:
+        radial-gradient(circle at 50% 8%, rgba(255, 255, 210, 0.34) 0%, rgba(255, 255, 210, 0) 56%),
+        repeating-conic-gradient(#26a4eb 0% 25%, #1686cc 0% 50%);
+      background-size: 100% 100%, 44px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .soft-shadow {
+      text-shadow: 0 3px 6px rgba(10, 20, 42, 0.32);
+    }
+
+    /* Main 2000s Flash Arcade Frame */
+    .arcade-window {
+      width: 100%;
+      max-width: 1020px;
+      height: 100%;
+      max-height: 830px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ffda47 0%, #f59e0b 52%, #d97706 100%);
+      box-shadow:
+        0 12px 0 rgba(10, 38, 68, 0.44),
+        0 18px 34px rgba(0, 0, 0, 0.36),
+        inset 0 4px 0 rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* TOP GLOSSY TITLEBAR */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1993f2 100%);
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff799, #ff8800);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2.3vw, 20px);
+      color: #ffffff;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
+      color: #5c2600;
+      font-family: var(--font-fat);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .glossy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+      white-space: nowrap;
+    }
+    .glossy-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px; right: 5px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .glossy-btn:hover { filter: brightness(1.07); }
+    .glossy-btn:active { transform: translateY(2px); }
+
+    .btn-lobby { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); box-shadow: 0 3px 0 #881337; }
+    .btn-lobby:active { box-shadow: 0 1px 0 #881337; }
+    .btn-skin { background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%); box-shadow: 0 3px 0 #4c1d95; }
+    .btn-skin:active { box-shadow: 0 1px 0 #4c1d95; }
+    .btn-copy { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+    .btn-copy:active { box-shadow: 0 1px 0 #075985; }
+    .btn-sound { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
+    .btn-sound:active { box-shadow: 0 1px 0 #92400e; }
+    .btn-sound.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
+
+    /* GAME BODY */
+    .game-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px 9px;
+      position: relative;
+    }
+
+    /* =========================================================================
+       VIEW 1: 5-ROOM LOBBY SCREEN
+       ========================================================================= */
+    .lobby-view {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffef4 0%, #fef3c7 100%);
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.9);
+    }
+    .lobby-view.hidden { display: none !important; }
+
+    .lobby-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .lobby-hero-txt h2 {
+      font-family: var(--font-fat);
+      font-size: clamp(19px, 3vw, 25px);
+      color: #e64a19;
+      line-height: 1.1;
+    }
+    .lobby-hero-txt p {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .name-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .name-input-wrap label {
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .retro-input {
+      width: 155px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      background: #ffffff;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .retro-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(56,189,248,0.3); }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-fat);
+      font-size: 14px;
+      color: #7c2d12;
+      flex-wrap: wrap;
+    }
+    .p2p-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #dcfce7;
+      color: #15803d;
+      font-family: var(--font-fat);
+      font-size: 11px;
+    }
+
+    /* 5 DEFAULT ONLINE ROOMS GRID */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 11px;
+    }
+
+    .room-card {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 6px 0 rgba(27, 34, 52, 0.18);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .room-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 rgba(27, 34, 52, 0.22);
+    }
+
+    .room-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .room-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .room-meta { min-width: 0; flex: 1; }
+    .room-name {
+      font-family: var(--font-fat);
+      font-size: 16px;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .room-sub {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .room-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .join-btn {
+      flex: 1;
+      position: relative;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #74f745 0%, #22c55e 58%, #15803d 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #14532d;
+      overflow: hidden;
+      transition: transform 0.07s, filter 0.1s;
+    }
+    .join-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 6px; right: 6px;
+      height: 42%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.05));
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .join-btn:hover { filter: brightness(1.07); }
+    .join-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #14532d; }
+
+    .share-mini-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #58c7ff 0%, #0284c7 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #075985;
+    }
+    .share-mini-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #075985; }
+
+    /* Offline / Practice Mode Row */
+    .offline-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mode-card-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 15px;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.07s, filter 0.1s;
+    }
+    .mode-card-btn:hover { filter: brightness(1.07); }
+    .mode-card-btn:active { transform: translateY(2px); }
+    .mode-local {
+      background: linear-gradient(180deg, #ffca3a 0%, #ff8500 58%, #d95d00 100%);
+      box-shadow: 0 4px 0 #7c2d12;
+    }
+    .mode-bot {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 58%, #581c87 100%);
+      box-shadow: 0 4px 0 #3b0764;
+    }
+
+    /* =========================================================================
+       VIEW 2: ACTIVE GAME ROOM (HUD + 60x60 PAN/ZOOM CANVAS BOARD + QUICK CHAT)
+       ========================================================================= */
+    .play-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .play-view.hidden { display: none !important; }
+
+    .hud-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1.15fr 1.3fr 1.15fr auto;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 rgba(0,0,0,0.22);
+      align-items: center;
+    }
+
+    .player-card {
+      background: #17253d;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 4px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: #ffffff;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .player-card.active-turn {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2.5px #fde047, inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .p-side {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .p-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-fat);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .p-badge.bx { background: #fee2e2; color: #dc2626; }
+    .p-badge.bo { background: #e0f2fe; color: #0284c7; }
+    .p-name {
+      font-family: var(--font-fat);
+      font-size: 12.5px;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-score {
+      font-family: var(--font-fat);
+      font-size: 19px;
+      color: #76ff03;
+      flex-shrink: 0;
+    }
+
+    .turn-box {
+      background: #17253d;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 3px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .turn-lbl {
+      font-family: var(--font-fat);
+      font-size: 9.5px;
+      color: #fde047;
+      line-height: 1.1;
+    }
+    .turn-status {
+      font-family: var(--font-fat);
+      font-size: clamp(12.5px, 1.7vw, 15.5px);
+      color: #38bdf8;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .turn-status.my-turn { color: #76ff03; }
+    .turn-status.waiting { color: #fbbf24; }
+
+    .btn-rematch-hud {
+      height: 100%;
+      padding: 6px 12px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #14532d;
+      white-space: nowrap;
+    }
+    .btn-rematch-hud:active { transform: translateY(2px); box-shadow: 0 1px 0 #14532d; }
+
+    /* BOARD + PAN/ZOOM CANVAS AREA */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 16px;
+      border: 3.5px solid var(--ink);
+      background: #92400e;
+      overflow: hidden;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .caro-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    .caro-canvas.dragging {
+      cursor: grabbing;
+    }
+    .caro-canvas.can-place {
+      cursor: pointer;
+    }
+
+    /* Floating Camera & Zoom Controls */
+    .cam-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fffef4 0%, #fde68a 100%);
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.34);
+      z-index: 12;
+    }
+    .cam-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #58c7ff 0%, #0284c7 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 16px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #075985;
+      transition: transform 0.06s, filter 0.1s;
+    }
+    .cam-btn:hover { filter: brightness(1.08); }
+    .cam-btn:active { transform: translateY(1.5px); box-shadow: 0 1px 0 #075985; }
+    .cam-btn.cam-focus {
+      width: auto;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: linear-gradient(180deg, #ffca3a 0%, #f59e0b 100%);
+      color: #5c2600;
+      box-shadow: 0 2px 0 #92400e;
+    }
+    .cam-zoom-pct {
+      min-width: 44px;
+      text-align: center;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 8px;
+    }
+    .cam-zoom-pct:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Mini Coordinates / Board Pill */
+    .coord-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: rgba(23, 37, 61, 0.86);
+      color: #fde047;
+      font-family: var(--font-fat);
+      font-size: 11.5px;
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    /* Floating Reaction Toast */
+    .react-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fffef0 0%, #fde047 100%);
+      color: var(--ink);
+      font-family: var(--font-fat);
+      font-size: 16px;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s;
+      white-space: nowrap;
+    }
+    .react-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Waiting / Result Overlay inside Stage */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 26, 48, 0.66);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+    }
+    .stage-overlay.hidden { display: none !important; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #fffef2 0%, #ffeba8 100%);
+      box-shadow: 0 10px 0 rgba(10, 22, 46, 0.48), inset 0 4px 0 rgba(255,255,255,0.92);
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .modal-banner {
+      display: inline-block;
+      padding: 3px 15px;
+      border-radius: 999px;
+      border: 2.5px solid var(--ink);
+      background: #ff4757;
+      color: #fff9c4;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      margin-bottom: 7px;
+      box-shadow: 0 3px 0 #881337;
+    }
+    .modal-title {
+      font-family: var(--font-fat);
+      font-size: clamp(22px, 3.8vw, 30px);
+      line-height: 1.1;
+      color: #e64a19;
+      margin-bottom: 6px;
+    }
+    .modal-sub {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #5c3415;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .cta-row {
+      display: flex;
+      gap: 9px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cta-big {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 16px;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .cta-big::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 7px; right: 7px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.05));
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .cta-big:active { transform: translateY(2px); }
+    .cta-green { background: linear-gradient(180deg, #74f745 0%, #22c55e 56%, #15803d 100%); box-shadow: 0 4px 0 #14532d; }
+    .cta-blue { background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 56%, #0369a1 100%); box-shadow: 0 4px 0 #0c4a6e; }
+    .cta-orange { background: linear-gradient(180deg, #ffca3a 0%, #ff8500 56%, #d95d00 100%); box-shadow: 0 4px 0 #7c2d12; }
+
+    /* QUICK EMOJI REACTION FOOTER */
+    .play-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      font-size: 12px;
+      font-weight: 800;
+      color: #5c2800;
+      flex-wrap: wrap;
+    }
+    .react-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .react-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 11.5px;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 0 #cbd5e1;
+      transition: transform 0.06s;
+    }
+    .react-btn:hover { background: #fef08a; }
+    .react-btn:active { transform: translateY(1px); }
+
+    @media (max-width: 720px) {
+      .arcade-window { border-radius: 14px; }
+      .hud-bar { grid-template-columns: 1fr 1fr; }
+      .offline-row { grid-template-columns: 1fr; }
+      .btn-txt { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY TITLEBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⭕</div>
+        <div class="brand-title soft-shadow">CỜ CARO XÓM TRỌ 2000</div>
+        <div class="room-pill" id="roomPill">SẢNH 5 PHÒNG</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
+          🚪 <span class="btn-txt">Đổi phòng</span>
+        </button>
+        <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào cùng phòng này">
+          🔗 <span class="btn-txt">Mời bạn</span>
+        </button>
+        <button class="glossy-btn btn-skin soft-shadow" id="btnToggleSkin" type="button" title="Đổi quân X/O hoặc Dép Vàng / Cục Shit">
+          🎨 <span class="btn-txt" id="skinTxt">Quân: X / O</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME BODY -->
+    <div class="game-body">
+      <!-- VIEW 1: 5 DEFAULT ROOMS LOBBY -->
+      <section class="lobby-view" id="lobbyView">
+        <div class="lobby-hero">
+          <div class="lobby-hero-txt">
+            <h2 class="soft-shadow">CHỌN PHÒNG ĐÁNH CARO 2 NGƯỜI</h2>
+            <p>2 người chỉ cần bấm vào <b>cùng 1 trong 5 phòng</b> là tự ghép đôi online P2P — không cần server hay tạo tài khoản!</p>
+          </div>
+          <div class="name-input-wrap">
+            <label for="playerNameInput">Tên bạn:</label>
+            <input type="text" id="playerNameInput" class="retro-input" maxlength="16" placeholder="Thanh Niên Xóm">
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <span>🌐 5 PHÒNG ONLINE MẶC ĐỊNH (Bàn cờ 60×60 kéo &amp; zoom • 5 ô thắng)</span>
+          <span class="p2p-badge" id="p2pStatusBadge">🟢 P2P WebRTC sẵn sàng</span>
+        </div>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+
+        <div class="section-heading">
+          <span>🎮 CHƠI NHANH KHÔNG CẦN MẠNG</span>
+        </div>
+        <div class="offline-row">
+          <button class="mode-card-btn mode-local soft-shadow" id="btnLocal2P" type="button">
+            👥 2 Người Chung 1 Máy
+          </button>
+          <button class="mode-card-btn mode-bot soft-shadow" id="btnVsBot" type="button">
+            🤖 Đấu Với Máy (AI Xóm Trọ)
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVE CARO BOARD -->
+      <section class="play-view hidden" id="playView">
+        <div class="hud-bar">
+          <div class="player-card" id="cardX">
+            <div class="p-side">
+              <div class="p-badge bx" id="badgeX">X</div>
+              <div class="p-name" id="nameX">Người chơi X</div>
+            </div>
+            <div class="p-score" id="scoreX">0</div>
+          </div>
+
+          <div class="turn-box">
+            <span class="turn-lbl" id="modeBadgeLbl">PHÒNG 1 • ONLINE P2P</span>
+            <span class="turn-status" id="turnStatus">ĐANG KẾT NỐI...</span>
+          </div>
+
+          <div class="player-card" id="cardO">
+            <div class="p-side">
+              <div class="p-badge bo" id="badgeO">O</div>
+              <div class="p-name" id="nameO">Đang chờ...</div>
+            </div>
+            <div class="p-score" id="scoreO">0</div>
+          </div>
+
+          <button class="btn-rematch-hud soft-shadow" id="btnRematch" type="button" title="Đấu ván mới">
+            🔄 Ván mới
+          </button>
+        </div>
+
+        <div class="board-stage" id="boardStage">
+          <canvas class="caro-canvas" id="caroCanvas" aria-label="Bàn cờ Caro 60x60 có thể kéo và phóng to thu nhỏ"></canvas>
+          <div class="coord-pill" id="coordPill">Bàn 60×60 • Tâm (31, 31)</div>
+
+          <div class="cam-controls" id="camControls" aria-label="Điều khiển phóng to thu nhỏ bàn cờ">
+            <button class="cam-btn" id="btnZoomOut" type="button" title="Thu nhỏ (-)">−</button>
+            <span class="cam-zoom-pct" id="zoomPct" title="Bấm để về 100%">100%</span>
+            <button class="cam-btn" id="btnZoomIn" type="button" title="Phóng to (+)">+</button>
+            <button class="cam-btn cam-focus" id="btnCenterBoard" type="button" title="Bay tới nước vừa đánh hoặc tâm bàn cờ (Space)">📍 Về tâm</button>
+          </div>
+
+          <div class="react-toast" id="reactToast">😂 Gà quá!</div>
+
+          <!-- WAITING FOR OPPONENT / CONNECTION OVERLAY -->
+          <div class="stage-overlay hidden" id="overlayWait">
+            <div class="modal-card">
+              <div class="modal-banner soft-shadow" id="waitBanner">⏳ ĐANG CHỜ ĐỐI THỦ (1/2)</div>
+              <h2 class="modal-title soft-shadow" id="waitTitle">PHÒNG 1 ĐÃ MỞ!</h2>
+              <p class="modal-sub" id="waitSub">
+                Gửi link phòng cho bạn bè hoặc bảo bạn ấy bấm vào đúng <b>Phòng 1</b> để ghép cặp ngay!
+              </p>
+              <div class="cta-row">
+                <button class="cta-big cta-blue soft-shadow" id="btnWaitCopy" type="button">🔗 COPY LINK MỜI</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnWaitBack" type="button">🚪 CHỌN PHÒNG KHÁC</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- WIN / DRAW RESULT OVERLAY -->
+          <div class="stage-overlay hidden" id="overlayResult">
+            <div class="modal-card">
+              <div class="modal-banner soft-shadow" id="resBanner">🏆 CHIẾN THẮNG!</div>
+              <h2 class="modal-title soft-shadow" id="resTitle">QUÂN X THẮNG 5 Ô!</h2>
+              <p class="modal-sub" id="resSub">Đường cờ quá khét! Làm tiếp ván nữa gỡ gạc nào!</p>
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnResRematch" type="button">🔄 ĐẤU VÁN MỚI</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnResInspect" type="button">👀 XEM BÀN CỜ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-footer">
+          <div class="react-row" id="reactRow">
+            <span>Khịa nhanh:</span>
+            <button class="react-btn" data-msg="😂 Gà quá bạn ơi!" type="button">😂 Gà quá!</button>
+            <button class="react-btn" data-msg="😱 Ối dồi ôi nước đi khét!" type="button">😱 Khét đấy!</button>
+            <button class="react-btn" data-msg="🩴 Ăn Dép Tông Lào nè!" type="button">🩴 Ăn dép!</button>
+            <button class="react-btn" data-msg="⏳ Nhanh tay lên bro!" type="button">⏳ Nhanh lên!</button>
+          </div>
+          <div id="footerHint">Kéo bàn cờ để di chuyển • Lăn chuột / Chụm 2 ngón để Zoom • Đủ 5 ô thắng!</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. VECTOR CANVAS PIECE RENDERERS (X/O & DÉP TÔNG LÀO / CỤC SHIT)
+         ======================================================================= */
+      function drawXMark(ctx, cx, cy, r, alpha = 1) {
+        const d = r * 0.62;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Subtle soft shadow
+        ctx.strokeStyle = 'rgba(27, 34, 52, 0.22)';
+        ctx.lineWidth = Math.max(3, r * 0.34);
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - d + r * 0.08);
+        ctx.lineTo(cx + d, cy + d + r * 0.08);
+        ctx.moveTo(cx + d, cy - d + r * 0.08);
+        ctx.lineTo(cx - d, cy + d + r * 0.08);
+        ctx.stroke();
+
+        // Dark cartoon ink outline
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = Math.max(3.6, r * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - d);
+        ctx.lineTo(cx + d, cy + d);
+        ctx.moveTo(cx + d, cy - d);
+        ctx.lineTo(cx - d, cy + d);
+        ctx.stroke();
+
+        // Bright red inner fill
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = Math.max(2, r * 0.24);
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - d);
+        ctx.lineTo(cx + d, cy + d);
+        ctx.moveTo(cx + d, cy - d);
+        ctx.lineTo(cx - d, cy + d);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawOMark(ctx, cx, cy, r, alpha = 1) {
+        const rad = r * 0.62;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // Soft shadow
+        ctx.strokeStyle = 'rgba(27, 34, 52, 0.22)';
+        ctx.lineWidth = Math.max(3, r * 0.34);
+        ctx.beginPath();
+        ctx.arc(cx, cy + r * 0.08, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dark cartoon ink outline
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = Math.max(3.6, r * 0.4);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Glossy sky-blue inner ring
+        ctx.strokeStyle = '#0ea5e9';
+        ctx.lineWidth = Math.max(2, r * 0.24);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSandalMark(ctx, cx, cy, r, alpha = 1) {
+        const s = r / 18;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        ctx.rotate(0.38);
+        ctx.scale(s, s);
+        // Yellow foam sole
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -15);
+        ctx.bezierCurveTo(9, -15, 10, -5.5, 8, 3);
+        ctx.bezierCurveTo(6.5, 10.5, 5.5, 15, 0, 15);
+        ctx.bezierCurveTo(-5.5, 15, -6.5, 10.5, -7.8, 3);
+        ctx.bezierCurveTo(-9.5, -5.5, -8, -15, 0, -15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // V-strap outline + orange fill
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 5.6;
+        ctx.beginPath();
+        ctx.moveTo(-7, 2.5);
+        ctx.quadraticCurveTo(-4.8, -5, 0, -8.2);
+        ctx.quadraticCurveTo(4.8, -5, 7, 2.5);
+        ctx.moveTo(0, -8.2);
+        ctx.lineTo(0, -10.5);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, -8.2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPoopMark(ctx, cx, cy, r, alpha = 1) {
+        const s = r / 20;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy + 2 * s);
+        ctx.scale(s, s);
+        // Stink lines
+        ctx.strokeStyle = '#84cc16';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-7, -13); ctx.quadraticCurveTo(-5, -17, -8, -19.5);
+        ctx.moveTo(0, -14); ctx.quadraticCurveTo(2, -18, -1, -20.5);
+        ctx.moveTo(7, -13); ctx.quadraticCurveTo(9, -17, 6, -19.5);
+        ctx.stroke();
+
+        // 3-tier swirl body
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.4;
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.ellipse(0, 9.5, 14.5, 6.8, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#854d0e';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 11, 6.2, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.moveTo(-7.5, -1);
+        ctx.quadraticCurveTo(-5.5, -10, 2, -13);
+        ctx.quadraticCurveTo(1, -6.5, 7.5, -1.5);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Googly eyes
+        ctx.fillStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-4.2, 3, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(4.2, 3, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1b2234';
+        ctx.beginPath(); ctx.arc(-3.5, 3, 1.35, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(4.9, 3, 1.35, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPiece(ctx, side, cx, cy, r, alpha = 1) {
+        if (state.skin === 'comedy') {
+          if (side === 'X') drawSandalMark(ctx, cx, cy, r, alpha);
+          else drawPoopMark(ctx, cx, cy, r, alpha);
+        } else {
+          if (side === 'X') drawXMark(ctx, cx, cy, r, alpha);
+          else drawOMark(ctx, cx, cy, r, alpha);
+        }
+      }
+
+      /* =======================================================================
+         2. SINGLE-CONTEXT WEB AUDIO API SOUND EFFECTS
+         ======================================================================= */
+      class CaroAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        unlock() {
+          if (!this.enabled) return;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          } catch (e) {}
+        }
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.unlock();
+            this.tone(560, 820, 0.06, 'triangle', 0.12);
+          }
+          return this.enabled;
+        }
+        tone(f1, f2, dur, type = 'triangle', vol = 0.12, delay = 0) {
+          if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const t = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f1, t);
+            if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + dur);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + dur + 0.015);
+          } catch (e) {}
+        }
+        playPlace(side) {
+          this.unlock();
+          if (side === 'X') this.tone(440, 620, 0.06, 'triangle', 0.13);
+          else this.tone(360, 500, 0.06, 'sine', 0.13);
+        }
+        playJoin() {
+          this.unlock();
+          this.tone(523.25, 659.25, 0.08, 'triangle', 0.13, 0);
+          this.tone(783.99, 1046.5, 0.12, 'triangle', 0.14, 0.07);
+        }
+        playReact() {
+          this.unlock();
+          this.tone(680, 960, 0.07, 'sine', 0.1);
+        }
+        playWin() {
+          this.unlock();
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this.tone(f, f * 1.02, i === 4 ? 0.25 : 0.1, 'triangle', 0.14, i * 0.07);
+          });
+        }
+        playLose() {
+          this.unlock();
+          [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+            this.tone(f, f * 0.96, 0.18, 'square', 0.09, i * 0.12);
+          });
+        }
+      }
+
+      const audio = new CaroAudio();
+
+      /* =======================================================================
+         3. 5 DEFAULT ROOMS DEFINITION & ZERO-SETUP P2P NAMESPACE (60x60 BOARD)
+         ======================================================================= */
+      const BOARD_SIZE = 60;
+      const BOARD_CENTER = Math.floor(BOARD_SIZE / 2); // 30
+      const BASE_CELL = 36;
+      const WORLD_SIZE = BOARD_SIZE * BASE_CELL;
+      const MIN_ZOOM = 0.35;
+      const MAX_ZOOM = 2.4;
+      const DRAG_THRESHOLD = 6;
+      const NAME_STORAGE_KEY = 'caro_xom_tro_2000_name';
+
+      // Namespace room Peer IDs by hostname so GitHub Pages site has clean private rooms
+      const SITE_NS = ((window.location.hostname || 'local') + (window.location.pathname || ''))
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 18) || 'local';
+
+      const DEFAULT_ROOMS = [
+        { id: 1, icon: '☕', name: 'Phòng 1: Trà Đá Vỉa Hè',   sub: 'Khai cuộc nhẹ nhàng đầu ngõ' },
+        { id: 2, icon: '🩴', name: 'Phòng 2: Tạp Hóa Bà Tư',   sub: 'Đánh thua trả tiền trà đá' },
+        { id: 3, icon: '⚡', name: 'Phòng 3: Dưới Cột Điện',   sub: 'Nước cờ giật điện khét lẹt' },
+        { id: 4, icon: '🐔', name: 'Phòng 4: Chuồng Gà Điên',  sub: 'Dành cho anh em thích khịa' },
+        { id: 5, icon: '👑', name: 'Phòng 5: Cao Thủ Ao Làng', sub: 'Kỳ thủ 5 ô đỉnh cao hội tụ' }
+      ];
+
+      function getRoomPeerId(roomNum) {
+        return `kg2000caro-${SITE_NS}-phong${roomNum}`;
+      }
+
+      // DOM References
+      const roomPill = document.getElementById('roomPill');
+      const btnBackLobby = document.getElementById('btnBackLobby');
+      const btnCopyInvite = document.getElementById('btnCopyInvite');
+      const btnToggleSkin = document.getElementById('btnToggleSkin');
+      const skinTxt = document.getElementById('skinTxt');
+      const btnSound = document.getElementById('btnSound');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundTxt = document.getElementById('soundTxt');
+
+      const lobbyView = document.getElementById('lobbyView');
+      const playView = document.getElementById('playView');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const p2pStatusBadge = document.getElementById('p2pStatusBadge');
+      const roomsGrid = document.getElementById('roomsGrid');
+
+      const cardX = document.getElementById('cardX');
+      const cardO = document.getElementById('cardO');
+      const badgeX = document.getElementById('badgeX');
+      const badgeO = document.getElementById('badgeO');
+      const nameX = document.getElementById('nameX');
+      const nameO = document.getElementById('nameO');
+      const scoreX = document.getElementById('scoreX');
+      const scoreO = document.getElementById('scoreO');
+      const modeBadgeLbl = document.getElementById('modeBadgeLbl');
+      const turnStatus = document.getElementById('turnStatus');
+      const btnRematch = document.getElementById('btnRematch');
+
+      const boardStage = document.getElementById('boardStage');
+      const caroCanvas = document.getElementById('caroCanvas');
+      const ctx = caroCanvas.getContext('2d');
+      const coordPill = document.getElementById('coordPill');
+      const zoomPctEl = document.getElementById('zoomPct');
+      const btnZoomIn = document.getElementById('btnZoomIn');
+      const btnZoomOut = document.getElementById('btnZoomOut');
+      const btnCenterBoard = document.getElementById('btnCenterBoard');
+      const reactToast = document.getElementById('reactToast');
+      const reactRow = document.getElementById('reactRow');
+
+      const overlayWait = document.getElementById('overlayWait');
+      const waitBanner = document.getElementById('waitBanner');
+      const waitTitle = document.getElementById('waitTitle');
+      const waitSub = document.getElementById('waitSub');
+
+      const overlayResult = document.getElementById('overlayResult');
+      const resBanner = document.getElementById('resBanner');
+      const resTitle = document.getElementById('resTitle');
+      const resSub = document.getElementById('resSub');
+
+      const state = {
+        mode: 'lobby', // 'lobby' | 'p2p' | 'local' | 'bot'
+        roomNum: null,
+        myName: 'Thanh Niên Xóm',
+        oppName: 'Đối thủ',
+        myRole: 'X',   // 'X' (Host) | 'O' (Guest)
+        skin: 'classic', // 'classic' (X/O) | 'comedy' (Dép Vàng / Cục Shit)
+
+        board: [],     // 60x60: '' | 'X' | 'O'
+        occupied: [],  // list of {r, c} for fast AI candidate scan
+        turn: 'X',
+        gameOver: false,
+        winner: null,
+        winLine: [],
+        winSet: new Set(),
+        lastMove: null,
+        lastMoveTime: 0,
+        hoverCell: null,
+        moveCount: 0,
+        scores: { X: 0, O: 0 },
+
+        // Viewport & Pan/Zoom Camera
+        viewW: 600,
+        viewH: 480,
+        dpr: 1,
+        camX: (BOARD_CENTER + 0.5) * BASE_CELL,
+        camY: (BOARD_CENTER + 0.5) * BASE_CELL,
+        zoom: 1.0,
+        targetCamX: (BOARD_CENTER + 0.5) * BASE_CELL,
+        targetCamY: (BOARD_CENTER + 0.5) * BASE_CELL,
+        targetZoom: 1.0,
+        camSmooth: false,
+
+        // PeerJS P2P connection state
+        peer: null,
+        conn: null,
+        connected: false,
+        toastTimer: null
+      };
+
+      /* =======================================================================
+         4. LOBBY RENDERING & PLAYER NAME PERSISTENCE
+         ======================================================================= */
+      function initPlayerName() {
+        try {
+          const saved = localStorage.getItem(NAME_STORAGE_KEY);
+          if (saved && saved.trim()) state.myName = saved.trim().slice(0, 16);
+          else state.myName = 'Xóm Trọ #' + (100 + Math.floor(Math.random() * 899));
+        } catch (e) {
+          state.myName = 'Thanh Niên Xóm';
+        }
+        playerNameInput.value = state.myName;
+      }
+
+      function savePlayerName() {
+        const val = (playerNameInput.value || '').trim().slice(0, 16);
+        state.myName = val || 'Thanh Niên Xóm';
+        try { localStorage.setItem(NAME_STORAGE_KEY, state.myName); } catch (e) {}
+      }
+
+      function renderRoomsLobby() {
+        roomsGrid.innerHTML = DEFAULT_ROOMS.map(rm => `
+          <div class="room-card">
+            <div class="room-top">
+              <div class="room-ico" aria-hidden="true">${rm.icon}</div>
+              <div class="room-meta">
+                <div class="room-name">${rm.name}</div>
+                <div class="room-sub">${rm.sub}</div>
+              </div>
+            </div>
+            <div class="room-actions">
+              <button class="join-btn soft-shadow" data-join-room="${rm.id}" type="button">
+                ⚡ VÀO PHÒNG ${rm.id}
+              </button>
+              <button class="share-mini-btn soft-shadow" data-copy-room="${rm.id}" type="button" title="Copy link mời bạn vào Phòng ${rm.id}">
+                🔗
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        if (typeof window.Peer !== 'function') {
+          p2pStatusBadge.textContent = '⚠️ Offline — Chơi 2 người chung máy hoặc Đấu Máy';
+          p2pStatusBadge.style.background = '#fef3c7';
+          p2pStatusBadge.style.color = '#92400e';
+        }
+      }
+
+      function showToast(msg) {
+        reactToast.textContent = msg;
+        reactToast.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => reactToast.classList.remove('show'), 2200);
+      }
+
+      function copyRoomInviteLink(roomNum) {
+        const base = window.location.href.split('?')[0];
+        const url = `${base}?room=${roomNum}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            showToast(`🔗 Đã copy link Phòng ${roomNum}! Gửi bạn ngay!`);
+            audio.playReact();
+          }).catch(() => {
+            window.prompt(`Copy link mời bạn vào Phòng ${roomNum}:`, url);
+          });
+        } else {
+          window.prompt(`Copy link mời bạn vào Phòng ${roomNum}:`, url);
+        }
+      }
+
+      /* =======================================================================
+         5. ZERO-SETUP PEERJS P2P AUTO-HOST / AUTO-JOIN FOR THE 5 DEFAULT ROOMS
+         ======================================================================= */
+      function cleanupP2P() {
+        try { if (state.conn) state.conn.close(); } catch (e) {}
+        try { if (state.peer) state.peer.destroy(); } catch (e) {}
+        state.conn = null;
+        state.peer = null;
+        state.connected = false;
+      }
+
+      function joinOnlineRoom(roomNum) {
+        savePlayerName();
+        audio.unlock();
+        audio.playPlace('X');
+        cleanupP2P();
+
+        if (typeof window.Peer !== 'function') {
+          showToast('⚠️ Không tải được PeerJS (đang offline). Hãy thử chơi Chung Máy hoặc Đấu Máy!');
+          return;
+        }
+
+        const roomObj = DEFAULT_ROOMS.find(r => r.id === roomNum) || DEFAULT_ROOMS[0];
+        state.mode = 'p2p';
+        state.roomNum = roomNum;
+        state.scores = { X: 0, O: 0 };
+        state.connected = false;
+
+        enterPlayScreen(`PHÒNG ${roomNum}`, `${roomObj.icon} PHÒNG ${roomNum} • ONLINE P2P`);
+        resetBoardState('X');
+
+        waitBanner.textContent = `🔄 ĐANG KẾT NỐI PHÒNG ${roomNum}...`;
+        waitTitle.textContent = roomObj.name.toUpperCase();
+        waitSub.innerHTML = 'Đang kiểm tra xem phòng đã có chủ phòng chưa...';
+        overlayWait.classList.remove('hidden');
+
+        const hostPeerId = getRoomPeerId(roomNum);
+        const peer = new window.Peer(hostPeerId, { debug: 0 });
+        state.peer = peer;
+
+        // Case 1: Nobody in room yet -> We claim Host ID (Quân X)!
+        peer.on('open', () => {
+          if (state.peer !== peer) return;
+          state.myRole = 'X';
+          state.oppName = 'Đang chờ...';
+          syncPlayersHUD();
+          waitBanner.textContent = `⏳ PHÒNG ${roomNum} ĐANG CHỜ (1/2)`;
+          waitTitle.textContent = 'BẠN LÀ CHỦ PHÒNG (QUÂN X)';
+          waitSub.innerHTML = `Bảo bạn bè bấm vào <b>Phòng ${roomNum}</b> hoặc bấm nút <b>Copy Link Mời</b> bên dưới để vào chơi ngay!`;
+          overlayWait.classList.remove('hidden');
+        });
+
+        // Host receives incoming Guest connection!
+        peer.on('connection', (incoming) => {
+          if (state.peer !== peer) return;
+          if (state.conn && state.connected) {
+            incoming.on('open', () => {
+              incoming.send({ type: 'full' });
+              setTimeout(() => incoming.close(), 250);
+            });
+            return;
+          }
+          bindDataChannel(incoming, true);
+        });
+
+        peer.on('error', (err) => {
+          if (state.peer !== peer) return;
+          if (err && err.type === 'unavailable-id') {
+            // Case 2: Room ALREADY has a Host -> Connect as Guest (Quân O)!
+            try { peer.destroy(); } catch (e) {}
+            connectAsGuest(roomNum, hostPeerId);
+          } else {
+            waitBanner.textContent = '⚠️ LỖI KẾT NỐI P2P';
+            waitTitle.textContent = 'KHÔNG KẾT NỐI ĐƯỢC MẠNG P2P';
+            waitSub.innerHTML = 'Mạng hiện tại có thể chặn WebRTC hoặc mất kết nối. Bạn có thể thử lại hoặc chơi chế độ <b>2 Người Chung Máy / Đấu Máy</b>!';
+            overlayWait.classList.remove('hidden');
+          }
+        });
+      }
+
+      function connectAsGuest(roomNum, hostPeerId) {
+        const guestPeer = new window.Peer(undefined, { debug: 0 });
+        state.peer = guestPeer;
+        state.myRole = 'O';
+
+        guestPeer.on('open', () => {
+          if (state.peer !== guestPeer) return;
+          waitBanner.textContent = `⚡ ĐANG VÀO PHÒNG ${roomNum} (2/2)...`;
+          waitTitle.textContent = 'ĐÃ THẤY CHỦ PHÒNG!';
+          waitSub.innerHTML = 'Đang bắt tay kết nối trực tiếp P2P...';
+          const conn = guestPeer.connect(hostPeerId, { reliable: true });
+          bindDataChannel(conn, false);
+        });
+
+        guestPeer.on('error', () => {
+          if (state.peer !== guestPeer) return;
+          waitBanner.textContent = '⚠️ KHÔNG VÀO ĐƯỢC PHÒNG';
+          waitTitle.textContent = 'CHỦ PHÒNG VỪA RỜI ĐI';
+          waitSub.innerHTML = `Hãy bấm <b>Chọn phòng khác</b> rồi vào lại Phòng ${roomNum} để làm chủ phòng nhé!`;
+          overlayWait.classList.remove('hidden');
+        });
+      }
+
+      function bindDataChannel(conn, isHost) {
+        state.conn = conn;
+
+        conn.on('open', () => {
+          if (state.conn !== conn) return;
+          state.connected = true;
+          overlayWait.classList.add('hidden');
+          audio.playJoin();
+
+          if (isHost) {
+            // Send fresh welcome packet to Guest
+            resetBoardState('X');
+            conn.send({
+              type: 'welcome',
+              hostName: state.myName,
+              scores: state.scores,
+              turn: state.turn
+            });
+          } else {
+            conn.send({ type: 'hello', guestName: state.myName });
+          }
+          syncPlayersHUD();
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'full') {
+            state.connected = false;
+            waitBanner.textContent = `🚫 PHÒNG ${state.roomNum} ĐÃ ĐỦ 2/2 NGƯỜI!`;
+            waitTitle.textContent = 'PHÒNG NÀY ĐANG ĐẤU RỒI!';
+            waitSub.innerHTML = 'Vui lòng quay lại Sảnh chọn một phòng trống khác trong 5 phòng nhé!';
+            overlayWait.classList.remove('hidden');
+            cleanupP2P();
+            return;
+          }
+          if (msg.type === 'hello') {
+            state.oppName = msg.guestName || 'Khách (O)';
+            syncPlayersHUD();
+            showToast(`🎉 ${state.oppName} đã vào phòng! Chiến thôi!`);
+            return;
+          }
+          if (msg.type === 'welcome') {
+            state.oppName = msg.hostName || 'Chủ phòng (X)';
+            state.scores = msg.scores || { X: 0, O: 0 };
+            resetBoardState(msg.turn || 'X');
+            syncPlayersHUD();
+            showToast(`🎉 Đã ghép đôi với ${state.oppName}!`);
+            return;
+          }
+          if (msg.type === 'move') {
+            applyMove(msg.r, msg.c, msg.side, false);
+            return;
+          }
+          if (msg.type === 'rematch') {
+            resetBoardState(msg.starter || 'X');
+            overlayResult.classList.add('hidden');
+            showToast('🔄 Đối thủ đã mở ván mới!');
+            audio.playJoin();
+            return;
+          }
+          if (msg.type === 'react') {
+            audio.playReact();
+            showToast(`${state.oppName}: ${msg.text}`);
+          }
+        });
+
+        conn.on('close', () => {
+          if (state.conn !== conn) return;
+          state.connected = false;
+          state.conn = null;
+          if (state.mode !== 'p2p') return;
+
+          if (state.myRole === 'X') {
+            // Host stays in room waiting for next challenger!
+            state.oppName = 'Đang chờ...';
+            syncPlayersHUD();
+            overlayResult.classList.add('hidden');
+            waitBanner.textContent = `👋 ĐỐI THỦ ĐÃ RỜI PHÒNG (1/2)`;
+            waitTitle.textContent = `PHÒNG ${state.roomNum} ĐANG CHỜ NGƯỜI MỚI`;
+            waitSub.innerHTML = 'Đối thủ vừa thoát phòng. Bạn vẫn giữ phòng — chờ người khác vào hoặc gửi lại link mời nhé!';
+            overlayWait.classList.remove('hidden');
+          } else {
+            overlayResult.classList.add('hidden');
+            waitBanner.textContent = '🔌 CHỦ PHÒNG ĐÃ THOÁT';
+            waitTitle.textContent = 'MẤT KẾT NỐI PHÒNG';
+            waitSub.innerHTML = 'Chủ phòng vừa rời đi. Hãy quay lại Sảnh để chọn phòng khác nhé!';
+            overlayWait.classList.remove('hidden');
+          }
+        });
+      }
+
+      /* =======================================================================
+         6. 60x60 CANVAS RENDERER, PAN/ZOOM CAMERA & GAME LOGIC (5-IN-A-ROW)
+         ======================================================================= */
+      function resizeCanvas() {
+        if (playView.classList.contains('hidden')) return;
+        const rect = boardStage.getBoundingClientRect();
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        state.viewW = w;
+        state.viewH = h;
+        state.dpr = dpr;
+        if (caroCanvas.width !== Math.floor(w * dpr) || caroCanvas.height !== Math.floor(h * dpr)) {
+          caroCanvas.width = Math.floor(w * dpr);
+          caroCanvas.height = Math.floor(h * dpr);
+        }
+        clampCamera();
+      }
+
+      function clampCamera() {
+        const margin = BASE_CELL * 2;
+        state.camX = Math.max(-margin, Math.min(WORLD_SIZE + margin, state.camX));
+        state.camY = Math.max(-margin, Math.min(WORLD_SIZE + margin, state.camY));
+        state.targetCamX = Math.max(-margin, Math.min(WORLD_SIZE + margin, state.targetCamX));
+        state.targetCamY = Math.max(-margin, Math.min(WORLD_SIZE + margin, state.targetCamY));
+        state.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.zoom));
+        state.targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.targetZoom));
+      }
+
+      function updateZoomUI() {
+        const pct = Math.round(state.zoom * 100);
+        const text = pct + '%';
+        if (zoomPctEl.textContent !== text) zoomPctEl.textContent = text;
+      }
+
+      function screenToWorld(sx, sy) {
+        return {
+          wx: state.camX + (sx - state.viewW * 0.5) / state.zoom,
+          wy: state.camY + (sy - state.viewH * 0.5) / state.zoom
+        };
+      }
+
+      function worldToScreen(wx, wy) {
+        return {
+          sx: (wx - state.camX) * state.zoom + state.viewW * 0.5,
+          sy: (wy - state.camY) * state.zoom + state.viewH * 0.5
+        };
+      }
+
+      function screenToCell(sx, sy) {
+        const { wx, wy } = screenToWorld(sx, sy);
+        const c = Math.floor(wx / BASE_CELL);
+        const r = Math.floor(wy / BASE_CELL);
+        if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return null;
+        return { r, c };
+      }
+
+      function zoomAtScreen(factor, sx, sy) {
+        state.camSmooth = false;
+        const before = screenToWorld(sx, sy);
+        state.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.zoom * factor));
+        state.targetZoom = state.zoom;
+        // Keep exact world point under (sx, sy) anchored while zooming
+        state.camX = before.wx - (sx - state.viewW * 0.5) / state.zoom;
+        state.camY = before.wy - (sy - state.viewH * 0.5) / state.zoom;
+        state.targetCamX = state.camX;
+        state.targetCamY = state.camY;
+        clampCamera();
+        updateZoomUI();
+      }
+
+      function focusCell(r, c, smooth = true, resetZoom = false) {
+        const wx = (c + 0.5) * BASE_CELL;
+        const wy = (r + 0.5) * BASE_CELL;
+        if (smooth) {
+          state.targetCamX = wx;
+          state.targetCamY = wy;
+          if (resetZoom) state.targetZoom = 1.0;
+          state.camSmooth = true;
+        } else {
+          state.camX = wx;
+          state.camY = wy;
+          state.targetCamX = wx;
+          state.targetCamY = wy;
+          if (resetZoom) {
+            state.zoom = 1.0;
+            state.targetZoom = 1.0;
+          }
+          state.camSmooth = false;
+        }
+        clampCamera();
+        updateZoomUI();
+      }
+
+      function ensureCellVisible(r, c) {
+        const wx = (c + 0.5) * BASE_CELL;
+        const wy = (r + 0.5) * BASE_CELL;
+        const { sx, sy } = worldToScreen(wx, wy);
+        const padX = Math.min(90, state.viewW * 0.18);
+        const padY = Math.min(90, state.viewH * 0.18);
+        if (sx < padX || sx > state.viewW - padX || sy < padY || sy > state.viewH - padY) {
+          focusCell(r, c, true, false);
+        }
+      }
+
+      function canLocalUserPlaceNow() {
+        if (state.gameOver) return false;
+        if (state.mode === 'p2p') return state.connected && state.turn === state.myRole;
+        if (state.mode === 'bot') return state.turn === 'X';
+        if (state.mode === 'local') return true;
+        return false;
+      }
+
+      function updateCoordPill() {
+        let text = 'Bàn 60×60 • Tâm (31, 31)';
+        if (state.hoverCell) {
+          text = `Ô (${state.hoverCell.r + 1}, ${state.hoverCell.c + 1}) • Bàn 60×60`;
+        } else if (state.lastMove) {
+          text = `Nước mới: (${state.lastMove.r + 1}, ${state.lastMove.c + 1}) • ${state.moveCount} quân`;
+        }
+        if (coordPill.textContent !== text) coordPill.textContent = text;
+      }
+
+      function renderBoard(now) {
+        const w = state.viewW;
+        const h = state.viewH;
+        const dpr = state.dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 1. Warm wooden desk backdrop outside the 60x60 notebook sheet
+        ctx.fillStyle = '#9a4a12';
+        ctx.fillRect(0, 0, w, h);
+
+        const zoom = state.zoom;
+        const cellPx = BASE_CELL * zoom;
+        const originX = w * 0.5 - state.camX * zoom;
+        const originY = h * 0.5 - state.camY * zoom;
+        const boardPx = WORLD_SIZE * zoom;
+
+        // Soft desk shadow under notebook paper
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+        ctx.fillRect(originX + 8, originY + 8, boardPx, boardPx);
+
+        // 2. Notebook paper sheet background (clipped to viewport intersection)
+        const visLeft = Math.max(0, originX);
+        const visTop = Math.max(0, originY);
+        const visRight = Math.min(w, originX + boardPx);
+        const visBottom = Math.min(h, originY + boardPx);
+
+        if (visRight > visLeft && visBottom > visTop) {
+          ctx.fillStyle = '#fffef5';
+          ctx.fillRect(visLeft, visTop, visRight - visLeft, visBottom - visTop);
+        }
+
+        // Compute visible cell range (Viewport Culling for constant 60FPS!)
+        const minC = Math.max(0, Math.floor((0 - originX) / cellPx));
+        const maxC = Math.min(BOARD_SIZE - 1, Math.ceil((w - originX) / cellPx));
+        const minR = Math.max(0, Math.floor((0 - originY) / cellPx));
+        const maxR = Math.min(BOARD_SIZE - 1, Math.ceil((h - originY) / cellPx));
+
+        // 3. Highlight cells: Hover, Last Move, Winning 5-in-a-row
+        if (state.hoverCell && !isDragging && canLocalUserPlaceNow()) {
+          const { r, c } = state.hoverCell;
+          if (r >= minR && r <= maxR && c >= minC && c <= maxC && state.board[r][c] === '') {
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(originX + c * cellPx, originY + r * cellPx, cellPx, cellPx);
+          }
+        }
+
+        if (state.lastMove) {
+          const { r, c } = state.lastMove;
+          if (r >= minR && r <= maxR && c >= minC && c <= maxC) {
+            const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
+            ctx.fillStyle = `rgba(254, 240, 138, ${0.55 + pulse * 0.3})`;
+            ctx.fillRect(originX + c * cellPx, originY + r * cellPx, cellPx, cellPx);
+          }
+        }
+
+        if (state.winLine.length > 0) {
+          const pulse = 0.5 + 0.5 * Math.sin(now * 0.009);
+          ctx.fillStyle = `rgba(134, 239, 172, ${0.62 + pulse * 0.32})`;
+          for (let i = 0; i < state.winLine.length; i++) {
+            const [wr, wc] = state.winLine[i];
+            if (wr >= minR && wr <= maxR && wc >= minC && wc <= maxC) {
+              ctx.fillRect(originX + wc * cellPx, originY + wr * cellPx, cellPx, cellPx);
+            }
+          }
+        }
+
+        // 4. Classic blue school notebook grid lines (minor + every 5 cells major)
+        const lineTop = Math.max(originY, 0);
+        const lineBot = Math.min(originY + boardPx, h);
+        const lineLeft = Math.max(originX, 0);
+        const lineRight = Math.min(originX + boardPx, w);
+
+        if (lineRight > lineLeft && lineBot > lineTop) {
+          // Minor lines
+          ctx.strokeStyle = '#bfdbfe';
+          ctx.lineWidth = Math.max(1, 1.2 * zoom);
+          ctx.beginPath();
+          for (let c = minC; c <= maxC + 1; c++) {
+            if (c % 5 === 0) continue;
+            const x = originX + c * cellPx;
+            ctx.moveTo(x, lineTop);
+            ctx.lineTo(x, lineBot);
+          }
+          for (let r = minR; r <= maxR + 1; r++) {
+            if (r % 5 === 0) continue;
+            const y = originY + r * cellPx;
+            ctx.moveTo(lineLeft, y);
+            ctx.lineTo(lineRight, y);
+          }
+          ctx.stroke();
+
+          // Major 5x5 grid lines (makes counting 5-in-a-row on 60x60 effortless!)
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = Math.max(1.2, 1.8 * zoom);
+          ctx.beginPath();
+          for (let c = Math.floor(minC / 5) * 5; c <= maxC + 1; c += 5) {
+            if (c < 0 || c > BOARD_SIZE) continue;
+            const x = originX + c * cellPx;
+            ctx.moveTo(x, lineTop);
+            ctx.lineTo(x, lineBot);
+          }
+          for (let r = Math.floor(minR / 5) * 5; r <= maxR + 1; r += 5) {
+            if (r < 0 || r > BOARD_SIZE) continue;
+            const y = originY + r * cellPx;
+            ctx.moveTo(lineLeft, y);
+            ctx.lineTo(lineRight, y);
+          }
+          ctx.stroke();
+
+          // Classic red vertical notebook margin line at column 2
+          const marginX = originX + 2 * cellPx;
+          if (marginX >= 0 && marginX <= w) {
+            ctx.strokeStyle = 'rgba(248, 113, 113, 0.72)';
+            ctx.lineWidth = Math.max(1.5, 2.2 * zoom);
+            ctx.beginPath();
+            ctx.moveTo(marginX, lineTop);
+            ctx.lineTo(marginX, lineBot);
+            ctx.stroke();
+          }
+        }
+
+        // Center dot at (BOARD_CENTER, BOARD_CENTER) so players find center easily
+        if (BOARD_CENTER >= minR && BOARD_CENTER <= maxR && BOARD_CENTER >= minC && BOARD_CENTER <= maxC) {
+          const cx = originX + (BOARD_CENTER + 0.5) * cellPx;
+          const cy = originY + (BOARD_CENTER + 0.5) * cellPx;
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(3, cellPx * 0.14), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle row/col index numbers along the outer top/left margin when zoomed in
+        if (cellPx >= 18) {
+          ctx.fillStyle = 'rgba(71, 85, 105, 0.6)';
+          ctx.font = `800 ${Math.max(9, Math.min(12, Math.floor(cellPx * 0.28)))}px "Baloo 2", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (originY >= -20 && originY <= h) {
+            const labelY = originY + cellPx * 0.22;
+            for (let c = minC; c <= maxC; c++) {
+              if (c % 5 === 0 || cellPx >= 28) {
+                ctx.fillText(String(c + 1), originX + (c + 0.5) * cellPx, labelY);
+              }
+            }
+          }
+          if (originX >= -20 && originX <= w) {
+            ctx.textAlign = 'left';
+            const labelX = originX + 3;
+            for (let r = minR; r <= maxR; r++) {
+              if (r === 0) continue;
+              if (r % 5 === 0 || cellPx >= 28) {
+                ctx.fillText(String(r + 1), labelX, originY + (r + 0.5) * cellPx);
+              }
+            }
+          }
+        }
+
+        // 5. Ghost hover piece preview
+        if (state.hoverCell && !isDragging && canLocalUserPlaceNow()) {
+          const { r, c } = state.hoverCell;
+          if (r >= minR && r <= maxR && c >= minC && c <= maxC && state.board[r][c] === '') {
+            const previewSide = state.mode === 'p2p' ? state.myRole : state.turn;
+            drawPiece(ctx, previewSide, originX + (c + 0.5) * cellPx, originY + (r + 0.5) * cellPx, cellPx * 0.44, 0.34);
+          }
+        }
+
+        // 6. Placed stones inside visible viewport only
+        const popElapsed = now - state.lastMoveTime;
+        const pieceRad = cellPx * 0.44;
+        for (let r = minR; r <= maxR; r++) {
+          const row = state.board[r];
+          if (!row) continue;
+          const cy = originY + (r + 0.5) * cellPx;
+          for (let c = minC; c <= maxC; c++) {
+            const side = row[c];
+            if (!side) continue;
+            const cx = originX + (c + 0.5) * cellPx;
+            let rad = pieceRad;
+            if (state.lastMove && state.lastMove.r === r && state.lastMove.c === c && popElapsed < 180) {
+              const t = popElapsed / 180;
+              rad = pieceRad * (0.55 + 0.45 * Math.sin(t * Math.PI * 0.72) / Math.sin(Math.PI * 0.72));
+            }
+            drawPiece(ctx, side, cx, cy, rad, 1);
+          }
+        }
+
+        // 7. Pulsing amber frame around last move
+        if (state.lastMove) {
+          const { r, c } = state.lastMove;
+          if (r >= minR && r <= maxR && c >= minC && c <= maxC) {
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = Math.max(2, 2.6 * zoom);
+            ctx.strokeRect(
+              originX + c * cellPx + 1.5,
+              originY + r * cellPx + 1.5,
+              cellPx - 3,
+              cellPx - 3
+            );
+          }
+        }
+
+        // 8. Golden strike-through line across winning 5-in-a-row
+        if (state.winLine.length >= 5) {
+          const first = state.winLine[0];
+          const last = state.winLine[state.winLine.length - 1];
+          const x1 = originX + (first[1] + 0.5) * cellPx;
+          const y1 = originY + (first[0] + 0.5) * cellPx;
+          const x2 = originX + (last[1] + 0.5) * cellPx;
+          const y2 = originY + (last[0] + 0.5) * cellPx;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = Math.max(6, cellPx * 0.28);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = Math.max(3.5, cellPx * 0.16);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 9. Thick cartoon outer border around the 60x60 notebook sheet
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = Math.max(3, 4 * zoom);
+        ctx.strokeRect(originX, originY, boardPx, boardPx);
+      }
+
+      // Safe 60FPS animation loop (clamped dt <= 0.05s, keyboard pan + smooth glide)
+      const heldKeys = new Set();
+      let lastFrameTime = performance.now();
+
+      function tickLoop(now) {
+        requestAnimationFrame(tickLoop);
+        try {
+          const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+          lastFrameTime = now;
+          if (playView.classList.contains('hidden')) return;
+
+          // Keyboard arrow / WASD panning
+          if (heldKeys.size > 0 && document.activeElement !== playerNameInput) {
+            const panSpd = (540 / state.zoom) * dt;
+            let dx = 0, dy = 0;
+            if (heldKeys.has('ArrowLeft') || heldKeys.has('KeyA')) dx -= panSpd;
+            if (heldKeys.has('ArrowRight') || heldKeys.has('KeyD')) dx += panSpd;
+            if (heldKeys.has('ArrowUp') || heldKeys.has('KeyW')) dy -= panSpd;
+            if (heldKeys.has('ArrowDown') || heldKeys.has('KeyS')) dy += panSpd;
+            if (dx !== 0 || dy !== 0) {
+              state.camSmooth = false;
+              state.camX += dx;
+              state.camY += dy;
+              state.targetCamX = state.camX;
+              state.targetCamY = state.camY;
+              clampCamera();
+            }
+          }
+
+          // Smooth camera glide when focusing last move / center
+          if (state.camSmooth) {
+            const k = 1 - Math.exp(-10 * dt);
+            state.camX += (state.targetCamX - state.camX) * k;
+            state.camY += (state.targetCamY - state.camY) * k;
+            state.zoom += (state.targetZoom - state.zoom) * k;
+            if (
+              Math.abs(state.targetCamX - state.camX) < 0.5 &&
+              Math.abs(state.targetCamY - state.camY) < 0.5 &&
+              Math.abs(state.targetZoom - state.zoom) < 0.005
+            ) {
+              state.camX = state.targetCamX;
+              state.camY = state.targetCamY;
+              state.zoom = state.targetZoom;
+              state.camSmooth = false;
+            }
+            clampCamera();
+            updateZoomUI();
+          }
+
+          renderBoard(now);
+        } catch (err) {
+          // Keep rAF alive on unexpected transient errors
+        }
+      }
+
+      function enterPlayScreen(pillText, modeLabel) {
+        lobbyView.classList.add('hidden');
+        playView.classList.remove('hidden');
+        roomPill.textContent = pillText;
+        modeBadgeLbl.textContent = modeLabel;
+        btnBackLobby.style.display = 'inline-flex';
+        btnCopyInvite.style.display = state.mode === 'p2p' ? 'inline-flex' : 'none';
+        reactRow.style.display = state.mode === 'p2p' ? 'flex' : 'none';
+        overlayResult.classList.add('hidden');
+        overlayWait.classList.add('hidden');
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          focusCell(BOARD_CENTER, BOARD_CENTER, false, true);
+        });
+      }
+
+      function backToLobby() {
+        cleanupP2P();
+        state.mode = 'lobby';
+        state.roomNum = null;
+        playView.classList.add('hidden');
+        lobbyView.classList.remove('hidden');
+        roomPill.textContent = 'SẢNH 5 PHÒNG';
+        btnBackLobby.style.display = 'none';
+        btnCopyInvite.style.display = 'none';
+        overlayWait.classList.add('hidden');
+        overlayResult.classList.add('hidden');
+        // Clear ?room query string cleanly
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      }
+
+      function resetBoardState(starter = 'X') {
+        state.board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(''));
+        state.occupied = [];
+        state.turn = starter;
+        state.gameOver = false;
+        state.winner = null;
+        state.winLine = [];
+        state.winSet.clear();
+        state.lastMove = null;
+        state.lastMoveTime = 0;
+        state.hoverCell = null;
+        state.moveCount = 0;
+
+        focusCell(BOARD_CENTER, BOARD_CENTER, false, true);
+        btnCenterBoard.textContent = '📍 Về tâm';
+        updateCoordPill();
+        syncPlayersHUD();
+      }
+
+      function syncSkinUI() {
+        const isComedy = state.skin === 'comedy';
+        badgeX.textContent = isComedy ? '🩴' : 'X';
+        badgeO.textContent = isComedy ? '💩' : 'O';
+        skinTxt.textContent = isComedy ? 'Quân: 🩴 / 💩' : 'Quân: X / O';
+      }
+
+      function syncPlayersHUD() {
+        if (state.mode === 'p2p') {
+          nameX.textContent = state.myRole === 'X' ? `${state.myName} (Bạn)` : state.oppName;
+          nameO.textContent = state.myRole === 'O' ? `${state.myName} (Bạn)` : state.oppName;
+        } else if (state.mode === 'bot') {
+          nameX.textContent = `${state.myName} (Bạn)`;
+          nameO.textContent = '🤖 Máy Xóm Trọ';
+        } else {
+          nameX.textContent = 'Người chơi 1';
+          nameO.textContent = 'Người chơi 2';
+        }
+
+        scoreX.textContent = state.scores.X;
+        scoreO.textContent = state.scores.O;
+
+        cardX.classList.toggle('active-turn', !state.gameOver && state.turn === 'X');
+        cardO.classList.toggle('active-turn', !state.gameOver && state.turn === 'O');
+
+        turnStatus.classList.remove('my-turn', 'waiting');
+        if (state.gameOver) {
+          turnStatus.textContent = state.winner ? `🏆 QUÂN ${state.winner} THẮNG!` : '🤝 HÒA CỜ!';
+          return;
+        }
+
+        if (state.mode === 'p2p') {
+          if (!state.connected) {
+            turnStatus.textContent = 'ĐANG CHỜ ĐỐI THỦ...';
+            turnStatus.classList.add('waiting');
+          } else if (state.turn === state.myRole) {
+            turnStatus.textContent = '⚡ LƯỢT CỦA BẠN!';
+            turnStatus.classList.add('my-turn');
+          } else {
+            turnStatus.textContent = '⏳ ĐỐI THỦ ĐANG NGHĨ...';
+            turnStatus.classList.add('waiting');
+          }
+        } else if (state.mode === 'bot') {
+          turnStatus.textContent = state.turn === 'X' ? '⚡ LƯỢT CỦA BẠN!' : '🤖 MÁY ĐANG NGHĨ...';
+          turnStatus.classList.add(state.turn === 'X' ? 'my-turn' : 'waiting');
+        } else {
+          turnStatus.textContent = state.turn === 'X' ? 'LƯỢT NGƯỜI 1 (X)' : 'LƯỢT NGƯỜI 2 (O)';
+          turnStatus.classList.add('my-turn');
+        }
+      }
+
+      function checkWin(r, c, side) {
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (const [dr, dc] of dirs) {
+          const line = [[r, c]];
+          for (let step = 1; step < 5; step++) {
+            const nr = r + dr * step, nc = c + dc * step;
+            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || state.board[nr][nc] !== side) break;
+            line.push([nr, nc]);
+          }
+          for (let step = 1; step < 5; step++) {
+            const nr = r - dr * step, nc = c - dc * step;
+            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || state.board[nr][nc] !== side) break;
+            line.unshift([nr, nc]);
+          }
+          if (line.length >= 5) return line;
+        }
+        return null;
+      }
+
+      function applyMove(r, c, side, broadcast = true) {
+        if (state.gameOver) return;
+        if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return;
+        if (state.board[r][c] !== '') return;
+
+        state.board[r][c] = side;
+        state.occupied.push({ r, c });
+        state.moveCount++;
+        state.lastMove = { r, c };
+        state.lastMoveTime = performance.now();
+        btnCenterBoard.textContent = '📍 Nước mới';
+        updateCoordPill();
+        audio.playPlace(side);
+
+        // Smoothly pan camera if opponent / bot placed a stone off-screen
+        if (!broadcast || (state.mode === 'bot' && side === 'O')) {
+          ensureCellVisible(r, c);
+        }
+
+        if (broadcast && state.mode === 'p2p' && state.conn && state.connected) {
+          state.conn.send({ type: 'move', r, c, side });
+        }
+
+        const winLine = checkWin(r, c, side);
+        if (winLine) {
+          state.gameOver = true;
+          state.winner = side;
+          state.winLine = winLine;
+          state.winSet = new Set(winLine.map(([wr, wc]) => wr * BOARD_SIZE + wc));
+          state.scores[side]++;
+          ensureCellVisible(r, c);
+          syncPlayersHUD();
+          showResultModal(side);
+          return;
+        }
+
+        if (state.moveCount >= BOARD_SIZE * BOARD_SIZE) {
+          state.gameOver = true;
+          state.winner = null;
+          syncPlayersHUD();
+          showResultModal(null);
+          return;
+        }
+
+        state.turn = side === 'X' ? 'O' : 'X';
+        syncPlayersHUD();
+
+        if (state.mode === 'bot' && state.turn === 'O' && !state.gameOver) {
+          setTimeout(runBotMove, 240);
+        }
+      }
+
+      function showResultModal(winner) {
+        const isMyWin =
+          (state.mode === 'p2p' && winner === state.myRole) ||
+          (state.mode === 'bot' && winner === 'X') ||
+          state.mode === 'local';
+
+        if (!winner) {
+          resBanner.textContent = '🤝 HÒA CỜ!';
+          resBanner.style.background = '#f59e0b';
+          resTitle.textContent = 'BẤT PHÂN THẮNG BẠI!';
+          resSub.textContent = 'Kín cả bàn cờ 60×60 rồi mà chưa ai chịu thua! Đỉnh thực sự!';
+          audio.playJoin();
+        } else if (isMyWin) {
+          audio.playWin();
+          resBanner.textContent = '🏆 CHIẾN THẮNG RỰC RỠ!';
+          resBanner.style.background = 'linear-gradient(180deg, #22c55e, #15803d)';
+          resTitle.textContent = state.mode === 'local'
+            ? `QUÂN ${winner} THẮNG 5 Ô!`
+            : 'BẠN ĐÃ HẠ GỤC ĐỐI THỦ!';
+          resSub.textContent = 'Đường cờ 5 ô liên tiếp quá khét! Làm thêm ván nữa xem ai mới là trùm xóm trọ!';
+        } else {
+          audio.playLose();
+          resBanner.textContent = '😂 THUA RỒI NHÉ!';
+          resBanner.style.background = '#ff4757';
+          resTitle.textContent = state.mode === 'bot' ? 'MÁY XÓM TRỌ THẮNG!' : `${state.oppName} THẮNG!`;
+          resSub.textContent = 'Chậm một nhịp là ăn đủ 5 ô ngay! Bấm Đấu Ván Mới phục thù nào!';
+        }
+
+        setTimeout(() => {
+          if (state.gameOver) overlayResult.classList.remove('hidden');
+        }, 520);
+      }
+
+      /* =======================================================================
+         7. FAST 60x60 CARO BOT AI (SPARSE CANDIDATE NEIGHBORHOOD SCAN)
+         ======================================================================= */
+      function evalPoint(r, c, side) {
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        let total = 0;
+        for (const [dr, dc] of dirs) {
+          let count = 1;
+          let openEnds = 0;
+          for (let s = 1; s <= 4; s++) {
+            const nr = r + dr * s, nc = c + dc * s;
+            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+            if (state.board[nr][nc] === side) count++;
+            else { if (state.board[nr][nc] === '') openEnds++; break; }
+          }
+          for (let s = 1; s <= 4; s++) {
+            const nr = r - dr * s, nc = c - dc * s;
+            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+            if (state.board[nr][nc] === side) count++;
+            else { if (state.board[nr][nc] === '') openEnds++; break; }
+          }
+          if (count >= 5) total += 100000;
+          else if (count === 4 && openEnds === 2) total += 18000;
+          else if (count === 4 && openEnds === 1) total += 3200;
+          else if (count === 3 && openEnds === 2) total += 2400;
+          else if (count === 3 && openEnds === 1) total += 320;
+          else if (count === 2 && openEnds === 2) total += 180;
+          else if (count === 2 && openEnds === 1) total += 35;
+        }
+        return total;
+      }
+
+      function runBotMove() {
+        if (state.mode !== 'bot' || state.gameOver || state.turn !== 'O') return;
+        if (state.occupied.length === 0) {
+          applyMove(BOARD_CENTER, BOARD_CENTER, 'O', false);
+          return;
+        }
+
+        // Collect unique empty cells within radius 2 of already placed stones (O(occupied) instead of O(3600))
+        const candidates = new Set();
+        for (let i = 0; i < state.occupied.length; i++) {
+          const { r, c } = state.occupied[i];
+          for (let dr = -2; dr <= 2; dr++) {
+            const nr = r + dr;
+            if (nr < 0 || nr >= BOARD_SIZE) continue;
+            for (let dc = -2; dc <= 2; dc++) {
+              const nc = c + dc;
+              if (nc < 0 || nc >= BOARD_SIZE) continue;
+              if (state.board[nr][nc] === '') {
+                candidates.add(nr * BOARD_SIZE + nc);
+              }
+            }
+          }
+        }
+
+        let bestScore = -1;
+        let bestCell = { r: BOARD_CENTER, c: BOARD_CENTER };
+        const refR = state.lastMove ? state.lastMove.r : BOARD_CENTER;
+        const refC = state.lastMove ? state.lastMove.c : BOARD_CENTER;
+
+        candidates.forEach((key) => {
+          const r = Math.floor(key / BOARD_SIZE);
+          const c = key % BOARD_SIZE;
+          const atk = evalPoint(r, c, 'O');
+          const def = evalPoint(r, c, 'X');
+          const proximityBias = Math.max(0, 16 - (Math.abs(r - refR) + Math.abs(c - refC)));
+          const score = atk * 1.08 + def * 1.02 + proximityBias + Math.random() * 6;
+          if (score > bestScore) {
+            bestScore = score;
+            bestCell = { r, c };
+          }
+        });
+
+        applyMove(bestCell.r, bestCell.c, 'O', false);
+      }
+
+      /* =======================================================================
+         8. CANVAS PAN, PINCH-ZOOM, WHEEL-ZOOM & CLICK INTERACTION
+         ======================================================================= */
+      const activePointers = new Map();
+      let isDragging = false;
+      let isPinching = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartCamX = 0;
+      let dragStartCamY = 0;
+      let dragButton = 0;
+      let prevPinchDist = 0;
+      let prevPinchMidX = 0;
+      let prevPinchMidY = 0;
+
+      function getCanvasPoint(e) {
+        const rect = caroCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function tryPlaceAtScreen(sx, sy) {
+        if (!canLocalUserPlaceNow()) return;
+        const cell = screenToCell(sx, sy);
+        if (!cell) return;
+        if (state.board[cell.r][cell.c] !== '') return;
+
+        if (state.mode === 'p2p') {
+          applyMove(cell.r, cell.c, state.myRole, true);
+        } else if (state.mode === 'bot') {
+          applyMove(cell.r, cell.c, 'X', false);
+        } else if (state.mode === 'local') {
+          applyMove(cell.r, cell.c, state.turn, false);
+        }
+      }
+
+      caroCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      caroCanvas.addEventListener('pointerdown', (e) => {
+        audio.unlock();
+        caroCanvas.setPointerCapture(e.pointerId);
+        const pt = getCanvasPoint(e);
+        activePointers.set(e.pointerId, pt);
+        state.camSmooth = false;
+
+        if (activePointers.size === 1) {
+          isDragging = false;
+          isPinching = false;
+          dragButton = e.button;
+          dragStartX = pt.x;
+          dragStartY = pt.y;
+          dragStartCamX = state.camX;
+          dragStartCamY = state.camY;
+        } else if (activePointers.size === 2) {
+          isPinching = true;
+          isDragging = true;
+          const pts = Array.from(activePointers.values());
+          prevPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          prevPinchMidX = (pts[0].x + pts[1].x) * 0.5;
+          prevPinchMidY = (pts[0].y + pts[1].y) * 0.5;
+          caroCanvas.classList.add('dragging');
+        }
+      });
+
+      caroCanvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, pt);
+
+          if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            const midX = (pts[0].x + pts[1].x) * 0.5;
+            const midY = (pts[0].y + pts[1].y) * 0.5;
+
+            // Pan by midpoint delta
+            state.camX -= (midX - prevPinchMidX) / state.zoom;
+            state.camY -= (midY - prevPinchMidY) / state.zoom;
+            // Zoom around midpoint
+            const factor = dist / prevPinchDist;
+            if (Number.isFinite(factor) && factor > 0.2 && factor < 5) {
+              zoomAtScreen(factor, midX, midY);
+            }
+            prevPinchDist = dist;
+            prevPinchMidX = midX;
+            prevPinchMidY = midY;
+            return;
+          }
+
+          if (activePointers.size === 1 && !isPinching) {
+            const dx = pt.x - dragStartX;
+            const dy = pt.y - dragStartY;
+            if (!isDragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+              isDragging = true;
+              caroCanvas.classList.add('dragging');
+            }
+            if (isDragging) {
+              state.camX = dragStartCamX - dx / state.zoom;
+              state.camY = dragStartCamY - dy / state.zoom;
+              state.targetCamX = state.camX;
+              state.targetCamY = state.camY;
+              clampCamera();
+              return;
+            }
+          }
+        }
+
+        // Hover preview update when not dragging
+        if (!isDragging) {
+          state.hoverCell = screenToCell(pt.x, pt.y);
+          const canClickEmpty = Boolean(
+            state.hoverCell &&
+            canLocalUserPlaceNow() &&
+            state.board[state.hoverCell.r][state.hoverCell.c] === ''
+          );
+          caroCanvas.classList.toggle('can-place', canClickEmpty);
+          updateCoordPill();
+        }
+      });
+
+      function handlePointerEnd(e, isCancel = false) {
+        const pt = getCanvasPoint(e);
+        const wasSingleTap = !isCancel && !isDragging && !isPinching && activePointers.size === 1 && (dragButton === 0 || e.pointerType !== 'mouse');
+        activePointers.delete(e.pointerId);
+
+        if (wasSingleTap) {
+          tryPlaceAtScreen(pt.x, pt.y);
+        }
+
+        if (activePointers.size === 0) {
+          isDragging = false;
+          isPinching = false;
+          caroCanvas.classList.remove('dragging');
+        } else if (activePointers.size === 1) {
+          // Smoothly hand off remaining finger to pan without jumping
+          const rem = Array.from(activePointers.values())[0];
+          dragStartX = rem.x;
+          dragStartY = rem.y;
+          dragStartCamX = state.camX;
+          dragStartCamY = state.camY;
+        }
+      }
+
+      caroCanvas.addEventListener('pointerup', (e) => handlePointerEnd(e, false));
+      caroCanvas.addEventListener('pointercancel', (e) => handlePointerEnd(e, true));
+      caroCanvas.addEventListener('pointerleave', () => {
+        if (activePointers.size === 0) {
+          state.hoverCell = null;
+          caroCanvas.classList.remove('can-place');
+          updateCoordPill();
+        }
+      });
+
+      // Mouse Wheel Zoom centered directly on cursor!
+      caroCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        zoomAtScreen(factor, pt.x, pt.y);
+      }, { passive: false });
+
+      // Floating Zoom & Focus Camera buttons
+      btnZoomIn.addEventListener('click', () => {
+        zoomAtScreen(1.22, state.viewW * 0.5, state.viewH * 0.5);
+      });
+      btnZoomOut.addEventListener('click', () => {
+        zoomAtScreen(1 / 1.22, state.viewW * 0.5, state.viewH * 0.5);
+      });
+      zoomPctEl.addEventListener('click', () => {
+        const target = state.lastMove || { r: BOARD_CENTER, c: BOARD_CENTER };
+        focusCell(target.r, target.c, true, true);
+      });
+      btnCenterBoard.addEventListener('click', () => {
+        const target = state.lastMove || { r: BOARD_CENTER, c: BOARD_CENTER };
+        focusCell(target.r, target.c, true, false);
+      });
+
+      /* =======================================================================
+         9. LOBBY, MENU & KEYBOARD EVENT LISTENERS
+         ======================================================================= */
+      roomsGrid.addEventListener('click', (e) => {
+        const joinBtn = e.target.closest('[data-join-room]');
+        if (joinBtn) {
+          joinOnlineRoom(parseInt(joinBtn.dataset.joinRoom, 10));
+          return;
+        }
+        const copyBtn = e.target.closest('[data-copy-room]');
+        if (copyBtn) {
+          copyRoomInviteLink(parseInt(copyBtn.dataset.copyRoom, 10));
+        }
+      });
+
+      document.getElementById('btnLocal2P').addEventListener('click', () => {
+        savePlayerName();
+        audio.unlock();
+        audio.playJoin();
+        cleanupP2P();
+        state.mode = 'local';
+        state.scores = { X: 0, O: 0 };
+        enterPlayScreen('2 NGƯỜI CHUNG MÁY', '👥 CHƠI 2 NGƯỜI OFFLINE');
+        resetBoardState('X');
+      });
+
+      document.getElementById('btnVsBot').addEventListener('click', () => {
+        savePlayerName();
+        audio.unlock();
+        audio.playJoin();
+        cleanupP2P();
+        state.mode = 'bot';
+        state.scores = { X: 0, O: 0 };
+        enterPlayScreen('ĐẤU VỚI MÁY', '🤖 ĐẤU AI XÓM TRỌ');
+        resetBoardState('X');
+      });
+
+      function triggerRematch() {
+        const nextStarter = state.winner === 'X' ? 'O' : 'X';
+        resetBoardState(nextStarter);
+        overlayResult.classList.add('hidden');
+        audio.playJoin();
+        if (state.mode === 'p2p' && state.conn && state.connected) {
+          state.conn.send({ type: 'rematch', starter: nextStarter });
+        } else if (state.mode === 'bot' && state.turn === 'O') {
+          setTimeout(runBotMove, 300);
+        }
+      }
+
+      btnRematch.addEventListener('click', triggerRematch);
+      document.getElementById('btnResRematch').addEventListener('click', triggerRematch);
+      document.getElementById('btnResInspect').addEventListener('click', () => overlayResult.classList.add('hidden'));
+
+      btnBackLobby.addEventListener('click', backToLobby);
+      document.getElementById('btnWaitBack').addEventListener('click', backToLobby);
+      btnCopyInvite.addEventListener('click', () => { if (state.roomNum) copyRoomInviteLink(state.roomNum); });
+      document.getElementById('btnWaitCopy').addEventListener('click', () => { if (state.roomNum) copyRoomInviteLink(state.roomNum); });
+
+      btnToggleSkin.addEventListener('click', () => {
+        audio.unlock();
+        audio.playPlace('X');
+        state.skin = state.skin === 'classic' ? 'comedy' : 'classic';
+        syncSkinUI();
+      });
+
+      btnSound.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundIcon.textContent = on ? '🔊' : '🔇';
+        soundTxt.textContent = on ? 'Âm' : 'Tắt';
+        btnSound.classList.toggle('muted', !on);
+      });
+
+      reactRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.react-btn');
+        if (!btn) return;
+        const msg = btn.dataset.msg;
+        audio.playReact();
+        showToast(`Bạn: ${msg}`);
+        if (state.mode === 'p2p' && state.conn && state.connected) {
+          state.conn.send({ type: 'react', text: msg });
+        }
+      });
+
+      playerNameInput.addEventListener('change', savePlayerName);
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('beforeunload', cleanupP2P);
+      window.addEventListener('keydown', (e) => {
+        if (e.target === playerNameInput) return;
+        if (e.code === 'KeyM') { btnSound.click(); return; }
+        if (playView.classList.contains('hidden')) return;
+
+        if (e.code === 'Equal' || e.code === 'NumpadAdd') {
+          e.preventDefault();
+          zoomAtScreen(1.2, state.viewW * 0.5, state.viewH * 0.5);
+        } else if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+          e.preventDefault();
+          zoomAtScreen(1 / 1.2, state.viewW * 0.5, state.viewH * 0.5);
+        } else if (e.code === 'Digit0' || e.code === 'Numpad0' || e.code === 'Space') {
+          e.preventDefault();
+          const target = state.lastMove || { r: BOARD_CENTER, c: BOARD_CENTER };
+          focusCell(target.r, target.c, true, e.code !== 'Space');
+        } else if (
+          e.code === 'ArrowUp' || e.code === 'ArrowDown' ||
+          e.code === 'ArrowLeft' || e.code === 'ArrowRight' ||
+          e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD'
+        ) {
+          e.preventDefault();
+          heldKeys.add(e.code);
+        }
+      });
+      window.addEventListener('keyup', (e) => heldKeys.delete(e.code));
+      window.addEventListener('blur', () => heldKeys.clear());
+
+      // Boot & Auto-join if opened via shared ?room=1..5 link!
+      initPlayerName();
+      renderRoomsLobby();
+      syncSkinUI();
+      requestAnimationFrame(tickLoop);
+
+      const params = new URLSearchParams(window.location.search);
+      const autoRoom = parseInt(params.get('room') || '0', 10);
+      if (autoRoom >= 1 && autoRoom <= 5) {
+        joinOnlineRoom(autoRoom);
+      }
+    })();
+  </script>
+</body>
+</html>

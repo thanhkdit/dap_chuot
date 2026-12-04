@@ -828,7 +828,7 @@
         </div>
 
         <div class="section-heading">
-          <span>🌐 5 PHÒNG ONLINE MẶC ĐỊNH (Bàn cờ 60×60 kéo &amp; zoom • 5 ô thắng)</span>
+          <span>🌐 5 PHÒNG ONLINE MẶC ĐỊNH (Bàn 60×60 kéo &amp; zoom • 5 ô luật chặn 2 đầu)</span>
           <span class="p2p-badge" id="p2pStatusBadge">🟢 P2P WebRTC sẵn sàng</span>
         </div>
 
@@ -926,7 +926,7 @@
             <button class="react-btn" data-msg="🩴 Ăn Dép Tông Lào nè!" type="button">🩴 Ăn dép!</button>
             <button class="react-btn" data-msg="⏳ Nhanh tay lên bro!" type="button">⏳ Nhanh lên!</button>
           </div>
-          <div id="footerHint">Kéo bàn cờ để di chuyển • Lăn chuột / Chụm 2 ngón để Zoom • Đủ 5 ô thắng!</div>
+          <div id="footerHint">Kéo để trượt • Lăn chuột / 2 ngón để Zoom • Đủ 5 ô (luật chặn 2 đầu)!</div>
         </div>
       </section>
     </div>
@@ -2071,28 +2071,52 @@
         }
       }
 
+      function inBounds(r, c) {
+        return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+      }
+
+      // Luật Caro Việt Nam: đủ >= 5 quân liên tiếp và KHÔNG bị đối thủ chặn cả 2 đầu
       function checkWin(r, c, side) {
+        const opp = side === 'X' ? 'O' : 'X';
         const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        let blockedFive = false;
+
         for (const [dr, dc] of dirs) {
           const line = [[r, c]];
-          for (let step = 1; step < 5; step++) {
+          let step = 1;
+          while (true) {
             const nr = r + dr * step, nc = c + dc * step;
-            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || state.board[nr][nc] !== side) break;
+            if (!inBounds(nr, nc) || state.board[nr][nc] !== side) break;
             line.push([nr, nc]);
+            step++;
           }
-          for (let step = 1; step < 5; step++) {
+          const endFR = r + dr * step, endFC = c + dc * step;
+
+          step = 1;
+          while (true) {
             const nr = r - dr * step, nc = c - dc * step;
-            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || state.board[nr][nc] !== side) break;
+            if (!inBounds(nr, nc) || state.board[nr][nc] !== side) break;
             line.unshift([nr, nc]);
+            step++;
           }
-          if (line.length >= 5) return line;
+          const endBR = r - dr * step, endBC = c - dc * step;
+
+          if (line.length >= 5) {
+            const blockedFwd = inBounds(endFR, endFC) && state.board[endFR][endFC] === opp;
+            const blockedBwd = inBounds(endBR, endBC) && state.board[endBR][endBC] === opp;
+            if (blockedFwd && blockedBwd) {
+              blockedFive = true;
+            } else {
+              return { winLine: line, blockedFive: false };
+            }
+          }
         }
-        return null;
+        return { winLine: null, blockedFive };
       }
 
       function applyMove(r, c, side, broadcast = true) {
         if (state.gameOver) return;
-        if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return;
+        if (!inBounds(r, c)) return;
         if (state.board[r][c] !== '') return;
 
         state.board[r][c] = side;
@@ -2113,17 +2137,21 @@
           state.conn.send({ type: 'move', r, c, side });
         }
 
-        const winLine = checkWin(r, c, side);
-        if (winLine) {
+        const result = checkWin(r, c, side);
+        if (result.winLine) {
           state.gameOver = true;
           state.winner = side;
-          state.winLine = winLine;
-          state.winSet = new Set(winLine.map(([wr, wc]) => wr * BOARD_SIZE + wc));
+          state.winLine = result.winLine;
+          state.winSet = new Set(result.winLine.map(([wr, wc]) => wr * BOARD_SIZE + wc));
           state.scores[side]++;
           ensureCellVisible(r, c);
           syncPlayersHUD();
           showResultModal(side);
           return;
+        }
+
+        if (result.blockedFive) {
+          showToast('🛡️ 5 ô bị chặn 2 đầu — Chưa tính thắng!');
         }
 
         if (state.moveCount >= BOARD_SIZE * BOARD_SIZE) {
@@ -2179,30 +2207,56 @@
          7. FAST 60x60 CARO BOT AI (SPARSE CANDIDATE NEIGHBORHOOD SCAN)
          ======================================================================= */
       function evalPoint(r, c, side) {
+        const opp = side === 'X' ? 'O' : 'X';
         const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
         let total = 0;
         for (const [dr, dc] of dirs) {
           let count = 1;
-          let openEnds = 0;
-          for (let s = 1; s <= 4; s++) {
-            const nr = r + dr * s, nc = c + dc * s;
-            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
-            if (state.board[nr][nc] === side) count++;
-            else { if (state.board[nr][nc] === '') openEnds++; break; }
+          let sF = 1;
+          while (true) {
+            const nr = r + dr * sF, nc = c + dc * sF;
+            if (!inBounds(nr, nc) || state.board[nr][nc] !== side) break;
+            count++;
+            sF++;
           }
-          for (let s = 1; s <= 4; s++) {
-            const nr = r - dr * s, nc = c - dc * s;
-            if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
-            if (state.board[nr][nc] === side) count++;
-            else { if (state.board[nr][nc] === '') openEnds++; break; }
+          const endFR = r + dr * sF, endFC = c + dc * sF;
+
+          let sB = 1;
+          while (true) {
+            const nr = r - dr * sB, nc = c - dc * sB;
+            if (!inBounds(nr, nc) || state.board[nr][nc] !== side) break;
+            count++;
+            sB++;
           }
-          if (count >= 5) total += 100000;
-          else if (count === 4 && openEnds === 2) total += 18000;
-          else if (count === 4 && openEnds === 1) total += 3200;
-          else if (count === 3 && openEnds === 2) total += 2400;
-          else if (count === 3 && openEnds === 1) total += 320;
-          else if (count === 2 && openEnds === 2) total += 180;
-          else if (count === 2 && openEnds === 1) total += 35;
+          const endBR = r - dr * sB, endBC = c - dc * sB;
+
+          const blockedFwd = inBounds(endFR, endFC) && state.board[endFR][endFC] === opp;
+          const blockedBwd = inBounds(endBR, endBC) && state.board[endBR][endBC] === opp;
+          const openFwd = inBounds(endFR, endFC) && state.board[endFR][endFC] === '';
+          const openBwd = inBounds(endBR, endBC) && state.board[endBR][endBC] === '';
+          const oppBlocked = (blockedFwd ? 1 : 0) + (blockedBwd ? 1 : 0);
+          const openEnds = (openFwd ? 1 : 0) + (openBwd ? 1 : 0);
+
+          if (count >= 5) {
+            // Luật chặn 2 đầu: bị chặn cả 2 đầu bởi quân đối thủ thì không thắng
+            if (oppBlocked < 2) total += 120000;
+          } else if (count === 4) {
+            if (openEnds === 2) {
+              total += 22000;
+            } else if (openEnds === 1) {
+              // Kiểm tra xem nếu nối thành 5 ở đầu trống còn lại có bị chặn 2 đầu ngay không
+              const nextR = openFwd ? endFR + dr : endBR - dr;
+              const nextC = openFwd ? endFC + dc : endBC - dc;
+              const wouldBeDoubleBlocked = oppBlocked === 1 && inBounds(nextR, nextC) && state.board[nextR][nextC] === opp;
+              total += wouldBeDoubleBlocked ? 15 : 3400;
+            }
+          } else if (count === 3) {
+            if (openEnds === 2) total += 2600;
+            else if (openEnds === 1) total += oppBlocked === 0 ? 350 : 240;
+          } else if (count === 2) {
+            if (openEnds === 2) total += 180;
+            else if (openEnds === 1) total += 35;
+          }
         }
         return total;
       }

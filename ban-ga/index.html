@@ -361,8 +361,10 @@
       border: 4px solid var(--ink);
       background: linear-gradient(180deg, #fffef2 0%, #ffeba8 100%);
       box-shadow: 0 11px 0 rgba(10, 22, 46, 0.5), inset 0 4px 0 rgba(255,255,255,0.92);
-      padding: 16px 18px 18px;
+      padding: 13px 16px 15px;
       text-align: center;
+      max-height: 100%;
+      overflow-y: auto;
     }
 
     .modal-banner {
@@ -437,6 +439,104 @@
       color: #ffffff;
       box-shadow: 0 4px 0 #7f1d1d;
       transform: translateY(-2px);
+    }
+
+    /* Compact 4-Chapter / 20-Stage Campaign Selector */
+    .campaign-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .campaign-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .campaign-head span {
+      font-family: var(--font-fat);
+      font-size: 11.5px;
+      color: #7c4212;
+    }
+    .unlock-all-btn {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #fef08a;
+      color: #7c2d12;
+      font-family: var(--font-fat);
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .unlock-all-btn:hover { background: #fde047; }
+    .chapter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .chap-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 3px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #334155;
+      font-family: var(--font-fat);
+      font-size: 10.5px;
+      cursor: pointer;
+      box-shadow: 0 2.5px 0 #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chap-btn.active {
+      background: linear-gradient(180deg, #58c7ff 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 2.5px 0 #075985;
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .stg-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 2px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-fat);
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 2.5px 0 #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+    }
+    .stg-btn.boss-stg { background: #fff1f2; color: #b91c1c; }
+    .stg-btn.active {
+      background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #14532d;
+      transform: translateY(-1px);
+    }
+    .stg-btn.locked {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+    .stg-sub {
+      font-family: var(--font-body);
+      font-size: 9px;
+      font-weight: 800;
+      opacity: 0.9;
     }
 
     /* Compact 3-item Drop Legend */
@@ -535,7 +635,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">🐔</div>
         <div class="brand-title soft-shadow">BẮN GÀ XÓM TRỌ 2000</div>
-        <div class="stage-pill" id="stagePill">MÀN 1 / 8</div>
+        <div class="stage-pill" id="stagePill">C1 • MÀN 1 / 20</div>
       </div>
 
       <div class="top-actions">
@@ -586,18 +686,27 @@
           <div class="modal-card">
             <div class="modal-banner soft-shadow">WEB GAME 2000 • VUI NHỘN</div>
             <h1 class="modal-title soft-shadow">BẮN GÀ XÓM TRỌ</h1>
-            <p class="modal-sub">
-              Thanh Niên Tóc Dựng lái Phi Thuyền Nồi Cơm chống 7 loại Gà Điên &amp; 4 loại chướng ngại! 8 màn với 4 Boss ngày càng gắt, Bot Drone đồng đội &amp; 5 loại đạn!
+            <p class="modal-sub" style="margin-bottom:8px;">
+              Chiến dịch <b>20 Màn (4 Chương • 8 Boss)</b> — 7 loại gà, 4 chướng ngại, 5 loại đạn &amp; Bot Drone đồng đội!
             </p>
 
-            <div class="diff-label">CHỌN ĐỘ KHÓ</div>
-            <div class="diff-row" id="diffRow">
+            <div class="diff-label">1. CHỌN ĐỘ KHÓ</div>
+            <div class="diff-row" id="diffRow" style="margin-bottom:8px;">
               <button class="diff-btn active" data-diff="easy" type="button">🟢 Vừa</button>
               <button class="diff-btn" data-diff="hard" type="button">🔥 Gắt</button>
               <button class="diff-btn" data-diff="insane" type="button">💀 Siêu Gắt</button>
             </div>
 
-            <div class="legend-grid">
+            <div class="campaign-box">
+              <div class="campaign-head">
+                <span id="chapterTitleLbl">2. CHỌN CHƯƠNG &amp; MÀN (ĐÃ MỞ: 1/20)</span>
+                <button class="unlock-all-btn" id="btnUnlockAll" type="button" title="Mở khóa toàn bộ 20 màn để thử mọi Chương & Boss">🔓 Mở hết 20 màn</button>
+              </div>
+              <div class="chapter-tabs" id="chapterTabs"></div>
+              <div class="stage-grid" id="stageGrid"></div>
+            </div>
+
+            <div class="legend-grid" style="margin-bottom:10px;">
               <div class="legend-item">
                 <span class="legend-ico">🔫</span>
                 <div class="legend-txt"><b>5 Loại Đạn</b>Tỏa, Laser, Plasma xuyên, Đuổi, Dép xoáy</div>
@@ -643,7 +752,7 @@
             <div class="summary-stats">
               <div class="stat-box">
                 <div class="s-lbl">MÀN ĐẠT ĐƯỢC</div>
-                <div class="s-val" id="endStage">1 / 8</div>
+                <div class="s-val" id="endStage">1 / 20</div>
               </div>
               <div class="stat-box">
                 <div class="s-lbl">ĐIỂM SỐ</div>
@@ -808,8 +917,46 @@
          ======================================================================= */
       const W = 900;
       const H = 620;
-      const MAX_STAGES = 8;
+      const MAX_STAGES = 20;
       const BEST_KEY = 'ban_ga_xom_tro_2000_best_v1';
+      const UNLOCKED_KEY = 'ban_ga_xom_tro_2000_unlocked_v2';
+
+      const CHAPTERS = [
+        { id: 1, short: '🌙 C1: Xóm Trọ',  name: 'CHƯƠNG 1: XÓM TRỌ ĐÊM HÈ',         sky: ['#071430', '#102b63', '#1d4ed8'] },
+        { id: 2, short: '⚡ C2: Cao Thế',  name: 'CHƯƠNG 2: TRẠM BIẾN ÁP CAO THẾ',   sky: ['#0c0829', '#1e3a8a', '#0284c7'] },
+        { id: 3, short: '🏮 C3: Chợ Đêm',  name: 'CHƯƠNG 3: CHỢ ĐÊM TẠP HÓA BÀ TƯ',  sky: ['#2e1065', '#9d174d', '#ea580c'] },
+        { id: 4, short: '🌌 C4: Vũ Trụ',   name: 'CHƯƠNG 4: VŨ TRỤ GÀ ĐỊA NGỤC',     sky: ['#050518', '#1e1b4b', '#581c87'] }
+      ];
+
+      function getChapterForStage(stageNum) {
+        return Math.min(4, Math.max(1, Math.ceil(stageNum / 5)));
+      }
+
+      const STAGES_META = {
+        1:  { tag: 'Đổ bộ',     title: 'MÀN 1: GÀ XÓM TRỌ ĐỔ BỘ',             sub: 'Coi chừng Gà Kính Râm & Gà Đau Bụng thả bom shit tách 3!' },
+        2:  { tag: 'Ninja',     title: 'MÀN 2: GÀ NINJA & VUNG NỒI BAY',       sub: 'Né phi tiêu Gà Ninja, Gà Trích Điện & Nắp Vung bay ngang!' },
+        3:  { tag: 'BOSS 1',    title: 'MÀN 3: BOSS — GÀ MÁY NỒI CƠM!',        sub: 'MINI-BOSS CHƯƠNG 1 — Né Ổ Điện Chập Cháy & tia sét dọc!', isBoss: true },
+        4:  { tag: 'Mưa rác',   title: 'MÀN 4: GIÁP NỒI & MƯA BÊ TÔNG',        sub: 'Hàng rào Gà Giáp Nồi kèm Bê Tông & Thùng Phuy Rác rơi!' },
+        5:  { tag: 'TRÙM C1',   title: 'MÀN 5: BOSS CHƯƠNG 1 — ĐẠI CA GÀ!',    sub: 'ĐẠI CA GÀ TRỐNG XÓM TRỌ 3 pha cực gắt!', isBoss: true },
+
+        6:  { tag: 'Cao áp',    title: 'MÀN 6: TRẠM BIẾN ÁP NỔI DẬY',          sub: 'Đội hình chữ V Gà Trích Điện + Cyborg & mưa Ổ Điện!' },
+        7:  { tag: 'Cắt chéo',  title: 'MÀN 7: ĐƯỜNG DÂY NINJA ĐỘT KÍCH',      sub: 'Gà Ninja & Đau Bụng càn quét cùng Nắp Vung tốc độ cao!' },
+        8:  { tag: 'BOSS 2',    title: 'MÀN 8: BOSS — GÀ CỘT ĐIỆN CAO THẾ!',   sub: 'MINI-BOSS CHƯƠNG 2 — Né Song Tia Sét & quạt 5 tia điện!', isBoss: true },
+        9:  { tag: 'Vòng xoáy', title: 'MÀN 9: BÃO XOÁY CAO ÁP',               sub: 'Vòng xoáy kép Gà Trích Điện, Cyborg & Giáp Nồi!' },
+        10: { tag: 'TRÙM C2',   title: 'MÀN 10: BOSS CHƯƠNG 2 — TRÙM BIẾN ÁP!', sub: 'MÁY PHÁT ĐIỆN GÀ KHỔNG LỒ — Lồng sét 3 tia siêu gắt!', isBoss: true },
+
+        11: { tag: 'Chợ đêm',   title: 'MÀN 11: HỖN CHIẾN TẠP HÓA BÀ TƯ',      sub: 'Gà Đau Bụng & Giáp Nồi thả mưa bom shit + Thùng Phuy Rác!' },
+        12: { tag: 'Pháo đài',  title: 'MÀN 12: TƯỜNG THÉP GÀ CYBORG',         sub: 'Hai tầng Gà Cyborg bắn tia laser đỏ & Nắp Vung 2 chiều!' },
+        13: { tag: 'BOSS 3',    title: 'MÀN 13: BOSS — NỒI LẨU GÀ BÀ TƯ!',     sub: 'MINI-BOSS CHƯƠNG 3 — Mưa Bom Shit tách 3 & phi tiêu chéo!', isBoss: true },
+        14: { tag: 'Kim cương', title: 'MÀN 14: ĐỘI HÌNH KIM CƯƠNG 7 GÀ',      sub: 'Tất cả 7 loại gà & đủ 4 loại chướng ngại tổng lực!' },
+        15: { tag: 'TRÙM C3',   title: 'MÀN 15: BOSS CHƯƠNG 3 — NHẪN GIẢ GÀ!', sub: 'NHẪN GIẢ GÀ ĐỎ ĐẠI CA — Lao chém siêu tốc & bão phi tiêu!', isBoss: true },
+
+        16: { tag: 'Vũ trụ',    title: 'MÀN 16: CỔNG KHÔNG GIAN GÀ ĐIÊN',      sub: 'Bão vòng xoáy 32 Gà Tinh Nhuệ ngoài vũ trụ!' },
+        17: { tag: 'Gọng kìm',  title: 'MÀN 17: GỌNG KÌM CYBORG ĐỊA NGỤC',     sub: 'Hai cánh Gà Cyborg & Đau Bụng ép góc kèm bão chướng ngại!' },
+        18: { tag: 'BOSS 4',    title: 'MÀN 18: BOSS — PHÁO ĐÀI TRỨNG THÉP!',  sub: 'MINI-BOSS CHƯƠNG 4 — Đại pháo đôi + Lồng sét 3 tia!', isBoss: true },
+        19: { tag: 'Cửa ải',    title: 'MÀN 19: CẬN VỆ HOÀNG ĐẾ GÀ',           sub: 'Cửa ải cuối cùng trước ngai vàng — 36 chiến binh tinh nhuệ!' },
+        20: { tag: 'TRÙM CUỐI', title: 'MÀN 20: TRÙM CUỐI — HOÀNG ĐẾ GÀ!',     sub: 'ĐẠI CHIẾN 3 PHA — Lồng sét, Đại pháo đôi & Đòn Lao Tới!', isBoss: true }
+      };
 
       const WEAPON_META = {
         spread:      { icon: '🔴', label: 'TỎA',      color: '#ef4444', boxBg: '#ef4444', sym: '★' },
@@ -877,6 +1024,11 @@
       const soundIcon = document.getElementById('soundIcon');
       const soundTxt = document.getElementById('soundTxt');
       const diffButtons = Array.from(document.querySelectorAll('.diff-btn'));
+      const chapterTitleLbl = document.getElementById('chapterTitleLbl');
+      const chapterTabs = document.getElementById('chapterTabs');
+      const stageGrid = document.getElementById('stageGrid');
+      const btnUnlockAll = document.getElementById('btnUnlockAll');
+      const btnStartEl = document.getElementById('btnStart');
 
       function loadBest() {
         try {
@@ -887,12 +1039,28 @@
       function saveBest(v) {
         try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {}
       }
+      function loadUnlocked() {
+        try {
+          const v = parseInt(localStorage.getItem(UNLOCKED_KEY) || '1', 10);
+          return Number.isFinite(v) ? Math.max(1, Math.min(MAX_STAGES, v)) : 1;
+        } catch (e) { return 1; }
+      }
+      function saveUnlocked(v) {
+        const clamped = Math.max(1, Math.min(MAX_STAGES, v));
+        if (clamped > state.unlockedStage) {
+          state.unlockedStage = clamped;
+          try { localStorage.setItem(UNLOCKED_KEY, String(clamped)); } catch (e) {}
+        }
+      }
 
       const state = {
         phase: 'menu', // 'menu' | 'playing' | 'paused' | 'victory' | 'gameover'
         difficulty: 'easy',
-        loopCount: 1, // NG+ multiplier if player beats stage 5 and continues
+        loopCount: 1, // NG+ multiplier if player beats stage 20 and continues
         stage: 1,
+        unlockedStage: loadUnlocked(),
+        selectedChapter: 1,
+        selectedStartStage: 1,
         score: 0,
         best: loadBest(),
         time: 0,
@@ -972,8 +1140,9 @@
          4. HUD & EFFECT HELPERS
          ======================================================================= */
       function updateHUD() {
+        const chap = getChapterForStage(state.stage);
         const loopSuffix = state.loopCount > 1 ? ` (V${state.loopCount})` : '';
-        stagePill.textContent = `MÀN ${state.stage} / ${MAX_STAGES}${loopSuffix}`;
+        stagePill.textContent = `C${chap} • MÀN ${state.stage} / ${MAX_STAGES}${loopSuffix}`;
         hudScore.textContent = state.score.toLocaleString('en-US');
         hudBest.textContent = state.best.toLocaleString('en-US');
 
@@ -1088,133 +1257,214 @@
         }
       }
 
+      function renderCampaignSelector() {
+        const unlocked = state.unlockedStage;
+        const chapObj = CHAPTERS[state.selectedChapter - 1] || CHAPTERS[0];
+        chapterTitleLbl.textContent = `2. ${chapObj.name} (ĐÃ MỞ: ${unlocked}/${MAX_STAGES})`;
+        btnUnlockAll.style.display = unlocked >= MAX_STAGES ? 'none' : 'inline-block';
+
+        chapterTabs.innerHTML = CHAPTERS.map(ch => {
+          const isActive = ch.id === state.selectedChapter;
+          return `<button class="chap-btn${isActive ? ' active' : ''}" data-chap="${ch.id}" type="button">${ch.short}</button>`;
+        }).join('');
+
+        const startS = (state.selectedChapter - 1) * 5 + 1;
+        let html = '';
+        for (let s = startS; s < startS + 5; s++) {
+          const meta = STAGES_META[s];
+          const isLocked = s > unlocked;
+          const isActive = s === state.selectedStartStage;
+          const cls = `stg-btn${meta.isBoss ? ' boss-stg' : ''}${isActive ? ' active' : ''}${isLocked ? ' locked' : ''}`;
+          html += `
+            <button class="${cls}" data-stg="${s}" type="button" ${isLocked ? 'disabled' : ''}>
+              <span>${isLocked ? '🔒' : (meta.isBoss ? '👑' : '🎯')} ${s}</span>
+              <span class="stg-sub">${meta.tag}</span>
+            </button>
+          `;
+        }
+        stageGrid.innerHTML = html;
+
+        const chosenChap = getChapterForStage(state.selectedStartStage);
+        btnStartEl.textContent = `🚀 CHIẾN MÀN ${state.selectedStartStage} (CHƯƠNG ${chosenChap})!`;
+      }
+
       function startStage(stageNum) {
         state.stage = stageNum;
+        saveUnlocked(stageNum);
         state.enemies = [];
         state.boss = null;
         state.rocks = [];
         state.eBullets = [];
         state.waveTimer = 0;
         state.stageClearTimer = 0;
-        state.diveTimer = 2.0 / DIFFICULTIES[state.difficulty].diveFreq;
-        state.rockSpawnTimer = 1.8;
+        state.diveTimer = Math.max(1.0, (2.2 - stageNum * 0.04) / DIFFICULTIES[state.difficulty].diveFreq);
+        state.rockSpawnTimer = 1.7;
 
-        const titles = {
-          1: ['MÀN 1: GÀ XÓM TRỌ ĐỔ BỘ', 'Coi chừng Gà Kính Râm & Gà Đau Bụng thả bom shit tách 3!'],
-          2: ['MÀN 2: GÀ NINJA & VUNG NỒI BAY', 'Né Gà Ninja phóng phi tiêu, Gà Trích Điện & Nắp Vung bay ngang!'],
-          3: ['MÀN 3: BOSS 1 — GÀ MÁY NỒI CƠM!', 'TRÙM GIỮA GAME — NÉ Ổ ĐIỆN CHẬP CHÁY & SÓNG LASER!'],
-          4: ['MÀN 4: GÀ CYBORG & MƯA XÓM TRỌ', 'Gà Giáp Nồi + Cyborg Laser kèm Bê Tông & Thùng Phuy Rác rơi!'],
-          5: ['MÀN 5: BOSS 2 — GÀ CỘT ĐIỆN CAO THẾ!', 'TRÙM PHÓNG SÉT — NÉ SONG TIA SÉT & ĐẠN XOÁY CAO ÁP!'],
-          6: ['MÀN 6: BÃO 7 LOẠI GÀ CAO ÁP', 'Đội hình vòng xoáy tổng hợp cả 7 loại gà & 4 chướng ngại!'],
-          7: ['MÀN 7: BOSS 3 — ĐẠI CA GÀ TRỐNG!', 'TRÙM CỰC GẮT 3 PHA — NÉ SÉT & ĐÀN HỘ TỐNG CYBORG!'],
-          8: ['MÀN 8: TRÙM CUỐI — HOÀNG ĐẾ GÀ XÓM TRỌ!', 'BOSS SIÊU KHÓ — LỒNG SÉT 3 TIA, ĐẠI PHÁO ĐÔI & LAO TỚI!']
-        };
-        state.waveBanner = { text: titles[stageNum][0], sub: titles[stageNum][1], timer: 2.6 };
+        const chap = getChapterForStage(stageNum);
+        const meta = STAGES_META[stageNum] || STAGES_META[1];
+        state.waveBanner = { text: `${CHAPTERS[chap - 1].short} — ${meta.title}`, sub: meta.sub, timer: 2.6 };
 
         const cfg = DIFFICULTIES[state.difficulty];
-        const loopBoost = 1 + (state.loopCount - 1) * 0.45;
+        const loopBoost = (1 + (state.loopCount - 1) * 0.45) * (1 + (chap - 1) * 0.14);
 
         function makeBoss(kind, name, baseHp, r, targetY, speed) {
-          const hp = Math.round(baseHp * cfg.hpMult * loopBoost);
+          const hp = Math.round(baseHp * cfg.hpMult * (1 + (state.loopCount - 1) * 0.45));
           return {
             kind, name, x: W / 2, y: -125, targetY, r, hp, maxHp: hp,
             dir: 1, speed, hitFlash: 0,
-            attackTimer: 1.1, specialTimer: 3.4, summonTimer: 6.4,
+            attackTimer: 1.05, specialTimer: 3.3, summonTimer: 6.2,
             spiralAng: 0, laserWarn: 0, laserActive: 0, laserXs: [W / 2],
-            dashState: 'idle', dashTimer: 5.5, dashTx: W / 2, dashTy: H - 200,
+            dashState: 'idle', dashTimer: 5.2, dashTx: W / 2, dashTy: H - 205,
             alive: true
           };
         }
 
-        if (stageNum === 1) {
-          for (let row = 0; row < 4; row++) {
-            for (let col = 0; col < 8; col++) {
-              let type = 'normal';
-              if (row === 0 && (col === 2 || col === 5)) type = 'poop';
-              else if (row === 0) type = 'shades';
-              else if (row === 1 && (col === 1 || col === 6)) type = 'shades';
-              state.enemies.push(makeChicken(type, 130 + col * 92, 82 + row * 64, row * 0.28 + col * 0.05));
+        function spawnGrid(rows, cols, picker) {
+          const stepX = Math.min(92, (W - 210) / Math.max(1, cols - 1));
+          const startX = (W - stepX * (cols - 1)) / 2;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const type = picker(r, c);
+              if (!type) continue;
+              const en = makeChicken(type, startX + c * stepX, 74 + r * 58, r * 0.24 + c * 0.04);
+              en.hp = Math.round(en.hp * (1 + (chap - 1) * 0.12));
+              en.maxHp = en.hp;
+              state.enemies.push(en);
             }
           }
+        }
+
+        function spawnSwirl(innerN, outerN, innerPicker, outerPicker) {
+          for (let ring = 0; ring < 2; ring++) {
+            const count = ring === 0 ? innerN : outerN;
+            const rx = ring === 0 ? 185 : 325;
+            const ry = ring === 0 ? 82 : 138;
+            for (let i = 0; i < count; i++) {
+              const ang = (i / count) * Math.PI * 2;
+              const type = ring === 0 ? innerPicker(i) : outerPicker(i);
+              const en = makeChicken(type, W / 2 + Math.cos(ang) * rx, 195 + Math.sin(ang) * ry, i * 0.05);
+              en.hp = Math.round(en.hp * (1 + (chap - 1) * 0.12));
+              en.maxHp = en.hp;
+              en.orbitRing = ring;
+              en.orbitAng = ang;
+              en.orbitRx = rx;
+              en.orbitRy = ry;
+              state.enemies.push(en);
+            }
+          }
+        }
+
+        // 20 Distinct Stages across 4 Chapters (8 Boss Stages + 12 Varied Formation Stages!)
+        if (stageNum === 1) {
+          spawnGrid(4, 8, (r, c) => (r === 0 && (c === 2 || c === 5)) ? 'poop' : (r === 0 || (r === 1 && (c === 1 || c === 6))) ? 'shades' : 'normal');
         } else if (stageNum === 2) {
-          for (let row = 0; row < 4; row++) {
-            for (let col = 0; col < 9; col++) {
-              const vOff = Math.abs(col - 4) * 15;
-              let type = 'normal';
-              if (row === 0) type = col % 2 === 0 ? 'ninja' : 'taser';
-              else if (row === 1 && col % 2 === 0) type = 'taser';
-              else if (row === 2 && (col === 1 || col === 4 || col === 7)) type = 'poop';
-              state.enemies.push(makeChicken(type, 110 + col * 85, 72 + row * 58 + vOff, row * 0.24 + col * 0.04));
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 9; c++) {
+              const vOff = Math.abs(c - 4) * 15;
+              const type = r === 0 ? (c % 2 === 0 ? 'ninja' : 'taser') : (r === 1 && c % 2 === 0) ? 'taser' : (r === 2 && (c === 1 || c === 4 || c === 7)) ? 'poop' : 'normal';
+              state.enemies.push(makeChicken(type, 110 + c * 85, 70 + r * 56 + vOff, r * 0.24 + c * 0.04));
             }
           }
         } else if (stageNum === 3) {
           state.boss = makeBoss('miniboss', '🤖 GÀ MÁY NỒI CƠM', 820, 62, 128, 145);
-          state.enemies.push(makeChicken('ninja', 170, 175, 0.2));
-          state.enemies.push(makeChicken('ninja', W - 170, 175, 0.2));
+          state.enemies.push(makeChicken('ninja', 165, 175, 0.2), makeChicken('ninja', W - 165, 175, 0.2));
         } else if (stageNum === 4) {
-          for (let row = 0; row < 4; row++) {
-            for (let col = 0; col < 8; col++) {
-              let type = 'normal';
-              if (row === 3 && col % 2 === 0) type = 'armored';
-              else if (row === 0) type = col % 2 === 0 ? 'cyborg' : 'taser';
-              else if (row === 1) type = col % 3 === 0 ? 'poop' : 'ninja';
-              else if (row === 2 && (col === 2 || col === 5)) type = 'shades';
-              state.enemies.push(makeChicken(type, 135 + col * 90, 76 + row * 64, row * 0.24));
-            }
-          }
+          spawnGrid(4, 8, (r, c) => r === 3 && c % 2 === 0 ? 'armored' : r === 0 ? (c % 2 === 0 ? 'taser' : 'poop') : r === 1 ? 'shades' : 'normal');
         } else if (stageNum === 5) {
-          // BOSS 2 MỚI: GÀ CỘT ĐIỆN CAO THẾ!
-          state.boss = makeBoss('volt_boss', '⚡ GÀ CỘT ĐIỆN CAO THẾ', 1320, 68, 126, 165);
-          state.enemies.push(makeChicken('taser', 145, 168, 0.2));
-          state.enemies.push(makeChicken('cyborg', W / 2, 215, 0.3));
-          state.enemies.push(makeChicken('taser', W - 145, 168, 0.2));
+          state.boss = makeBoss('king', '🐔 ĐẠI CA GÀ TRỐNG', 1350, 74, 132, 148);
+          state.enemies.push(makeChicken('taser', 150, 172, 0.2), makeChicken('taser', W - 150, 172, 0.2));
         } else if (stageNum === 6) {
-          const allTypes = ['armored', 'cyborg', 'taser', 'ninja', 'poop', 'shades', 'normal'];
-          for (let ring = 0; ring < 2; ring++) {
-            const count = ring === 0 ? 12 : 16;
-            const rx = ring === 0 ? 190 : 320;
-            const ry = ring === 0 ? 85 : 138;
-            for (let i = 0; i < count; i++) {
-              const ang = (i / count) * Math.PI * 2;
-              const type = ring === 0
-                ? (i % 3 === 0 ? 'cyborg' : i % 2 === 0 ? 'armored' : 'taser')
-                : allTypes[(i + 2) % allTypes.length];
-              const c = makeChicken(type, W / 2 + Math.cos(ang) * rx, 195 + Math.sin(ang) * ry, i * 0.05);
-              c.orbitRing = ring;
-              c.orbitAng = ang;
-              c.orbitRx = rx;
-              c.orbitRy = ry;
-              state.enemies.push(c);
+          // Chapter 2: High-Voltage V-Formation
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 9; c++) {
+              const vOff = (4 - Math.abs(c - 4)) * 16;
+              const type = r === 0 ? (c % 2 === 0 ? 'cyborg' : 'taser') : r === 1 ? 'taser' : (r === 2 && c % 2 === 1) ? 'shades' : 'normal';
+              const en = makeChicken(type, 108 + c * 85, 68 + r * 54 + vOff, r * 0.22 + c * 0.04);
+              en.hp = Math.round(en.hp * 1.12); en.maxHp = en.hp;
+              state.enemies.push(en);
             }
           }
         } else if (stageNum === 7) {
-          // BOSS 3: ĐẠI CA GÀ TRỐNG KHỔNG LỒ!
-          state.boss = makeBoss('king', '🐔 ĐẠI CA GÀ TRỐNG', 1650, 74, 132, 150);
+          spawnGrid(4, 9, (r, c) => (r + c) % 3 === 0 ? 'ninja' : (r === 0 || r === 2) && c % 2 === 0 ? 'poop' : 'taser');
         } else if (stageNum === 8) {
-          // BOSS 4 CUỐI SIÊU KHÓ: HOÀNG ĐẾ GÀ XÓM TRỌ!
-          state.boss = makeBoss('emperor', '👑 HOÀNG ĐẾ GÀ XÓM TRỌ', 2350, 82, 128, 172);
-          state.enemies.push(makeChicken('cyborg', 135, 170, 0.2));
-          state.enemies.push(makeChicken('ninja', 230, 210, 0.35));
-          state.enemies.push(makeChicken('ninja', W - 230, 210, 0.35));
-          state.enemies.push(makeChicken('cyborg', W - 135, 170, 0.2));
+          state.boss = makeBoss('volt_boss', '⚡ GÀ CỘT ĐIỆN CAO THẾ', 1580, 68, 126, 165);
+          state.enemies.push(makeChicken('taser', 145, 170, 0.2), makeChicken('cyborg', W / 2, 215, 0.3), makeChicken('taser', W - 145, 170, 0.2));
+        } else if (stageNum === 9) {
+          spawnSwirl(10, 16, i => i % 2 === 0 ? 'cyborg' : 'taser', i => i % 3 === 0 ? 'armored' : i % 2 === 0 ? 'taser' : 'ninja');
+        } else if (stageNum === 10) {
+          state.boss = makeBoss('tesla_boss', '🔌 TRÙM TRẠM BIẾN ÁP', 1980, 74, 128, 168);
+          state.enemies.push(makeChicken('cyborg', 140, 170, 0.2), makeChicken('cyborg', W - 140, 170, 0.2));
+        } else if (stageNum === 11) {
+          // Chapter 3: Night Market Assault
+          spawnGrid(4, 8, (r, c) => r === 3 ? (c % 2 === 0 ? 'armored' : 'poop') : r === 0 ? 'poop' : r === 1 ? 'ninja' : 'shades');
+        } else if (stageNum === 12) {
+          spawnGrid(4, 9, (r, c) => (r === 0 || r === 2) ? (c % 2 === 0 ? 'cyborg' : 'armored') : (c % 2 === 0 ? 'ninja' : 'taser'));
+        } else if (stageNum === 13) {
+          state.boss = makeBoss('hotpot_boss', '🍲 NỒI LẨU GÀ BÀ TƯ', 2250, 72, 130, 152);
+          state.enemies.push(makeChicken('poop', 155, 175, 0.2), makeChicken('poop', W - 155, 175, 0.2));
+        } else if (stageNum === 14) {
+          // Diamond formation of all 7 chicken types!
+          const pool = ['cyborg', 'armored', 'poop', 'ninja', 'taser', 'shades', 'normal'];
+          const rows = [3, 5, 7, 9, 5];
+          let idx = 0;
+          rows.forEach((cnt, r) => {
+            const stepX = 82;
+            const startX = W / 2 - ((cnt - 1) * stepX) / 2;
+            for (let c = 0; c < cnt; c++) {
+              const en = makeChicken(pool[idx++ % pool.length], startX + c * stepX, 66 + r * 52, r * 0.2 + c * 0.04);
+              en.hp = Math.round(en.hp * 1.24); en.maxHp = en.hp;
+              state.enemies.push(en);
+            }
+          });
+        } else if (stageNum === 15) {
+          state.boss = makeBoss('shogun_boss', '🥷 NHẪN GIẢ GÀ ĐỎ ĐẠI CA', 2650, 74, 126, 185);
+          state.enemies.push(makeChicken('ninja', 140, 170, 0.2), makeChicken('ninja', W - 140, 170, 0.2));
+        } else if (stageNum === 16) {
+          // Chapter 4: Space Chicken Hell — 32 Elite Swirl!
+          const elite = ['cyborg', 'armored', 'ninja', 'taser', 'poop'];
+          spawnSwirl(14, 18, i => i % 2 === 0 ? 'cyborg' : 'armored', i => elite[i % elite.length]);
+        } else if (stageNum === 17) {
+          // Twin Pincer Wings
+          spawnGrid(4, 10, (r, c) => (c === 4 || c === 5) ? null : r === 0 ? 'cyborg' : r === 1 ? 'poop' : r === 2 ? 'ninja' : 'armored');
+        } else if (stageNum === 18) {
+          state.boss = makeBoss('fortress_boss', '🛡️ PHÁO ĐÀI TRỨNG THÉP', 3050, 78, 130, 158);
+          state.enemies.push(makeChicken('armored', 145, 180, 0.2), makeChicken('cyborg', 240, 210, 0.3), makeChicken('cyborg', W - 240, 210, 0.3), makeChicken('armored', W - 145, 180, 0.2));
+        } else if (stageNum === 19) {
+          // Imperial Guard — 36 elites across all 7 types!
+          const guard = ['cyborg', 'armored', 'poop', 'ninja', 'taser'];
+          spawnGrid(4, 9, (r, c) => guard[(r * 3 + c) % guard.length]);
+        } else if (stageNum === 20) {
+          // FINAL BOSS: HOÀNG ĐẾ GÀ VŨ TRỤ XÓM TRỌ!
+          state.boss = makeBoss('emperor', '👑 HOÀNG ĐẾ GÀ VŨ TRỤ', 3850, 82, 128, 178);
+          state.enemies.push(
+            makeChicken('cyborg', 135, 170, 0.2),
+            makeChicken('poop', 235, 210, 0.35),
+            makeChicken('ninja', W - 235, 210, 0.35),
+            makeChicken('cyborg', W - 135, 170, 0.2)
+          );
         }
 
+        // Prevent unused warning on loopBoost
+        void loopBoost;
         updateHUD();
       }
 
       /* =======================================================================
          6. GAMEPLAY ACTIONS (START, FIRE, SUPER SANDAL, DAMAGE, DROPS)
          ======================================================================= */
-      function startNewGame(keepLoop = false) {
+      function startNewGame(keepLoop = false, startAtStage = state.selectedStartStage) {
         audio.unlock();
         audio.playPickup(true);
+
+        const targetStage = keepLoop ? 1 : Math.max(1, Math.min(state.unlockedStage, startAtStage || 1));
 
         if (!keepLoop) {
           state.loopCount = 1;
           state.score = 0;
           state.player.lives = 4;
           state.player.weaponType = 'spread';
-          state.player.weaponLevel = 1;
+          // Cho cấp súng khởi đầu tương ứng khi vào thẳng các Chương sau!
+          state.player.weaponLevel = targetStage >= 16 ? 4 : targetStage >= 11 ? 3 : targetStage >= 6 ? 2 : 1;
           state.player.bombs = 3;
         } else {
           state.loopCount++;
@@ -1249,7 +1499,7 @@
         overlayEnd.classList.add('hidden');
         canvas.classList.remove('show-cursor');
 
-        startStage(1);
+        startStage(targetStage);
       }
 
       function firePlayerWeapon() {
@@ -1425,7 +1675,12 @@
           b.alive = false;
           audio.playSuperSandal();
           triggerShake(0.65, 14);
-          const bossPts = b.kind === 'emperor' ? 6500 : b.kind === 'king' ? 3800 : b.kind === 'volt_boss' ? 2800 : 1800;
+          const bossPts = b.kind === 'emperor' ? 7500
+            : (b.kind === 'fortress_boss' || b.kind === 'shogun_boss') ? 4500
+            : (b.kind === 'hotpot_boss' || b.kind === 'tesla_boss') ? 3500
+            : b.kind === 'volt_boss' ? 2600
+            : b.kind === 'king' ? 2400
+            : 1800;
           addScore(bossPts);
           for (let i = 0; i < 6; i++) {
             spawnParticles(
@@ -1437,6 +1692,10 @@
             );
           }
           const boomTxt = b.kind === 'emperor' ? 'HẠ GỤC HOÀNG ĐẾ!!'
+            : b.kind === 'fortress_boss' ? 'VỠ PHÁO ĐÀI TRỨNG!!'
+            : b.kind === 'shogun_boss' ? 'GÃY KIẾM NHẪN GIẢ!!'
+            : b.kind === 'hotpot_boss' ? 'TẮT BẾP NỒI LẨU!!'
+            : b.kind === 'tesla_boss' ? 'NỔ TRẠM BIẾN ÁP!!'
             : b.kind === 'volt_boss' ? 'CHẬP MẠCH CỘT ĐIỆN!!'
             : b.kind === 'miniboss' ? 'NỔ NỒI CƠM!!'
             : 'NƯỚNG CHÍN BOSS!!';
@@ -1734,20 +1993,26 @@
           if (removeBullet) state.pBullets.splice(i, 1);
         }
 
-        // 4 Xóm Trọ Obstacles across Stages 2..8!
+        // 4 Xóm Trọ Obstacles across 20 stages (thematic per Chapter!)
         const stageHasAction = state.enemies.some(e => e.alive) || (state.boss && state.boss.alive);
-        if (state.stage >= 2 && state.stage <= 8 && state.stage !== 7 && stageHasAction && state.rocks.length < 5) {
+        const isObstacleStage = state.stage >= 2 && state.stage !== 5;
+        if (isObstacleStage && stageHasAction && state.rocks.length < 5) {
           state.rockSpawnTimer -= dt;
           if (state.rockSpawnTimer <= 0) {
-            const baseRockCD = state.stage === 4 ? 1.85 : state.stage === 8 ? 2.8 : state.stage === 5 ? 2.5 : 2.35;
-            state.rockSpawnTimer = (baseRockCD + Math.random() * 1.15) / cfg.fireRateMult;
+            const chap = getChapterForStage(state.stage);
+            const baseRockCD = Math.max(1.55, 2.55 - chap * 0.22);
+            state.rockSpawnTimer = (baseRockCD + Math.random() * 1.1) / cfg.fireRateMult;
 
-            // Choose obstacle kind by stage theme
             let kind = 'concrete';
-            if (state.stage === 2) kind = Math.random() < 0.65 ? 'ufo_pot' : 'concrete';
-            else if (state.stage === 3 || state.stage === 5) kind = Math.random() < 0.72 ? 'electric_pole' : 'ufo_pot';
-            else if (state.stage === 4) kind = Math.random() < 0.5 ? 'trash_barrel' : 'concrete';
-            else {
+            if (chap === 1) {
+              kind = state.stage === 2 ? (Math.random() < 0.7 ? 'ufo_pot' : 'concrete')
+                : state.stage === 3 ? 'electric_pole'
+                : (Math.random() < 0.5 ? 'trash_barrel' : 'concrete');
+            } else if (chap === 2) {
+              kind = Math.random() < 0.6 ? 'electric_pole' : (Math.random() < 0.5 ? 'ufo_pot' : 'concrete');
+            } else if (chap === 3) {
+              kind = Math.random() < 0.45 ? 'ufo_pot' : (Math.random() < 0.6 ? 'trash_barrel' : 'concrete');
+            } else {
               const allObs = ['concrete', 'electric_pole', 'ufo_pot', 'trash_barrel'];
               kind = allObs[Math.floor(Math.random() * allObs.length)];
             }
@@ -1839,7 +2104,8 @@
         }
 
         // Update Enemies
-        const swayX = Math.sin(state.time * (1.2 + state.stage * 0.13)) * (state.stage === 6 ? 0 : 48);
+        const isSwirlStage = state.stage === 9 || state.stage === 16;
+        const swayX = Math.sin(state.time * (1.2 + (state.stage % 5) * 0.14)) * (isSwirlStage ? 0 : 48);
         const swayY = Math.cos(state.time * 1.9) * 10;
 
         for (let i = state.enemies.length - 1; i >= 0; i--) {
@@ -1930,37 +2196,42 @@
           }
         }
 
-        // Update BOSS (4 distinct escalating Bosses: miniboss, volt_boss, king, emperor!)
+        // Update BOSS (8 distinct Bosses across 4 Chapters!)
         if (state.boss && state.boss.alive) {
           const b = state.boss;
           if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
           const hpPct = b.hp / b.maxHp;
           const phase = hpPct < 0.32 ? 3 : hpPct < 0.66 ? 2 : 1;
           const isEmperor = b.kind === 'emperor';
+          const isFortress = b.kind === 'fortress_boss';
+          const isShogun = b.kind === 'shogun_boss';
+          const isHotpot = b.kind === 'hotpot_boss';
+          const isTesla = b.kind === 'tesla_boss';
           const isVoltBoss = b.kind === 'volt_boss';
+          const canDash = (isEmperor && phase === 3) || (isShogun && phase >= 2);
 
-          // Boss entry, weaving & Emperor Phase 3 Swoop Dash!
+          // Boss entry, weaving & Swoop Dash (Shogun & Emperor!)
           if (b.dashState === 'warn') {
             b.dashTimer -= dt;
             b.x += (Math.random() - 0.5) * 9;
             if (b.dashTimer <= 0) {
               b.dashState = 'swoop';
               b.dashTx = Math.max(120, Math.min(W - 120, pl.x));
-              b.dashTy = H - 210;
+              b.dashTy = H - 205;
               audio.playSuperSandal();
             }
           } else if (b.dashState === 'swoop') {
             const dx = b.dashTx - b.x, dy = b.dashTy - b.y;
             const d = Math.hypot(dx, dy) || 1;
-            const dSpd = 510 * cfg.bulletSpeedMult;
+            const dSpd = (isShogun ? 560 : 520) * cfg.bulletSpeedMult;
             if (d < 24) {
               b.dashState = 'return';
-              // 8-way radial burst at bottom of swoop!
-              const spd = 215 * cfg.bulletSpeedMult;
-              for (let k = 0; k < 8; k++) {
-                const a = (k / 8) * Math.PI * 2;
+              const spd = 220 * cfg.bulletSpeedMult;
+              const ringCount = isEmperor ? 10 : 8;
+              for (let k = 0; k < ringCount; k++) {
+                const a = (k / ringCount) * Math.PI * 2;
                 if (state.eBullets.length < 95) {
-                  state.eBullets.push({ x: b.x, y: b.y + 10, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'shuriken', rot: 0 });
+                  state.eBullets.push({ x: b.x, y: b.y + 10, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: isShogun ? 'shuriken' : (k % 2 === 0 ? 'volt' : 'shuriken'), rot: 0 });
                 }
               }
               triggerShake(0.32, 9);
@@ -1973,25 +2244,24 @@
             if (Math.abs(b.y - b.targetY) < 8) {
               b.y = b.targetY;
               b.dashState = 'idle';
-              b.dashTimer = 6.2 / cfg.fireRateMult;
+              b.dashTimer = (isShogun ? 4.8 : 5.8) / cfg.fireRateMult;
             }
           } else if (b.y < b.targetY) {
             b.y += 140 * dt;
           } else {
-            const baseSpd = b.speed || 140;
+            const baseSpd = b.speed || 145;
             const moveSpd = (phase === 3 ? baseSpd * 1.65 : phase === 2 ? baseSpd * 1.3 : baseSpd) * cfg.bulletSpeedMult;
             b.x += b.dir * moveSpd * dt;
             if (b.x > W - 118) { b.x = W - 118; b.dir = -1; }
             if (b.x < 118) { b.x = 118; b.dir = 1; }
             b.y = b.targetY + Math.sin(state.time * (phase === 3 ? 4.4 : 2.4)) * 22;
 
-            // Emperor triggers Swoop Dash in Phase 3!
-            if (isEmperor && phase === 3 && b.laserWarn <= 0 && b.laserActive <= 0) {
+            if (canDash && b.laserWarn <= 0 && b.laserActive <= 0) {
               b.dashTimer -= dt;
               if (b.dashTimer <= 0) {
                 b.dashState = 'warn';
-                b.dashTimer = 0.85;
-                addPopup(b.x, b.y + 65, '⚠️ HOÀNG ĐẾ LAO TỚI!', '#ff3b30', true);
+                b.dashTimer = 0.82;
+                addPopup(b.x, b.y + 65, isShogun ? '🥷 NHẪN GIẢ LAO CHÉM!' : '⚠️ HOÀNG ĐẾ LAO TỚI!', '#ff3b30', true);
               }
             }
           }
@@ -1999,13 +2269,12 @@
           // Primary Attack Patterns (scaled per Boss kind & Phase)
           b.attackTimer -= dt;
           if (b.attackTimer <= 0 && b.y >= b.targetY - 10 && b.dashState === 'idle' && state.eBullets.length < 88) {
-            const speedUp = isEmperor ? 0.78 : isVoltBoss ? 0.88 : 1.0;
-            b.attackTimer = ((phase === 3 ? 0.85 : phase === 2 ? 1.08 : 1.38) * speedUp) / cfg.fireRateMult;
-            const spd = (isEmperor ? 235 : isVoltBoss ? 225 : 210) * cfg.bulletSpeedMult;
+            const speedUp = isEmperor ? 0.76 : (isFortress || isShogun) ? 0.82 : (isTesla || isHotpot) ? 0.86 : isVoltBoss ? 0.90 : 1.0;
+            b.attackTimer = ((phase === 3 ? 0.84 : phase === 2 ? 1.06 : 1.36) * speedUp) / cfg.fireRateMult;
+            const spd = (isEmperor ? 240 : (isFortress || isShogun) ? 232 : 218) * cfg.bulletSpeedMult;
 
-            if (isEmperor) {
+            if (isEmperor || isFortress) {
               if (phase === 1) {
-                // Twin shoulder aimed lasers + 5-way egg/poop-bomb fan
                 const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
                 [-56, 56].forEach(ox => {
                   state.eBullets.push({ x: b.x + ox, y: b.y + 28, vx: Math.cos(baseAng) * spd * 1.25, vy: Math.sin(baseAng) * spd * 1.25, r: 7.5, kind: 'laser_e' });
@@ -2016,39 +2285,58 @@
                   state.eBullets.push({ x: b.x, y: b.y + 48, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: k === 0 ? 11 : 8.5, kind, splitY: H * 0.56 });
                 }
               } else if (phase === 2) {
-                // 6-way spiral + aimed volt twin
                 b.spiralAng += 0.42;
-                for (let k = 0; k < 6; k++) {
-                  const a = b.spiralAng + (k / 6) * Math.PI * 2;
+                const n = isEmperor ? 7 : 6;
+                for (let k = 0; k < n; k++) {
+                  const a = b.spiralAng + (k / n) * Math.PI * 2;
                   state.eBullets.push({ x: b.x, y: b.y + 24, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'shuriken', rot: 0 });
                 }
               } else {
-                // Phase 3 RAGE: 8-way counter-rotating bullet storm!
                 b.spiralAng += 0.36;
-                for (let k = 0; k < 8; k++) {
-                  const a = b.spiralAng + (k / 8) * Math.PI * 2;
-                  state.eBullets.push({ x: b.x, y: b.y + 24, vx: Math.cos(a) * spd * 1.04, vy: Math.sin(a) * spd * 1.04, r: 8.5, kind: k % 2 === 0 ? 'laser_e' : 'volt' });
+                const n = isEmperor ? 9 : 7;
+                for (let k = 0; k < n; k++) {
+                  const a = b.spiralAng + (k / n) * Math.PI * 2;
+                  state.eBullets.push({ x: b.x, y: b.y + 24, vx: Math.cos(a) * spd * 1.05, vy: Math.sin(a) * spd * 1.05, r: 8.5, kind: k % 2 === 0 ? 'laser_e' : 'volt' });
                 }
               }
-            } else if (isVoltBoss) {
+            } else if (isHotpot) {
+              // Nồi Lẩu Bà Tư: Mưa Bom Shit tách 3 + phi tiêu!
+              const bombCount = phase === 3 ? 3 : 2;
+              for (let k = 0; k < bombCount; k++) {
+                const offset = (k - (bombCount - 1) / 2) * 70;
+                state.eBullets.push({ x: b.x + offset, y: b.y + 42, vx: offset * 0.85, vy: spd * 0.88, r: 12, kind: 'poop_bomb', splitY: H * (0.45 + Math.random() * 0.14) });
+              }
+              if (phase >= 2) {
+                for (let k = -2; k <= 2; k++) {
+                  const ang = Math.PI / 2 + k * 0.25;
+                  state.eBullets.push({ x: b.x, y: b.y + 40, vx: Math.cos(ang) * spd * 1.1, vy: Math.sin(ang) * spd * 1.1, r: 8, kind: 'shuriken', rot: 0 });
+                }
+              }
+            } else if (isShogun) {
+              // Nhẫn Giả Gà Đỏ: Quạt 5-7 phi tiêu siêu tốc!
+              const half = phase === 3 ? 3 : 2;
+              const baseAng = phase >= 2 ? Math.atan2(pl.y - b.y, pl.x - b.x) : Math.PI / 2;
+              for (let k = -half; k <= half; k++) {
+                const a = baseAng + k * 0.19;
+                state.eBullets.push({ x: b.x, y: b.y + 34, vx: Math.cos(a) * spd * 1.18, vy: Math.sin(a) * spd * 1.18, r: 8.5, kind: k === 0 ? 'laser_e' : 'shuriken', rot: 0 });
+              }
+            } else if (isVoltBoss || isTesla) {
               if (phase === 1) {
-                // 5-way electric & shuriken fan
                 for (let k = -2; k <= 2; k++) {
                   const ang = Math.PI / 2 + k * 0.24;
                   state.eBullets.push({ x: b.x, y: b.y + 42, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'shuriken', rot: 0 });
                 }
               } else if (phase === 2) {
-                // Aimed 5-way volt spread!
                 const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
                 for (let k = -2; k <= 2; k++) {
                   const a = baseAng + k * 0.20;
                   state.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * spd * 1.15, vy: Math.sin(a) * spd * 1.15, r: 8.5, kind: 'volt' });
                 }
               } else {
-                // 6-way electric nova spiral
-                b.spiralAng += 0.5;
-                for (let k = 0; k < 6; k++) {
-                  const a = b.spiralAng + (k / 6) * Math.PI * 2;
+                b.spiralAng += 0.48;
+                const n = isTesla ? 7 : 6;
+                for (let k = 0; k < n; k++) {
+                  const a = b.spiralAng + (k / n) * Math.PI * 2;
                   state.eBullets.push({ x: b.x, y: b.y + 20, vx: Math.cos(a) * spd * 1.08, vy: Math.sin(a) * spd * 1.08, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'laser_e' });
                 }
               }
@@ -2076,12 +2364,12 @@
           }
 
           // Special Boss Attack: Multi-Beam High-Voltage Lightning Cage (1 / 2 / 3 beams!)
-          const canBeam = isEmperor || (isVoltBoss && phase >= 1) || phase >= 2;
+          const canBeam = isEmperor || isFortress || isTesla || isVoltBoss || isShogun || phase >= 2;
           if (canBeam && b.dashState === 'idle') {
             if (b.laserWarn > 0) {
               b.laserWarn -= dt;
               if (b.laserWarn <= 0) {
-                b.laserActive = isEmperor ? 0.8 : 0.7;
+                b.laserActive = (isEmperor || isFortress) ? 0.8 : 0.7;
                 audio.playPlayerShock();
                 triggerShake(0.32, 7);
               }
@@ -2096,17 +2384,15 @@
             } else {
               b.specialTimer -= dt;
               if (b.specialTimer <= 0) {
-                b.specialTimer = (isEmperor ? 3.8 : isVoltBoss ? 4.3 : (phase === 3 ? 4.4 : 5.5)) / cfg.fireRateMult;
-                if (isEmperor && phase >= 2) {
-                  // 3-Beam Electric Cage (leaves wide dodge gaps!)
+                b.specialTimer = (isEmperor ? 3.7 : (isTesla || isFortress) ? 4.1 : 4.8) / cfg.fireRateMult;
+                if ((isEmperor || isFortress || isTesla) && phase >= 2) {
                   const cx = Math.max(210, Math.min(W - 210, pl.x));
                   b.laserXs = [cx - 190, cx, cx + 190];
-                  b.laserWarn = 1.18;
+                  b.laserWarn = 1.16;
                   addPopup(W / 2, 220, '⚡ LỒNG SÉT 3 TIA!', '#ff3b30', true);
-                } else if (isVoltBoss || isEmperor) {
-                  // Twin Flanking Lightning Beams!
+                } else if (isVoltBoss || isTesla || isShogun || isEmperor || isFortress) {
                   const cx = Math.max(150, Math.min(W - 150, pl.x));
-                  b.laserXs = [cx - 92, cx + 92];
+                  b.laserXs = [cx - 95, cx + 95];
                   b.laserWarn = 1.12;
                   addPopup(cx, 220, '⚡ SONG TIA SÉT CAO ÁP!', '#38e8ff', true);
                 } else {
@@ -2121,11 +2407,14 @@
           // Summon Chicken escorts periodically
           b.summonTimer -= dt;
           if (b.summonTimer <= 0 && state.enemies.length < (isEmperor ? 5 : 4)) {
-            b.summonTimer = (isEmperor ? 5.6 : b.kind === 'miniboss' ? 7.6 : 6.2) / cfg.fireRateMult;
+            b.summonTimer = (isEmperor ? 5.6 : (isFortress || isShogun) ? 6.0 : 6.8) / cfg.fireRateMult;
             const escortType = isEmperor ? (Math.random() < 0.5 ? 'cyborg' : 'poop')
-              : isVoltBoss ? 'taser'
+              : isFortress ? 'armored'
+              : isShogun ? 'ninja'
+              : isHotpot ? 'poop'
+              : (isVoltBoss || isTesla) ? 'taser'
               : b.kind === 'miniboss' ? 'ninja'
-              : (Math.random() < 0.5 ? 'taser' : 'cyborg');
+              : 'cyborg';
             state.enemies.push(makeChicken(escortType, 145, 160, 0));
             state.enemies.push(makeChicken(escortType, W - 145, 160, 0));
           }
@@ -2258,48 +2547,117 @@
       }
 
       function drawBackground() {
-        // Vibrant 2000s Flash Night-Arcade Sky above Xóm Trọ
+        const chapIdx = getChapterForStage(state.stage);
+        const chap = CHAPTERS[chapIdx - 1] || CHAPTERS[0];
+
+        // 4 Chapter Sky Themes!
         const bg = ctx.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, '#071430');
-        bg.addColorStop(0.58, '#102b63');
-        bg.addColorStop(1, '#1d4ed8');
+        bg.addColorStop(0, chap.sky[0]);
+        bg.addColorStop(0.58, chap.sky[1]);
+        bg.addColorStop(1, chap.sky[2]);
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
         // Twinkling Retro Cartoon Stars
         for (const s of state.stars) {
           const alpha = 0.45 + 0.55 * Math.sin(state.time * 4 + s.twinkle);
-          ctx.fillStyle = `rgba(255, 250, 210, ${alpha})`;
+          ctx.fillStyle = chapIdx === 4 ? `rgba(216, 180, 254, ${alpha})` : `rgba(255, 250, 210, ${alpha})`;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Glowing Cartoon Crescent Moon in upper right
+        // Upper-right Celestial Landmark per Chapter!
         ctx.save();
         ctx.translate(W - 96, 76);
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
-        ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0a1c42';
-        ctx.beginPath(); ctx.arc(10, -5, 22, 0, Math.PI * 2); ctx.fill();
+        if (chapIdx === 4) {
+          // Chapter 4: Ringed Egg-Planet in Space!
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(0, 0, 52, 14, -0.25, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(0, 0, 22, 27, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.arc(-6, -6, 6, 0, Math.PI * 2); ctx.fill();
+        } else if (chapIdx === 3) {
+          // Chapter 3: Giant Sunset Lantern Moon
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+          ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = chapIdx === 2 ? 'rgba(56, 232, 255, 0.2)' : 'rgba(254, 240, 138, 0.16)';
+          ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = chapIdx === 2 ? '#bae6fd' : '#fef08a';
+          ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = chap.sky[0];
+          ctx.beginPath(); ctx.arc(10, -5, 22, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
 
-        // Distant Illuminated Xóm Trọ Rooftops at bottom!
-        for (const hs of state.houses) {
-          const y = H - hs.h;
-          ctx.fillStyle = '#0f2247';
-          ctx.fillRect(hs.x, y, hs.w, hs.h);
-          if (hs.slanted) {
+        // Bottom Chapter Skyline!
+        if (chapIdx === 2) {
+          // Chapter 2: High-voltage power pylons & sagging wires
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          for (let px = 110; px < W; px += 220) {
             ctx.beginPath();
-            ctx.moveTo(hs.x - 2, y); ctx.lineTo(hs.x + hs.w * 0.5, y - 10); ctx.lineTo(hs.x + hs.w + 2, y);
-            ctx.closePath(); ctx.fill();
+            ctx.moveTo(px - 18, H); ctx.lineTo(px, H - 82); ctx.lineTo(px + 18, H);
+            ctx.moveTo(px - 26, H - 56); ctx.lineTo(px + 26, H - 56);
+            ctx.moveTo(px - 20, H - 36); ctx.lineTo(px + 20, H - 36);
+            ctx.stroke();
           }
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
-          for (let wy = y + 8; wy < H - 10; wy += 15) {
-            ctx.fillRect(hs.x + 7, wy, 5, 7);
-            if (hs.w > 46) ctx.fillRect(hs.x + hs.w - 13, wy, 5, 7);
+          ctx.strokeStyle = 'rgba(56, 232, 255, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let px = 0; px < W; px += 220) {
+            ctx.moveTo(px, H - 56);
+            ctx.quadraticCurveTo(px + 110, H - 32, px + 220, H - 56);
+          }
+          ctx.stroke();
+        } else if (chapIdx === 3) {
+          // Chapter 3: Night Market Rooftops + Glowing Red-Yellow Lanterns!
+          for (const hs of state.houses) {
+            const y = H - hs.h * 0.85;
+            ctx.fillStyle = '#3b0764';
+            ctx.fillRect(hs.x, y, hs.w, hs.h);
+          }
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, H - 48); ctx.quadraticCurveTo(W / 2, H - 24, W, H - 48);
+          ctx.stroke();
+          for (let lx = 50; lx < W; lx += 90) {
+            ctx.fillStyle = lx % 180 === 50 ? '#ef4444' : '#facc15';
+            ctx.beginPath(); ctx.ellipse(lx, H - 38 + Math.sin(lx) * 5, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (chapIdx === 4) {
+          // Chapter 4: Deep space distant asteroid ridge
+          ctx.fillStyle = '#0f0a2e';
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x += 60) {
+            ctx.lineTo(x, H - 22 - Math.abs(Math.sin(x * 0.02)) * 28);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          // Chapter 1: Illuminated Xóm Trọ Rooftops!
+          for (const hs of state.houses) {
+            const y = H - hs.h;
+            ctx.fillStyle = '#0f2247';
+            ctx.fillRect(hs.x, y, hs.w, hs.h);
+            if (hs.slanted) {
+              ctx.beginPath();
+              ctx.moveTo(hs.x - 2, y); ctx.lineTo(hs.x + hs.w * 0.5, y - 10); ctx.lineTo(hs.x + hs.w + 2, y);
+              ctx.closePath(); ctx.fill();
+            }
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+            for (let wy = y + 8; wy < H - 10; wy += 15) {
+              ctx.fillRect(hs.x + 7, wy, 5, 7);
+              if (hs.w > 46) ctx.fillRect(hs.x + hs.w - 13, wy, 5, 7);
+            }
           }
         }
       }
@@ -2703,6 +3061,76 @@
           ctx.fillStyle = '#f59e0b';
           ctx.beginPath(); ctx.moveTo(-14, 12); ctx.lineTo(14, 12); ctx.lineTo(0, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
           drawJaggedArc(-64, -10, 64, -10, '#38e8ff', 2.8, 10);
+        } else if (b.kind === 'tesla_boss') {
+          // BOSS CHƯƠNG 2: TRÙM TRẠM BIẾN ÁP (TWIN TESLA ORBS!)
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#0284c7';
+          ctx.beginPath(); ctx.roundRect(-64, -44, 128, 88, 18); ctx.fill(); ctx.stroke();
+          [-46, 46].forEach(tx => {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(tx - 8, -74, 16, 32); ctx.strokeRect(tx - 8, -74, 16, 32);
+            ctx.fillStyle = '#38e8ff';
+            ctx.beginPath(); ctx.arc(tx, -80, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          drawJaggedArc(-46, -80, 46, -80, '#fef08a', 3.4, 12);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.roundRect(-38, -14, 76, 22, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = enraged ? '#ff3b30' : '#fef08a';
+          ctx.fillRect(-26, -8, 16, 10); ctx.fillRect(10, -8, 16, 10);
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(-16, 16); ctx.lineTo(16, 16); ctx.lineTo(0, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (b.kind === 'hotpot_boss') {
+          // BOSS CHƯƠNG 3A: NỒI LẨU GÀ BÀ TƯ (BOILING CAULDRON!)
+          ctx.fillStyle = '#65a30d';
+          ctx.beginPath(); ctx.ellipse(0, -34, 56, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#ea580c';
+          ctx.beginPath(); ctx.arc(0, -10, 62, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-64, -18, 128, 14); ctx.strokeRect(-64, -18, 128, 14);
+          // Panicked chicken peeking out of hotpot!
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath(); ctx.arc(0, -44, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b2234';
+          ctx.beginPath(); ctx.arc(-9, -46, 4.5, 0, Math.PI * 2); ctx.arc(9, -46, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(-8, -38); ctx.lineTo(8, -38); ctx.lineTo(0, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (b.kind === 'shogun_boss') {
+          // BOSS CHƯƠNG 3B: NHẪN GIẢ GÀ ĐỎ ĐẠI CA (KABUTO SAMURAI ROOSTER!)
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#991b1b';
+          ctx.beginPath();
+          ctx.ellipse(-74, flap * 0.5, 32, 18, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(74, flap * 0.5, 32, 18, 0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#dc2626';
+          ctx.beginPath(); ctx.ellipse(0, 2, 62, 60, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Golden Kabuto Helmet Horns!
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(0, -44); ctx.lineTo(-48, -86); ctx.lineTo(-24, -44);
+          ctx.lineTo(0, -56); ctx.lineTo(24, -44); ctx.lineTo(48, -86); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(0, -22, 56, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.moveTo(-34, -14); ctx.lineTo(-8, -4); ctx.lineTo(-30, 4); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(34, -14); ctx.lineTo(8, -4); ctx.lineTo(30, 4); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(-16, 12); ctx.lineTo(16, 12); ctx.lineTo(0, 36); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (b.kind === 'fortress_boss') {
+          // BOSS CHƯƠNG 4A: PHÁO ĐÀI TRỨNG THÉP CYBORG
+          [-66, 66].forEach(ox => {
+            ctx.fillStyle = '#334155';
+            ctx.beginPath(); ctx.roundRect(ox - 14, -18, 28, 50, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38e8ff';
+            ctx.beginPath(); ctx.arc(ox, 28, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#64748b';
+          ctx.beginPath(); ctx.ellipse(0, 0, 62, 74, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-58, -14, 116, 22); ctx.strokeRect(-58, -14, 116, 22);
+          ctx.fillStyle = enraged ? '#ff3b30' : '#38e8ff';
+          ctx.beginPath(); ctx.arc(0, -3, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(0, -3, 6, 0, Math.PI * 2); ctx.fill();
         } else if (b.kind === 'emperor') {
           // BOSS 4 CUỐI SIÊU KHÓ: HOÀNG ĐẾ GÀ XÓM TRỌ — PHÁO ĐÀI KHỔNG LỒ!
           // Twin rotating shoulder cannons
@@ -3044,16 +3472,16 @@
         if (state.waveBanner.timer > 0) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, state.waveBanner.timer * 1.4);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
           ctx.strokeStyle = '#facc15';
           ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.roundRect(W / 2 - 260, H / 2 - 52, 520, 96, 20); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(W / 2 - 330, H / 2 - 52, 660, 96, 20); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fde047';
-          ctx.font = '800 26px Coiny, "Baloo 2", sans-serif';
+          ctx.font = '800 20px Coiny, "Baloo 2", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(state.waveBanner.text, W / 2, H / 2 - 12);
           ctx.fillStyle = '#e0f2fe';
-          ctx.font = '800 15px "Baloo 2", sans-serif';
+          ctx.font = '800 14.5px "Baloo 2", sans-serif';
           ctx.fillText(state.waveBanner.sub, W / 2, H / 2 + 22);
           ctx.restore();
         }
@@ -3182,22 +3610,56 @@
         });
       });
 
-      document.getElementById('btnStart').addEventListener('click', () => startNewGame(false));
+      chapterTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-chap]');
+        if (!btn) return;
+        audio.unlock();
+        audio.tone(560, 780, 0.05, 'triangle', 0.1);
+        state.selectedChapter = parseInt(btn.dataset.chap, 10);
+        const minS = (state.selectedChapter - 1) * 5 + 1;
+        const maxS = minS + 4;
+        if (state.selectedStartStage < minS || state.selectedStartStage > maxS) {
+          if (minS <= state.unlockedStage) state.selectedStartStage = minS;
+        }
+        renderCampaignSelector();
+      });
+
+      stageGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-stg]');
+        if (!btn || btn.disabled) return;
+        audio.unlock();
+        audio.tone(620, 880, 0.05, 'triangle', 0.1);
+        state.selectedStartStage = parseInt(btn.dataset.stg, 10);
+        renderCampaignSelector();
+      });
+
+      btnUnlockAll.addEventListener('click', () => {
+        audio.unlock();
+        audio.playPickup(true);
+        saveUnlocked(MAX_STAGES);
+        renderCampaignSelector();
+      });
+
+      document.getElementById('btnStart').addEventListener('click', () => startNewGame(false, state.selectedStartStage));
       document.getElementById('btnResume').addEventListener('click', togglePause);
-      document.getElementById('btnPauseRestart').addEventListener('click', () => startNewGame(false));
-      btnEndPrimary.addEventListener('click', () => startNewGame(state.phase === 'victory'));
+      document.getElementById('btnPauseRestart').addEventListener('click', () => startNewGame(false, state.stage));
+      btnEndPrimary.addEventListener('click', () => startNewGame(state.phase === 'victory', state.phase === 'victory' ? 1 : state.stage));
       document.getElementById('btnEndMenu').addEventListener('click', () => {
         state.phase = 'menu';
+        state.selectedChapter = getChapterForStage(state.stage);
+        state.selectedStartStage = state.stage;
+        renderCampaignSelector();
         overlayEnd.classList.add('hidden');
         overlayMenu.classList.remove('hidden');
       });
 
       btnPause.addEventListener('click', togglePause);
-      btnRestart.addEventListener('click', () => startNewGame(false));
+      btnRestart.addEventListener('click', () => startNewGame(false, state.stage));
       btnSound.addEventListener('click', toggleSound);
       btnBomb.addEventListener('click', useSuperSandal);
 
       initScenery();
+      renderCampaignSelector();
       updateHUD();
       requestAnimationFrame(loop);
     })();

@@ -541,7 +541,7 @@
         </div>
         <div class="hud-cell">
           <span class="hud-lbl">❤️ MẠNG</span>
-          <span class="hud-val" id="hudLives">❤️❤️❤️</span>
+          <span class="hud-val" id="hudLives" style="font-size:clamp(12px,1.5vw,16px);letter-spacing:-1px;">❤️❤️❤️❤️❤️</span>
         </div>
         <div class="hud-cell">
           <span class="hud-lbl" id="hudGrowthLbl">⬆️ LÊN CẤP 2 (0%)</span>
@@ -821,21 +821,21 @@
       const DIFFICULTIES = {
         normal: {
           label: 'Gắt',
-          lives: 3, maxFish: 24, predRatio: 0.39, chaseAggro: 1.05,
+          lives: 5, maxFish: 24, predRatio: 0.39, chaseAggro: 1.05,
           hazardCD: 4.1, maxHazards: 5,
           netCD: 5.8, netWarn: 1.3, netW: 142, netActive: 2.0, boatSpeed: 185, dragSpeed: 88,
           scoreMult: 1.0
         },
         hard: {
           label: 'Siêu Gắt',
-          lives: 3, maxFish: 27, predRatio: 0.47, chaseAggro: 1.4,
+          lives: 5, maxFish: 27, predRatio: 0.47, chaseAggro: 1.4,
           hazardCD: 3.1, maxHazards: 7,
           netCD: 4.5, netWarn: 1.12, netW: 162, netActive: 2.2, boatSpeed: 215, dragSpeed: 112,
           scoreMult: 1.35
         },
         hell: {
           label: 'Địa Ngục',
-          lives: 3, maxFish: 30, predRatio: 0.54, chaseAggro: 1.75,
+          lives: 5, maxFish: 30, predRatio: 0.54, chaseAggro: 1.75,
           hazardCD: 2.3, maxHazards: 9,
           netCD: 3.5, netWarn: 0.96, netW: 178, netActive: 2.4, boatSpeed: 245, dragSpeed: 138,
           scoreMult: 1.8
@@ -904,8 +904,8 @@
           tierIdx: 0,
           xp: 0,
           r: 16,
-          lives: 3,
-          maxLives: 3,
+          lives: 5,
+          maxLives: 5,
           stamina: 100,
           dashing: false,
           chompTimer: 0,

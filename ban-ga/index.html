@@ -535,7 +535,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">🐔</div>
         <div class="brand-title soft-shadow">BẮN GÀ XÓM TRỌ 2000</div>
-        <div class="stage-pill" id="stagePill">MÀN 1 / 5</div>
+        <div class="stage-pill" id="stagePill">MÀN 1 / 8</div>
       </div>
 
       <div class="top-actions">
@@ -587,7 +587,7 @@
             <div class="modal-banner soft-shadow">WEB GAME 2000 • VUI NHỘN</div>
             <h1 class="modal-title soft-shadow">BẮN GÀ XÓM TRỌ</h1>
             <p class="modal-sub">
-              Thanh Niên Tóc Dựng lái Phi Thuyền Nồi Cơm chống đàn Gà Điên thả trứng thối &amp; cục shit! 5 màn gọn gàng kèm Boss Đại Ca Gà Trống!
+              Thanh Niên Tóc Dựng lái Phi Thuyền Nồi Cơm chống 7 loại Gà Điên &amp; 4 loại chướng ngại! 8 màn với 4 Boss ngày càng gắt, Bot Drone đồng đội &amp; 5 loại đạn!
             </p>
 
             <div class="diff-label">CHỌN ĐỘ KHÓ</div>
@@ -599,16 +599,16 @@
 
             <div class="legend-grid">
               <div class="legend-item">
-                <span class="legend-ico">🔴</span>
-                <div class="legend-txt"><b>Hộp Đạn Tỏa / Laser</b>Ăn cùng màu nâng cấp súng</div>
+                <span class="legend-ico">🔫</span>
+                <div class="legend-txt"><b>5 Loại Đạn</b>Tỏa, Laser, Plasma xuyên, Đuổi, Dép xoáy</div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-ico">🤖</span>
+                <div class="legend-txt"><b>Bot Drone Trợ Thủ</b>Bay hộ tống tự bắn phụ tối đa 2 con</div>
               </div>
               <div class="legend-item">
                 <span class="legend-ico">🍗</span>
-                <div class="legend-txt"><b>Đùi Gà Nướng</b>+150đ &amp; làm mát súng ngay</div>
-              </div>
-              <div class="legend-item">
-                <span class="legend-ico">🩴</span>
-                <div class="legend-txt"><b>Siêu Dép Vàng</b>Xóa sạch đạn &amp; nổ toàn màn</div>
+                <div class="legend-txt"><b>Đùi Gà &amp; Siêu Dép</b>Làm mát súng &amp; quét sạch toàn màn</div>
               </div>
             </div>
 
@@ -643,7 +643,7 @@
             <div class="summary-stats">
               <div class="stat-box">
                 <div class="s-lbl">MÀN ĐẠT ĐƯỢC</div>
-                <div class="s-val" id="endStage">1 / 5</div>
+                <div class="s-val" id="endStage">1 / 8</div>
               </div>
               <div class="stat-box">
                 <div class="s-lbl">ĐIỂM SỐ</div>
@@ -808,8 +808,17 @@
          ======================================================================= */
       const W = 900;
       const H = 620;
-      const MAX_STAGES = 5;
+      const MAX_STAGES = 8;
       const BEST_KEY = 'ban_ga_xom_tro_2000_best_v1';
+
+      const WEAPON_META = {
+        spread:      { icon: '🔴', label: 'TỎA',      color: '#ef4444', boxBg: '#ef4444', sym: '★' },
+        laser:       { icon: '🔵', label: 'LASER',    color: '#38bdf8', boxBg: '#0ea5e9', sym: '⚡' },
+        plasma:      { icon: '🟣', label: 'PLASMA',   color: '#c084fc', boxBg: '#9333ea', sym: '◉' },
+        homing:      { icon: '🟢', label: 'ĐUỔI',     color: '#4ade80', boxBg: '#16a34a', sym: '🚀' },
+        sandal_shot: { icon: '🟡', label: 'DÉP XOÁY', color: '#facc15', boxBg: '#eab308', sym: '🩴' }
+      };
+      const WEAPON_KEYS = ['spread', 'laser', 'plasma', 'homing', 'sandal_shot'];
 
       const DIFFICULTIES = {
         easy: {
@@ -908,7 +917,8 @@
         // Entities
         enemies: [],
         boss: null,
-        rocks: [], // Falling concrete/rice-cooker obstacles on stage 3
+        drones: [], // Ally wingman bots orbiting player & auto-firing!
+        rocks: [],  // 4 obstacle kinds: concrete, electric_pole, ufo_pot, trash_barrel
         pBullets: [],
         eBullets: [],
         drops: [],
@@ -970,10 +980,11 @@
         const hearts = '❤️'.repeat(Math.max(0, state.player.lives)) + '🖤'.repeat(Math.max(0, 4 - state.player.lives));
         hudLives.textContent = hearts;
 
-        const wIcon = state.player.weaponType === 'spread' ? '🔴 TỎA' : '🔵 LASER';
+        const wm = WEAPON_META[state.player.weaponType] || WEAPON_META.spread;
+        const botTag = state.drones.length > 0 ? ` +${state.drones.length}🤖` : '';
         hudWeaponLbl.textContent = state.player.overheated
           ? '🔥 QUÁ NHIỆT!'
-          : `${wIcon} CẤP ${state.player.weaponLevel}`;
+          : `${wm.icon} ${wm.label} C${state.player.weaponLevel}${botTag}`;
 
         heatFill.style.width = Math.min(100, Math.max(0, state.player.heat)) + '%';
         heatFill.classList.toggle('overheated', state.player.overheated);
@@ -1001,6 +1012,7 @@
 
       function spawnParticles(x, y, color, count = 12, speed = 170) {
         for (let i = 0; i < count; i++) {
+          if (state.particles.length >= 120) state.particles.shift();
           const a = Math.random() * Math.PI * 2;
           const s = speed * (0.3 + Math.random() * 0.85);
           state.particles.push({
@@ -1021,16 +1033,19 @@
       }
 
       /* =======================================================================
-         5. STREAMLINED 5-STAGE HIGH-DIFFICULTY WAVE & BOSS SPAWNER
+         5. 6-STAGE WAVE, 7 CHICKEN TYPES & 2 BOSSES SPAWNER
          ======================================================================= */
       function makeChicken(type, homeX, homeY, enterDelay = 0) {
         const cfg = DIFFICULTIES[state.difficulty];
         const loopBoost = 1 + (state.loopCount - 1) * 0.45;
         const baseStats = {
-          normal:  { hp: 16,  r: 22, score: 120, fireCD: 3.1 },
-          shades:  { hp: 32,  r: 24, score: 220, fireCD: 2.6 }, // Sunglasses chicken: twin eggs
-          taser:   { hp: 30,  r: 23, score: 260, fireCD: 2.7 }, // Taser chicken: aims electric bolt & dives
-          armored: { hp: 62,  r: 26, score: 340, fireCD: 2.8 }  // Rice-cooker helmet chicken: 3-way eggs
+          normal:  { hp: 16,  r: 22, score: 120, fireCD: 3.2 },
+          shades:  { hp: 30,  r: 24, score: 220, fireCD: 2.7 }, // Gà Kính Râm: bắn 2 trứng
+          taser:   { hp: 28,  r: 23, score: 250, fireCD: 2.8 }, // Gà Trích Điện: tia điện & lao xuống
+          armored: { hp: 58,  r: 26, score: 340, fireCD: 2.9 }, // Gà Giáp Nồi Cơm: 3 hướng
+          ninja:   { hp: 26,  r: 22, score: 260, fireCD: 2.4 }, // MỚI: Gà Ninja phóng phi tiêu trứng
+          poop:    { hp: 36,  r: 25, score: 280, fireCD: 3.1 }, // MỚI: Gà Đau Bụng thả bom shit tách 3
+          cyborg:  { hp: 52,  r: 25, score: 370, fireCD: 2.6 }  // MỚI: Gà Cyborg bắn đôi laser đỏ
         };
         const st = baseStats[type] || baseStats.normal;
         return {
@@ -1043,17 +1058,34 @@
           hp: Math.round(st.hp * cfg.hpMult * loopBoost),
           maxHp: Math.round(st.hp * cfg.hpMult * loopBoost),
           score: st.score,
-          fireTimer: (0.7 + Math.random() * st.fireCD) / cfg.fireRateMult,
+          fireTimer: (0.8 + Math.random() * st.fireCD) / cfg.fireRateMult,
           baseFireCD: st.fireCD,
           phase: Math.random() * Math.PI * 2,
           hitFlash: 0,
-          // Dive-bomber state machine
           diveState: 'form', // 'form' | 'warn' | 'dive' | 'return'
           diveTimer: 0,
           vx: 0,
           vy: 0,
           alive: true
         };
+      }
+
+      function addAllyDrone() {
+        const MAX_DRONES = 2;
+        if (state.drones.length < MAX_DRONES) {
+          const slot = state.drones.length === 0 ? -1 : 1;
+          state.drones.push({
+            slot,
+            x: state.player.x + slot * 48,
+            y: state.player.y + 8,
+            fireCD: 0.45,
+            life: 32,
+            maxLife: 32
+          });
+        } else {
+          // Refresh timer of both existing bots!
+          for (const dr of state.drones) dr.life = dr.maxLife;
+        }
       }
 
       function startStage(stageNum) {
@@ -1065,49 +1097,79 @@
         state.waveTimer = 0;
         state.stageClearTimer = 0;
         state.diveTimer = 2.0 / DIFFICULTIES[state.difficulty].diveFreq;
-        state.rockSpawnTimer = 1.6;
+        state.rockSpawnTimer = 1.8;
 
         const titles = {
-          1: ['MÀN 1: GÀ XÓM TRỌ ĐỔ BỘ', 'Coi chừng trứng thối & gà đeo kính bắn đôi!'],
-          2: ['MÀN 2: GÀ TRÍCH ĐIỆN CẢM TỬ', 'Gà cầm dùi cui điện lao xuống cực gắt!'],
-          3: ['MÀN 3: GÀ GIÁP NỒI & MƯA BÊ TÔNG', 'Né cục bê tông rơi & đạn chùm 3 hướng!'],
-          4: ['MÀN 4: BÃO GÀ CAO ÁP', 'Đội hình vòng xoáy xả đạn tứ phía!'],
-          5: ['MÀN 5: ĐẠI CA GÀ TRỐNG KHỔNG LỒ!', 'BOSS CUỐI 3 PHA — NÉ SÉT & CỤC SHIT NỔ!']
+          1: ['MÀN 1: GÀ XÓM TRỌ ĐỔ BỘ', 'Coi chừng Gà Kính Râm & Gà Đau Bụng thả bom shit tách 3!'],
+          2: ['MÀN 2: GÀ NINJA & VUNG NỒI BAY', 'Né Gà Ninja phóng phi tiêu, Gà Trích Điện & Nắp Vung bay ngang!'],
+          3: ['MÀN 3: BOSS 1 — GÀ MÁY NỒI CƠM!', 'TRÙM GIỮA GAME — NÉ Ổ ĐIỆN CHẬP CHÁY & SÓNG LASER!'],
+          4: ['MÀN 4: GÀ CYBORG & MƯA XÓM TRỌ', 'Gà Giáp Nồi + Cyborg Laser kèm Bê Tông & Thùng Phuy Rác rơi!'],
+          5: ['MÀN 5: BOSS 2 — GÀ CỘT ĐIỆN CAO THẾ!', 'TRÙM PHÓNG SÉT — NÉ SONG TIA SÉT & ĐẠN XOÁY CAO ÁP!'],
+          6: ['MÀN 6: BÃO 7 LOẠI GÀ CAO ÁP', 'Đội hình vòng xoáy tổng hợp cả 7 loại gà & 4 chướng ngại!'],
+          7: ['MÀN 7: BOSS 3 — ĐẠI CA GÀ TRỐNG!', 'TRÙM CỰC GẮT 3 PHA — NÉ SÉT & ĐÀN HỘ TỐNG CYBORG!'],
+          8: ['MÀN 8: TRÙM CUỐI — HOÀNG ĐẾ GÀ XÓM TRỌ!', 'BOSS SIÊU KHÓ — LỒNG SÉT 3 TIA, ĐẠI PHÁO ĐÔI & LAO TỚI!']
         };
-        state.waveBanner = { text: titles[stageNum][0], sub: titles[stageNum][1], timer: 2.4 };
+        state.waveBanner = { text: titles[stageNum][0], sub: titles[stageNum][1], timer: 2.6 };
+
+        const cfg = DIFFICULTIES[state.difficulty];
+        const loopBoost = 1 + (state.loopCount - 1) * 0.45;
+
+        function makeBoss(kind, name, baseHp, r, targetY, speed) {
+          const hp = Math.round(baseHp * cfg.hpMult * loopBoost);
+          return {
+            kind, name, x: W / 2, y: -125, targetY, r, hp, maxHp: hp,
+            dir: 1, speed, hitFlash: 0,
+            attackTimer: 1.1, specialTimer: 3.4, summonTimer: 6.4,
+            spiralAng: 0, laserWarn: 0, laserActive: 0, laserXs: [W / 2],
+            dashState: 'idle', dashTimer: 5.5, dashTx: W / 2, dashTy: H - 200,
+            alive: true
+          };
+        }
 
         if (stageNum === 1) {
-          // 4 rows x 8 cols (32 chickens)
           for (let row = 0; row < 4; row++) {
             for (let col = 0; col < 8; col++) {
-              const type = row === 0 ? 'shades' : (row === 1 && (col === 2 || col === 5) ? 'shades' : 'normal');
+              let type = 'normal';
+              if (row === 0 && (col === 2 || col === 5)) type = 'poop';
+              else if (row === 0) type = 'shades';
+              else if (row === 1 && (col === 1 || col === 6)) type = 'shades';
               state.enemies.push(makeChicken(type, 130 + col * 92, 82 + row * 64, row * 0.28 + col * 0.05));
             }
           }
         } else if (stageNum === 2) {
-          // V-formation + flanking Taser Chickens!
           for (let row = 0; row < 4; row++) {
             for (let col = 0; col < 9; col++) {
-              const vOff = Math.abs(col - 4) * 16;
+              const vOff = Math.abs(col - 4) * 15;
               let type = 'normal';
-              if (row === 0 || (row === 1 && col % 2 === 0)) type = 'taser';
-              else if (row === 2 && (col === 1 || col === 7)) type = 'shades';
-              state.enemies.push(makeChicken(type, 110 + col * 85, 72 + row * 60 + vOff, row * 0.25 + col * 0.04));
+              if (row === 0) type = col % 2 === 0 ? 'ninja' : 'taser';
+              else if (row === 1 && col % 2 === 0) type = 'taser';
+              else if (row === 2 && (col === 1 || col === 4 || col === 7)) type = 'poop';
+              state.enemies.push(makeChicken(type, 110 + col * 85, 72 + row * 58 + vOff, row * 0.24 + col * 0.04));
             }
           }
         } else if (stageNum === 3) {
-          // Armored Rice-Cooker Chickens frontline + shades + falling concrete blocks!
+          state.boss = makeBoss('miniboss', '🤖 GÀ MÁY NỒI CƠM', 820, 62, 128, 145);
+          state.enemies.push(makeChicken('ninja', 170, 175, 0.2));
+          state.enemies.push(makeChicken('ninja', W - 170, 175, 0.2));
+        } else if (stageNum === 4) {
           for (let row = 0; row < 4; row++) {
             for (let col = 0; col < 8; col++) {
               let type = 'normal';
               if (row === 3 && col % 2 === 0) type = 'armored';
-              else if (row === 0) type = 'taser';
-              else if (row === 1) type = 'shades';
-              state.enemies.push(makeChicken(type, 135 + col * 90, 76 + row * 64, row * 0.25));
+              else if (row === 0) type = col % 2 === 0 ? 'cyborg' : 'taser';
+              else if (row === 1) type = col % 3 === 0 ? 'poop' : 'ninja';
+              else if (row === 2 && (col === 2 || col === 5)) type = 'shades';
+              state.enemies.push(makeChicken(type, 135 + col * 90, 76 + row * 64, row * 0.24));
             }
           }
-        } else if (stageNum === 4) {
-          // Swirling high-voltage storm formation (36 tough chickens)
+        } else if (stageNum === 5) {
+          // BOSS 2 MỚI: GÀ CỘT ĐIỆN CAO THẾ!
+          state.boss = makeBoss('volt_boss', '⚡ GÀ CỘT ĐIỆN CAO THẾ', 1320, 68, 126, 165);
+          state.enemies.push(makeChicken('taser', 145, 168, 0.2));
+          state.enemies.push(makeChicken('cyborg', W / 2, 215, 0.3));
+          state.enemies.push(makeChicken('taser', W - 145, 168, 0.2));
+        } else if (stageNum === 6) {
+          const allTypes = ['armored', 'cyborg', 'taser', 'ninja', 'poop', 'shades', 'normal'];
           for (let ring = 0; ring < 2; ring++) {
             const count = ring === 0 ? 12 : 16;
             const rx = ring === 0 ? 190 : 320;
@@ -1115,8 +1177,8 @@
             for (let i = 0; i < count; i++) {
               const ang = (i / count) * Math.PI * 2;
               const type = ring === 0
-                ? (i % 2 === 0 ? 'armored' : 'taser')
-                : (i % 3 === 0 ? 'taser' : 'shades');
+                ? (i % 3 === 0 ? 'cyborg' : i % 2 === 0 ? 'armored' : 'taser')
+                : allTypes[(i + 2) % allTypes.length];
               const c = makeChicken(type, W / 2 + Math.cos(ang) * rx, 195 + Math.sin(ang) * ry, i * 0.05);
               c.orbitRing = ring;
               c.orbitAng = ang;
@@ -1125,29 +1187,16 @@
               state.enemies.push(c);
             }
           }
-        } else if (stageNum === 5) {
-          // BOSS: ĐẠI CA GÀ TRỐNG KHỔNG LỒ!
-          const cfg = DIFFICULTIES[state.difficulty];
-          const bossHp = Math.round(1200 * cfg.hpMult * (1 + (state.loopCount - 1) * 0.45));
-          state.boss = {
-            x: W / 2,
-            y: -120,
-            targetY: 132,
-            r: 74,
-            hp: bossHp,
-            maxHp: bossHp,
-            dir: 1,
-            speed: 135,
-            hitFlash: 0,
-            attackTimer: 1.2,
-            specialTimer: 3.4,
-            summonTimer: 6.5,
-            spiralAng: 0,
-            laserWarn: 0,
-            laserActive: 0,
-            laserX: W / 2,
-            alive: true
-          };
+        } else if (stageNum === 7) {
+          // BOSS 3: ĐẠI CA GÀ TRỐNG KHỔNG LỒ!
+          state.boss = makeBoss('king', '🐔 ĐẠI CA GÀ TRỐNG', 1650, 74, 132, 150);
+        } else if (stageNum === 8) {
+          // BOSS 4 CUỐI SIÊU KHÓ: HOÀNG ĐẾ GÀ XÓM TRỌ!
+          state.boss = makeBoss('emperor', '👑 HOÀNG ĐẾ GÀ XÓM TRỌ', 2350, 82, 128, 172);
+          state.enemies.push(makeChicken('cyborg', 135, 170, 0.2));
+          state.enemies.push(makeChicken('ninja', 230, 210, 0.35));
+          state.enemies.push(makeChicken('ninja', W - 230, 210, 0.35));
+          state.enemies.push(makeChicken('cyborg', W - 135, 170, 0.2));
         }
 
         updateHUD();
@@ -1185,10 +1234,14 @@
         state.pBullets = [];
         state.eBullets = [];
         state.drops = [];
+        state.drones = [];
         state.particles = [];
         state.starbursts = [];
         state.popups = [];
         state.sandalWave = null;
+
+        // Tặng sẵn 1 Bot Drone trợ thủ khi xuất kích!
+        addAllyDrone();
 
         state.phase = 'playing';
         overlayMenu.classList.add('hidden');
@@ -1203,54 +1256,86 @@
         const pl = state.player;
         if (pl.overheated || pl.fireCooldown > 0) return;
 
-        const isLaser = pl.weaponType === 'laser';
+        const wType = pl.weaponType;
         const lvl = pl.weaponLevel;
-        pl.fireCooldown = isLaser ? 0.14 : 0.155;
-        pl.heat = Math.min(100, pl.heat + (isLaser ? 4.6 : 4.2));
+        const cdMap = { spread: 0.16, laser: 0.145, plasma: 0.215, homing: 0.195, sandal_shot: 0.18 };
+        const heatMap = { spread: 4.3, laser: 4.8, plasma: 5.4, homing: 5.0, sandal_shot: 4.5 };
+        pl.fireCooldown = cdMap[wType] || 0.16;
+        pl.heat = Math.min(100, pl.heat + (heatMap[wType] || 4.4));
         if (pl.heat >= 100) {
           pl.overheated = true;
           audio.playOverheat();
           addPopup(pl.x, pl.y - 36, '🔥 QUÁ NHIỆT!', '#ff5252', true);
         }
 
-        audio.playShoot(isLaser);
+        audio.playShoot(wType === 'laser' || wType === 'plasma');
 
-        if (!isLaser) {
-          // Red Spread Shot (1 -> 2 -> 3 -> 5 pellets)
+        // Sát thương đạn giảm thêm ~25% để đánh Boss & màn sau thật căng thẳng, đã tay!
+        if (wType === 'spread') {
           const patterns = {
-            1: [{ dx: 0, vx: 0, dmg: 18 }],
-            2: [{ dx: -10, vx: -28, dmg: 15 }, { dx: 10, vx: 28, dmg: 15 }],
-            3: [{ dx: 0, vx: 0, dmg: 16 }, { dx: -12, vx: -90, dmg: 14 }, { dx: 12, vx: 90, dmg: 14 }],
+            1: [{ dx: 0, vx: 0, dmg: 9 }],
+            2: [{ dx: -10, vx: -28, dmg: 7.5 }, { dx: 10, vx: 28, dmg: 7.5 }],
+            3: [{ dx: 0, vx: 0, dmg: 8 }, { dx: -12, vx: -90, dmg: 6.5 }, { dx: 12, vx: 90, dmg: 6.5 }],
             4: [
-              { dx: 0, vx: 0, dmg: 16 },
-              { dx: -10, vx: -68, dmg: 14 }, { dx: 10, vx: 68, dmg: 14 },
-              { dx: -16, vx: -145, dmg: 13 }, { dx: 16, vx: 145, dmg: 13 }
+              { dx: 0, vx: 0, dmg: 8 },
+              { dx: -10, vx: -68, dmg: 6.5 }, { dx: 10, vx: 68, dmg: 6.5 },
+              { dx: -16, vx: -145, dmg: 6 }, { dx: 16, vx: 145, dmg: 6 }
             ]
           };
           for (const p of patterns[lvl]) {
             state.pBullets.push({
-              x: pl.x + p.dx,
-              y: pl.y - 26,
-              vx: p.vx,
-              vy: -690,
-              r: 6,
-              dmg: p.dmg,
-              kind: 'spread'
+              x: pl.x + p.dx, y: pl.y - 26, vx: p.vx, vy: -680, r: 6, dmg: p.dmg, kind: 'spread'
+            });
+          }
+        } else if (wType === 'laser') {
+          const offsets = lvl === 1 ? [0] : lvl === 2 ? [-11, 11] : lvl === 3 ? [-16, 0, 16] : [-20, -7, 7, 20];
+          const dmg = lvl === 1 ? 10.5 : lvl === 2 ? 8.5 : lvl === 3 ? 7.5 : 6.5;
+          for (const ox of offsets) {
+            state.pBullets.push({
+              x: pl.x + ox, y: pl.y - 28, vx: 0, vy: -880, r: 5.5, dmg, kind: 'laser'
+            });
+          }
+        } else if (wType === 'plasma') {
+          // Cầu Plasma tím xuyên qua 2-3 mục tiêu!
+          const offsets = lvl === 1 ? [0] : lvl === 2 ? [-13, 13] : lvl === 3 ? [-14, 14] : [-22, 0, 22];
+          const dmg = lvl === 1 ? 9 : lvl === 2 ? 7.5 : lvl === 3 ? 7.5 : 6.5;
+          const pierce = lvl >= 3 ? 3 : 2;
+          for (const ox of offsets) {
+            state.pBullets.push({
+              x: pl.x + ox, y: pl.y - 28, vx: 0, vy: -580, r: 9.5, dmg, kind: 'plasma',
+              pierce, hitSet: new Set()
+            });
+          }
+        } else if (wType === 'homing') {
+          // Tên lửa xanh lá tự tìm mục tiêu!
+          const specs = lvl === 1
+            ? [{ dx: 0, vx: 0, dmg: 8.5 }]
+            : lvl === 2
+              ? [{ dx: -14, vx: -95, dmg: 7 }, { dx: 14, vx: 95, dmg: 7 }]
+              : lvl === 3
+                ? [{ dx: 0, vx: 0, dmg: 7 }, { dx: -16, vx: -135, dmg: 6.5 }, { dx: 16, vx: 135, dmg: 6.5 }]
+                : [{ dx: -10, vx: -60, dmg: 6.5 }, { dx: 10, vx: 60, dmg: 6.5 }, { dx: -20, vx: -165, dmg: 6 }, { dx: 20, vx: 165, dmg: 6 }];
+          for (const sp of specs) {
+            state.pBullets.push({
+              x: pl.x + sp.dx, y: pl.y - 24, vx: sp.vx, vy: -480, r: 6.5, dmg: sp.dmg, kind: 'homing', age: 0
             });
           }
         } else {
-          // Blue High-Voltage Laser Beams (high DPS, fast travel!)
-          const offsets = lvl === 1 ? [0] : lvl === 2 ? [-11, 11] : lvl === 3 ? [-16, 0, 16] : [-20, -7, 7, 20];
-          const dmg = lvl === 1 ? 22 : lvl === 2 ? 18 : lvl === 3 ? 16 : 14;
-          for (const ox of offsets) {
+          // Phi Tiêu Dép Tông Lào Xoáy hình sin!
+          const specs = lvl === 1
+            ? [{ dx: 0, phase: 0, amp: 130, dmg: 9.5 }]
+            : lvl === 2
+              ? [{ dx: -12, phase: 0, amp: 150, dmg: 7.5 }, { dx: 12, phase: Math.PI, amp: 150, dmg: 7.5 }]
+              : lvl === 3
+                ? [{ dx: 0, phase: 0, amp: 85, dmg: 7.5 }, { dx: -14, phase: 0, amp: 185, dmg: 7 }, { dx: 14, phase: Math.PI, amp: 185, dmg: 7 }]
+                : [
+                    { dx: -8, phase: 0, amp: 110, dmg: 6.5 }, { dx: 8, phase: Math.PI, amp: 110, dmg: 6.5 },
+                    { dx: -18, phase: 0.7, amp: 215, dmg: 6 }, { dx: 18, phase: Math.PI + 0.7, amp: 215, dmg: 6 }
+                  ];
+          for (const sp of specs) {
             state.pBullets.push({
-              x: pl.x + ox,
-              y: pl.y - 28,
-              vx: 0,
-              vy: -880,
-              r: 5.5,
-              dmg,
-              kind: 'laser'
+              x: pl.x + sp.dx, y: pl.y - 24, vx: 0, vy: -610, r: 8.5, dmg: sp.dmg,
+              kind: 'sandal_shot', age: 0, phase: sp.phase, amp: sp.amp
             });
           }
         }
@@ -1281,13 +1366,13 @@
         }
         state.rocks = [];
 
-        // Heavy damage to all chickens & boss!
+        // Heavy damage to all chickens & boss (balanced with reduced bullet dmg)
         for (const en of state.enemies) {
           if (!en.alive) continue;
-          damageEnemy(en, 110);
+          damageEnemy(en, 62);
         }
         if (state.boss && state.boss.alive) {
-          damageBoss(220);
+          damageBoss(125);
         }
 
         addStarburst(W / 2, H * 0.45, 'CHÁT TOÀN MÀN!!', '#ffe600', '#dc2626');
@@ -1295,17 +1380,21 @@
       }
 
       function spawnDrop(x, y, forcePower = false) {
+        // Giảm nhẹ tỷ lệ rơi quà (từ 54% xuống ~32%) để màn hình gọn & quà quý hơn!
         const roll = Math.random();
-        if (forcePower || roll < 0.19) {
-          // Weapon upgrade gift box (Red Spread or Blue Laser)
-          const wType = Math.random() < 0.52 ? 'spread' : 'laser';
-          state.drops.push({ x, y, vy: 118, kind: wType, r: 16 });
-        } else if (roll < 0.23) {
-          // Super Yellow Sandal!
-          state.drops.push({ x, y, vy: 112, kind: 'sandal', r: 17 });
-        } else if (roll < 0.54) {
-          // Roasted Chicken Drumstick (points + instant gun cooling!)
-          state.drops.push({ x, y, vy: 128, kind: 'drumstick', r: 14 });
+        if (forcePower || roll < 0.115) {
+          // 5 loại hộp đạn: Tỏa, Laser, Plasma, Đuổi, Dép Xoáy
+          const wType = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
+          state.drops.push({ x, y, vy: 115, kind: wType, r: 16 });
+        } else if (roll < 0.148) {
+          // Hộp Bot Drone đồng đội tự bắn!
+          state.drops.push({ x, y, vy: 112, kind: 'drone', r: 16 });
+        } else if (roll < 0.172) {
+          // Siêu Dép Tông Lào
+          state.drops.push({ x, y, vy: 110, kind: 'sandal', r: 17 });
+        } else if (roll < 0.325) {
+          // Đùi Gà Nướng (+150đ & làm mát súng)
+          state.drops.push({ x, y, vy: 126, kind: 'drumstick', r: 14 });
         }
       }
 
@@ -1316,11 +1405,12 @@
           en.alive = false;
           audio.playChickenCluck();
           addScore(en.score);
-          spawnParticles(en.x, en.y, '#ffffff', 9, 170);
-          spawnParticles(en.x, en.y, '#facc15', 6, 130);
-          spawnDrop(en.x, en.y, en.type === 'armored' && Math.random() < 0.38);
+          spawnParticles(en.x, en.y, '#ffffff', 8, 170);
+          spawnParticles(en.x, en.y, '#facc15', 5, 130);
+          const isTough = en.type === 'armored' || en.type === 'cyborg';
+          spawnDrop(en.x, en.y, isTough && Math.random() < 0.20);
           updateHUD();
-        } else if (en.type === 'armored') {
+        } else if (en.type === 'armored' || en.type === 'cyborg') {
           audio.playHitArmor();
         }
       }
@@ -1335,19 +1425,29 @@
           b.alive = false;
           audio.playSuperSandal();
           triggerShake(0.65, 14);
-          addScore(3500);
+          const bossPts = b.kind === 'emperor' ? 6500 : b.kind === 'king' ? 3800 : b.kind === 'volt_boss' ? 2800 : 1800;
+          addScore(bossPts);
           for (let i = 0; i < 6; i++) {
             spawnParticles(
               b.x + (Math.random() - 0.5) * 110,
               b.y + (Math.random() - 0.5) * 90,
               i % 2 === 0 ? '#ffe600' : '#ff5722',
-              18,
+              14,
               240
             );
           }
-          addStarburst(b.x, b.y, 'NƯỚNG CHÍN BOSS!!', '#ffe600', '#dc2626');
+          const boomTxt = b.kind === 'emperor' ? 'HẠ GỤC HOÀNG ĐẾ!!'
+            : b.kind === 'volt_boss' ? 'CHẬP MẠCH CỘT ĐIỆN!!'
+            : b.kind === 'miniboss' ? 'NỔ NỒI CƠM!!'
+            : 'NƯỚNG CHÍN BOSS!!';
+          addStarburst(b.x, b.y, boomTxt, '#ffe600', '#dc2626');
+          // Intermediate bosses drop a Bot Drone reward!
+          if (b.kind !== 'emperor') {
+            state.drops.push({ x: b.x, y: b.y, vy: 100, kind: 'drone', r: 16 });
+          }
           state.eBullets = [];
           state.enemies = [];
+          state.rocks = [];
           state.stageClearTimer = 1.65;
           updateHUD();
         }
@@ -1488,85 +1588,235 @@
         heatFill.style.width = pl.heat + '%';
         heatFill.classList.toggle('overheated', pl.overheated);
 
-        // Player Bullets
+        // Ally Wingman Bot Drones orbiting player & auto-firing at nearest enemy/boss!
+        for (let i = state.drones.length - 1; i >= 0; i--) {
+          const dr = state.drones[i];
+          dr.life -= dt;
+          if (dr.life <= 0) {
+            spawnParticles(dr.x, dr.y, '#38bdf8', 8, 120);
+            state.drones.splice(i, 1);
+            updateHUD();
+            continue;
+          }
+          const bob = Math.sin(state.time * 6 + dr.slot) * 6;
+          const tx = pl.x + dr.slot * 48;
+          const ty = pl.y + 8 + bob;
+          dr.x += (tx - dr.x) * Math.min(1, dt * 14);
+          dr.y += (ty - dr.y) * Math.min(1, dt * 14);
+
+          dr.fireCD -= dt;
+          if (dr.fireCD <= 0) {
+            // Find nearest target (enemy, boss, or obstacle)
+            let target = null, bestD = 540;
+            for (const en of state.enemies) {
+              if (!en.alive) continue;
+              const d = Math.hypot(en.x - dr.x, en.y - dr.y);
+              if (d < bestD) { bestD = d; target = en; }
+            }
+            if (!target && state.boss && state.boss.alive) {
+              target = state.boss;
+            }
+            if (!target) {
+              for (const rk of state.rocks) {
+                if (!rk.alive) continue;
+                const d = Math.hypot(rk.x - dr.x, rk.y - dr.y);
+                if (d < bestD) { bestD = d; target = rk; }
+              }
+            }
+            if (target) {
+              dr.fireCD = 0.56;
+              const dx = target.x - dr.x;
+              const dy = target.y - dr.y;
+              const d = Math.hypot(dx, dy) || 1;
+              state.pBullets.push({
+                x: dr.x, y: dr.y - 12,
+                vx: (dx / d) * 660, vy: (dy / d) * 660,
+                r: 4.5, dmg: 4.5, kind: 'bot_bolt'
+              });
+            }
+          }
+        }
+
+        // Player Bullets (5 weapon types + ally bot bolts!)
         for (let i = state.pBullets.length - 1; i >= 0; i--) {
           const b = state.pBullets[i];
+          if (b.kind === 'homing') {
+            b.age = (b.age || 0) + dt;
+            let bestT = null, bestD = 480;
+            for (const en of state.enemies) {
+              if (!en.alive) continue;
+              const d = Math.hypot(en.x - b.x, en.y - b.y);
+              if (d < bestD) { bestD = d; bestT = en; }
+            }
+            if (!bestT && state.boss && state.boss.alive) bestT = state.boss;
+            if (bestT) {
+              const dx = bestT.x - b.x, dy = bestT.y - b.y;
+              const d = Math.hypot(dx, dy) || 1;
+              const desiredVx = (dx / d) * 560;
+              const desiredVy = (dy / d) * 560;
+              const turn = Math.min(1, dt * 7.5);
+              b.vx += (desiredVx - b.vx) * turn;
+              b.vy += (desiredVy - b.vy) * turn;
+            } else {
+              b.vy = Math.min(-340, b.vy - 240 * dt);
+            }
+          } else if (b.kind === 'sandal_shot') {
+            b.age = (b.age || 0) + dt;
+            b.vx = Math.cos(b.age * 11 + b.phase) * b.amp;
+          }
+
           b.x += b.vx * dt;
           b.y += b.vy * dt;
-          if (b.y < -20 || b.x < -20 || b.x > W + 20) {
+          if (b.y < -30 || b.y > H + 30 || b.x < -30 || b.x > W + 30) {
             state.pBullets.splice(i, 1);
             continue;
           }
 
-          let hit = false;
+          let removeBullet = false;
+          const pColor = b.kind === 'laser' ? '#38bdf8' : b.kind === 'plasma' ? '#c084fc' : b.kind === 'homing' ? '#4ade80' : '#fde047';
+
           // Hit chickens
           for (const en of state.enemies) {
             if (!en.alive) continue;
+            if (b.hitSet && b.hitSet.has(en)) continue;
             if (Math.hypot(b.x - en.x, b.y - en.y) <= en.r + b.r) {
               damageEnemy(en, b.dmg);
-              spawnParticles(b.x, b.y, b.kind === 'laser' ? '#38bdf8' : '#fde047', 4, 90);
-              hit = true;
-              break;
-            }
-          }
-          // Hit falling concrete rocks (stage 3)
-          if (!hit) {
-            for (const rk of state.rocks) {
-              if (!rk.alive) continue;
-              if (Math.hypot(b.x - rk.x, b.y - rk.y) <= rk.r + b.r) {
-                rk.hp -= b.dmg;
-                spawnParticles(b.x, b.y, '#cbd5e1', 4, 100);
-                if (rk.hp <= 0) {
-                  rk.alive = false;
-                  addScore(90);
-                  spawnParticles(rk.x, rk.y, '#94a3b8', 12, 160);
-                } else {
-                  audio.playHitArmor();
-                }
-                hit = true;
+              spawnParticles(b.x, b.y, pColor, 4, 90);
+              if (b.pierce && b.pierce > 1) {
+                b.pierce--;
+                b.hitSet.add(en);
+              } else {
+                removeBullet = true;
                 break;
               }
             }
           }
+          // Hit obstacles (concrete, electric_pole, ufo_pot, trash_barrel)
+          if (!removeBullet) {
+            for (const rk of state.rocks) {
+              if (!rk.alive) continue;
+              if (b.hitSet && b.hitSet.has(rk)) continue;
+              if (Math.hypot(b.x - rk.x, b.y - rk.y) <= rk.r + b.r) {
+                rk.hp -= b.dmg;
+                spawnParticles(b.x, b.y, rk.kind === 'electric_pole' ? '#38e8ff' : '#cbd5e1', 4, 100);
+                if (rk.hp <= 0) {
+                  rk.alive = false;
+                  const pts = rk.kind === 'trash_barrel' ? 160 : 95;
+                  addScore(pts);
+                  spawnParticles(rk.x, rk.y, rk.kind === 'trash_barrel' ? '#ef4444' : '#94a3b8', 11, 160);
+                  if (rk.kind === 'trash_barrel' && Math.random() < 0.25) {
+                    spawnDrop(rk.x, rk.y, false);
+                  }
+                } else {
+                  audio.playHitArmor();
+                }
+                if (b.pierce && b.pierce > 1) {
+                  b.pierce--;
+                  b.hitSet.add(rk);
+                } else {
+                  removeBullet = true;
+                  break;
+                }
+              }
+            }
+          }
           // Hit boss
-          if (!hit && state.boss && state.boss.alive) {
-            if (Math.hypot(b.x - state.boss.x, b.y - state.boss.y) <= state.boss.r + b.r) {
-              damageBoss(b.dmg);
-              spawnParticles(b.x, b.y, '#fde047', 4, 110);
-              hit = true;
+          if (!removeBullet && state.boss && state.boss.alive) {
+            if (!(b.hitSet && b.hitSet.has(state.boss))) {
+              if (Math.hypot(b.x - state.boss.x, b.y - state.boss.y) <= state.boss.r + b.r) {
+                damageBoss(b.dmg);
+                spawnParticles(b.x, b.y, pColor, 4, 110);
+                removeBullet = true;
+              }
             }
           }
 
-          if (hit) state.pBullets.splice(i, 1);
+          if (removeBullet) state.pBullets.splice(i, 1);
         }
 
-        // Falling Concrete Blocks on Stage 3 (extra difficulty!)
-        if (state.stage === 3 && state.enemies.some(e => e.alive)) {
+        // 4 Xóm Trọ Obstacles across Stages 2..8!
+        const stageHasAction = state.enemies.some(e => e.alive) || (state.boss && state.boss.alive);
+        if (state.stage >= 2 && state.stage <= 8 && state.stage !== 7 && stageHasAction && state.rocks.length < 5) {
           state.rockSpawnTimer -= dt;
           if (state.rockSpawnTimer <= 0) {
-            state.rockSpawnTimer = (1.65 + Math.random() * 1.1) / cfg.fireRateMult;
-            state.rocks.push({
-              x: 55 + Math.random() * (W - 110),
-              y: -35,
-              vx: (Math.random() - 0.5) * 55,
-              vy: (135 + Math.random() * 85) * cfg.bulletSpeedMult,
-              r: 23,
-              hp: Math.round(55 * cfg.hpMult),
-              rot: Math.random() * Math.PI,
-              vrot: (Math.random() - 0.5) * 3.5,
-              alive: true
-            });
+            const baseRockCD = state.stage === 4 ? 1.85 : state.stage === 8 ? 2.8 : state.stage === 5 ? 2.5 : 2.35;
+            state.rockSpawnTimer = (baseRockCD + Math.random() * 1.15) / cfg.fireRateMult;
+
+            // Choose obstacle kind by stage theme
+            let kind = 'concrete';
+            if (state.stage === 2) kind = Math.random() < 0.65 ? 'ufo_pot' : 'concrete';
+            else if (state.stage === 3 || state.stage === 5) kind = Math.random() < 0.72 ? 'electric_pole' : 'ufo_pot';
+            else if (state.stage === 4) kind = Math.random() < 0.5 ? 'trash_barrel' : 'concrete';
+            else {
+              const allObs = ['concrete', 'electric_pole', 'ufo_pot', 'trash_barrel'];
+              kind = allObs[Math.floor(Math.random() * allObs.length)];
+            }
+
+            if (kind === 'ufo_pot') {
+              const fromLeft = Math.random() < 0.5;
+              state.rocks.push({
+                kind,
+                x: fromLeft ? -30 : W + 30,
+                y: 165 + Math.random() * 230,
+                vx: (fromLeft ? 1 : -1) * (170 + Math.random() * 65) * cfg.bulletSpeedMult,
+                vy: (35 + Math.random() * 45),
+                r: 23,
+                hp: Math.round(34 * cfg.hpMult),
+                rot: 0,
+                vrot: 8.5,
+                alive: true
+              });
+            } else if (kind === 'electric_pole') {
+              state.rocks.push({
+                kind,
+                x: 65 + Math.random() * (W - 130),
+                y: -36,
+                vx: (Math.random() - 0.5) * 28,
+                vy: (120 + Math.random() * 55) * cfg.bulletSpeedMult,
+                r: 22,
+                hp: Math.round(48 * cfg.hpMult),
+                rot: 0,
+                vrot: (Math.random() - 0.5) * 1.2,
+                alive: true
+              });
+            } else if (kind === 'trash_barrel') {
+              state.rocks.push({
+                kind,
+                x: 60 + Math.random() * (W - 120),
+                y: -38,
+                vx: (Math.random() - 0.5) * 42,
+                vy: (108 + Math.random() * 52) * cfg.bulletSpeedMult,
+                r: 26,
+                hp: Math.round(66 * cfg.hpMult),
+                rot: Math.random() * Math.PI,
+                vrot: (Math.random() - 0.5) * 2.4,
+                alive: true
+              });
+            } else {
+              state.rocks.push({
+                kind: 'concrete',
+                x: 55 + Math.random() * (W - 110),
+                y: -35,
+                vx: (Math.random() - 0.5) * 55,
+                vy: (132 + Math.random() * 78) * cfg.bulletSpeedMult,
+                r: 22,
+                hp: Math.round(44 * cfg.hpMult),
+                rot: Math.random() * Math.PI,
+                vrot: (Math.random() - 0.5) * 3.4,
+                alive: true
+              });
+            }
           }
         }
         for (let i = state.rocks.length - 1; i >= 0; i--) {
           const rk = state.rocks[i];
           if (!rk.alive) { state.rocks.splice(i, 1); continue; }
           rk.x += rk.vx * dt; rk.y += rk.vy * dt; rk.rot += rk.vrot * dt;
-          if (Math.hypot(rk.x - pl.x, rk.y - pl.y) < rk.r + 12) {
+          if (Math.hypot(rk.x - pl.x, rk.y - pl.y) < rk.r + 11) {
             rk.alive = false;
             hitPlayer();
           }
-          if (rk.y > H + 40) state.rocks.splice(i, 1);
+          if (rk.y > H + 50 || rk.x < -60 || rk.x > W + 60) state.rocks.splice(i, 1);
         }
 
         // Dive-bomber trigger (chickens swoop toward player!)
@@ -1589,7 +1839,7 @@
         }
 
         // Update Enemies
-        const swayX = Math.sin(state.time * (1.2 + state.stage * 0.16)) * (state.stage === 4 ? 0 : 48);
+        const swayX = Math.sin(state.time * (1.2 + state.stage * 0.13)) * (state.stage === 6 ? 0 : 48);
         const swayY = Math.cos(state.time * 1.9) * 10;
 
         for (let i = state.enemies.length - 1; i >= 0; i--) {
@@ -1631,33 +1881,45 @@
             }
           }
 
-          // Enemy Firing!
+          // Enemy Firing (7 chicken types + bullet cap!)
           en.fireTimer -= dt;
-          if (en.fireTimer <= 0 && en.y > 24 && en.y < H - 150) {
+          if (en.fireTimer <= 0 && en.y > 24 && en.y < H - 150 && state.eBullets.length < 90) {
             const swarmScale = Math.max(0.45, Math.min(1.5, aliveEnemies.length / 16));
             en.fireTimer = ((en.baseFireCD * swarmScale) + Math.random() * 1.4) / cfg.fireRateMult;
             const bSpd = 195 * cfg.bulletSpeedMult;
 
             if (en.type === 'normal') {
-              // Drops rotten egg or occasional stinky poop!
               const isPoop = Math.random() < 0.25;
               state.eBullets.push({ x: en.x, y: en.y + 18, vx: 0, vy: bSpd, r: isPoop ? 10 : 8, kind: isPoop ? 'poop' : 'egg' });
             } else if (en.type === 'shades') {
-              // Twin angled eggs
               state.eBullets.push({ x: en.x - 8, y: en.y + 18, vx: -52, vy: bSpd * 1.05, r: 8, kind: 'egg' });
               state.eBullets.push({ x: en.x + 8, y: en.y + 18, vx: 52, vy: bSpd * 1.05, r: 8, kind: 'egg' });
             } else if (en.type === 'taser') {
-              // Aimed fast electric orb straight at player!
               const dx = pl.x - en.x;
               const dy = pl.y - en.y;
               const d = Math.hypot(dx, dy) || 1;
-              const spd = bSpd * 1.32;
+              const spd = bSpd * 1.3;
               state.eBullets.push({ x: en.x, y: en.y + 16, vx: (dx / d) * spd, vy: (dy / d) * spd, r: 8.5, kind: 'volt' });
             } else if (en.type === 'armored') {
-              // 3-way spread of eggs & poop!
               [-95, 0, 95].forEach(vx => {
                 state.eBullets.push({ x: en.x, y: en.y + 20, vx, vy: bSpd * 1.05, r: 9, kind: vx === 0 ? 'poop' : 'egg' });
               });
+            } else if (en.type === 'ninja') {
+              // Fast diagonal shuriken eggs!
+              const side = Math.random() < 0.5 ? -1 : 1;
+              state.eBullets.push({ x: en.x, y: en.y + 16, vx: side * 95, vy: bSpd * 1.28, r: 8, kind: 'shuriken', rot: 0 });
+              state.eBullets.push({ x: en.x, y: en.y + 16, vx: -side * 95, vy: bSpd * 1.28, r: 8, kind: 'shuriken', rot: 0 });
+            } else if (en.type === 'poop') {
+              // Stink poop bomb that splits into 3 droplets mid-screen!
+              state.eBullets.push({ x: en.x, y: en.y + 18, vx: 0, vy: bSpd * 0.92, r: 12, kind: 'poop_bomb', splitY: H * (0.48 + Math.random() * 0.14) });
+            } else if (en.type === 'cyborg') {
+              // Twin aimed red laser bolts!
+              const dx = pl.x - en.x;
+              const dy = pl.y - en.y;
+              const d = Math.hypot(dx, dy) || 1;
+              const spd = bSpd * 1.38;
+              state.eBullets.push({ x: en.x - 10, y: en.y + 18, vx: (dx / d) * spd, vy: (dy / d) * spd, r: 7, kind: 'laser_e' });
+              state.eBullets.push({ x: en.x + 10, y: en.y + 18, vx: (dx / d) * spd, vy: (dy / d) * spd, r: 7, kind: 'laser_e' });
             }
           }
 
@@ -1668,83 +1930,204 @@
           }
         }
 
-        // Update BOSS (Stage 5)
+        // Update BOSS (4 distinct escalating Bosses: miniboss, volt_boss, king, emperor!)
         if (state.boss && state.boss.alive) {
           const b = state.boss;
           if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
           const hpPct = b.hp / b.maxHp;
-          const phase = hpPct < 0.3 ? 3 : hpPct < 0.65 ? 2 : 1;
+          const phase = hpPct < 0.32 ? 3 : hpPct < 0.66 ? 2 : 1;
+          const isEmperor = b.kind === 'emperor';
+          const isVoltBoss = b.kind === 'volt_boss';
 
-          // Boss entry & horizontal weaving
-          if (b.y < b.targetY) {
+          // Boss entry, weaving & Emperor Phase 3 Swoop Dash!
+          if (b.dashState === 'warn') {
+            b.dashTimer -= dt;
+            b.x += (Math.random() - 0.5) * 9;
+            if (b.dashTimer <= 0) {
+              b.dashState = 'swoop';
+              b.dashTx = Math.max(120, Math.min(W - 120, pl.x));
+              b.dashTy = H - 210;
+              audio.playSuperSandal();
+            }
+          } else if (b.dashState === 'swoop') {
+            const dx = b.dashTx - b.x, dy = b.dashTy - b.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const dSpd = 510 * cfg.bulletSpeedMult;
+            if (d < 24) {
+              b.dashState = 'return';
+              // 8-way radial burst at bottom of swoop!
+              const spd = 215 * cfg.bulletSpeedMult;
+              for (let k = 0; k < 8; k++) {
+                const a = (k / 8) * Math.PI * 2;
+                if (state.eBullets.length < 95) {
+                  state.eBullets.push({ x: b.x, y: b.y + 10, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'shuriken', rot: 0 });
+                }
+              }
+              triggerShake(0.32, 9);
+            } else {
+              b.x += (dx / d) * dSpd * dt;
+              b.y += (dy / d) * dSpd * dt;
+            }
+          } else if (b.dashState === 'return') {
+            b.y += (b.targetY - b.y) * Math.min(1, dt * 5.2);
+            if (Math.abs(b.y - b.targetY) < 8) {
+              b.y = b.targetY;
+              b.dashState = 'idle';
+              b.dashTimer = 6.2 / cfg.fireRateMult;
+            }
+          } else if (b.y < b.targetY) {
             b.y += 140 * dt;
           } else {
-            const moveSpd = (phase === 3 ? 245 : phase === 2 ? 185 : 135) * cfg.bulletSpeedMult;
+            const baseSpd = b.speed || 140;
+            const moveSpd = (phase === 3 ? baseSpd * 1.65 : phase === 2 ? baseSpd * 1.3 : baseSpd) * cfg.bulletSpeedMult;
             b.x += b.dir * moveSpd * dt;
-            if (b.x > W - 115) { b.x = W - 115; b.dir = -1; }
-            if (b.x < 115) { b.x = 115; b.dir = 1; }
-            b.y = b.targetY + Math.sin(state.time * (phase === 3 ? 4.2 : 2.3)) * 22;
-          }
+            if (b.x > W - 118) { b.x = W - 118; b.dir = -1; }
+            if (b.x < 118) { b.x = 118; b.dir = 1; }
+            b.y = b.targetY + Math.sin(state.time * (phase === 3 ? 4.4 : 2.4)) * 22;
 
-          // Primary Fan / Spiral Egg-Volt Barrage
-          b.attackTimer -= dt;
-          if (b.attackTimer <= 0 && b.y >= b.targetY - 10) {
-            b.attackTimer = (phase === 3 ? 0.92 : phase === 2 ? 1.15 : 1.45) / cfg.fireRateMult;
-            const spd = 210 * cfg.bulletSpeedMult;
-            if (phase === 1) {
-              // 3-way egg fan
-              for (let k = -1; k <= 1; k++) {
-                const ang = Math.PI / 2 + k * 0.28;
-                state.eBullets.push({ x: b.x, y: b.y + 44, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, kind: 'egg' });
-              }
-            } else if (phase === 2) {
-              // Aimed 3-way volt burst
-              const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
-              for (let k = -1; k <= 1; k++) {
-                const a = baseAng + k * 0.24;
-                state.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * spd * 1.12, vy: Math.sin(a) * spd * 1.12, r: 8.5, kind: 'volt' });
-              }
-            } else {
-              // Phase 3 RAGE: cleaner 5-way rotating spiral
-              b.spiralAng += 0.45;
-              for (let k = 0; k < 5; k++) {
-                const a = b.spiralAng + (k / 5) * Math.PI * 2;
-                state.eBullets.push({ x: b.x, y: b.y + 20, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'poop' });
+            // Emperor triggers Swoop Dash in Phase 3!
+            if (isEmperor && phase === 3 && b.laserWarn <= 0 && b.laserActive <= 0) {
+              b.dashTimer -= dt;
+              if (b.dashTimer <= 0) {
+                b.dashState = 'warn';
+                b.dashTimer = 0.85;
+                addPopup(b.x, b.y + 65, '⚠️ HOÀNG ĐẾ LAO TỚI!', '#ff3b30', true);
               }
             }
           }
 
-          // Special Boss Attack: Giant Vertical High-Voltage Beam (Phase 2 & 3)
-          if (phase >= 2) {
+          // Primary Attack Patterns (scaled per Boss kind & Phase)
+          b.attackTimer -= dt;
+          if (b.attackTimer <= 0 && b.y >= b.targetY - 10 && b.dashState === 'idle' && state.eBullets.length < 88) {
+            const speedUp = isEmperor ? 0.78 : isVoltBoss ? 0.88 : 1.0;
+            b.attackTimer = ((phase === 3 ? 0.85 : phase === 2 ? 1.08 : 1.38) * speedUp) / cfg.fireRateMult;
+            const spd = (isEmperor ? 235 : isVoltBoss ? 225 : 210) * cfg.bulletSpeedMult;
+
+            if (isEmperor) {
+              if (phase === 1) {
+                // Twin shoulder aimed lasers + 5-way egg/poop-bomb fan
+                const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
+                [-56, 56].forEach(ox => {
+                  state.eBullets.push({ x: b.x + ox, y: b.y + 28, vx: Math.cos(baseAng) * spd * 1.25, vy: Math.sin(baseAng) * spd * 1.25, r: 7.5, kind: 'laser_e' });
+                });
+                for (let k = -2; k <= 2; k++) {
+                  const ang = Math.PI / 2 + k * 0.24;
+                  const kind = k === 0 ? 'poop_bomb' : 'egg';
+                  state.eBullets.push({ x: b.x, y: b.y + 48, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: k === 0 ? 11 : 8.5, kind, splitY: H * 0.56 });
+                }
+              } else if (phase === 2) {
+                // 6-way spiral + aimed volt twin
+                b.spiralAng += 0.42;
+                for (let k = 0; k < 6; k++) {
+                  const a = b.spiralAng + (k / 6) * Math.PI * 2;
+                  state.eBullets.push({ x: b.x, y: b.y + 24, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'shuriken', rot: 0 });
+                }
+              } else {
+                // Phase 3 RAGE: 8-way counter-rotating bullet storm!
+                b.spiralAng += 0.36;
+                for (let k = 0; k < 8; k++) {
+                  const a = b.spiralAng + (k / 8) * Math.PI * 2;
+                  state.eBullets.push({ x: b.x, y: b.y + 24, vx: Math.cos(a) * spd * 1.04, vy: Math.sin(a) * spd * 1.04, r: 8.5, kind: k % 2 === 0 ? 'laser_e' : 'volt' });
+                }
+              }
+            } else if (isVoltBoss) {
+              if (phase === 1) {
+                // 5-way electric & shuriken fan
+                for (let k = -2; k <= 2; k++) {
+                  const ang = Math.PI / 2 + k * 0.24;
+                  state.eBullets.push({ x: b.x, y: b.y + 42, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'shuriken', rot: 0 });
+                }
+              } else if (phase === 2) {
+                // Aimed 5-way volt spread!
+                const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
+                for (let k = -2; k <= 2; k++) {
+                  const a = baseAng + k * 0.20;
+                  state.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * spd * 1.15, vy: Math.sin(a) * spd * 1.15, r: 8.5, kind: 'volt' });
+                }
+              } else {
+                // 6-way electric nova spiral
+                b.spiralAng += 0.5;
+                for (let k = 0; k < 6; k++) {
+                  const a = b.spiralAng + (k / 6) * Math.PI * 2;
+                  state.eBullets.push({ x: b.x, y: b.y + 20, vx: Math.cos(a) * spd * 1.08, vy: Math.sin(a) * spd * 1.08, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'laser_e' });
+                }
+              }
+            } else {
+              // Mini-Boss & King Rooster patterns
+              if (phase === 1) {
+                for (let k = -1; k <= 1; k++) {
+                  const ang = Math.PI / 2 + k * 0.28;
+                  state.eBullets.push({ x: b.x, y: b.y + 44, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 9, kind: 'egg' });
+                }
+              } else if (phase === 2) {
+                const baseAng = Math.atan2(pl.y - b.y, pl.x - b.x);
+                for (let k = -1; k <= 1; k++) {
+                  const a = baseAng + k * 0.24;
+                  state.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * spd * 1.12, vy: Math.sin(a) * spd * 1.12, r: 8.5, kind: 'volt' });
+                }
+              } else {
+                b.spiralAng += 0.45;
+                for (let k = 0; k < 5; k++) {
+                  const a = b.spiralAng + (k / 5) * Math.PI * 2;
+                  state.eBullets.push({ x: b.x, y: b.y + 20, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 8.5, kind: k % 2 === 0 ? 'volt' : 'poop' });
+                }
+              }
+            }
+          }
+
+          // Special Boss Attack: Multi-Beam High-Voltage Lightning Cage (1 / 2 / 3 beams!)
+          const canBeam = isEmperor || (isVoltBoss && phase >= 1) || phase >= 2;
+          if (canBeam && b.dashState === 'idle') {
             if (b.laserWarn > 0) {
               b.laserWarn -= dt;
               if (b.laserWarn <= 0) {
-                b.laserActive = 0.7;
+                b.laserActive = isEmperor ? 0.8 : 0.7;
                 audio.playPlayerShock();
-                triggerShake(0.3, 6);
+                triggerShake(0.32, 7);
               }
             } else if (b.laserActive > 0) {
               b.laserActive -= dt;
-              if (Math.abs(pl.x - b.laserX) < 30 && pl.y > b.y) {
-                hitPlayer();
+              for (const lx of b.laserXs) {
+                if (Math.abs(pl.x - lx) < 28 && pl.y > b.y) {
+                  hitPlayer();
+                  break;
+                }
               }
             } else {
               b.specialTimer -= dt;
               if (b.specialTimer <= 0) {
-                b.specialTimer = (phase === 3 ? 4.4 : 5.6) / cfg.fireRateMult;
-                b.laserX = pl.x;
-                b.laserWarn = 1.1;
-                addPopup(b.laserX, 220, '⚠️ NÉ SÉT CAO ÁP!', '#38e8ff', true);
+                b.specialTimer = (isEmperor ? 3.8 : isVoltBoss ? 4.3 : (phase === 3 ? 4.4 : 5.5)) / cfg.fireRateMult;
+                if (isEmperor && phase >= 2) {
+                  // 3-Beam Electric Cage (leaves wide dodge gaps!)
+                  const cx = Math.max(210, Math.min(W - 210, pl.x));
+                  b.laserXs = [cx - 190, cx, cx + 190];
+                  b.laserWarn = 1.18;
+                  addPopup(W / 2, 220, '⚡ LỒNG SÉT 3 TIA!', '#ff3b30', true);
+                } else if (isVoltBoss || isEmperor) {
+                  // Twin Flanking Lightning Beams!
+                  const cx = Math.max(150, Math.min(W - 150, pl.x));
+                  b.laserXs = [cx - 92, cx + 92];
+                  b.laserWarn = 1.12;
+                  addPopup(cx, 220, '⚡ SONG TIA SÉT CAO ÁP!', '#38e8ff', true);
+                } else {
+                  b.laserXs = [pl.x];
+                  b.laserWarn = 1.1;
+                  addPopup(pl.x, 220, '⚠️ NÉ SÉT CAO ÁP!', '#38e8ff', true);
+                }
               }
             }
           }
 
-          // Summon Taser Chicken escorts periodically
+          // Summon Chicken escorts periodically
           b.summonTimer -= dt;
-          if (b.summonTimer <= 0 && state.enemies.length < 4) {
-            b.summonTimer = 6.2 / cfg.fireRateMult;
-            state.enemies.push(makeChicken('taser', 150, 150, 0));
-            state.enemies.push(makeChicken('taser', W - 150, 150, 0));
+          if (b.summonTimer <= 0 && state.enemies.length < (isEmperor ? 5 : 4)) {
+            b.summonTimer = (isEmperor ? 5.6 : b.kind === 'miniboss' ? 7.6 : 6.2) / cfg.fireRateMult;
+            const escortType = isEmperor ? (Math.random() < 0.5 ? 'cyborg' : 'poop')
+              : isVoltBoss ? 'taser'
+              : b.kind === 'miniboss' ? 'ninja'
+              : (Math.random() < 0.5 ? 'taser' : 'cyborg');
+            state.enemies.push(makeChicken(escortType, 145, 160, 0));
+            state.enemies.push(makeChicken(escortType, W - 145, 160, 0));
           }
 
           if (Math.hypot(b.x - pl.x, b.y - pl.y) < b.r + 12) {
@@ -1752,14 +2135,30 @@
           }
         }
 
-        // Enemy Bullets (move first, then check player hit safely so filtering eBullets never breaks the loop)
+        // Enemy Bullets (move + split poop_bomb first, then collision check safely!)
+        const spawnedSplits = [];
         for (let i = state.eBullets.length - 1; i >= 0; i--) {
           const eb = state.eBullets[i];
           eb.x += eb.vx * dt;
           eb.y += eb.vy * dt;
+          if (eb.kind === 'shuriken') eb.rot = (eb.rot || 0) + 12 * dt;
+          if (eb.kind === 'poop_bomb' && eb.y >= eb.splitY) {
+            spawnParticles(eb.x, eb.y, '#84cc16', 7, 110);
+            const sSpd = 190 * cfg.bulletSpeedMult;
+            spawnedSplits.push(
+              { x: eb.x, y: eb.y, vx: -85, vy: sSpd, r: 7.5, kind: 'poop' },
+              { x: eb.x, y: eb.y, vx: 0,   vy: sSpd * 1.08, r: 7.5, kind: 'poop' },
+              { x: eb.x, y: eb.y, vx: 85,  vy: sSpd, r: 7.5, kind: 'poop' }
+            );
+            state.eBullets.splice(i, 1);
+            continue;
+          }
           if (eb.y > H + 25 || eb.y < -30 || eb.x < -30 || eb.x > W + 30) {
             state.eBullets.splice(i, 1);
           }
+        }
+        for (const sp of spawnedSplits) {
+          if (state.eBullets.length < 95) state.eBullets.push(sp);
         }
         if (pl.invuln <= 0) {
           for (let i = state.eBullets.length - 1; i >= 0; i--) {
@@ -1789,19 +2188,25 @@
               pl.bombs = Math.min(5, pl.bombs + 1);
               audio.playPickup(true);
               addPopup(dr.x, dr.y - 12, '🩴 +1 SIÊU DÉP!', '#facc15', true);
+            } else if (dr.kind === 'drone') {
+              const prevCount = state.drones.length;
+              addAllyDrone();
+              audio.playPickup(true);
+              addPopup(dr.x, dr.y - 12, prevCount < 2 ? '🤖 +1 BOT TRỢ THỦ!' : '🤖 NẠP PIN 2 BOT!', '#38e8ff', true);
             } else {
-              // Red Spread or Blue Laser upgrade box
+              // 5 Weapon Upgrade Boxes
+              const wm = WEAPON_META[dr.kind] || WEAPON_META.spread;
               if (pl.weaponType === dr.kind) {
                 if (pl.weaponLevel < 4) {
                   pl.weaponLevel++;
-                  addPopup(dr.x, dr.y - 12, `⬆️ SÚNG CẤP ${pl.weaponLevel}!`, '#76ff03', true);
+                  addPopup(dr.x, dr.y - 12, `⬆️ ${wm.label} CẤP ${pl.weaponLevel}!`, '#76ff03', true);
                 } else {
                   addScore(400);
                   addPopup(dr.x, dr.y - 12, '🔥 MAX CẤP +400!', '#fde047', true);
                 }
               } else {
                 pl.weaponType = dr.kind;
-                addPopup(dr.x, dr.y - 12, dr.kind === 'laser' ? '🔵 ĐỔI ĐẠN LASER!' : '🔴 ĐỔI ĐẠN TỎA!', '#38bdf8', true);
+                addPopup(dr.x, dr.y - 12, `${wm.icon} ĐẠN ${wm.label}!`, wm.color, true);
               }
               audio.playPickup(true);
             }
@@ -1985,7 +2390,7 @@
         ctx.lineWidth = 2.8;
 
         // Side laser/blaster wings (color matches current weapon!)
-        ctx.fillStyle = pl.weaponType === 'laser' ? '#38bdf8' : '#ef4444';
+        ctx.fillStyle = (WEAPON_META[pl.weaponType] || WEAPON_META.spread).color;
         ctx.beginPath();
         ctx.moveTo(-14, 0); ctx.lineTo(-32, 16); ctx.lineTo(-14, 16); ctx.closePath();
         ctx.moveTo(14, 0); ctx.lineTo(32, 16); ctx.lineTo(14, 16); ctx.closePath();
@@ -2034,7 +2439,44 @@
         ctx.restore();
       }
 
-      // Hilarious 2000s Cartoon Chickens!
+      // Ally Wingman Bot Drones (Mini Rice-Cooker Auto-Turret!)
+      function drawDrones() {
+        for (const dr of state.drones) {
+          ctx.save();
+          ctx.translate(dr.x, dr.y);
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.2;
+
+          // Mini booster flame
+          ctx.fillStyle = '#38e8ff';
+          ctx.beginPath();
+          ctx.moveTo(-5, 11); ctx.lineTo(0, 18 + Math.sin(state.time * 32) * 3); ctx.lineTo(5, 11);
+          ctx.closePath(); ctx.fill();
+
+          // Cute round cyan-white robot drone body
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath(); ctx.roundRect(-8, -5, 16, 7, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(-3.5, -1.5, 2, 0, Math.PI * 2); ctx.arc(3.5, -1.5, 2, 0, Math.PI * 2); ctx.fill();
+
+          // Antenna
+          ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, -17); ctx.stroke();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath(); ctx.arc(0, -18, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Tiny remaining duration bar underneath
+          const frac = Math.max(0, dr.life / dr.maxLife);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-11, 14, 22, 4);
+          ctx.fillStyle = frac < 0.25 ? '#ef4444' : '#38e8ff';
+          ctx.fillRect(-10, 15, 20 * frac, 2);
+          ctx.restore();
+        }
+      }
+
+      // Hilarious 2000s Cartoon Chickens (7 distinct types!)
       function drawChicken(en) {
         const flap = Math.sin(state.time * 16 + en.phase) * 7;
         ctx.save();
@@ -2055,7 +2497,13 @@
         }
 
         // Flapping cartoon wings
-        const wingCol = flash ? '#ffffff' : (en.type === 'taser' ? '#60a5fa' : en.type === 'armored' ? '#f59e0b' : '#f1f5f9');
+        const wingCol = flash ? '#ffffff'
+          : en.type === 'taser' ? '#60a5fa'
+          : en.type === 'armored' ? '#f59e0b'
+          : en.type === 'ninja' ? '#dc2626'
+          : en.type === 'poop' ? '#a3e635'
+          : en.type === 'cyborg' ? '#94a3b8'
+          : '#f1f5f9';
         ctx.fillStyle = wingCol;
         ctx.beginPath();
         ctx.ellipse(-r * 0.95, flap * 0.4, 11, 7, -0.35, 0, Math.PI * 2);
@@ -2063,7 +2511,7 @@
         ctx.fill(); ctx.stroke();
 
         // Red comb on head
-        ctx.fillStyle = '#ef4444';
+        ctx.fillStyle = en.type === 'cyborg' ? '#38bdf8' : '#ef4444';
         ctx.beginPath();
         ctx.arc(-5, -r * 0.95, 5, 0, Math.PI * 2);
         ctx.arc(1, -r * 1.05, 5.5, 0, Math.PI * 2);
@@ -2075,42 +2523,64 @@
           : en.type === 'taser' ? '#1e293b'
           : en.type === 'shades' ? '#fef08a'
           : en.type === 'armored' ? '#fed7aa'
+          : en.type === 'ninja' ? '#fca5a5'
+          : en.type === 'poop' ? '#d9f99d'
+          : en.type === 'cyborg' ? '#cbd5e1'
           : '#ffffff';
         ctx.fillStyle = bodyCol;
         ctx.beginPath();
         ctx.ellipse(0, 0, r * 0.88, r * 0.92, 0, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
 
-        // Special Variant Props!
+        // Special Variant Props (7 Chicken Types!)
         if (en.type === 'armored') {
-          // Yellow Rice-Cooker Helmet!
           ctx.fillStyle = '#facc15';
-          ctx.beginPath();
-          ctx.arc(0, -6, r * 0.92, Math.PI, 0);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, -6, r * 0.92, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#ef4444';
           ctx.fillRect(-5, -r - 4, 10, 6); ctx.strokeRect(-5, -r - 4, 10, 6);
         } else if (en.type === 'shades') {
-          // Cool Villain Sunglasses
           ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.roundRect(-14, -9, 12, 8, 2);
-          ctx.roundRect(2, -9, 12, 8, 2);
-          ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(-14, -9, 12, 8, 2); ctx.roundRect(2, -9, 12, 8, 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(-11, -7, 4, 3);
-          ctx.fillRect(5, -7, 4, 3);
+          ctx.fillRect(-11, -7, 4, 3); ctx.fillRect(5, -7, 4, 3);
         } else if (en.type === 'taser') {
-          // Glowing cyan angry eyes + crackling stun baton (from Bomberman!)
           ctx.fillStyle = '#38e8ff';
-          ctx.fillRect(-11, -8, 8, 5);
-          ctx.fillRect(3, -8, 8, 5);
+          ctx.fillRect(-11, -8, 8, 5); ctx.fillRect(3, -8, 8, 5);
           if (Math.sin(state.time * 22 + en.phase) > 0) {
             drawJaggedArc(-r, 12, r, 12, '#38e8ff', 2.4, 6);
           }
+        } else if (en.type === 'ninja') {
+          // Red Ninja Headband + fierce eyes!
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.roundRect(-r * 0.86, -13, r * 1.72, 7, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-6, -12, 12, 5); ctx.strokeRect(-6, -12, 12, 5);
+          ctx.fillStyle = '#1b2234';
+          ctx.beginPath(); ctx.arc(-6, -2, 2.8, 0, Math.PI * 2); ctx.arc(6, -2, 2.8, 0, Math.PI * 2); ctx.fill();
+        } else if (en.type === 'poop') {
+          // Panicked stomach-ache chicken with dizzy eyes & stink waves!
+          ctx.strokeStyle = '#65a30d'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-10, -r - 6); ctx.quadraticCurveTo(-6, -r - 13, -11, -r - 18);
+          ctx.moveTo(10, -r - 6);  ctx.quadraticCurveTo(14, -r - 13, 9, -r - 18);
+          ctx.stroke();
+          ctx.strokeStyle = '#1b2234'; ctx.lineWidth = 2.4;
+          [-7, 7].forEach(ex => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(ex, -5, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath(); ctx.arc(ex + Math.sin(state.time * 12) * 1.6, -5, 2, 0, Math.PI * 2); ctx.fill();
+          });
+        } else if (en.type === 'cyborg') {
+          // Silver robot chicken with glowing red laser visor!
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.roundRect(-16, -10, 32, 9, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+          const scanX = Math.sin(state.time * 10 + en.phase) * 8;
+          ctx.fillRect(-13, -8, 26, 5);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(scanX, -5.5, 2.6, 0, Math.PI * 2); ctx.fill();
         } else {
-          // Goofy wide cartoon eyes
           [-7, 7].forEach(ex => {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.arc(ex, -5, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2137,33 +2607,38 @@
         ctx.restore();
       }
 
-      // BOSS: GIANT ROOSTER KING ("ĐẠI CA GÀ TRỐNG KHỔNG LỒ")
+      // BOSS RENDERER (4 Distinct Bosses: Mini-Boss, Volt Boss, Rooster King, Emperor Fortress!)
       function drawBoss() {
         const b = state.boss;
         if (!b || !b.alive) return;
 
-        // Vertical High-Voltage Boss Beam Warning & Blast!
+        // Vertical High-Voltage Boss Beams (1 / 2 / 3 beams!)
+        const beams = b.laserXs || [b.x];
         if (b.laserWarn > 0) {
           ctx.save();
-          ctx.fillStyle = `rgba(56, 232, 255, ${0.18 + Math.sin(state.time * 30) * 0.12})`;
-          ctx.fillRect(b.laserX - 28, b.y, 56, H - b.y);
-          ctx.strokeStyle = '#fff04d';
-          ctx.setLineDash([10, 8]);
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(b.laserX, b.y); ctx.lineTo(b.laserX, H); ctx.stroke();
+          for (const lx of beams) {
+            ctx.fillStyle = `rgba(56, 232, 255, ${0.18 + Math.sin(state.time * 30) * 0.12})`;
+            ctx.fillRect(lx - 26, b.y, 52, H - b.y);
+            ctx.strokeStyle = '#fff04d';
+            ctx.setLineDash([10, 8]);
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(lx, b.y); ctx.lineTo(lx, H); ctx.stroke();
+          }
           ctx.restore();
         } else if (b.laserActive > 0) {
           ctx.save();
-          ctx.fillStyle = 'rgba(56, 232, 255, 0.72)';
-          ctx.fillRect(b.laserX - 28, b.y, 56, H - b.y);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(b.laserX - 10, b.y, 20, H - b.y);
-          drawJaggedArc(b.laserX, b.y, b.laserX, H, '#fff04d', 4.5, 22);
+          for (const lx of beams) {
+            ctx.fillStyle = b.kind === 'emperor' ? 'rgba(255, 59, 48, 0.72)' : 'rgba(56, 232, 255, 0.72)';
+            ctx.fillRect(lx - 26, b.y, 52, H - b.y);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(lx - 9, b.y, 18, H - b.y);
+            drawJaggedArc(lx, b.y, lx, H, '#fff04d', 4.2, 20);
+          }
           ctx.restore();
         }
 
         const hpPct = b.hp / b.maxHp;
-        const enraged = hpPct < 0.3;
+        const enraged = hpPct < 0.32;
         const flap = Math.sin(state.time * (enraged ? 24 : 13)) * 14;
 
         ctx.save();
@@ -2171,80 +2646,215 @@
         ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 3.6;
 
-        // Huge flapping wings
-        ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#fca5a5' : '#fef08a');
-        ctx.beginPath();
-        ctx.ellipse(-74, flap * 0.5, 32, 20, -0.3, 0, Math.PI * 2);
-        ctx.ellipse(74, flap * 0.5, 32, 20, 0.3, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+        if (b.kind === 'miniboss') {
+          // BOSS 1: GÀ MÁY NỒI CƠM ĐIỆN
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#64748b';
+          ctx.beginPath();
+          ctx.ellipse(-62, flap * 0.4, 26, 16, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(62, flap * 0.4, 26, 16, 0.3, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
 
-        // Huge Boss Body
-        ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#ef4444' : '#ffffff');
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 68, 66, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#f97316' : '#cbd5e1');
+          ctx.beginPath(); ctx.roundRect(-54, -48, 108, 96, 28); ctx.fill(); ctx.stroke();
 
-        // Yellow Construction Helmet with Red Star!
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(0, -18, 64, Math.PI * 1.04, Math.PI * 1.96);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath(); ctx.arc(0, -54, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(0, -34, 48, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -82); ctx.lineTo(0, -96); ctx.stroke();
+          ctx.fillStyle = enraged ? '#ff3b30' : '#fef08a';
+          ctx.beginPath(); ctx.arc(0, -98, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // Cool Boss Sunglasses
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(-42, -16, 36, 20, 5);
-        ctx.roundRect(6, -16, 36, 20, 5);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = enraged ? '#ff3b30' : '#38bdf8';
-        ctx.fillRect(-35, -11, 14, 7);
-        ctx.fillRect(13, -11, 14, 7);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.roundRect(-36, -12, 72, 20, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = enraged ? '#ff3b30' : '#38e8ff';
+          ctx.beginPath(); ctx.arc(Math.sin(state.time * 7) * 18, -2, 7, 0, Math.PI * 2); ctx.fill();
 
-        // Giant Golden Beak
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.moveTo(-18, 12); ctx.lineTo(18, 12); ctx.lineTo(0, 38); ctx.closePath();
-        ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.moveTo(-14, 16); ctx.lineTo(14, 16); ctx.lineTo(0, 36); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (b.kind === 'volt_boss') {
+          // BOSS 2: GÀ CỘT ĐIỆN CAO THẾ (DARK INDIGO + NEON COILS + HAZARD SIGN!)
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#38bdf8';
+          ctx.beginPath();
+          ctx.ellipse(-70, flap * 0.5, 30, 18, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(70, flap * 0.5, 30, 18, 0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          // High-voltage coils on both sides
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-58, -32, 16, 48); ctx.strokeRect(-58, -32, 16, 48);
+          ctx.fillRect(42, -32, 16, 48); ctx.strokeRect(42, -32, 16, 48);
+
+          // Main dark high-voltage body
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#312e81' : '#1e293b');
+          ctx.beginPath(); ctx.ellipse(0, 0, 58, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Yellow High-Voltage Warning Triangle on chest
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.moveTo(0, -64); ctx.lineTo(-22, -28); ctx.lineTo(22, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b2234';
+          ctx.font = '800 18px Coiny, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('⚡', 0, -40);
+
+          // Glowing electric eyes
+          ctx.fillStyle = enraged ? '#ff3b30' : '#38e8ff';
+          ctx.fillRect(-26, -12, 18, 10); ctx.strokeRect(-26, -12, 18, 10);
+          ctx.fillRect(8, -12, 18, 10); ctx.strokeRect(8, -12, 18, 10);
+
+          // Beak + crackling arcs
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.moveTo(-14, 12); ctx.lineTo(14, 12); ctx.lineTo(0, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          drawJaggedArc(-64, -10, 64, -10, '#38e8ff', 2.8, 10);
+        } else if (b.kind === 'emperor') {
+          // BOSS 4 CUỐI SIÊU KHÓ: HOÀNG ĐẾ GÀ XÓM TRỌ — PHÁO ĐÀI KHỔNG LỒ!
+          // Twin rotating shoulder cannons
+          [-64, 64].forEach(ox => {
+            ctx.fillStyle = '#475569';
+            ctx.beginPath(); ctx.roundRect(ox - 16, -24, 32, 54, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(ox, 26, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+
+          // Giant Royal Crimson-Gold Wings
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#ff3b30' : '#facc15');
+          ctx.beginPath();
+          ctx.ellipse(-92, flap * 0.45, 36, 22, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(92, flap * 0.45, 36, 22, 0.25, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          // Armored Imperial Fortress Body
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#991b1b' : '#dc2626');
+          ctx.beginPath(); ctx.ellipse(0, 0, 74, 68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(0, 14, 46, 36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Giant Golden Emperor Crown!
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(-48, -46); ctx.lineTo(-56, -86); ctx.lineTo(-22, -62);
+          ctx.lineTo(0, -96); ctx.lineTo(22, -62); ctx.lineTo(56, -86); ctx.lineTo(48, -46);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#38e8ff';
+          ctx.beginPath(); ctx.arc(0, -64, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Fierce Imperial Visor Sunglasses
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(-46, -24); ctx.lineTo(-4, -14); ctx.lineTo(-6, 4); ctx.lineTo(-44, 0); ctx.closePath();
+          ctx.moveTo(46, -24);  ctx.lineTo(4, -14);  ctx.lineTo(6, 4);  ctx.lineTo(44, 0);  ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = enraged ? '#fef08a' : '#ff3b30';
+          ctx.beginPath(); ctx.arc(-22, -10, 6, 0, Math.PI * 2); ctx.arc(22, -10, 6, 0, Math.PI * 2); ctx.fill();
+
+          // Giant Golden Beak
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(-20, 12); ctx.lineTo(20, 12); ctx.lineTo(0, 42); ctx.closePath(); ctx.fill(); ctx.stroke();
+          if (enraged) drawJaggedArc(-78, 0, 78, 0, '#fef08a', 3, 14);
+        } else {
+          // BOSS 3: ĐẠI CA GÀ TRỐNG KHỔNG LỒ!
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#fca5a5' : '#fef08a');
+          ctx.beginPath();
+          ctx.ellipse(-74, flap * 0.5, 32, 20, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(74, flap * 0.5, 32, 20, 0.3, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : (enraged ? '#ef4444' : '#ffffff');
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 68, 66, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(0, -18, 64, Math.PI * 1.04, Math.PI * 1.96);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(0, -54, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.roundRect(-42, -16, 36, 20, 5);
+          ctx.roundRect(6, -16, 36, 20, 5);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = enraged ? '#ff3b30' : '#38bdf8';
+          ctx.fillRect(-35, -11, 14, 7);
+          ctx.fillRect(13, -11, 14, 7);
+
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(-18, 12); ctx.lineTo(18, 12); ctx.lineTo(0, 38); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
 
         ctx.restore();
 
         // Top Boss HP Bar
-        const barW = 420;
+        const barW = 440;
         const bx = (W - barW) / 2;
         ctx.save();
         ctx.fillStyle = '#1b2234';
         ctx.beginPath(); ctx.roundRect(bx - 4, 12, barW + 8, 22, 999); ctx.fill();
-        ctx.fillStyle = enraged ? '#ff3b30' : '#f97316';
+        ctx.fillStyle = enraged ? '#ff3b30'
+          : b.kind === 'emperor' ? '#eab308'
+          : b.kind === 'volt_boss' ? '#6366f1'
+          : b.kind === 'miniboss' ? '#0ea5e9'
+          : '#f97316';
         ctx.beginPath(); ctx.roundRect(bx, 16, barW * Math.max(0, hpPct), 14, 999); ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 12px Coiny, "Baloo 2", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`🐔 ĐẠI CA GÀ TRỐNG: ${Math.ceil(hpPct * 100)}%`, W / 2, 23);
+        ctx.fillText(`${b.name || '🐔 ĐẠI CA GÀ TRỐNG'}: ${Math.ceil(hpPct * 100)}%`, W / 2, 23);
         ctx.restore();
       }
 
       function drawBulletsDropsAndRocks() {
-        // Falling Concrete Blocks (Stage 3)
+        // 4 Xóm Trọ Obstacle Types (concrete, electric_pole, ufo_pot, trash_barrel)
         for (const rk of state.rocks) {
           ctx.save();
           ctx.translate(rk.x, rk.y);
-          ctx.rotate(rk.rot);
-          ctx.fillStyle = '#94a3b8';
           ctx.strokeStyle = '#1b2234';
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.moveTo(-20, 8); ctx.lineTo(-16, -18); ctx.lineTo(6, -22);
-          ctx.lineTo(22, -6); ctx.lineTo(18, 18); ctx.lineTo(-8, 20);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
+          ctx.lineWidth = 2.6;
+          if (rk.kind === 'electric_pole') {
+            ctx.rotate(rk.rot);
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.roundRect(-18, -18, 36, 36, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1b2234';
+            ctx.beginPath(); ctx.arc(-6, -4, 3.2, 0, Math.PI * 2); ctx.arc(6, -4, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-5, 6, 10, 5);
+            if (Math.sin(state.time * 26 + rk.x) > -0.2) {
+              drawJaggedArc(-24, -14, 24, 14, '#38e8ff', 2.4, 8);
+            }
+          } else if (rk.kind === 'ufo_pot') {
+            ctx.rotate(rk.rot);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.roundRect(-6, -6, 12, 12, 4); ctx.fill(); ctx.stroke();
+          } else if (rk.kind === 'trash_barrel') {
+            ctx.rotate(rk.rot);
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath(); ctx.roundRect(-20, -24, 40, 48, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-20, -7, 40, 14); ctx.strokeRect(-20, -7, 40, 14);
+            ctx.fillStyle = '#1b2234';
+            ctx.font = '800 10px Coiny, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('RÁC', 0, 1);
+          } else {
+            ctx.rotate(rk.rot);
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(-20, 8); ctx.lineTo(-16, -18); ctx.lineTo(6, -22);
+            ctx.lineTo(22, -6); ctx.lineTo(18, 18); ctx.lineTo(-8, 20);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
           ctx.restore();
         }
 
-        // Player Bullets
+        // Player Bullets (5 weapons + Ally Bot bolts!)
         for (const b of state.pBullets) {
           ctx.save();
           if (b.kind === 'laser') {
@@ -2254,6 +2864,31 @@
             ctx.beginPath(); ctx.roundRect(b.x - 3.5, b.y - 14, 7, 26, 4); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(b.x - 1.5, b.y - 10, 3, 18);
+          } else if (b.kind === 'plasma') {
+            ctx.fillStyle = '#c084fc';
+            ctx.strokeStyle = '#581c87';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(b.x - 2, b.y - 2, b.r * 0.42, 0, Math.PI * 2); ctx.fill();
+          } else if (b.kind === 'homing') {
+            ctx.translate(b.x, b.y);
+            ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2);
+            ctx.fillStyle = '#4ade80';
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -11); ctx.lineTo(5.5, 4); ctx.lineTo(0, 9); ctx.lineTo(-5.5, 4);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(0, 8, 3, 0, Math.PI * 2); ctx.fill();
+          } else if (b.kind === 'sandal_shot') {
+            drawYellowFlipFlop(b.x, b.y, 0.44, state.time * 22 + (b.phase || 0));
+          } else if (b.kind === 'bot_bolt') {
+            ctx.fillStyle = '#7df9ff';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else {
             ctx.fillStyle = '#ffeb3b';
             ctx.strokeStyle = '#dc2626';
@@ -2263,7 +2898,7 @@
           ctx.restore();
         }
 
-        // Enemy Bullets (Rotten Egg, Stinky Poop, High-Voltage Bolt!)
+        // Enemy Bullets (Egg, Poop, Poop Bomb, Volt, Ninja Shuriken, Cyborg Laser!)
         for (const eb of state.eBullets) {
           ctx.save();
           ctx.translate(eb.x, eb.y);
@@ -2274,13 +2909,31 @@
             ctx.beginPath(); ctx.ellipse(0, 0, 7, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#facc15';
             ctx.beginPath(); ctx.arc(-2, -3, 2, 0, Math.PI * 2); ctx.fill();
-          } else if (eb.kind === 'poop') {
-            ctx.fillStyle = '#854d0e';
+          } else if (eb.kind === 'poop' || eb.kind === 'poop_bomb') {
+            const sc = eb.kind === 'poop_bomb' ? 1.35 : 1;
+            ctx.scale(sc, sc);
+            ctx.fillStyle = eb.kind === 'poop_bomb' ? '#65a30d' : '#854d0e';
             ctx.beginPath(); ctx.ellipse(0, 4, 9.5, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.ellipse(0, -1, 6.5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.arc(0, -6, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else if (eb.kind === 'shuriken') {
+            ctx.rotate(eb.rot || 0);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            for (let k = 0; k < 8; k++) {
+              const rad = k % 2 === 0 ? 10 : 4;
+              const a = (k * Math.PI) / 4;
+              if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (eb.kind === 'laser_e') {
+            ctx.rotate(Math.atan2(eb.vy, eb.vx) - Math.PI / 2);
+            ctx.fillStyle = '#ff3b30';
+            ctx.beginPath(); ctx.roundRect(-3.5, -10, 7, 20, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-1.5, -7, 3, 14);
           } else {
-            // Crackling high-voltage orb
             ctx.fillStyle = '#38e8ff';
             ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#fff04d';
@@ -2289,30 +2942,38 @@
           ctx.restore();
         }
 
-        // 3 Streamlined Pickups
+        // Pickups (Drumstick, Super Sandal, Ally Drone Bot Box, 5 Color-Coded Weapon Boxes!)
         for (const dr of state.drops) {
           ctx.save();
           ctx.translate(dr.x, dr.y + Math.sin(state.time * 7 + dr.x) * 3);
           ctx.strokeStyle = '#1b2234';
           ctx.lineWidth = 2.5;
           if (dr.kind === 'drumstick') {
-            // Roasted Chicken Drumstick
             ctx.fillStyle = '#fefce8';
             ctx.fillRect(-13, -3, 12, 6); ctx.strokeRect(-13, -3, 12, 6);
             ctx.fillStyle = '#d97706';
             ctx.beginPath(); ctx.ellipse(5, 0, 11, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else if (dr.kind === 'sandal') {
             drawYellowFlipFlop(0, 0, 0.72, Math.sin(state.time * 6) * 0.25);
+          } else if (dr.kind === 'drone') {
+            ctx.fillStyle = '#06b6d4';
+            ctx.beginPath(); ctx.roundRect(-15, -15, 30, 30, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cffafe';
+            ctx.beginPath(); ctx.roundRect(-11, -11, 22, 22, 5); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 14px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🤖', 0, 1);
           } else {
-            // Weapon Upgrade Box (Red Spread / Blue Laser)
-            ctx.fillStyle = dr.kind === 'laser' ? '#0ea5e9' : '#ef4444';
+            const wm = WEAPON_META[dr.kind] || WEAPON_META.spread;
+            ctx.fillStyle = wm.boxBg;
             ctx.beginPath(); ctx.roundRect(-14, -14, 28, 28, 7); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#fde047';
             ctx.fillRect(-14, -3, 28, 6); ctx.strokeRect(-14, -3, 28, 6);
             ctx.fillStyle = '#ffffff';
             ctx.font = '800 13px Coiny, sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(dr.kind === 'laser' ? '⚡' : '★', 0, 1);
+            ctx.fillText(wm.sym, 0, 1);
           }
           ctx.restore();
         }
@@ -2419,6 +3080,7 @@
         }
         drawBoss();
         if (state.phase === 'playing' || state.phase === 'paused') {
+          drawDrones();
           drawPlayer();
         }
         drawEffectsAndBanners();

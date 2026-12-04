@@ -4,26 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ĐẬP CHUỘT SIÊU TỐC 2000 - Web Game Flash</title>
+  <!-- Fat, chunky rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/portal-header.css">
   <style>
     /* =====================================================================
-       WEB GAME FLASH 2000s PURE CSS (KHÔNG THƯ VIỆN NGOÀI)
-       Phong cách Y8 / Miniclip / Socvui / Zing Me / Windows XP Glossy
+       WEB GAME FLASH 2000s UI — ĐỒNG BỘ PHONG CÁCH KHO GAME 2000
+       Font chữ béo Coiny + Baloo 2, khung arcade bóng bẩy, không viền chữ cứng.
        ===================================================================== */
     :root {
-      --ink: #1a120b;
+      --ink: #1b2234;
       --wood-light: #df9443;
       --wood-mid: #a4571c;
       --wood-dark: #5f2d0a;
       --gold-top: #fff275;
       --gold-mid: #ffbe26;
       --gold-bot: #e67e00;
-      --xp-blue-1: #5bc6ff;
-      --xp-blue-2: #1285ec;
-      --xp-blue-3: #085ec4;
-      --xp-blue-4: #1896f5;
-      --font-title: 'Arial Black', 'Impact', 'Trebuchet MS', system-ui, sans-serif;
-      --font-ui: 'Trebuchet MS', 'Segoe UI', 'Verdana', system-ui, sans-serif;
+      --xp-blue-1: #5ec8ff;
+      --xp-blue-2: #1684eb;
+      --xp-blue-3: #0b5ec2;
+      --xp-blue-4: #1993f2;
+      --font-title: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+      --font-ui: 'Baloo 2', 'Trebuchet MS', sans-serif;
     }
 
     * {
@@ -33,6 +37,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-stroke: 0 transparent;
     }
 
     html, body {
@@ -40,55 +45,44 @@
       height: 100%;
       overflow: hidden;
       font-family: var(--font-ui);
-      /* Nền caro cỏ xanh sáng đậm cổ điển với tia sáng mặt trời nhẹ */
-      background-color: #2fb83e;
+      color: var(--ink);
+      /* Nền caro cỏ xanh sáng đậm đồng bộ web game 2000 */
+      background-color: #21a64a;
       background-image:
-        radial-gradient(ellipse at 50% 10%, rgba(255, 255, 210, 0.34) 0%, rgba(255, 255, 210, 0) 58%),
-        radial-gradient(circle at 15% 85%, rgba(0, 80, 15, 0.28) 0%, transparent 50%),
-        repeating-conic-gradient(#3ed14b 0% 25%, #2bb538 0% 50%);
-      background-size: 100% 100%, 100% 100%, 46px 46px;
+        radial-gradient(circle at 50% 8%, rgba(255, 255, 210, 0.34) 0%, rgba(255, 255, 210, 0) 56%),
+        repeating-conic-gradient(#32bf5c 0% 25%, #20a147 0% 50%);
+      background-size: 100% 100%, 44px 44px;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 8px;
     }
 
-    /* Tiện ích chữ viền đen đậm phong cách hoạt hình Flash 2000 */
+    /* Bóng đổ mềm mượt đồng bộ tất cả các game khác — KHÔNG viền chữ cứng */
     .stroke-sm {
-      text-shadow:
-        -1.5px -1.5px 0 var(--ink),
-         1.5px -1.5px 0 var(--ink),
-        -1.5px  1.5px 0 var(--ink),
-         1.5px  1.5px 0 var(--ink),
-         0px    2.5px 0 rgba(0, 0, 0, 0.48);
+      text-shadow: 0 3px 6px rgba(10, 20, 42, 0.32);
     }
     .stroke-lg {
-      text-shadow:
-        -2.5px -2.5px 0 var(--ink),
-         2.5px -2.5px 0 var(--ink),
-        -2.5px  2.5px 0 var(--ink),
-         2.5px  2.5px 0 var(--ink),
-         0px    4.5px 0 rgba(0, 0, 0, 0.55);
+      text-shadow: 0 4px 8px rgba(10, 20, 42, 0.36);
     }
 
     /* ---------------------------------------------------------------------
-       KHUNG CỬA SỔ FLASH PLAYER 2000 (BO GÓC DÀY, VIỀN GỖ/KIM LOẠI 3D)
+       KHUNG CỬA SỔ FLASH PLAYER 2000 (ĐỒNG BỘ VỚI CÁC GAME KHÁC)
        --------------------------------------------------------------------- */
     .flash-window {
       width: 100%;
-      max-width: 720px;
+      max-width: 780px;
       height: 100%;
-      max-height: 860px;
+      max-height: 825px;
       display: flex;
       flex-direction: column;
       border-radius: 22px;
       border: 4px solid var(--ink);
-      background: linear-gradient(180deg, #ffca47 0%, #f18d14 48%, #c96208 100%);
+      background: linear-gradient(180deg, #ffda47 0%, #f59e0b 52%, #d97706 100%);
       box-shadow:
-        0 12px 0 rgba(16, 46, 12, 0.45),
-        0 18px 30px rgba(0, 0, 0, 0.42),
-        inset 0 4px 0 rgba(255, 255, 255, 0.65),
-        inset 0 -5px 0 rgba(112, 42, 0, 0.7);
+        0 12px 0 rgba(12, 46, 22, 0.44),
+        0 18px 34px rgba(0, 0, 0, 0.36),
+        inset 0 4px 0 rgba(255, 255, 255, 0.65);
       overflow: hidden;
       position: relative;
     }
@@ -140,12 +134,11 @@
     .flash-tag {
       background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
       color: #5c2600;
-      border: 2px solid var(--ink);
+      border: 2.5px solid var(--ink);
       border-radius: 999px;
-      padding: 1px 8px;
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
+      padding: 2px 9px;
+      font-family: var(--font-title);
+      font-size: 11px;
       flex-shrink: 0;
       box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8);
     }
@@ -161,49 +154,63 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       border: 2.5px solid var(--ink);
-      font-size: 11px;
-      font-weight: 900;
-      color: #fff;
-      background: linear-gradient(180deg, #ff9800 0%, #d84315 100%);
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 2px 0 rgba(0, 0, 0, 0.3);
+      font-family: var(--font-title);
+      font-size: 11.5px;
+      color: #5c2600;
+      background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8);
+      text-shadow: none;
       white-space: nowrap;
     }
 
-    /* Nút nhỏ trên thanh tiêu đề */
+    /* Nút nhỏ trên thanh tiêu đề đồng bộ các game khác */
     .xp-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 4px 10px;
-      border-radius: 10px;
+      padding: 5px 10px;
+      border-radius: 11px;
       border: 2.5px solid var(--ink);
-      background: linear-gradient(180deg, #ffe26a 0%, #ff9900 55%, #e66a00 100%);
-      color: #fff;
-      font-family: var(--font-ui);
-      font-weight: 900;
+      background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%);
+      color: #5c2600;
+      font-family: var(--font-title);
       font-size: 12px;
       cursor: pointer;
-      box-shadow: 0 3px 0 #7a3200, inset 0 2px 0 rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+      text-shadow: none;
+      box-shadow: 0 3px 0 #92400e;
       transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
     }
-    .xp-btn:hover { filter: brightness(1.08); }
+    .xp-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px; right: 5px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .xp-btn:hover { filter: brightness(1.07); }
     .xp-btn:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #7a3200;
+      box-shadow: 0 1px 0 #92400e;
     }
     .xp-btn.blue {
-      background: linear-gradient(180deg, #7be6ff 0%, #1da1f2 55%, #0c6fc7 100%);
-      box-shadow: 0 3px 0 #073e73, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(10, 20, 42, 0.3);
+      box-shadow: 0 3px 0 #075985;
     }
-    .xp-btn.blue:active { box-shadow: 0 1px 0 #073e73; }
+    .xp-btn.blue:active { box-shadow: 0 1px 0 #075985; }
     .xp-btn.muted {
-      background: linear-gradient(180deg, #d1d5db 0%, #8b93a1 100%);
-      box-shadow: 0 3px 0 #4b5563;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      color: #334155;
+      box-shadow: 0 3px 0 #475569;
     }
 
     /* ---------------------------------------------------------------------
@@ -218,49 +225,43 @@
       padding: 8px 10px 9px;
     }
 
-    /* Bảng HUD gỗ 3D kiểu Arcade 2000 */
+    /* Bảng HUD đồng bộ kiểu kem vàng + ô tối xanh navy của các game khác */
     .hud-bar {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: 1.05fr 1.05fr 1.15fr 1.25fr;
-      gap: 7px;
+      gap: 6px;
       padding: 6px 8px;
       border-radius: 14px;
       border: 3px solid var(--ink);
-      background: linear-gradient(180deg, #bd6a2b 0%, #8c4414 55%, #69300a 100%);
-      box-shadow:
-        inset 0 3px 0 rgba(255, 212, 148, 0.45),
-        inset 0 -3px 0 rgba(0, 0, 0, 0.42),
-        0 3px 0 rgba(0, 0, 0, 0.3);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 3px 0 rgba(0, 0, 0, 0.22);
     }
 
     .hud-cell {
-      background: linear-gradient(180deg, #1b1e29 0%, #2a3040 100%);
+      background: #17253d;
       border: 2.5px solid var(--ink);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 3px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow:
-        inset 0 3px 6px rgba(0, 0, 0, 0.78),
-        0 1.5px 0 rgba(255, 212, 150, 0.35);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
       min-width: 0;
     }
 
     .hud-label {
+      font-family: var(--font-title);
       font-size: 9.5px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: #ffdb73;
+      color: #fde047;
       line-height: 1.1;
+      white-space: nowrap;
     }
 
     .hud-value {
       font-family: var(--font-title);
-      font-size: clamp(14px, 2.3vw, 20px);
+      font-size: clamp(14px, 2.1vw, 19px);
       line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
@@ -268,7 +269,7 @@
       max-width: 100%;
     }
     .val-score { color: #76ff03; }
-    .val-high { color: #ffe600; }
+    .val-high { color: #fff176; }
 
     .combo-row {
       display: flex;
@@ -278,17 +279,17 @@
     }
     .val-combo { color: #94a3b8; transition: transform 0.1s; }
     .val-combo.fire-1 { color: #ffab40; }
-    .val-combo.fire-2 { color: #ff6d00; text-shadow: 0 0 8px rgba(255, 109, 0, 0.7), -1.5px -1.5px 0 #1a120b, 1.5px 1.5px 0 #1a120b; }
-    .val-combo.fire-3 { color: #ffea00; text-shadow: 0 0 10px rgba(255, 50, 0, 0.9), -1.5px -1.5px 0 #1a120b, 1.5px 1.5px 0 #1a120b; }
-    .val-combo.fire-4 { color: #ff4dff; text-shadow: 0 0 12px rgba(255, 0, 200, 0.9), -1.5px -1.5px 0 #1a120b, 1.5px 1.5px 0 #1a120b; }
+    .val-combo.fire-2 { color: #ff6d00; text-shadow: 0 0 8px rgba(255, 109, 0, 0.7); }
+    .val-combo.fire-3 { color: #ffea00; text-shadow: 0 0 10px rgba(255, 80, 0, 0.85); }
+    .val-combo.fire-4 { color: #ff4dff; text-shadow: 0 0 12px rgba(255, 0, 200, 0.85); }
 
     .mult-chip {
       font-family: var(--font-title);
       font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 6px;
-      border: 1.5px solid #000;
-      background: linear-gradient(180deg, #ff7043, #d50000);
+      padding: 1px 6px;
+      border-radius: 7px;
+      border: 2px solid var(--ink);
+      background: linear-gradient(180deg, #ff7043, #dc2626);
       color: #fff;
     }
 
@@ -350,71 +351,64 @@
     }
     .overlay.hidden { display: none !important; }
 
-    /* Hộp thoại bóng loáng Flash 2000 */
+    /* Hộp thoại bóng loáng đồng bộ Flash 2000 */
     .flash-card {
       width: 100%;
       max-width: 560px;
       max-height: 100%;
       overflow-y: auto;
-      background: linear-gradient(180deg, #fffdf0 0%, #ffe699 100%);
+      background: linear-gradient(180deg, #fffef2 0%, #ffeba8 100%);
       border: 4px solid var(--ink);
-      border-radius: 20px;
-      padding: 12px 15px 14px;
+      border-radius: 22px;
+      padding: 14px 16px 16px;
       text-align: center;
       box-shadow:
-        0 10px 0 rgba(0, 0, 0, 0.45),
-        inset 0 4px 0 rgba(255, 255, 255, 0.9);
+        0 11px 0 rgba(10, 22, 46, 0.48),
+        inset 0 4px 0 rgba(255, 255, 255, 0.92);
     }
-    .flash-card.compact { max-width: 440px; padding: 14px 16px; }
+    .flash-card.compact { max-width: 440px; padding: 15px 17px; }
     .flash-card.mini { max-width: 340px; padding: 18px; }
 
     .flash-card::-webkit-scrollbar { width: 6px; }
     .flash-card::-webkit-scrollbar-thumb { background: rgba(120, 60, 0, 0.35); border-radius: 6px; }
 
-    /* Logo 3D hoạt hình vàng-cam viền nâu bóng loáng */
+    /* Tiêu đề béo tròn đồng bộ flappy-boy / dao-vang / ban-ga / do-min */
     .game-logo-wrap {
       display: inline-block;
       margin-bottom: 4px;
     }
     .logo-ribbon {
       display: inline-block;
-      background: linear-gradient(180deg, #ff5252 0%, #b71c1c 100%);
-      color: #fff59d;
+      background: #ff4757;
+      color: #fff9c4;
       border: 2.5px solid var(--ink);
       border-radius: 999px;
-      padding: 1px 12px;
-      font-size: 10.5px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      margin-bottom: 3px;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      padding: 2px 14px;
+      font-family: var(--font-title);
+      font-size: 11px;
+      margin-bottom: 4px;
+      box-shadow: 0 3px 0 #881337;
     }
     .game-logo {
       font-family: var(--font-title);
-      font-size: clamp(20px, 3.8vw, 31px);
+      font-size: clamp(22px, 3.8vw, 31px);
       line-height: 1.08;
-      background: linear-gradient(180deg, #fff9a6 0%, #ffd000 45%, #ff7300 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 2px 0 #5c2200) drop-shadow(0 4px 0 #1a120b) drop-shadow(0 0 1px #1a120b);
-      letter-spacing: 0.5px;
+      color: #e64a19;
+      text-shadow: 0 3px 6px rgba(15, 23, 42, 0.22);
     }
 
     .section-box {
-      background: rgba(255, 214, 112, 0.52);
-      border: 2.5px solid rgba(120, 56, 0, 0.42);
+      background: rgba(255, 255, 255, 0.62);
+      border: 2.5px solid rgba(27, 34, 52, 0.22);
       border-radius: 14px;
       padding: 7px 9px;
       margin-top: 7px;
       text-align: left;
     }
     .section-title {
-      font-size: 11px;
-      font-weight: 900;
-      color: #6b2e00;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-family: var(--font-title);
+      font-size: 11.5px;
+      color: #7c4212;
       margin-bottom: 5px;
       display: flex;
       align-items: center;
@@ -467,7 +461,7 @@
       transform: translateY(-1px);
     }
     .mode-pill.active .mode-main {
-      text-shadow: -1.2px -1.2px 0 #1a120b, 1.2px -1.2px 0 #1a120b, -1.2px 1.2px 0 #1a120b, 1.2px 1.2px 0 #1a120b;
+      text-shadow: 0 2px 4px rgba(10, 20, 42, 0.32);
     }
 
     /* 5 Nút chọn Mức độ khó phân cấp màu rõ ràng */
@@ -488,13 +482,13 @@
       opacity: 0.88;
     }
     .diff-pill .d-emoji { display: block; font-size: 15px; margin-bottom: 1px; }
-    .diff-pill .d-name { display: block; font-size: 10.5px; font-weight: 900; }
+    .diff-pill .d-name { display: block; font-family: var(--font-title); font-size: 11px; }
 
     .diff-pill.active {
       opacity: 1;
       color: #fff;
       transform: translateY(-2px) scale(1.03);
-      text-shadow: -1px -1px 0 #1a120b, 1px -1px 0 #1a120b, -1px 1px 0 #1a120b, 1px 1px 0 #1a120b;
+      text-shadow: 0 2px 4px rgba(10, 20, 42, 0.32);
     }
     .diff-pill.active[data-diff="easiest"] {
       background: linear-gradient(180deg, #6ef06e 0%, #26b82e 100%);
@@ -821,9 +815,9 @@
         <span class="flash-tag">FLASH 2000</span>
       </div>
       <div class="title-actions">
-        <span class="mode-diff-pill stroke-sm" id="hudModeDiffBadge">⌨️ Phím • 🔥 Khó</span>
+        <span class="mode-diff-pill" id="hudModeDiffBadge">⌨️ Phím • 🔥 Khó</span>
         <button class="xp-btn blue stroke-sm" id="btnPause" title="Tạm dừng (P / ESC)" style="display:none;">⏸ <span class="btn-lbl">Dừng</span></button>
-        <button class="xp-btn stroke-sm" id="btnSound" title="Bật / Tắt Âm thanh">
+        <button class="xp-btn" id="btnSound" title="Bật / Tắt Âm thanh">
           <span id="soundIcon">🔊</span> <span id="soundText">Âm</span>
         </button>
       </div>
@@ -2767,8 +2761,8 @@
           ctx.lineWidth = 2.5;
           ctx.stroke();
 
-          ctx.fillStyle = laneObj.held ? '#ffffff' : 'rgba(26, 18, 11, 0.5)';
-          ctx.font = `900 ${Math.max(13, Math.floor(laneW * 0.22))}px Arial Black, sans-serif`;
+          ctx.fillStyle = laneObj.held ? '#ffffff' : 'rgba(27, 34, 52, 0.55)';
+          ctx.font = `800 ${Math.max(14, Math.floor(laneW * 0.23))}px Coiny, "Baloo 2", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(KEY_LABELS[i], cx, centerY + 1);
@@ -2826,7 +2820,7 @@
         ctx.stroke();
 
         ctx.fillStyle = '#fff59d';
-        ctx.font = '900 11.5px "Trebuchet MS", sans-serif';
+        ctx.font = '800 12px Coiny, "Baloo 2", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⚠️ VẠCH THOÁT (BOM QUA AN TOÀN) ⚠️', w * 0.5, pillY + 11.5);
@@ -3032,7 +3026,7 @@
           ctx.stroke();
 
           ctx.fillStyle = '#ff3b3b';
-          ctx.font = `900 ${Math.max(8, Math.floor(s * 0.36))}px Arial Black, sans-serif`;
+          ctx.font = `800 ${Math.max(9, Math.floor(s * 0.38))}px Coiny, "Baloo 2", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('TNT', 0, -s * 0.28);
@@ -3305,11 +3299,11 @@
 
         if (laneObj.stunTimer > 0) {
           ctx.save();
-          ctx.font = '900 17px Arial Black, sans-serif';
+          ctx.font = '800 18px Coiny, "Baloo 2", sans-serif';
           ctx.textAlign = 'center';
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 3;
-          ctx.strokeText('✖', cx, cy - 22);
+          ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 2;
           ctx.fillStyle = '#ef4444';
           ctx.fillText('✖', cx, cy - 22);
           ctx.restore();
@@ -3375,11 +3369,11 @@
 
         if (cur.stunTimer > 0) {
           ctx.save();
-          ctx.font = '900 18px Arial Black, sans-serif';
+          ctx.font = '800 19px Coiny, "Baloo 2", sans-serif';
           ctx.textAlign = 'center';
-          ctx.strokeStyle = '#1a120b';
-          ctx.lineWidth = 3;
-          ctx.strokeText('✖', cur.x, cur.y - 16);
+          ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 2;
           ctx.fillStyle = '#ef4444';
           ctx.fillText('✖', cur.x, cur.y - 16);
           ctx.restore();
@@ -3489,13 +3483,12 @@
             drawComicStarburst(0, 0, p.size * 1.2, p.starColor);
           }
 
-          ctx.font = `900 ${p.size}px "Arial Black", Impact, sans-serif`;
+          ctx.font = `800 ${p.size}px Coiny, "Baloo 2", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.lineJoin = 'round';
-          ctx.lineWidth = 5.2;
-          ctx.strokeStyle = '#1a120b';
-          ctx.strokeText(p.text, 0, 0);
+          ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 3;
           ctx.fillStyle = p.color;
           ctx.fillText(p.text, 0, 0);
           ctx.restore();

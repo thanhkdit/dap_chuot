@@ -1,0 +1,3701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ĐI CHÙA ONLINE 2000 - Sảnh Chùa Đa Người Xóm Trọ</title>
+  <!-- Fat, chunky rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <!-- Zero-setup WebRTC P2P library for multi-user temple hall without backend/DB -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    /* =========================================================================
+       2000s FLASH WEB GAME UI — ĐI CHÙA ONLINE 2000
+       Fat rounded Coiny + Baloo 2 typography, glossy candy bevels, NO text-stroke.
+       ========================================================================= */
+    :root {
+      --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+      --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+      --ink: #1b2234;
+      --xp-top: #5ec8ff;
+      --xp-mid: #1684eb;
+      --xp-bot: #0b5ec2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-stroke: 0 transparent;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--ink);
+      /* Classic 2000s warm festive apricot-gold checkered wallpaper */
+      background-color: #d97706;
+      background-image:
+        radial-gradient(circle at 50% 6%, rgba(255, 250, 210, 0.42) 0%, rgba(255, 250, 210, 0) 58%),
+        repeating-conic-gradient(#ea8c1e 0% 25%, #d6760c 0% 50%);
+      background-size: 100% 100%, 44px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .soft-shadow {
+      text-shadow: 0 3px 6px rgba(10, 20, 42, 0.32);
+    }
+
+    /* Main 2000s Flash Arcade Frame */
+    .arcade-window {
+      width: 100%;
+      max-width: 1040px;
+      height: 100%;
+      max-height: 840px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ffda47 0%, #f59e0b 52%, #d97706 100%);
+      box-shadow:
+        0 12px 0 rgba(74, 29, 8, 0.44),
+        0 18px 34px rgba(0, 0, 0, 0.36),
+        inset 0 4px 0 rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* TOP GLOSSY XP TITLEBAR */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1993f2 100%);
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff799, #ff5e00);
+      border: 2.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      font-family: var(--font-fat);
+      font-size: clamp(14px, 2.2vw, 20px);
+      color: #ffffff;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    /* Temple Hall Switcher Pills */
+    .hall-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .hall-pill {
+      border: 2.2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: #334155;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #64748b;
+      transition: transform 0.06s;
+      touch-action: manipulation;
+    }
+    .hall-pill:active { transform: translateY(1px); }
+    .hall-pill.active {
+      background: linear-gradient(180deg, #ffe566 0%, #ffb300 100%);
+      color: #5c2600;
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* Glossy 3D Candy Buttons */
+    .glossy-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      border: 2.5px solid var(--ink);
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #ffffff;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .glossy-btn::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 5px; right: 5px;
+      height: 44%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .glossy-btn:hover { filter: brightness(1.07); }
+    .glossy-btn:active { transform: translateY(2px); }
+
+    .btn-red { background: linear-gradient(180deg, #ff6b6b 0%, #e11d48 58%, #be123c 100%); box-shadow: 0 3px 0 #881337; }
+    .btn-red:active { box-shadow: 0 1px 0 #881337; }
+
+    .btn-orange { background: linear-gradient(180deg, #ffb84d 0%, #f97316 58%, #c2410c 100%); box-shadow: 0 3px 0 #7c2d12; }
+    .btn-orange:active { box-shadow: 0 1px 0 #7c2d12; }
+
+    .btn-green { background: linear-gradient(180deg, #6cf542 0%, #22c55e 58%, #15803d 100%); box-shadow: 0 3px 0 #14532d; }
+    .btn-green:active { box-shadow: 0 1px 0 #14532d; }
+
+    .btn-cyan { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+    .btn-cyan:active { box-shadow: 0 1px 0 #075985; }
+
+    .btn-purple { background: linear-gradient(180deg, #c084fc 0%, #9333ea 60%, #7e22ce 100%); box-shadow: 0 3px 0 #4c1d95; }
+    .btn-purple:active { box-shadow: 0 1px 0 #4c1d95; }
+
+    .btn-gold { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
+    .btn-gold:active { box-shadow: 0 1px 0 #92400e; }
+    .btn-gold.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
+
+    /* GAME BODY */
+    .game-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px 9px;
+    }
+
+    /* HUD BAR */
+    .hud-bar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 0.9fr 1.15fr;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 rgba(0,0,0,0.22);
+    }
+
+    .hud-cell {
+      background: #17253d;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 3px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .hud-lbl {
+      font-family: var(--font-fat);
+      font-size: 9.5px;
+      color: #fde047;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .hud-val {
+      font-family: var(--font-fat);
+      font-size: clamp(12.5px, 1.8vw, 17px);
+      line-height: 1.18;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .val-name   { color: #fff176; }
+    .val-merit  { color: #76ff03; }
+    .val-online { color: #38bdf8; }
+    .val-area   { color: #f9a8d4; }
+
+    /* MAIN TEMPLE STAGE */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 16px;
+      border: 3.5px solid var(--ink);
+      background: #2ea8ff;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.25), 0 3px 0 rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    #templeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* Live Online Feed Ticker (Top-left floating compact pills) */
+    .live-feed {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+      max-width: min(320px, 68%);
+      z-index: 5;
+    }
+    .feed-item {
+      background: rgba(23, 37, 61, 0.86);
+      color: #fef9c3;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+      animation: feedPop 0.22s ease;
+    }
+    @keyframes feedPop {
+      0% { opacity: 0; transform: translateX(-10px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Network Status Badge (Top-right of stage) */
+    .net-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(23, 37, 61, 0.88);
+      color: #e0f2fe;
+      border: 2.2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: var(--font-fat);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .net-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #facc15;
+      display: inline-block;
+    }
+    .net-dot.online { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+    .net-dot.offline { background: #fb923c; }
+
+    /* Non-blocking Toast Banner */
+    .status-toast {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: linear-gradient(180deg, #fffef2 0%, #fde68a 100%);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 15px;
+      font-family: var(--font-fat);
+      font-size: 12.5px;
+      color: #9a3412;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      white-space: nowrap;
+      max-width: calc(100% - 20px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 8;
+    }
+    .status-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* BOTTOM ACTION TOOLBAR */
+    .controls-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 rgba(0,0,0,0.22);
+      flex-wrap: wrap;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #17253d;
+      color: #fde047;
+      font-family: var(--font-fat);
+      font-size: 10.5px;
+      margin-left: 2px;
+    }
+
+    /* MODAL OVERLAYS */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 18, 36, 0.72);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 25;
+      transition: opacity 0.15s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 94%;
+      overflow-y: auto;
+      border-radius: 22px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #fffef2 0%, #ffeba8 100%);
+      box-shadow:
+        0 10px 0 rgba(12, 22, 46, 0.45),
+        0 20px 36px rgba(0, 0, 0, 0.42),
+        inset 0 3px 0 rgba(255, 255, 255, 0.9);
+      padding: 15px 18px 16px;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, #ff7eb3 0%, #e11d48 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #881337;
+    }
+
+    .ribbon {
+      display: inline-block;
+      background: linear-gradient(180deg, #ff5e6c 0%, #dc2626 100%);
+      color: #fff9c4;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      box-shadow: 0 3px 0 #7f1d1d;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: var(--font-fat);
+      font-size: clamp(20px, 3.6vw, 26px);
+      color: #c2410c;
+      line-height: 1.12;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    /* Avatar Picker Grid */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-card {
+      border: 2.8px solid var(--ink);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 rgba(27, 34, 52, 0.22);
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+    .avatar-card:hover { transform: translateY(-2px); }
+    .avatar-card.selected {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.75), 0 4px 0 #9a3412;
+    }
+    .avatar-preview {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+    .avatar-name {
+      font-family: var(--font-fat);
+      font-size: 11px;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    /* Name Input Row */
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    .chunky-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 3px solid var(--ink);
+      background: #ffffff;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+    }
+    .chunky-input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32);
+    }
+    .chunky-textarea {
+      width: 100%;
+      min-height: 62px;
+      resize: none;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 3px solid var(--ink);
+      background: #ffffff;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    /* Activity / Offering Choice Grid */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .choice-btn {
+      border: 2.5px solid var(--ink);
+      border-radius: 13px;
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 3px 0 rgba(27, 34, 52, 0.22);
+      transition: transform 0.07s;
+    }
+    .choice-btn:hover { transform: translateY(-1px); }
+    .choice-btn:active { transform: translateY(2px); }
+    .choice-btn.active {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border-color: #b91c1c;
+    }
+    .choice-ico { font-size: 22px; flex-shrink: 0; }
+    .choice-txt-title {
+      font-family: var(--font-fat);
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .choice-txt-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.2;
+    }
+
+    .guide-box {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2.5px solid rgba(27, 34, 52, 0.2);
+      border-radius: 13px;
+      padding: 8px 11px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    .br08-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #78350f;
+      margin-top: 8px;
+      line-height: 1.3;
+    }
+
+    /* History List */
+    .history-list {
+      max-height: 230px;
+      overflow-y: auto;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.8);
+      border: 2.5px solid rgba(27, 34, 52, 0.2);
+      border-radius: 13px;
+      padding: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-row {
+      background: #fffef5;
+      border: 2px solid rgba(27, 34, 52, 0.14);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .history-wish {
+      margin-top: 3px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+    }
+
+    /* Fortune Stick Card */
+    .fortune-box {
+      background: linear-gradient(180deg, #fff5d6 0%, #fed7aa 100%);
+      border: 3px solid #b91c1c;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .fortune-rank {
+      font-family: var(--font-fat);
+      font-size: 20px;
+      color: #dc2626;
+      margin-bottom: 4px;
+    }
+    .fortune-poem {
+      font-size: 14px;
+      font-weight: 800;
+      color: #7c2d12;
+      line-height: 1.48;
+    }
+
+    .modal-btns {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .big-cta {
+      padding: 9px 20px;
+      font-size: 15px;
+      border-radius: 14px;
+      border-width: 3px;
+    }
+
+    @media (max-width: 740px) {
+      .topbar { padding: 5px 8px; gap: 5px; }
+      .brand-icon { width: 28px; height: 28px; font-size: 15px; }
+      .game-body { padding: 6px; gap: 5px; }
+      .hud-bar { grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px 5px; }
+      .controls-bar { justify-content: center; padding: 5px 6px; }
+      .glossy-btn { padding: 5px 8px; font-size: 11px; }
+      .avatar-grid { grid-template-columns: repeat(3, 1fr); }
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- GLOSSY XP TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🏮</div>
+        <div class="brand-title soft-shadow">ĐI CHÙA ONLINE 2000</div>
+      </div>
+
+      <div class="hall-pills" id="hallPills" role="group" aria-label="Chọn sảnh chùa"></div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-purple" id="btnProfile" type="button" title="Đổi nhân vật hoặc tên hiển thị">
+          👤 Nhân vật
+        </button>
+        <button class="glossy-btn btn-cyan" id="btnInvite" type="button" title="Sao chép link rủ bạn vào cùng sảnh chùa">
+          🔗 Mời bạn
+        </button>
+        <button class="glossy-btn btn-green" id="btnNpcToggle" type="button" title="Bật/Tắt khách hành hương NPC">
+          👥 NPC: <span id="npcStateTxt">Bật</span>
+        </button>
+        <button class="glossy-btn btn-gold" id="btnSound" type="button" title="Bật/Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME BODY -->
+    <main class="game-body">
+      <!-- HUD BAR -->
+      <section class="hud-bar" aria-label="Thông tin hành hương">
+        <div class="hud-cell">
+          <span class="hud-lbl">KHÁCH HÀNH HƯƠNG</span>
+          <span class="hud-val val-name" id="hudNickname">Tâm An 001</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">CÔNG ĐỨC / TÂM AN</span>
+          <span class="hud-val val-merit" id="hudMerit">0 điểm</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">TRONG SẢNH</span>
+          <span class="hud-val val-online" id="hudOnline">1 người</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">KHU VỰC HIỆN TẠI</span>
+          <span class="hud-val val-area" id="hudArea">Sân Chùa</span>
+        </div>
+      </section>
+
+      <!-- MAIN 60FPS COURTYARD CANVAS -->
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="templeCanvas" aria-label="Không gian sân chùa trực tuyến"></canvas>
+
+        <div class="live-feed" id="liveFeed" aria-live="polite"></div>
+
+        <div class="net-badge" id="netBadge">
+          <span class="net-dot" id="netDot"></span>
+          <span id="netLabel">Đang nối sảnh...</span>
+        </div>
+
+        <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+
+        <!-- PROFILE / START MODAL (Instant Random or Custom Avatar & Nickname) -->
+        <div class="overlay" id="profileOverlay">
+          <div class="modal-card">
+            <button class="modal-close" id="btnCloseProfile" type="button" aria-label="Đóng" style="display:none;">✕</button>
+            <div class="ribbon soft-shadow">KHÔNG CẦN ĐĂNG NHẬP • VÀO SẢNH NGAY</div>
+            <h1 class="modal-title" id="profileTitle">CHÀO MỪNG ĐẾN CHÙA ONLINE!</h1>
+            <p class="modal-sub">Hệ thống đã tạo sẵn nhân vật &amp; tên ngẫu nhiên. Bạn có thể vào lễ ngay hoặc tự chọn nhân vật và nhập tên yêu thích!</p>
+
+            <div class="avatar-grid" id="avatarGrid"></div>
+
+            <div class="name-row">
+              <input
+                type="text"
+                id="nicknameInput"
+                class="chunky-input"
+                maxlength="24"
+                placeholder="Nhập tên hiển thị (không bắt buộc)..."
+                autocomplete="off"
+              >
+              <button class="glossy-btn btn-orange" id="btnRandomProfile" type="button" title="Đổi ngẫu nhiên cả nhân vật và tên">
+                🎲 Ngẫu nhiên
+              </button>
+            </div>
+
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnEnterTemple" type="button">
+                🏮 VÀO SẢNH CHÙA NGAY!
+              </button>
+            </div>
+            <div class="br08-note">
+              ✨ Đi chùa cùng nhiều người không giới hạn • Tự do thắp hương, cầu nguyện, gõ mõ, đánh chuông &amp; rút quẻ thư giãn!
+            </div>
+          </div>
+        </div>
+
+        <!-- PRAYER MODAL (8 Activities FR-04.1 -> FR-04.8) -->
+        <div class="overlay hidden" id="prayerOverlay">
+          <div class="modal-card">
+            <button class="modal-close" id="btnClosePrayer" type="button" aria-label="Đóng">✕</button>
+            <div class="ribbon soft-shadow" id="prayerAreaBadge">BAN TAM BẢO</div>
+            <h2 class="modal-title">🙏 CHỌN HOẠT ĐỘNG CẦU NGUYỆN</h2>
+            <div class="choice-grid" id="prayerGrid"></div>
+            <div class="guide-box" id="prayerGuide"></div>
+            <textarea
+              id="prayerInput"
+              class="chunky-textarea"
+              maxlength="160"
+              placeholder="Nhập lời cầu nguyện riêng của bạn (không bắt buộc — giữ riêng tư trên máy bạn)..."
+            ></textarea>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-red big-cta soft-shadow" id="btnConfirmPrayer" type="button">
+                🪷 XÁC NHẬN CẦU NGUYỆN
+              </button>
+            </div>
+            <div class="br08-note">
+              🔒 Lời nguyện riêng chỉ lưu trên phiên của bạn. Hoạt động mang tính thư giãn tinh thần, không cam kết kết quả tâm linh.
+            </div>
+          </div>
+        </div>
+
+        <!-- OFFERING MODAL (6 Rituals FR-05) -->
+        <div class="overlay hidden" id="offeringOverlay">
+          <div class="modal-card">
+            <button class="modal-close" id="btnCloseOffering" type="button" aria-label="Đóng">✕</button>
+            <div class="ribbon soft-shadow" id="offeringAreaBadge">DÂNG LỄ TẠI BAN THỜ</div>
+            <h2 class="modal-title">🪔 CHỌN NGHI THỨC DÂNG LỄ</h2>
+            <p class="modal-sub">Chọn lễ vật muốn dâng — lễ vật sẽ hiện sáng rực ngay trên ban thờ cho cả sảnh cùng thấy!</p>
+            <div class="choice-grid" id="offeringGrid"></div>
+            <div class="guide-box" id="offeringGuide"></div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-orange big-cta soft-shadow" id="btnConfirmOffering" type="button">
+                ✨ THỰC HIỆN NGHI THỨC
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORTUNE STICK MODAL (Rút Quẻ Vui) -->
+        <div class="overlay hidden" id="fortuneOverlay">
+          <div class="modal-card">
+            <button class="modal-close" id="btnCloseFortune" type="button" aria-label="Đóng">✕</button>
+            <div class="ribbon soft-shadow">GIEO QUẺ ĐẦU NGÀY</div>
+            <h2 class="modal-title">🎋 XIN QUẺ MAY MẮN</h2>
+            <div class="fortune-box">
+              <div class="fortune-rank" id="fortuneRank">ĐANG LẮC ỐNG XĂM...</div>
+              <div class="fortune-poem" id="fortunePoem">Hãy tĩnh tâm hít thở sâu và nhấn Lắc Quẻ!</div>
+            </div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-red big-cta soft-shadow" id="btnDrawFortune" type="button">
+                🎋 LẮC QUẺ MỚI
+              </button>
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnDoneFortune" type="button">
+                ✅ CẢM ƠN!
+              </button>
+            </div>
+            <div class="br08-note">
+              😄 Quẻ xăm vui vẻ động viên tinh thần — chúc bạn một ngày thật an lành!
+            </div>
+          </div>
+        </div>
+
+        <!-- SESSION HISTORY MODAL (FR-06) -->
+        <div class="overlay hidden" id="historyOverlay">
+          <div class="modal-card">
+            <button class="modal-close" id="btnCloseHistory" type="button" aria-label="Đóng">✕</button>
+            <div class="ribbon soft-shadow">NHẬT KÝ PHIÊN HÀNH HƯƠNG</div>
+            <h2 class="modal-title">📜 LỊCH SỬ HOẠT ĐỘNG</h2>
+            <p class="modal-sub" id="historySessionMeta">Phiên khách: ...</p>
+            <div class="history-list" id="historyList"></div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-orange" id="btnResetSession" type="button">
+                🔄 Tạo phiên mới
+              </button>
+              <button class="glossy-btn btn-green" id="btnCloseHistory2" type="button">
+                ✅ Đóng sổ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM INTERACTION TOOLBAR -->
+      <section class="controls-bar" aria-label="Thao tác đi chùa">
+        <div class="ctrl-group">
+          <button class="glossy-btn btn-red" id="btnOpenPrayer" type="button" title="Mở 8 hoạt động cầu nguyện (P)">
+            🙏 Cầu Nguyện
+          </button>
+          <button class="glossy-btn btn-orange" id="btnOpenOffering" type="button" title="Mở 6 nghi thức dâng lễ (O)">
+            🪔 Dâng Lễ
+          </button>
+          <button class="glossy-btn btn-gold" id="btnWoodfish" type="button" title="Gõ mõ tích công đức (Space)">
+            🪵 Gõ Mõ <span class="ctrl-badge" id="woodfishBadge">0</span>
+          </button>
+          <button class="glossy-btn btn-cyan" id="btnBell" type="button" title="Đánh chuông chùa (B)">
+            🔔 Đánh Chuông
+          </button>
+          <button class="glossy-btn btn-purple" id="btnFortune" type="button" title="Lắc ống xăm rút quẻ (Q)">
+            🎋 Rút Quẻ
+          </button>
+        </div>
+
+        <div class="ctrl-group">
+          <button class="glossy-btn btn-green" id="btnHistory" type="button" title="Xem lịch sử hoạt động trong phiên (H)">
+            📜 Lịch Sử <span class="ctrl-badge" id="historyCount">0</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. EXTENSIBLE TEMPLE DATA CONFIG (Cách A — NFR-07 Clean Data Model)
+         Easy to add temples, areas, prayers, offerings, avatars & fortunes.
+         ======================================================================= */
+      const TEMPLES = [
+        {
+          id: 'chua-binh-an',
+          name: 'Chùa Bình An',
+          short: '🏯 Sảnh Chính',
+          skyTop: '#2ea8ff',
+          skyMid: '#8ee0ff',
+          skyBot: '#fff1b8',
+          petalColor: '#f472b6',
+          roofColor: '#d9381e',
+          description: 'Sảnh chính rộng rãi với đầy đủ 4 ban thờ linh thiêng.'
+        },
+        {
+          id: 'chua-duyen-lanh',
+          name: 'Chùa Duyên Lành',
+          short: '🌸 Cầu Duyên',
+          skyTop: '#ff7eb3',
+          skyMid: '#ffc2d9',
+          skyBot: '#fff5d6',
+          petalColor: '#fb7185',
+          roofColor: '#be123c',
+          description: 'Sân chùa hoa đào nở rộ, chuyên cầu nhân duyên tốt đẹp.'
+        },
+        {
+          id: 'chua-khai-loc',
+          name: 'Chùa Khai Lộc',
+          short: '🪙 Tài Lộc',
+          skyTop: '#f59e0b',
+          skyMid: '#fde047',
+          skyBot: '#fef9c3',
+          petalColor: '#facc15',
+          roofColor: '#b91c1c',
+          description: 'Đèn lồng vàng rực rỡ, cầu tài lộc & công danh hanh thông.'
+        }
+      ];
+
+      // Normalized coordinates (nx, ny) inside courtyard world (0..1)
+      const TEMPLE_AREAS = [
+        {
+          id: 'tam-bao',
+          name: 'Ban Tam Bảo',
+          icon: '🏯',
+          nx: 0.50,
+          ny: 0.34,
+          standNx: 0.50,
+          standNy: 0.52,
+          color: '#facc15',
+          desc: 'Chính điện trang nghiêm — lễ Phật, cầu bình an, sức khỏe & phát nguyện.'
+        },
+        {
+          id: 'cau-duyen',
+          name: 'Ban Duyên Lành',
+          icon: '🌸',
+          nx: 0.19,
+          ny: 0.44,
+          standNx: 0.23,
+          standNy: 0.60,
+          color: '#f472b6',
+          desc: 'Gốc đào đỏ thắm — cầu nhân duyên tốt đẹp, dâng hoa & thắp nến.'
+        },
+        {
+          id: 'tai-loc',
+          name: 'Ban Tài Lộc',
+          icon: '🪙',
+          nx: 0.81,
+          ny: 0.44,
+          standNx: 0.77,
+          standNy: 0.60,
+          color: '#fb923c',
+          desc: 'Điện Khai Lộc — cầu tài, cầu lộc, công danh & dâng mâm ngũ quả.'
+        },
+        {
+          id: 'sam-hoi',
+          name: 'Lầu Chuông & Mõ',
+          icon: '🔔',
+          nx: 0.17,
+          ny: 0.78,
+          standNx: 0.28,
+          standNy: 0.78,
+          color: '#38bdf8',
+          desc: 'Góc tĩnh tâm — đánh chuông, gõ mõ, sám hối & xin quẻ may mắn.'
+        }
+      ];
+
+      // All 8 Prayer Activities (FR-04.1 -> FR-04.8)
+      const PRAYER_ACTIVITIES = [
+        {
+          id: 'cau-duyen',
+          name: 'Cầu Duyên',
+          icon: '💕',
+          areaId: 'cau-duyen',
+          desc: 'Nhân duyên tốt đẹp, tình cảm thuận lợi',
+          guide: 'Chắp tay hướng về Ban Duyên Lành, giữ lòng chân thành nghĩ về người thương hoặc nhân duyên tốt đẹp phía trước.',
+          placeholder: 'Ví dụ: Cầu năm nay gặp được người hợp gu, thương nhau bền lâu...',
+          comic: 'DUYÊN LÀNH!',
+          fxColor: '#f472b6',
+          blessings: [
+            'Hoa đào khẽ rung! Chúc bạn sớm gặp người đồng điệu (nhớ hay ra ngoài giao lưu nha!).',
+            'Tơ hồng đã kết! Chúc tình cảm ấm áp, vui vẻ và chân thành bên nhau.'
+          ]
+        },
+        {
+          id: 'cau-tai',
+          name: 'Cầu Tài',
+          icon: '💰',
+          areaId: 'tai-loc',
+          desc: 'Tài chính, công việc và kinh doanh thuận lợi',
+          guide: 'Đứng trang nghiêm trước Ban Tài Lộc, tâm niệm làm ăn chân chính, chăm chỉ và sáng suốt.',
+          placeholder: 'Ví dụ: Cầu công việc suôn sẻ, dự án hoàn thành tốt, tăng thu nhập...',
+          comic: 'TÀI VÔ!',
+          fxColor: '#facc15',
+          blessings: [
+            'Lộc vàng rạng rỡ! Chúc công việc hanh thông, ví dày vững chắc (nhớ bớt săn sale 0h!).',
+            'Ánh đèn lộc tỏa sáng! Chúc kinh doanh thuận buồm xuôi gió, khách quý tìm đến.'
+          ]
+        },
+        {
+          id: 'cau-loc',
+          name: 'Cầu Lộc',
+          icon: '🍀',
+          areaId: 'tai-loc',
+          desc: 'May mắn, tài lộc và cơ hội tốt',
+          guide: 'Hít sâu một hơi, mở lòng đón nhận những cơ hội mới và biết ơn những điều tốt đẹp đang có.',
+          placeholder: 'Ví dụ: Cầu gặp nhiều may mắn, quý nhân phù trợ...',
+          comic: 'LỘC TỚI!',
+          fxColor: '#4ade80',
+          blessings: [
+            'Cỏ bốn lá bay phấp phới! Chúc cơ hội tốt tự tìm đến và mọi việc trơn tru.',
+            'Lộc xuân gõ cửa! Chúc đi đâu cũng gặp người hiền, làm gì cũng thuận tay.'
+          ]
+        },
+        {
+          id: 'cau-binh-an',
+          name: 'Cầu Bình An',
+          icon: '🕊️',
+          areaId: 'tam-bao',
+          desc: 'Bình an cho bản thân và gia đình',
+          guide: 'Hướng về Ban Tam Bảo, thả lỏng vai và gửi lời chúc bình an tới cha mẹ, gia đình và chính mình.',
+          placeholder: 'Ví dụ: Cầu cả nhà luôn mạnh khỏe, đi đường bình an, tâm luôn nhẹ nhàng...',
+          comic: 'BÌNH AN!',
+          fxColor: '#38bdf8',
+          blessings: [
+            'Hào quang sen vàng dịu nhẹ! Chúc bạn và gia đình luôn bình an, êm ấm mỗi ngày.',
+            'Gió mát sân chùa thổi qua! Mong mọi lo âu tan biến, lòng luôn an nhiên.'
+          ]
+        },
+        {
+          id: 'cau-suc-khoe',
+          name: 'Cầu Sức Khỏe',
+          icon: '🌿',
+          areaId: 'tam-bao',
+          desc: 'Sức khỏe dồi dào cho bản thân và người thân',
+          guide: 'Gửi tâm niệm trân trọng cơ thể, chúc ông bà, cha mẹ và bản thân luôn khỏe mạnh, ăn ngon ngủ yên.',
+          placeholder: 'Ví dụ: Cầu gia đình khỏe mạnh, ngủ đủ giấc, bớt thức khuya...',
+          comic: 'KHỎE RE!',
+          fxColor: '#34d399',
+          blessings: [
+            'Lá xanh căng tràn sức sống! Chúc cả nhà khỏe mạnh dẻo dai (nhớ uống đủ nước & ngủ sớm nha!).',
+            'Năng lượng an lành lan tỏa! Chúc tinh thần sảng khoái, thân tâm khang kiện.'
+          ]
+        },
+        {
+          id: 'cau-cong-danh',
+          name: 'Cầu Công Danh',
+          icon: '🎓',
+          areaId: 'tai-loc',
+          desc: 'Học tập, thi cử và sự nghiệp thăng tiến',
+          guide: 'Tĩnh tâm xác định mục tiêu học tập/sự nghiệp rõ ràng, kết hợp giữa nỗ lực bền bỉ và tâm trí sáng suốt.',
+          placeholder: 'Ví dụ: Cầu kỳ thi đạt điểm cao, sự nghiệp vững bước tiến xa...',
+          comic: 'ĐỖ ĐẠT!',
+          fxColor: '#a78bfa',
+          blessings: [
+            'Trí tuệ khai mở! Chúc học đâu nhớ đó, thi cử tự tin, công danh rạng rỡ.',
+            'Đèn sách tỏa sáng! Chúc mọi kế hoạch sự nghiệp đều bứt phá thành công.'
+          ]
+        },
+        {
+          id: 'sam-hoi',
+          name: 'Sám Hối',
+          icon: '🔔',
+          areaId: 'sam-hoi',
+          desc: 'Buông bỏ lỗi lầm, hướng thiện nhẹ lòng',
+          guide: 'Nghe tiếng chuông chùa ngân vang, nhìn lại những điều chưa khéo trong quá khứ để sửa mình tốt hơn mỗi ngày.',
+          placeholder: 'Ví dụ: Xin buông bỏ nóng giận, sống bao dung và tử tế hơn...',
+          comic: 'NHẸ LÒNG!',
+          fxColor: '#60a5fa',
+          blessings: [
+            'Tiếng chuông ngân sâu lắng! Biết nhận lỗi để sửa mình là bước đầu của sự an vui.',
+            'Lòng nhẹ như mây trời! Chúc bạn luôn sáng suốt, hiền hòa và vững tâm.'
+          ]
+        },
+        {
+          id: 'phat-nguyen',
+          name: 'Phát Nguyện',
+          icon: '🪷',
+          areaId: 'tam-bao',
+          desc: 'Gửi lời phát nguyện sống thiện lành',
+          guide: 'Khởi tâm làm một việc tử tế nhỏ hôm nay: giúp đỡ người xung quanh, nói lời ái ngữ hoặc giữ gìn môi trường.',
+          placeholder: 'Ví dụ: Nguyện mỗi ngày nói lời tử tế và giúp đỡ ít nhất một người...',
+          comic: 'THIỆN TÂM!',
+          fxColor: '#fb7185',
+          blessings: [
+            'Hoa sen nở rộ giữa sân chùa! Một niệm lành khởi lên, phúc đức theo đó lớn dần.',
+            'Lời phát nguyện đã được ghi nhận! Chúc bạn luôn giữ được ngọn lửa tử tế.'
+          ]
+        }
+      ];
+
+      // All 6 Offering Rituals (FR-05)
+      const OFFERING_RITUALS = [
+        {
+          id: 'thap-huong',
+          name: 'Thắp Hương',
+          icon: '🪔',
+          desc: 'Dâng 3 nén hương thơm lên lư đồng',
+          guide: 'Châm hương nhẹ nhàng, cắm ngay ngắn vào lư hương và cúi đầu tưởng niệm.',
+          comic: 'HƯƠNG THƠM!',
+          fxColor: '#c084fc',
+          merit: 5
+        },
+        {
+          id: 'dang-hoa',
+          name: 'Dâng Hoa',
+          icon: '🪷',
+          desc: 'Dâng bình hoa sen & hoa cúc tươi thắm',
+          guide: 'Đặt lọ hoa tươi lên ban thờ với tấm lòng thanh khiết, thơm ngát.',
+          comic: 'HOA TƯƠI!',
+          fxColor: '#f472b6',
+          merit: 5
+        },
+        {
+          id: 'dang-trai-cay',
+          name: 'Dâng Trái Cây',
+          icon: '🍊',
+          desc: 'Dâng mâm ngũ quả tròn đầy sung túc',
+          guide: 'Đặt mâm trái cây tươi ngon lên ban thờ, bày tỏ lòng biết ơn.',
+          comic: 'NGŨ QUẢ!',
+          fxColor: '#fb923c',
+          merit: 5
+        },
+        {
+          id: 'dang-nuoc',
+          name: 'Dâng Nước',
+          icon: '🍵',
+          desc: 'Dâng chén nước thanh tịnh mát lành',
+          guide: 'Rót chén nước trong lành đặt lên ban thờ, mong tâm trí luôn trong trẻo.',
+          comic: 'THANH TỊNH!',
+          fxColor: '#38bdf8',
+          merit: 4
+        },
+        {
+          id: 'thap-nen',
+          name: 'Thắp Nến',
+          icon: '🕯️',
+          desc: 'Thắp cặp nến đỏ soi sáng trí tuệ',
+          guide: 'Thắp sáng đôi nến đỏ ấm áp, nguyện trí tuệ và niềm tin luôn rạng ngời.',
+          comic: 'SÁNG RỰC!',
+          fxColor: '#facc15',
+          merit: 5
+        },
+        {
+          id: 'le-phat',
+          name: 'Lễ Phật',
+          icon: '🙏',
+          desc: 'Chắp tay cúi lạy thành kính',
+          guide: 'Chắp tay ngang ngực, cúi đầu thành kính giữ hơi thở chậm rãi và an yên.',
+          comic: 'THÀNH KÍNH!',
+          fxColor: '#fde047',
+          merit: 6
+        }
+      ];
+
+      // 6 Selectable 2000s Cartoon Pilgrim Avatars
+      const AVATARS = [
+        {
+          id: 'spiky-boy',
+          name: 'Tóc Dựng',
+          shirt: '#ff6b2b',
+          accent: '#fde047',
+          pants: '#2563eb',
+          hairStyle: 'spiky',
+          hairColor: '#1e293b',
+          skin: '#ffdbac'
+        },
+        {
+          id: 'ao-dai-pink',
+          name: 'Áo Dài Hồng',
+          shirt: '#f472b6',
+          accent: '#fef08a',
+          pants: '#ffffff',
+          hairStyle: 'bun-bow',
+          hairColor: '#1e293b',
+          skin: '#ffe0bd'
+        },
+        {
+          id: 'ao-lam-boy',
+          name: 'Áo Lam Cận',
+          shirt: '#64748b',
+          accent: '#cbd5e1',
+          pants: '#334155',
+          hairStyle: 'neat-glasses',
+          hairColor: '#1e293b',
+          skin: '#ffdbac'
+        },
+        {
+          id: 'non-la-kid',
+          name: 'Bé Nón Lá',
+          shirt: '#22c55e',
+          accent: '#fef08a',
+          pants: '#1e40af',
+          hairStyle: 'non-la',
+          hairColor: '#3b2416',
+          skin: '#ffe0bd'
+        },
+        {
+          id: 'ba-tu',
+          name: 'Bà Tư',
+          shirt: '#a855f7',
+          accent: '#fde68a',
+          pants: '#1e293b',
+          hairStyle: 'granny-bun',
+          hairColor: '#64748b',
+          skin: '#f8cfa0'
+        },
+        {
+          id: 'chu-tieu',
+          name: 'Chú Tiểu',
+          shirt: '#b45309',
+          accent: '#fde68a',
+          pants: '#78350f',
+          hairStyle: 'monk',
+          hairColor: '#1e293b',
+          skin: '#ffe0bd'
+        }
+      ];
+
+      const RANDOM_NAME_PREFIXES = [
+        'Khách hành hương', 'Tâm An', 'Thiện Duyên', 'Bình Yên',
+        'Phúc Lộc', 'An Nhiên', 'Minh Tâm', 'Thanh Tịnh',
+        'Hữu Duyên', 'Cát Tường', 'Xuân Phúc', 'Tịnh Tâm'
+      ];
+
+      const FORTUNES = [
+        { rank: '🌟 QUẺ SỐ 01 — THƯỢNG THƯỢNG', poem: 'Mây tan nắng rạng giữa sân đình,\nChăm làm giữ thiện ắt hiển vinh.\nViệc khó mấy hôm rồi cũng gỡ,\nQuý nhân ngay cạnh chẳng đâu xa!' },
+        { rank: '🌸 QUẺ SỐ 08 — ĐẠI CÁT DUYÊN LÀNH', poem: 'Đào hồng hé nụ đón xuân sang,\nGặp gỡ người hiền dạ hân hoan.\nCứ cười thật tươi bước ra ngõ,\nNhân duyên tốt đẹp tự tìm tới!' },
+        { rank: '🪙 QUẺ SỐ 16 — TÀI LỘC HANH THÔNG', poem: 'Nước chảy chỗ trũng lộc về nhà,\nLàm ăn ngay thẳng phúc nở hoa.\nNhớ giữ túi tiền đừng vung vãi,\nCuối tháng nhìn số vẫn cười khà!' },
+        { rank: '🌿 QUẺ SỐ 24 — THÂN TÂM AN LẠC', poem: 'Chuông chùa ngân nhẹ gió đưa hương,\nNgủ sớm ăn ngon khỏe mọi đường.\nChuyện cũ cho qua lòng nhẹ tênh,\nMỗi ngày thức dậy thấy yêu đời!' },
+        { rank: '🎓 QUẺ SỐ 33 — TRÍ TUỆ KHAI SÁNG', poem: 'Đèn sáng canh khuya chữ khắc sâu,\nKiên trì bền chí chẳng lo âu.\nThi cử công danh đều vững bước,\nBứt phá ngoạn mục đón tin vui!' },
+        { rank: '🍀 QUẺ SỐ 68 — PHÚC LỘC SONG TOÀN', poem: 'Chim hót đầu cành báo tin lành,\nViệc tưởng dở dang hóa trọn thành.\nGiữ lòng tử tế trao đi trước,\nMay mắn quay về gấp bội phần!' },
+        { rank: '🔔 QUẺ SỐ 79 — TRUNG CÁT BỀN LÂU', poem: 'Chậm mà chắc chắn khỏi vội vàng,\nTừng bước an yên mới vững vàng.\nHôm nay thong thả làm điều tốt,\nNgày mai trái ngọt tự đầy tay!' }
+      ];
+
+      const SESSION_STORAGE_KEY = 'kg2000_dichua_session_v1';
+      const PEER_PREFIX = 'kg2000-dichua-v1-';
+
+      /* =======================================================================
+         2. WEB AUDIO API TEMPLE SOUND ENGINE (Single Context, Throttled)
+         ======================================================================= */
+      class TempleAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.lastWoodTime = 0;
+          this.lastBellTime = 0;
+        }
+
+        unlock() {
+          if (!this.enabled) return;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) { /* ignore */ }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.unlock();
+            this.playWoodblock();
+          }
+          return this.enabled;
+        }
+
+        // Crisp hollow wooden fish (Mõ) knock: "cốc!"
+        playWoodblock(isRemote) {
+          if (!this.enabled) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastWoodTime < (isRemote ? 120 : 55)) return;
+          this.lastWoodTime = nowMs;
+          this.unlock();
+          try {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            const pitch = 720 + (Math.random() - 0.5) * 35;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(pitch, t);
+            osc.frequency.exponentialRampToValueAtTime(pitch * 0.68, t + 0.065);
+            const vol = isRemote ? 0.05 : 0.17;
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.09);
+          } catch (e) { /* ignore */ }
+        }
+
+        // Deep resonant bronze temple bell: "BOONG~"
+        playTempleBell(isRemote) {
+          if (!this.enabled) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastBellTime < (isRemote ? 400 : 180)) return;
+          this.lastBellTime = nowMs;
+          this.unlock();
+          try {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const partials = [
+              { f: 196.0, gain: 0.14, dur: 1.9 },
+              { f: 393.5, gain: 0.08, dur: 1.45 },
+              { f: 589.0, gain: 0.045, dur: 1.0 },
+              { f: 786.0, gain: 0.025, dur: 0.65 }
+            ];
+            const scale = isRemote ? 0.45 : 1.0;
+            for (let i = 0; i < partials.length; i++) {
+              const p = partials[i];
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(p.f, t);
+              g.gain.setValueAtTime(p.gain * scale, t);
+              g.gain.exponentialRampToValueAtTime(0.0008, t + p.dur);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(t);
+              osc.stop(t + p.dur + 0.03);
+            }
+          } catch (e) { /* ignore */ }
+        }
+
+        // Pentatonic blessing chime on prayer / offering completion
+        playBlessingChime() {
+          if (!this.enabled) return;
+          this.unlock();
+          try {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
+            for (let i = 0; i < notes.length; i++) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              const st = t + i * 0.075;
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(notes[i], st);
+              g.gain.setValueAtTime(0.11, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.36);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(st);
+              osc.stop(st + 0.38);
+            }
+          } catch (e) { /* ignore */ }
+        }
+
+        playShakeTube() {
+          if (!this.enabled) return;
+          this.unlock();
+          try {
+            if (!this.ctx) return;
+            const t = this.ctx.currentTime;
+            for (let i = 0; i < 6; i++) {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              const st = t + i * 0.065;
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(480 + (i % 3) * 140, st);
+              g.gain.setValueAtTime(0.08, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.045);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(st);
+              osc.stop(st + 0.05);
+            }
+          } catch (e) { /* ignore */ }
+        }
+      }
+
+      const audio = new TempleAudio();
+
+      /* =======================================================================
+         3. DOM REFERENCES & GUEST SESSION STATE (FR-01, FR-02, FR-06)
+         ======================================================================= */
+      const canvas = document.getElementById('templeCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+
+      const hallPillsWrap = document.getElementById('hallPills');
+      const btnProfile = document.getElementById('btnProfile');
+      const btnInvite = document.getElementById('btnInvite');
+      const btnNpcToggle = document.getElementById('btnNpcToggle');
+      const npcStateTxt = document.getElementById('npcStateTxt');
+      const btnSound = document.getElementById('btnSound');
+      const soundIcon = document.getElementById('soundIcon');
+
+      const hudNickname = document.getElementById('hudNickname');
+      const hudMerit = document.getElementById('hudMerit');
+      const hudOnline = document.getElementById('hudOnline');
+      const hudArea = document.getElementById('hudArea');
+
+      const liveFeed = document.getElementById('liveFeed');
+      const netDot = document.getElementById('netDot');
+      const netLabel = document.getElementById('netLabel');
+      const statusToast = document.getElementById('statusToast');
+
+      // Modals
+      const profileOverlay = document.getElementById('profileOverlay');
+      const profileTitle = document.getElementById('profileTitle');
+      const btnCloseProfile = document.getElementById('btnCloseProfile');
+      const avatarGrid = document.getElementById('avatarGrid');
+      const nicknameInput = document.getElementById('nicknameInput');
+      const btnRandomProfile = document.getElementById('btnRandomProfile');
+      const btnEnterTemple = document.getElementById('btnEnterTemple');
+
+      const prayerOverlay = document.getElementById('prayerOverlay');
+      const btnClosePrayer = document.getElementById('btnClosePrayer');
+      const prayerAreaBadge = document.getElementById('prayerAreaBadge');
+      const prayerGrid = document.getElementById('prayerGrid');
+      const prayerGuide = document.getElementById('prayerGuide');
+      const prayerInput = document.getElementById('prayerInput');
+      const btnConfirmPrayer = document.getElementById('btnConfirmPrayer');
+
+      const offeringOverlay = document.getElementById('offeringOverlay');
+      const btnCloseOffering = document.getElementById('btnCloseOffering');
+      const offeringAreaBadge = document.getElementById('offeringAreaBadge');
+      const offeringGrid = document.getElementById('offeringGrid');
+      const offeringGuide = document.getElementById('offeringGuide');
+      const btnConfirmOffering = document.getElementById('btnConfirmOffering');
+
+      const fortuneOverlay = document.getElementById('fortuneOverlay');
+      const btnCloseFortune = document.getElementById('btnCloseFortune');
+      const fortuneRank = document.getElementById('fortuneRank');
+      const fortunePoem = document.getElementById('fortunePoem');
+      const btnDrawFortune = document.getElementById('btnDrawFortune');
+      const btnDoneFortune = document.getElementById('btnDoneFortune');
+
+      const historyOverlay = document.getElementById('historyOverlay');
+      const btnCloseHistory = document.getElementById('btnCloseHistory');
+      const btnCloseHistory2 = document.getElementById('btnCloseHistory2');
+      const historySessionMeta = document.getElementById('historySessionMeta');
+      const historyList = document.getElementById('historyList');
+      const btnResetSession = document.getElementById('btnResetSession');
+
+      // Bottom buttons
+      const btnOpenPrayer = document.getElementById('btnOpenPrayer');
+      const btnOpenOffering = document.getElementById('btnOpenOffering');
+      const btnWoodfish = document.getElementById('btnWoodfish');
+      const woodfishBadge = document.getElementById('woodfishBadge');
+      const btnBell = document.getElementById('btnBell');
+      const btnFortune = document.getElementById('btnFortune');
+      const btnHistory = document.getElementById('btnHistory');
+      const historyCount = document.getElementById('historyCount');
+
+      function generateRandomNickname() {
+        const prefix = RANDOM_NAME_PREFIXES[Math.floor(Math.random() * RANDOM_NAME_PREFIXES.length)];
+        const num = String(Math.floor(100 + Math.random() * 900));
+        return `${prefix} ${num}`;
+      }
+
+      function generateRandomAvatarId() {
+        return AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
+      }
+
+      function createFreshSession() {
+        return {
+          sessionId: 'GS-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+          nickname: generateRandomNickname(),
+          avatarId: generateRandomAvatarId(),
+          createdAt: Date.now(),
+          merit: 0,
+          woodfishTaps: 0,
+          activities: []
+        };
+      }
+
+      function loadOrInitSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.sessionId && parsed.nickname) {
+              if (!AVATARS.some(a => a.id === parsed.avatarId)) {
+                parsed.avatarId = generateRandomAvatarId();
+              }
+              if (!Array.isArray(parsed.activities)) parsed.activities = [];
+              return parsed;
+            }
+          }
+        } catch (e) { /* ignore */ }
+        return createFreshSession();
+      }
+
+      function saveSession() {
+        try {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
+        } catch (e) { /* ignore */ }
+      }
+
+      // Check ?chua= query param for invite links
+      function getInitialTempleId() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const req = params.get('chua');
+          if (req && TEMPLES.some(t => t.id === req)) return req;
+        } catch (e) { /* ignore */ }
+        return TEMPLES[0].id;
+      }
+
+      const state = {
+        entered: false,
+        templeId: getInitialTempleId(),
+        session: loadOrInitSession(),
+        draftAvatarId: '',
+
+        // Local player courtyard state (normalized 0..1)
+        player: {
+          nx: 0.50,
+          ny: 0.78,
+          targetNx: 0.50,
+          targetNy: 0.78,
+          facing: 1,
+          walkPhase: 0,
+          bowTimer: 0,
+          bubbleText: '',
+          bubbleTimer: 0
+        },
+
+        // Remote real online pilgrims (unlimited Map<peerId, RemotePilgrim>)
+        remotePeers: new Map(),
+
+        // Optional ambient NPC pilgrims when hall is quiet
+        showNpcs: true,
+        npcs: [],
+
+        // Visible altar offerings per areaId: { incense: n, flower: bool, fruit: bool, water: bool, candle: bool }
+        altarState: {},
+
+        // Active modal selection
+        activeAreaId: 'tam-bao',
+        selectedPrayerId: PRAYER_ACTIVITIES[3].id, // Cầu Bình An default
+        selectedOfferingId: OFFERING_RITUALS[0].id, // Thắp Hương default
+
+        // Keyboard movement state (e.code)
+        keys: {},
+
+        // Visual FX pools (capped per performance-guide.md)
+        particles: [],
+        smoke: [],
+        petals: [],
+        bellRings: [],
+        popups: [],
+
+        // Canvas metrics
+        width: 860,
+        height: 480,
+        dpr: 1,
+        hoverAreaId: null,
+        time: 0,
+        toastTimer: 0,
+        lastHudKey: ''
+      };
+
+      function resetAltarState() {
+        state.altarState = {};
+        for (let i = 0; i < TEMPLE_AREAS.length; i++) {
+          state.altarState[TEMPLE_AREAS[i].id] = {
+            incense: 2,
+            flower: i === 0 || i === 1,
+            fruit: i === 0 || i === 2,
+            water: i === 0,
+            candle: true
+          };
+        }
+      }
+      resetAltarState();
+
+      // Pre-populate ambient drifting blossoms
+      for (let i = 0; i < 24; i++) {
+        state.petals.push({
+          nx: Math.random(),
+          ny: Math.random(),
+          vx: 0.012 + Math.random() * 0.018,
+          vy: 0.02 + Math.random() * 0.025,
+          size: 3 + Math.random() * 3.5,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Create 4 gentle ambient NPC pilgrims for quiet halls
+      function initNpcs() {
+        const npcSamples = [
+          { name: 'Thiện Tâm (NPC)', avatarId: 'ao-dai-pink', nx: 0.34, ny: 0.64 },
+          { name: 'An Lạc (NPC)', avatarId: 'ao-lam-boy', nx: 0.66, ny: 0.63 },
+          { name: 'Cô Tư (NPC)', avatarId: 'ba-tu', nx: 0.38, ny: 0.80 },
+          { name: 'Chú Tiểu (NPC)', avatarId: 'chu-tieu', nx: 0.60, ny: 0.54 }
+        ];
+        state.npcs = npcSamples.map((n, idx) => ({
+          id: 'npc-' + idx,
+          nickname: n.name,
+          avatarId: n.avatarId,
+          nx: n.nx,
+          ny: n.ny,
+          targetNx: n.nx,
+          targetNy: n.ny,
+          facing: 1,
+          walkPhase: Math.random() * 6,
+          waitTimer: 2 + Math.random() * 4,
+          bowTimer: 0,
+          bubbleText: '',
+          bubbleTimer: 0
+        }));
+      }
+      initNpcs();
+
+      /* =======================================================================
+         4. UNLIMITED PEERJS P2P MULTI-USER TEMPLE HALL (Host + Guest + Migration)
+         No hard player cap: accepts every incoming connection cleanly!
+         ======================================================================= */
+      const net = {
+        peer: null,
+        isHost: false,
+        connected: false,
+        hostConn: null,
+        guestConns: new Map(), // peerId -> DataConnection (unlimited)
+        reconnectTimer: null,
+        lastPosSent: 0,
+        myPeerId: ''
+      };
+
+      function setNetBadge(status, label) {
+        netDot.className = 'net-dot' + (status === 'online' ? ' online' : (status === 'offline' ? ' offline' : ''));
+        netLabel.textContent = label;
+      }
+
+      function cleanupP2P() {
+        if (net.reconnectTimer) {
+          clearTimeout(net.reconnectTimer);
+          net.reconnectTimer = null;
+        }
+        net.guestConns.forEach(conn => {
+          try { conn.close(); } catch (e) { /* ignore */ }
+        });
+        net.guestConns.clear();
+        if (net.hostConn) {
+          try { net.hostConn.close(); } catch (e) { /* ignore */ }
+          net.hostConn = null;
+        }
+        if (net.peer) {
+          try { net.peer.destroy(); } catch (e) { /* ignore */ }
+          net.peer = null;
+        }
+        net.isHost = false;
+        net.connected = false;
+        state.remotePeers.clear();
+        updateHUD(true);
+      }
+
+      function getMyPublicPayload() {
+        return {
+          id: net.myPeerId || state.session.sessionId,
+          nickname: state.session.nickname,
+          avatarId: state.session.avatarId,
+          nx: Number(state.player.nx.toFixed(4)),
+          ny: Number(state.player.ny.toFixed(4)),
+          facing: state.player.facing
+        };
+      }
+
+      function broadcastFromHost(msg, excludePeerId) {
+        if (!net.isHost) return;
+        net.guestConns.forEach((conn, pid) => {
+          if (pid === excludePeerId) return;
+          if (conn && conn.open) {
+            try { conn.send(msg); } catch (e) { /* ignore */ }
+          }
+        });
+      }
+
+      function sendToNetwork(msg) {
+        if (net.isHost) {
+          broadcastFromHost(msg, null);
+        } else if (net.hostConn && net.hostConn.open) {
+          try { net.hostConn.send(msg); } catch (e) { /* ignore */ }
+        }
+      }
+
+      function upsertRemotePeer(p) {
+        if (!p || !p.id || p.id === net.myPeerId) return;
+        let existing = state.remotePeers.get(p.id);
+        if (!existing) {
+          existing = {
+            id: p.id,
+            nickname: p.nickname || 'Khách hành hương',
+            avatarId: p.avatarId || 'spiky-boy',
+            nx: typeof p.nx === 'number' ? p.nx : 0.5,
+            ny: typeof p.ny === 'number' ? p.ny : 0.78,
+            targetNx: typeof p.nx === 'number' ? p.nx : 0.5,
+            targetNy: typeof p.ny === 'number' ? p.ny : 0.78,
+            facing: p.facing || 1,
+            walkPhase: 0,
+            bowTimer: 0,
+            bubbleText: '',
+            bubbleTimer: 0
+          };
+          state.remotePeers.set(p.id, existing);
+        } else {
+          if (p.nickname) existing.nickname = p.nickname;
+          if (p.avatarId) existing.avatarId = p.avatarId;
+          if (typeof p.nx === 'number') existing.targetNx = p.nx;
+          if (typeof p.ny === 'number') existing.targetNy = p.ny;
+          if (p.facing) existing.facing = p.facing;
+        }
+        updateHUD(true);
+      }
+
+      function handleRemoteEvent(msg) {
+        if (!msg || !msg.type) return;
+
+        if (msg.type === 'world_state') {
+          if (Array.isArray(msg.peers)) {
+            for (let i = 0; i < msg.peers.length; i++) {
+              upsertRemotePeer(msg.peers[i]);
+            }
+          }
+          if (msg.altarState) {
+            for (const k of Object.keys(msg.altarState)) {
+              if (state.altarState[k]) Object.assign(state.altarState[k], msg.altarState[k]);
+            }
+          }
+          return;
+        }
+
+        if (msg.type === 'peer_join' || msg.type === 'peer_profile') {
+          const isNew = !state.remotePeers.has(msg.peer.id);
+          upsertRemotePeer(msg.peer);
+          if (msg.type === 'peer_join' && isNew && msg.peer.id !== net.myPeerId) {
+            pushFeed(`🏮 ${msg.peer.nickname} vừa bước vào sảnh chùa!`);
+          }
+          return;
+        }
+
+        if (msg.type === 'peer_leave') {
+          const left = state.remotePeers.get(msg.id);
+          if (left) {
+            state.remotePeers.delete(msg.id);
+            pushFeed(`👋 ${left.nickname} đã rời sảnh chùa.`);
+            updateHUD(true);
+          }
+          return;
+        }
+
+        if (msg.type === 'peer_move') {
+          upsertRemotePeer(msg);
+          return;
+        }
+
+        if (msg.type === 'peer_action') {
+          const peer = state.remotePeers.get(msg.id);
+          if (peer) {
+            if (msg.bow) peer.bowTimer = 1.4;
+            if (msg.bubble) {
+              peer.bubbleText = msg.bubble;
+              peer.bubbleTimer = 2.8;
+            }
+          }
+          if (msg.actionKind === 'woodfish') {
+            audio.playWoodblock(true);
+            if (peer) {
+              spawnPopup(peer.nx * state.width, peer.ny * state.height - 52, 'CỐC! +1', '#fde047');
+            }
+          } else if (msg.actionKind === 'bell') {
+            audio.playTempleBell(true);
+            triggerBellWave();
+            pushFeed(`🔔 ${msg.nickname} vừa thỉnh chuông chùa!`);
+          } else if (msg.actionKind === 'offering') {
+            applyOfferingVisualToAltar(msg.areaId, msg.offeringId);
+            pushFeed(`${msg.icon || '🪔'} ${msg.nickname} vừa ${msg.label} tại ${msg.areaName}!`);
+          } else if (msg.actionKind === 'prayer') {
+            triggerAltarBurst(msg.areaId, msg.fxColor || '#fde047', msg.comic || 'TÂM AN!');
+            pushFeed(`${msg.icon || '🙏'} ${msg.nickname} vừa ${msg.label} tại ${msg.areaName}!`);
+          } else if (msg.actionKind === 'fortune') {
+            pushFeed(`🎋 ${msg.nickname} vừa xin được ${msg.label}!`);
+          }
+        }
+      }
+
+      function setupHostConnection(conn) {
+        conn.on('open', () => {
+          // No hard cap: welcome every incoming pilgrim!
+          net.guestConns.set(conn.peer, conn);
+          const allPeers = [getMyPublicPayload()];
+          state.remotePeers.forEach(p => {
+            allPeers.push({
+              id: p.id,
+              nickname: p.nickname,
+              avatarId: p.avatarId,
+              nx: p.nx,
+              ny: p.ny,
+              facing: p.facing
+            });
+          });
+          try {
+            conn.send({ type: 'world_state', peers: allPeers, altarState: state.altarState });
+          } catch (e) { /* ignore */ }
+          updateHUD(true);
+        });
+
+        conn.on('data', (data) => {
+          if (!data || typeof data !== 'object') return;
+          if (data.type === 'peer_join' || data.type === 'peer_profile') {
+            data.peer.id = conn.peer;
+            handleRemoteEvent(data);
+            broadcastFromHost(data, conn.peer);
+          } else if (data.type === 'peer_move') {
+            data.id = conn.peer;
+            handleRemoteEvent(data);
+            broadcastFromHost(data, conn.peer);
+          } else if (data.type === 'peer_action') {
+            data.id = conn.peer;
+            handleRemoteEvent(data);
+            broadcastFromHost(data, conn.peer);
+          }
+        });
+
+        const onDrop = () => {
+          net.guestConns.delete(conn.peer);
+          const leaveMsg = { type: 'peer_leave', id: conn.peer };
+          handleRemoteEvent(leaveMsg);
+          broadcastFromHost(leaveMsg, conn.peer);
+        };
+        conn.on('close', onDrop);
+        conn.on('error', onDrop);
+      }
+
+      function connectAsGuest(hallHostId) {
+        if (typeof Peer === 'undefined') {
+          setNetBadge('offline', 'Chế độ Offline');
+          return;
+        }
+        const guestPeer = new Peer(undefined, { debug: 0 });
+        net.peer = guestPeer;
+        net.isHost = false;
+
+        guestPeer.on('open', (id) => {
+          net.myPeerId = id;
+          const conn = guestPeer.connect(hallHostId, { reliable: true });
+          net.hostConn = conn;
+
+          conn.on('open', () => {
+            net.connected = true;
+            setNetBadge('online', 'Online P2P (Sảnh chung)');
+            try {
+              conn.send({ type: 'peer_join', peer: getMyPublicPayload() });
+            } catch (e) { /* ignore */ }
+            updateHUD(true);
+          });
+
+          conn.on('data', (data) => handleRemoteEvent(data));
+
+          const onHostLost = () => {
+            if (!net.connected) return;
+            net.connected = false;
+            setNetBadge('connecting', 'Đang chuyển chủ sảnh...');
+            showToast('🔄 Chủ sảnh vừa rời đi — đang tự động kết nối lại sảnh!', 2.6);
+            scheduleHallReconnect(hallHostId);
+          };
+          conn.on('close', onHostLost);
+          conn.on('error', onHostLost);
+        });
+
+        guestPeer.on('error', () => {
+          setNetBadge('offline', 'Offline (Tự do đi chùa)');
+          scheduleHallReconnect(hallHostId);
+        });
+      }
+
+      function scheduleHallReconnect(hallHostId) {
+        if (net.reconnectTimer) clearTimeout(net.reconnectTimer);
+        const delay = 500 + Math.random() * 900;
+        net.reconnectTimer = setTimeout(() => {
+          if (PEER_PREFIX + state.templeId === hallHostId) {
+            joinOnlineHall(state.templeId);
+          }
+        }, delay);
+      }
+
+      function joinOnlineHall(templeId) {
+        cleanupP2P();
+        if (typeof Peer === 'undefined' || !navigator.onLine) {
+          setNetBadge('offline', 'Offline (Tự do đi chùa)');
+          return;
+        }
+
+        const hallHostId = PEER_PREFIX + templeId;
+        setNetBadge('connecting', 'Đang vào sảnh Online...');
+
+        try {
+          const hostAttempt = new Peer(hallHostId, { debug: 0 });
+          net.peer = hostAttempt;
+
+          hostAttempt.on('open', (id) => {
+            net.myPeerId = id;
+            net.isHost = true;
+            net.connected = true;
+            setNetBadge('online', 'Online P2P (Chủ sảnh)');
+            updateHUD(true);
+          });
+
+          hostAttempt.on('connection', (conn) => {
+            setupHostConnection(conn);
+          });
+
+          hostAttempt.on('error', (err) => {
+            if (err && err.type === 'unavailable-id') {
+              // Hall host already exists => join as Guest!
+              try { hostAttempt.destroy(); } catch (e) { /* ignore */ }
+              net.peer = null;
+              connectAsGuest(hallHostId);
+            } else {
+              setNetBadge('offline', 'Offline (Tự do đi chùa)');
+            }
+          });
+        } catch (e) {
+          setNetBadge('offline', 'Offline (Tự do đi chùa)');
+        }
+      }
+
+      /* =======================================================================
+         5. UI HELPERS, FEED, MODALS & ACTIONS
+         ======================================================================= */
+      function showToast(msg, duration) {
+        statusToast.textContent = msg;
+        statusToast.classList.add('show');
+        state.toastTimer = duration || 2.4;
+      }
+
+      function hideToast() {
+        statusToast.classList.remove('show');
+        state.toastTimer = 0;
+      }
+
+      function pushFeed(text) {
+        const el = document.createElement('div');
+        el.className = 'feed-item';
+        el.textContent = text;
+        liveFeed.appendChild(el);
+        while (liveFeed.children.length > 3) {
+          liveFeed.removeChild(liveFeed.firstChild);
+        }
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 5500);
+      }
+
+      function getCurrentTemple() {
+        return TEMPLES.find(t => t.id === state.templeId) || TEMPLES[0];
+      }
+
+      function getAreaById(id) {
+        return TEMPLE_AREAS.find(a => a.id === id) || TEMPLE_AREAS[0];
+      }
+
+      function getNearestArea(nx, ny) {
+        let best = TEMPLE_AREAS[0];
+        let bestDist = Infinity;
+        for (let i = 0; i < TEMPLE_AREAS.length; i++) {
+          const a = TEMPLE_AREAS[i];
+          const d = Math.hypot(nx - a.standNx, ny - a.standNy);
+          if (d < bestDist) {
+            bestDist = d;
+            best = a;
+          }
+        }
+        return bestDist < 0.22 ? best : null;
+      }
+
+      function recordActivity(type, label, areaName, privateWish) {
+        state.session.activities.unshift({
+          type,
+          label,
+          areaName,
+          wish: privateWish || '',
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        });
+        if (state.session.activities.length > 60) state.session.activities.length = 60;
+        saveSession();
+        updateHUD(true);
+      }
+
+      function updateHUD(force) {
+        const realCount = 1 + state.remotePeers.size;
+        const nearArea = getNearestArea(state.player.nx, state.player.ny);
+        const areaText = nearArea ? `${nearArea.icon} ${nearArea.name}` : '🌿 Sân Chùa';
+        const key = `${state.session.nickname}|${state.session.merit}|${realCount}|${areaText}|${state.session.woodfishTaps}|${state.session.activities.length}`;
+        if (!force && key === state.lastHudKey) return;
+        state.lastHudKey = key;
+
+        hudNickname.textContent = state.session.nickname;
+        hudMerit.textContent = `${state.session.merit} điểm`;
+        hudOnline.textContent = `${realCount} người`;
+        hudArea.textContent = areaText;
+        woodfishBadge.textContent = String(state.session.woodfishTaps);
+        historyCount.textContent = String(state.session.activities.length);
+      }
+
+      // Generate small inline SVG portrait for the 6 selectable 2000s avatars
+      function buildAvatarThumbSVG(av) {
+        let hairSvg = '';
+        if (av.hairStyle === 'spiky') {
+          hairSvg = `<path d="M12,18 L10,8 L18,12 L22,4 L27,12 L34,8 L33,18 Q22,14 12,18 Z" fill="${av.hairColor}" stroke="#1b2234" stroke-width="2"/>`;
+        } else if (av.hairStyle === 'bun-bow') {
+          hairSvg = `
+            <circle cx="22" cy="8" r="5" fill="${av.hairColor}" stroke="#1b2234" stroke-width="2"/>
+            <path d="M11,19 Q12,9 22,10 Q32,9 33,19 Q22,15 11,19 Z" fill="${av.hairColor}" stroke="#1b2234" stroke-width="2"/>
+            <circle cx="22" cy="11" r="2.6" fill="#f43f5e" stroke="#1b2234" stroke-width="1.4"/>
+          `;
+        } else if (av.hairStyle === 'neat-glasses') {
+          hairSvg = `
+            <path d="M11,18 Q13,8 22,9 Q32,8 33,18 Q22,15 11,18 Z" fill="${av.hairColor}" stroke="#1b2234" stroke-width="2"/>
+            <rect x="14" y="18" width="6.5" height="5" rx="1.5" fill="none" stroke="#1b2234" stroke-width="1.8"/>
+            <rect x="23.5" y="18" width="6.5" height="5" rx="1.5" fill="none" stroke="#1b2234" stroke-width="1.8"/>
+            <line x1="20.5" y1="20.5" x2="23.5" y2="20.5" stroke="#1b2234" stroke-width="1.6"/>
+          `;
+        } else if (av.hairStyle === 'non-la') {
+          hairSvg = `<polygon points="22,4 4,18 40,18" fill="#fde047" stroke="#1b2234" stroke-width="2.2" stroke-linejoin="round"/>`;
+        } else if (av.hairStyle === 'granny-bun') {
+          hairSvg = `
+            <circle cx="22" cy="7" r="4.5" fill="${av.hairColor}" stroke="#1b2234" stroke-width="2"/>
+            <path d="M11,18 Q12,9 22,10 Q32,9 33,18 Z" fill="${av.hairColor}" stroke="#1b2234" stroke-width="2"/>
+          `;
+        } else if (av.hairStyle === 'monk') {
+          hairSvg = `<circle cx="19" cy="13" r="1.1" fill="#92400e"/><circle cx="22" cy="12" r="1.1" fill="#92400e"/><circle cx="25" cy="13" r="1.1" fill="#92400e"/>`;
+        }
+
+        return `
+          <svg class="avatar-preview" viewBox="0 0 44 44" aria-hidden="true">
+            <rect x="11" y="29" width="22" height="13" rx="6" fill="${av.shirt}" stroke="#1b2234" stroke-width="2.4"/>
+            <rect x="13" y="34" width="18" height="3.5" fill="${av.accent}"/>
+            <circle cx="22" cy="20" r="10.5" fill="${av.skin}" stroke="#1b2234" stroke-width="2.4"/>
+            <circle cx="18" cy="20" r="1.8" fill="#1b2234"/>
+            <circle cx="26" cy="20" r="1.8" fill="#1b2234"/>
+            <path d="M19,25 Q22,27.5 25,25" fill="none" stroke="#1b2234" stroke-width="1.8" stroke-linecap="round"/>
+            ${hairSvg}
+          </svg>
+        `;
+      }
+
+      function renderHallPills() {
+        hallPillsWrap.innerHTML = TEMPLES.map(t =>
+          `<button class="hall-pill${t.id === state.templeId ? ' active' : ''}" data-temple="${t.id}" type="button">${t.short}</button>`
+        ).join('');
+        hallPillsWrap.querySelectorAll('.hall-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tid = btn.dataset.temple;
+            if (tid === state.templeId) return;
+            audio.playWoodblock();
+            switchTempleHall(tid);
+          });
+        });
+      }
+
+      function switchTempleHall(templeId) {
+        state.templeId = templeId;
+        renderHallPills();
+        resetAltarState();
+        liveFeed.innerHTML = '';
+        const t = getCurrentTemple();
+        pushFeed(`🏮 Chào mừng bạn tới ${t.name}!`);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, '', `${window.location.pathname}?chua=${templeId}`);
+        }
+        joinOnlineHall(templeId);
+      }
+
+      function renderAvatarPicker() {
+        avatarGrid.innerHTML = AVATARS.map(av => `
+          <button type="button" class="avatar-card${av.id === state.draftAvatarId ? ' selected' : ''}" data-avatar="${av.id}">
+            ${buildAvatarThumbSVG(av)}
+            <span class="avatar-name">${av.name}</span>
+          </button>
+        `).join('');
+
+        avatarGrid.querySelectorAll('.avatar-card').forEach(card => {
+          card.addEventListener('click', () => {
+            audio.playWoodblock();
+            state.draftAvatarId = card.dataset.avatar;
+            avatarGrid.querySelectorAll('.avatar-card').forEach(c =>
+              c.classList.toggle('selected', c.dataset.avatar === state.draftAvatarId)
+            );
+          });
+        });
+      }
+
+      function openProfileModal(isEditing) {
+        state.draftAvatarId = state.session.avatarId;
+        nicknameInput.value = state.session.nickname;
+        profileTitle.textContent = isEditing ? 'ĐỔI NHÂN VẬT & TÊN HIỂN THỊ' : 'CHÀO MỪNG ĐẾN CHÙA ONLINE!';
+        btnEnterTemple.textContent = isEditing ? '✅ LƯU & QUAY LẠI SẢNH' : '🏮 VÀO SẢNH CHÙA NGAY!';
+        btnCloseProfile.style.display = isEditing ? 'inline-block' : 'none';
+        renderAvatarPicker();
+        profileOverlay.classList.remove('hidden');
+      }
+
+      function confirmProfileAndEnter() {
+        audio.unlock();
+        audio.playBlessingChime();
+        const typed = nicknameInput.value.trim();
+        state.session.nickname = typed || generateRandomNickname();
+        state.session.avatarId = state.draftAvatarId || state.session.avatarId;
+        saveSession();
+        profileOverlay.classList.add('hidden');
+        updateHUD(true);
+
+        if (!state.entered) {
+          state.entered = true;
+          const t = getCurrentTemple();
+          pushFeed(`🏮 ${state.session.nickname} đã vào ${t.name}!`);
+          joinOnlineHall(state.templeId);
+        } else {
+          sendToNetwork({ type: 'peer_profile', peer: getMyPublicPayload() });
+          showToast(`✨ Đã đổi thành ${state.session.nickname}!`, 2.0);
+        }
+      }
+
+      function openPrayerModal(areaId) {
+        if (areaId) state.activeAreaId = areaId;
+        const area = getAreaById(state.activeAreaId);
+        prayerAreaBadge.textContent = `${area.icon} ${area.name.toUpperCase()}`;
+
+        // Default to first prayer belonging to this area if current one isn't in it
+        const areaMatch = PRAYER_ACTIVITIES.find(p => p.areaId === state.activeAreaId);
+        if (areaMatch && PRAYER_ACTIVITIES.find(p => p.id === state.selectedPrayerId)?.areaId !== state.activeAreaId) {
+          state.selectedPrayerId = areaMatch.id;
+        }
+
+        renderPrayerChoices();
+        prayerInput.value = '';
+        prayerOverlay.classList.remove('hidden');
+      }
+
+      function renderPrayerChoices() {
+        prayerGrid.innerHTML = PRAYER_ACTIVITIES.map(p => `
+          <button type="button" class="choice-btn${p.id === state.selectedPrayerId ? ' active' : ''}" data-pid="${p.id}">
+            <span class="choice-ico">${p.icon}</span>
+            <span>
+              <div class="choice-txt-title">${p.name}</div>
+              <div class="choice-txt-sub">${p.desc}</div>
+            </span>
+          </button>
+        `).join('');
+
+        prayerGrid.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            audio.playWoodblock();
+            state.selectedPrayerId = btn.dataset.pid;
+            renderPrayerChoices();
+          });
+        });
+
+        const sel = PRAYER_ACTIVITIES.find(p => p.id === state.selectedPrayerId) || PRAYER_ACTIVITIES[0];
+        const targetArea = getAreaById(sel.areaId);
+        prayerAreaBadge.textContent = `${targetArea.icon} ${targetArea.name.toUpperCase()}`;
+        prayerGuide.textContent = `📖 Hướng dẫn (${sel.name}): ${sel.guide}`;
+        prayerInput.placeholder = sel.placeholder;
+      }
+
+      function performSelectedPrayer() {
+        const sel = PRAYER_ACTIVITIES.find(p => p.id === state.selectedPrayerId) || PRAYER_ACTIVITIES[0];
+        const area = getAreaById(sel.areaId);
+        const wishText = prayerInput.value.trim();
+
+        prayerOverlay.classList.add('hidden');
+        // Walk player to that area's altar & bow
+        state.player.targetNx = area.standNx;
+        state.player.targetNy = area.standNy;
+        state.player.bowTimer = 1.8;
+        state.player.bubbleText = `${sel.icon} ${sel.name}`;
+        state.player.bubbleTimer = 3.2;
+
+        state.session.merit += 10;
+        recordActivity('prayer', `${sel.icon} ${sel.name}`, area.name, wishText);
+
+        audio.playBlessingChime();
+        triggerAltarBurst(area.id, sel.fxColor, sel.comic);
+
+        const blessing = sel.blessings[Math.floor(Math.random() * sel.blessings.length)];
+        showToast(`${sel.icon} ${blessing}`, 4.2);
+        pushFeed(`${sel.icon} Bạn vừa ${sel.name} tại ${area.name}!`);
+
+        // Broadcast ONLY activity category (NEVER private prayer content — NFR-05!)
+        sendToNetwork({
+          type: 'peer_action',
+          actionKind: 'prayer',
+          nickname: state.session.nickname,
+          areaId: area.id,
+          areaName: area.name,
+          label: sel.name,
+          icon: sel.icon,
+          fxColor: sel.fxColor,
+          comic: sel.comic,
+          bow: true,
+          bubble: `${sel.icon} ${sel.name}`
+        });
+      }
+
+      function openOfferingModal(areaId) {
+        if (areaId) state.activeAreaId = areaId;
+        const area = getAreaById(state.activeAreaId);
+        offeringAreaBadge.textContent = `${area.icon} DÂNG LỄ TẠI ${area.name.toUpperCase()}`;
+        renderOfferingChoices();
+        offeringOverlay.classList.remove('hidden');
+      }
+
+      function renderOfferingChoices() {
+        offeringGrid.innerHTML = OFFERING_RITUALS.map(o => `
+          <button type="button" class="choice-btn${o.id === state.selectedOfferingId ? ' active' : ''}" data-oid="${o.id}">
+            <span class="choice-ico">${o.icon}</span>
+            <span>
+              <div class="choice-txt-title">${o.name}</div>
+              <div class="choice-txt-sub">${o.desc}</div>
+            </span>
+          </button>
+        `).join('');
+
+        offeringGrid.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            audio.playWoodblock();
+            state.selectedOfferingId = btn.dataset.oid;
+            renderOfferingChoices();
+          });
+        });
+
+        const sel = OFFERING_RITUALS.find(o => o.id === state.selectedOfferingId) || OFFERING_RITUALS[0];
+        offeringGuide.textContent = `📖 Nghi thức (${sel.name}): ${sel.guide}`;
+      }
+
+      function applyOfferingVisualToAltar(areaId, offeringId) {
+        const aState = state.altarState[areaId];
+        if (!aState) return;
+        if (offeringId === 'thap-huong') aState.incense = Math.min(9, (aState.incense || 0) + 3);
+        if (offeringId === 'dang-hoa') aState.flower = true;
+        if (offeringId === 'dang-trai-cay') aState.fruit = true;
+        if (offeringId === 'dang-nuoc') aState.water = true;
+        if (offeringId === 'thap-nen') aState.candle = true;
+        const off = OFFERING_RITUALS.find(o => o.id === offeringId);
+        triggerAltarBurst(areaId, off ? off.fxColor : '#fde047', off ? off.comic : 'THÀNH TÂM!');
+      }
+
+      function performSelectedOffering() {
+        const sel = OFFERING_RITUALS.find(o => o.id === state.selectedOfferingId) || OFFERING_RITUALS[0];
+        const area = getAreaById(state.activeAreaId);
+
+        offeringOverlay.classList.add('hidden');
+        state.player.targetNx = area.standNx;
+        state.player.targetNy = area.standNy;
+        state.player.bowTimer = 1.6;
+        state.player.bubbleText = `${sel.icon} ${sel.name}`;
+        state.player.bubbleTimer = 3.0;
+
+        state.session.merit += sel.merit;
+        applyOfferingVisualToAltar(area.id, sel.id);
+        recordActivity('offering', `${sel.icon} ${sel.name}`, area.name, '');
+
+        audio.playBlessingChime();
+        showToast(`${sel.icon} Đã hoàn thành ${sel.name} tại ${area.name}! (+${sel.merit} Công Đức)`, 3.2);
+        pushFeed(`${sel.icon} Bạn vừa ${sel.name} tại ${area.name}!`);
+
+        sendToNetwork({
+          type: 'peer_action',
+          actionKind: 'offering',
+          nickname: state.session.nickname,
+          areaId: area.id,
+          areaName: area.name,
+          offeringId: sel.id,
+          label: sel.name,
+          icon: sel.icon,
+          bow: true,
+          bubble: `${sel.icon} ${sel.name}`
+        });
+      }
+
+      function actionWoodfish() {
+        if (!state.entered) return;
+        audio.unlock();
+        audio.playWoodblock(false);
+        state.session.woodfishTaps++;
+        state.session.merit += 1;
+        state.player.bowTimer = 0.28;
+        saveSession();
+        updateHUD(true);
+
+        const px = state.player.nx * state.width;
+        const py = state.player.ny * state.height;
+        spawnPopup(px + (Math.random() - 0.5) * 24, py - 54, 'CÔNG ĐỨC +1!', '#ffe600');
+        spawnParticles(px, py - 30, '#fde047', 6);
+
+        sendToNetwork({
+          type: 'peer_action',
+          actionKind: 'woodfish',
+          nickname: state.session.nickname,
+          bow: false
+        });
+      }
+
+      function triggerBellWave() {
+        const bellArea = getAreaById('sam-hoi');
+        if (state.bellRings.length >= 8) state.bellRings.shift();
+        state.bellRings.push({
+          x: bellArea.nx * state.width,
+          y: bellArea.ny * state.height - 22,
+          r: 14,
+          maxR: Math.max(state.width, state.height) * 0.55,
+          life: 0,
+          maxLife: 1.5
+        });
+      }
+
+      function actionRingBell() {
+        if (!state.entered) return;
+        audio.unlock();
+        audio.playTempleBell(false);
+        const bellArea = getAreaById('sam-hoi');
+        state.player.targetNx = bellArea.standNx;
+        state.player.targetNy = bellArea.standNy;
+        state.player.bubbleText = '🔔 Boong~';
+        state.player.bubbleTimer = 2.2;
+        state.session.merit += 3;
+        triggerBellWave();
+        recordActivity('bell', '🔔 Thỉnh Chuông Chùa', bellArea.name, '');
+        spawnPopup(bellArea.nx * state.width, bellArea.ny * state.height - 46, 'BOONG~ TÂM AN!', '#38bdf8');
+        showToast('🔔 Tiếng chuông chùa ngân vang khắp sân — chúc lòng bạn thanh thản!', 2.8);
+
+        sendToNetwork({
+          type: 'peer_action',
+          actionKind: 'bell',
+          nickname: state.session.nickname,
+          bubble: '🔔 Boong~'
+        });
+      }
+
+      function drawRandomFortune() {
+        audio.unlock();
+        audio.playShakeTube();
+        fortuneRank.textContent = '🎋 ĐANG LẮC ỐNG XĂM...';
+        fortunePoem.textContent = 'Cọc cọc cọc... chuẩn bị rớt thẻ quẻ!';
+        setTimeout(() => {
+          const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+          fortuneRank.textContent = f.rank;
+          fortunePoem.textContent = f.poem;
+          audio.playBlessingChime();
+          state.session.merit += 3;
+          recordActivity('fortune', `🎋 Xin Quẻ: ${f.rank.replace(/^[^\s]+\s/, '')}`, 'Lầu Chuông & Mõ', '');
+          sendToNetwork({
+            type: 'peer_action',
+            actionKind: 'fortune',
+            nickname: state.session.nickname,
+            label: f.rank.replace(/^[^\s]+\s/, '')
+          });
+        }, 420);
+      }
+
+      function openHistoryModal() {
+        const s = state.session;
+        const createdStr = new Date(s.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        historySessionMeta.textContent = `Phiên ${s.sessionId} • ${s.nickname} • Bắt đầu lúc ${createdStr} • ${s.merit} Công Đức`;
+
+        if (s.activities.length === 0) {
+          historyList.innerHTML = `<div class="history-row" style="text-align:center;color:#64748b;">Chưa có nghi thức nào trong phiên này. Hãy thắp hương hoặc cầu nguyện nhé! 🪷</div>`;
+        } else {
+          historyList.innerHTML = s.activities.map(item => `
+            <div class="history-row">
+              <div class="history-meta">
+                <span>${item.areaName}</span>
+                <span>🕒 ${item.time}</span>
+              </div>
+              <div>${item.label}</div>
+              ${item.wish ? `<div class="history-wish">💬 "${item.wish.replace(/</g, '&lt;')}"</div>` : ''}
+            </div>
+          `).join('');
+        }
+        historyOverlay.classList.remove('hidden');
+      }
+
+      /* =======================================================================
+         6. VISUAL EFFECTS HELPERS (Capped Pools per Performance Guide)
+         ======================================================================= */
+      function spawnParticles(x, y, color, count) {
+        const cap = 110;
+        for (let i = 0; i < count; i++) {
+          if (state.particles.length >= cap) break;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * 115;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 65,
+            r: 2.5 + Math.random() * 3.8,
+            color,
+            life: 0,
+            maxLife: 0.55 + Math.random() * 0.4
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        if (state.popups.length >= 12) state.popups.shift();
+        state.popups.push({
+          x,
+          y,
+          text,
+          color: color || '#ffe600',
+          life: 0,
+          maxLife: 1.25
+        });
+      }
+
+      function triggerAltarBurst(areaId, color, comicWord) {
+        const area = getAreaById(areaId);
+        const ax = area.nx * state.width;
+        const ay = area.ny * state.height;
+        spawnParticles(ax, ay - 12, color, 20);
+        spawnParticles(ax, ay - 12, '#fde047', 12);
+        spawnPopup(ax, ay - 48, comicWord, color);
+      }
+
+      /* =======================================================================
+         7. 2000s FLASH VECTOR CANVAS RENDERING
+         Sunny Vietnamese temple courtyard, bold #1b2234 ink outlines, NO strokeText!
+         ======================================================================= */
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(220, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        state.width = w;
+        state.height = h;
+        state.dpr = dpr;
+      }
+
+      function drawCurvedRoof(cx, topY, halfW, height, roofColor) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, topY);
+        ctx.quadraticCurveTo(cx + halfW * 0.55, topY + height * 0.65, cx + halfW + 10, topY + height - 6);
+        ctx.quadraticCurveTo(cx + halfW + 4, topY + height + 3, cx + halfW - 6, topY + height);
+        ctx.lineTo(cx - halfW + 6, topY + height);
+        ctx.quadraticCurveTo(cx - halfW - 4, topY + height + 3, cx - halfW - 10, topY + height - 6);
+        ctx.quadraticCurveTo(cx - halfW * 0.55, topY + height * 0.65, cx, topY);
+        ctx.closePath();
+        ctx.fillStyle = roofColor;
+        ctx.fill();
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Golden roof ridge & lotus finial
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW * 0.36, topY + 3);
+        ctx.lineTo(cx + halfW * 0.36, topY + 3);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, topY - 4, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawLantern(x, y, phase) {
+        const sway = Math.sin(state.time * 2.2 + phase) * 0.12;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(sway);
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 8);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(0, 17, 10, 11, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-5, 6, 10, 3.5);
+        ctx.fillRect(-4, 26, 8, 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 29);
+        ctx.lineTo(0, 36);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAltarOfferings(ax, ay, areaId) {
+        const aState = state.altarState[areaId];
+        if (!aState) return;
+
+        // Candles (Left & Right)
+        if (aState.candle) {
+          const flick = Math.sin(state.time * 14 + ax) * 1.2;
+          for (const dx of [-28, 28]) {
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#1b2234';
+            ctx.lineWidth = 1.8;
+            ctx.fillRect(ax + dx - 3.5, ay - 12, 7, 13);
+            ctx.strokeRect(ax + dx - 3.5, ay - 12, 7, 13);
+            // Flame
+            ctx.beginPath();
+            ctx.ellipse(ax + dx, ay - 16 + flick * 0.3, 3.2, 5.2, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#fde047';
+            ctx.fill();
+          }
+        }
+
+        // Flower vase (Left)
+        if (aState.flower) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(ax - 22, ay - 10, 9, 11, 3);
+          ctx.fill();
+          ctx.stroke();
+          // Lotus blossom
+          ctx.fillStyle = '#f472b6';
+          ctx.beginPath();
+          ctx.arc(ax - 17.5, ay - 14, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(ax - 17.5, ay - 14, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Fruit plate (Right)
+        if (aState.fruit) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(ax + 17, ay - 2, 10, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.arc(ax + 14, ay - 6, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.arc(ax + 20, ay - 6, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(ax + 17, ay - 10, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Tea cup (Center-front)
+        if (aState.water) {
+          ctx.fillStyle = '#e0f2fe';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(ax - 11, ay + 1, 7, 6, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Bronze Incense Burner + Live Joss Sticks (Center)
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(ax, ay - 1, 12, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(ax - 8, ay - 5, 16, 3);
+
+        const sticks = Math.min(7, aState.incense || 0);
+        for (let s = 0; s < sticks; s++) {
+          const offset = (s - (sticks - 1) * 0.5) * 2.8;
+          ctx.strokeStyle = '#9a3412';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ax + offset * 0.6, ay - 4);
+          ctx.lineTo(ax + offset, ay - 17);
+          ctx.stroke();
+          ctx.fillStyle = '#ff5722';
+          ctx.beginPath();
+          ctx.arc(ax + offset, ay - 17, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawTempleBackground() {
+        const w = state.width;
+        const h = state.height;
+        const temple = getCurrentTemple();
+        const horizonY = h * 0.34;
+
+        // 1. 2000s Sunny Sky Gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 30);
+        sky.addColorStop(0, temple.skyTop);
+        sky.addColorStop(0.65, temple.skyMid);
+        sky.addColorStop(1, temple.skyBot);
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, horizonY + 30);
+
+        // Fluffy cartoon clouds drifting
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        for (let i = 0; i < 3; i++) {
+          const cx = ((state.time * (10 + i * 4) + i * w * 0.38) % (w + 140)) - 70;
+          const cy = 26 + i * 18;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+          ctx.arc(cx + 18, cy - 5, 21, 0, Math.PI * 2);
+          ctx.arc(cx + 38, cy, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Distant soft green hills
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 12);
+        ctx.quadraticCurveTo(w * 0.25, horizonY - 26, w * 0.52, horizonY + 6);
+        ctx.quadraticCurveTo(w * 0.78, horizonY - 22, w, horizonY + 8);
+        ctx.lineTo(w, horizonY + 30);
+        ctx.lineTo(0, horizonY + 30);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2. Warm Terracotta Brick Temple Courtyard Floor
+        const floorGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+        floorGrad.addColorStop(0, '#f5d0a9');
+        floorGrad.addColorStop(0.55, '#e8b37d');
+        floorGrad.addColorStop(1, '#d4945a');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, horizonY, w, h - horizonY);
+
+        // Courtyard border curb
+        ctx.fillStyle = '#36cf38';
+        ctx.fillRect(0, horizonY - 4, w, 10);
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 6);
+        ctx.lineTo(w, horizonY + 6);
+        ctx.stroke();
+
+        // Subtle stone tile lines
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.16)';
+        ctx.lineWidth = 1.5;
+        for (let r = 1; r <= 5; r++) {
+          const y = horizonY + (h - horizonY) * (r / 5.5);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Stone central walkway leading up to Main Hall
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.43, horizonY + 20);
+        ctx.lineTo(w * 0.57, horizonY + 20);
+        ctx.lineTo(w * 0.63, h);
+        ctx.lineTo(w * 0.37, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Draw the 4 Interactive Temple Areas
+        const mainArea = getAreaById('tam-bao');
+        const mx = mainArea.nx * w;
+        const my = mainArea.ny * h;
+        const hovered = state.hoverAreaId;
+
+        // --- BAN TAM BẢO (Main Central Pagoda) ---
+        ctx.save();
+        if (hovered === 'tam-bao') {
+          ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
+          ctx.shadowBlur = 18;
+        }
+        // Main hall base & pillars
+        ctx.fillStyle = '#991b1b';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(mx - 88, my - 46, 176, 68, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm golden inner sanctuary glow + serene Lotus Halo
+        const sanGrad = ctx.createRadialGradient(mx, my - 18, 6, mx, my - 18, 48);
+        sanGrad.addColorStop(0, '#fff799');
+        sanGrad.addColorStop(0.55, '#f59e0b');
+        sanGrad.addColorStop(1, '#7c2d12');
+        ctx.fillStyle = sanGrad;
+        ctx.fillRect(mx - 54, my - 38, 108, 48);
+        ctx.strokeRect(mx - 54, my - 38, 108, 48);
+
+        // Glowing halo + stylized golden Buddha/Lotus emblem
+        ctx.beginPath();
+        ctx.arc(mx, my - 22, 17, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 200, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Lotus pedestal
+        ctx.fillStyle = '#f472b6';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(mx, my - 7, 22, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Red wooden pillars
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(mx - 80, my - 42, 12, 62);
+        ctx.strokeRect(mx - 80, my - 42, 12, 62);
+        ctx.fillRect(mx + 68, my - 42, 12, 62);
+        ctx.strokeRect(mx + 68, my - 42, 12, 62);
+
+        // Double-tier curved Vietnamese pagoda roofs
+        drawCurvedRoof(mx, my - 78, 102, 34, temple.roofColor);
+        drawCurvedRoof(mx, my - 102, 66, 26, temple.roofColor);
+
+        // Altar table in front
+        ctx.fillStyle = '#b45309';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(mx - 52, my + 8, 104, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(mx - 42, my + 16, 84, 5);
+        ctx.restore();
+
+        drawLantern(mx - 84, my - 44, 0.2);
+        drawLantern(mx + 84, my - 44, 2.0);
+        drawAltarOfferings(mx, my + 10, 'tam-bao');
+
+        // --- BAN DUYÊN LÀNH (Left Peach Blossom Shrine) ---
+        const duyenArea = getAreaById('cau-duyen');
+        const dx = duyenArea.nx * w;
+        const dy = duyenArea.ny * h;
+        ctx.save();
+        if (hovered === 'cau-duyen') {
+          ctx.shadowColor = 'rgba(244, 114, 182, 0.9)';
+          ctx.shadowBlur = 16;
+        }
+        // Peach tree trunk & lush pink canopy behind shrine
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
+        ctx.fillRect(dx - 52, dy - 38, 14, 54);
+        ctx.strokeRect(dx - 52, dy - 38, 14, 54);
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath();
+        ctx.arc(dx - 46, dy - 52, 26, 0, Math.PI * 2);
+        ctx.arc(dx - 24, dy - 46, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Shrine body & roof
+        ctx.fillStyle = '#be185d';
+        ctx.beginPath();
+        ctx.roundRect(dx - 44, dy - 26, 88, 48, 7);
+        ctx.fill();
+        ctx.stroke();
+        drawCurvedRoof(dx, dy - 54, 56, 28, '#e11d48');
+
+        // Altar table
+        ctx.fillStyle = '#9f1239';
+        ctx.beginPath();
+        ctx.roundRect(dx - 40, dy + 8, 80, 20, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawAltarOfferings(dx, dy + 10, 'cau-duyen');
+
+        // --- BAN TÀI LỘC (Right Golden Prosperity Shrine) ---
+        const locArea = getAreaById('tai-loc');
+        const lx = locArea.nx * w;
+        const ly = locArea.ny * h;
+        ctx.save();
+        if (hovered === 'tai-loc') {
+          ctx.shadowColor = 'rgba(250, 204, 21, 0.9)';
+          ctx.shadowBlur = 16;
+        }
+        // Golden apricot tree behind shrine
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
+        ctx.fillRect(lx + 38, ly - 38, 14, 54);
+        ctx.strokeRect(lx + 38, ly - 38, 14, 54);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(lx + 45, ly - 52, 25, 0, Math.PI * 2);
+        ctx.arc(lx + 24, ly - 46, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.roundRect(lx - 44, ly - 26, 88, 48, 7);
+        ctx.fill();
+        ctx.stroke();
+        drawCurvedRoof(lx, ly - 54, 56, 28, '#ea580c');
+
+        // Altar table
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.roundRect(lx - 40, ly + 8, 80, 20, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawAltarOfferings(lx, ly + 10, 'tai-loc');
+
+        // --- LẦU CHUÔNG & MÕ (Bottom-Left Bell & Wooden Fish Pavilion) ---
+        const bellArea = getAreaById('sam-hoi');
+        const bx = bellArea.nx * w;
+        const by = bellArea.ny * h;
+        ctx.save();
+        if (hovered === 'sam-hoi') {
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.9)';
+          ctx.shadowBlur = 16;
+        }
+        // Wooden bell stand
+        ctx.fillStyle = '#7c2d12';
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
+        ctx.fillRect(bx - 34, by - 44, 8, 54);
+        ctx.strokeRect(bx - 34, by - 44, 8, 54);
+        ctx.fillRect(bx + 26, by - 44, 8, 54);
+        ctx.strokeRect(bx + 26, by - 44, 8, 54);
+        drawCurvedRoof(bx, by - 66, 46, 22, temple.roofColor);
+
+        // Hanging bronze temple bell
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.moveTo(bx - 12, by - 34);
+        ctx.lineTo(bx + 12, by - 34);
+        ctx.lineTo(bx + 18, by - 8);
+        ctx.lineTo(bx - 18, by - 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(bx - 9, by - 26, 4, 14);
+
+        // Cute chunky wooden fish (Mõ) on cushion right next to bell
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.ellipse(bx + 42, by + 6, 14, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.ellipse(bx + 42, by - 2, 13, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(bx + 32, by - 2);
+        ctx.lineTo(bx + 46, by - 2);
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Floating Interactive Area Name Plaques
+        for (let i = 0; i < TEMPLE_AREAS.length; i++) {
+          const a = TEMPLE_AREAS[i];
+          const px = a.nx * w;
+          const py = a.ny * h + (a.id === 'sam-hoi' ? 24 : 38);
+          const isHov = hovered === a.id;
+
+          ctx.save();
+          ctx.font = '800 11.5px "Coiny", "Baloo 2", sans-serif';
+          const txt = `${a.icon} ${a.name}`;
+          const tw = ctx.measureText(txt).width + 18;
+          ctx.fillStyle = isHov ? '#fde047' : 'rgba(23, 37, 61, 0.88)';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(px - tw * 0.5, py - 11, tw, 22, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = isHov ? '#7c2d12' : '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(txt, px, py + 0.5);
+          ctx.restore();
+        }
+      }
+
+      // Draw a 2000s Flash cartoon pilgrim character (Player, Online Peer, or NPC)
+      function drawPilgrim(p, isSelf, isNpc) {
+        const av = AVATARS.find(a => a.id === p.avatarId) || AVATARS[0];
+        const x = p.nx * state.width;
+        const y = p.ny * state.height;
+        const moving = Math.hypot(p.targetNx - p.nx, p.targetNy - p.ny) > 0.008;
+        const bob = moving ? Math.abs(Math.sin(p.walkPhase)) * 5 : Math.sin(state.time * 3 + x) * 1.2;
+        const bowTilt = p.bowTimer > 0 ? Math.sin(Math.min(1, p.bowTimer) * Math.PI) * 0.24 * p.facing : 0;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Ground shadow + Self golden ring
+        if (isSelf) {
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 18, 7, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 14, 5.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(0, -bob);
+        ctx.rotate(bowTilt);
+
+        // Legs / Shoes
+        const legSwing = moving ? Math.sin(p.walkPhase) * 4 : 0;
+        ctx.fillStyle = av.pants;
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-8, -12 + legSwing * 0.4, 7, 12, 3);
+        ctx.roundRect(1, -12 - legSwing * 0.4, 7, 12, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Body / Robe / Shirt
+        ctx.fillStyle = av.shirt;
+        ctx.beginPath();
+        ctx.roundRect(-12, -29, 24, 19, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sash / Stripe accent
+        ctx.fillStyle = av.accent;
+        ctx.fillRect(-10, -21, 20, 4);
+
+        // Hands clasped in prayer when bowing!
+        if (p.bowTimer > 0) {
+          ctx.fillStyle = av.skin;
+          ctx.beginPath();
+          ctx.arc(p.facing * 9, -22, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Head
+        ctx.fillStyle = av.skin;
+        ctx.beginPath();
+        ctx.arc(0, -39, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Eyes (looking toward facing direction)
+        const ex = p.facing * 2.5;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-4 + ex, -39.5, 3, 0, Math.PI * 2);
+        ctx.arc(4 + ex, -39.5, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1b2234';
+        ctx.beginPath();
+        ctx.arc(-3.5 + ex * 1.2, -39.5, 1.4, 0, Math.PI * 2);
+        ctx.arc(4.5 + ex * 1.2, -39.5, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm smile
+        ctx.beginPath();
+        ctx.arc(ex * 0.6, -35.5, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Hair / Hat per avatar style
+        ctx.lineWidth = 2.2;
+        if (av.hairStyle === 'spiky') {
+          ctx.fillStyle = av.hairColor;
+          ctx.beginPath();
+          ctx.moveTo(-12, -42);
+          ctx.lineTo(-14, -52);
+          ctx.lineTo(-5, -48);
+          ctx.lineTo(0, -57);
+          ctx.lineTo(6, -49);
+          ctx.lineTo(13, -53);
+          ctx.lineTo(12, -42);
+          ctx.quadraticCurveTo(0, -46, -12, -42);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (av.hairStyle === 'bun-bow') {
+          ctx.fillStyle = av.hairColor;
+          ctx.beginPath();
+          ctx.arc(0, -53, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, -42, 12.5, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(0, -49, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (av.hairStyle === 'neat-glasses') {
+          ctx.fillStyle = av.hairColor;
+          ctx.beginPath();
+          ctx.arc(0, -42, 12.5, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(-7.5 + ex, -42.5, 6.5, 5.5);
+          ctx.strokeRect(1 + ex, -42.5, 6.5, 5.5);
+        } else if (av.hairStyle === 'non-la') {
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(0, -59);
+          ctx.lineTo(19, -43);
+          ctx.lineTo(-19, -43);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (av.hairStyle === 'granny-bun') {
+          ctx.fillStyle = av.hairColor;
+          ctx.beginPath();
+          ctx.arc(0, -53, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, -42, 12.2, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+        } else if (av.hairStyle === 'monk') {
+          ctx.fillStyle = '#92400e';
+          ctx.beginPath();
+          ctx.arc(-3, -46, 1.1, 0, Math.PI * 2);
+          ctx.arc(0, -47, 1.1, 0, Math.PI * 2);
+          ctx.arc(3, -46, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Speech / Ritual Bubble above character
+        if (p.bubbleTimer > 0 && p.bubbleText) {
+          ctx.save();
+          ctx.font = '800 11px "Baloo 2", sans-serif';
+          const bw = ctx.measureText(p.bubbleText).width + 14;
+          const by = y - 82 - bob;
+          ctx.fillStyle = '#fffef2';
+          ctx.strokeStyle = '#1b2234';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x - bw * 0.5, by, bw, 20, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#b91c1c';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.bubbleText, x, by + 10.5);
+          ctx.restore();
+        }
+
+        // Nickname Tag Pill (FR-02 & FR-03)
+        ctx.save();
+        ctx.font = '800 11px "Baloo 2", sans-serif';
+        const label = isSelf ? `★ ${p.nickname}` : p.nickname;
+        const nw = ctx.measureText(label).width + 12;
+        const ny = y + 9;
+        ctx.fillStyle = isSelf
+          ? 'rgba(250, 204, 21, 0.95)'
+          : (isNpc ? 'rgba(51, 65, 85, 0.78)' : 'rgba(14, 165, 233, 0.92)');
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(x - nw * 0.5, ny, nw, 17, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isSelf ? '#451a03' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x, ny + 9);
+        ctx.restore();
+      }
+
+      function render() {
+        const w = state.width;
+        const h = state.height;
+        const temple = getCurrentTemple();
+
+        ctx.save();
+        ctx.scale(state.dpr, state.dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Temple Courtyard & 4 Altars
+        drawTempleBackground();
+
+        // 2. Incense Smoke Wisps rising from altars
+        for (let i = 0; i < state.smoke.length; i++) {
+          const sm = state.smoke[i];
+          const alpha = Math.max(0, 1 - sm.life / sm.maxLife) * 0.42;
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Expanding Golden Bell Soundwaves
+        for (let i = 0; i < state.bellRings.length; i++) {
+          const br = state.bellRings[i];
+          const alpha = Math.max(0, 1 - br.life / br.maxLife) * 0.72;
+          ctx.strokeStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = 4 * (1 - br.life / br.maxLife) + 1;
+          ctx.beginPath();
+          ctx.arc(br.x, br.y, br.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 4. Depth-Sorted Pilgrims (Y-sorted so walking in front/behind looks natural!)
+        const drawList = [];
+        drawList.push({
+          obj: Object.assign({}, state.player, {
+            nickname: state.session.nickname,
+            avatarId: state.session.avatarId
+          }),
+          isSelf: true,
+          isNpc: false
+        });
+
+        state.remotePeers.forEach(rp => {
+          drawList.push({ obj: rp, isSelf: false, isNpc: false });
+        });
+
+        if (state.showNpcs) {
+          // Gently step back NPCs as real online users fill the hall
+          const npcVisible = Math.max(0, 4 - Math.max(0, state.remotePeers.size - 1));
+          for (let i = 0; i < npcVisible && i < state.npcs.length; i++) {
+            drawList.push({ obj: state.npcs[i], isSelf: false, isNpc: true });
+          }
+        }
+
+        drawList.sort((a, b) => a.obj.ny - b.obj.ny);
+        for (let i = 0; i < drawList.length; i++) {
+          drawPilgrim(drawList[i].obj, drawList[i].isSelf, drawList[i].isNpc);
+        }
+
+        // 5. Drifting Blossom Petals
+        ctx.fillStyle = temple.petalColor;
+        for (let i = 0; i < state.petals.length; i++) {
+          const pt = state.petals[i];
+          const px = pt.nx * w;
+          const py = pt.ny * h;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(state.time * 1.5 + pt.phase);
+          ctx.globalAlpha = 0.72;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pt.size, pt.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+
+        // 6. Celebration Particles
+        for (let i = 0; i < state.particles.length; i++) {
+          const p = state.particles[i];
+          const alpha = Math.max(0, 1 - p.life / p.maxLife);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 7. Comic Popups (Soft shadow only, NO ctx.strokeText per art-and-ui-guide.md!)
+        for (let i = 0; i < state.popups.length; i++) {
+          const pop = state.popups[i];
+          const prog = pop.life / pop.maxLife;
+          const alpha = prog < 0.72 ? 1 : Math.max(0, 1 - (prog - 0.72) / 0.28);
+          const scale = prog < 0.16 ? 0.65 + (prog / 0.16) * 0.45 : 1.05;
+          ctx.save();
+          ctx.translate(pop.x, pop.y - prog * 36);
+          ctx.scale(scale, scale);
+          ctx.globalAlpha = alpha;
+          ctx.font = '800 18px "Coiny", "Baloo 2", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(10, 20, 42, 0.62)';
+          ctx.shadowBlur = 7;
+          ctx.shadowOffsetY = 3;
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, 0, 0);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         8. 60FPS UPDATE LOOP (Clamped Delta-Time + Anti-Freeze)
+         ======================================================================= */
+      function isAnyModalOpen() {
+        return (
+          !profileOverlay.classList.contains('hidden') ||
+          !prayerOverlay.classList.contains('hidden') ||
+          !offeringOverlay.classList.contains('hidden') ||
+          !fortuneOverlay.classList.contains('hidden') ||
+          !historyOverlay.classList.contains('hidden')
+        );
+      }
+
+      function update(dt) {
+        state.time += dt;
+
+        if (state.toastTimer > 0) {
+          state.toastTimer -= dt;
+          if (state.toastTimer <= 0) hideToast();
+        }
+
+        // Local Player Keyboard + Click-to-Walk Movement
+        const p = state.player;
+        let movedThisFrame = false;
+
+        if (state.entered && !isAnyModalOpen()) {
+          let kx = 0;
+          let ky = 0;
+          if (state.keys.KeyA || state.keys.ArrowLeft) kx -= 1;
+          if (state.keys.KeyD || state.keys.ArrowRight) kx += 1;
+          if (state.keys.KeyW || state.keys.ArrowUp) ky -= 1;
+          if (state.keys.KeyS || state.keys.ArrowDown) ky += 1;
+
+          if (kx !== 0 || ky !== 0) {
+            const len = Math.hypot(kx, ky);
+            const speed = 0.28;
+            p.nx = Math.max(0.06, Math.min(0.94, p.nx + (kx / len) * speed * dt));
+            p.ny = Math.max(0.49, Math.min(0.90, p.ny + (ky / len) * speed * dt));
+            p.targetNx = p.nx;
+            p.targetNy = p.ny;
+            if (kx !== 0) p.facing = kx > 0 ? 1 : -1;
+            p.walkPhase += dt * 13;
+            movedThisFrame = true;
+          } else {
+            const dx = p.targetNx - p.nx;
+            const dy = p.targetNy - p.ny;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0.005) {
+              const step = Math.min(dist, 0.30 * dt);
+              p.nx += (dx / dist) * step;
+              p.ny += (dy / dist) * step;
+              if (Math.abs(dx) > 0.003) p.facing = dx > 0 ? 1 : -1;
+              p.walkPhase += dt * 13;
+              movedThisFrame = true;
+            }
+          }
+        }
+
+        if (p.bowTimer > 0) p.bowTimer = Math.max(0, p.bowTimer - dt);
+        if (p.bubbleTimer > 0) p.bubbleTimer = Math.max(0, p.bubbleTimer - dt);
+
+        // Throttled 10Hz P2P position broadcast while walking
+        const nowMs = performance.now();
+        if (movedThisFrame && nowMs - net.lastPosSent > 100) {
+          net.lastPosSent = nowMs;
+          sendToNetwork({
+            type: 'peer_move',
+            id: net.myPeerId,
+            nickname: state.session.nickname,
+            avatarId: state.session.avatarId,
+            nx: Number(p.nx.toFixed(4)),
+            ny: Number(p.ny.toFixed(4)),
+            facing: p.facing
+          });
+        }
+
+        // Smoothly interpolate all Remote Online Pilgrims
+        state.remotePeers.forEach(rp => {
+          const dx = rp.targetNx - rp.nx;
+          const dy = rp.targetNy - rp.ny;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.003) {
+            rp.nx += dx * Math.min(1, dt * 8.5);
+            rp.ny += dy * Math.min(1, dt * 8.5);
+            rp.walkPhase += dt * 12;
+          }
+          if (rp.bowTimer > 0) rp.bowTimer = Math.max(0, rp.bowTimer - dt);
+          if (rp.bubbleTimer > 0) rp.bubbleTimer = Math.max(0, rp.bubbleTimer - dt);
+        });
+
+        // Update gentle wandering NPCs
+        if (state.showNpcs) {
+          for (let i = 0; i < state.npcs.length; i++) {
+            const npc = state.npcs[i];
+            const dx = npc.targetNx - npc.nx;
+            const dy = npc.targetNy - npc.ny;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 0.008) {
+              const step = Math.min(dist, 0.11 * dt);
+              npc.nx += (dx / dist) * step;
+              npc.ny += (dy / dist) * step;
+              if (Math.abs(dx) > 0.003) npc.facing = dx > 0 ? 1 : -1;
+              npc.walkPhase += dt * 9;
+            } else {
+              npc.waitTimer -= dt;
+              if (npc.waitTimer <= 0) {
+                if (Math.random() < 0.55) {
+                  const area = TEMPLE_AREAS[Math.floor(Math.random() * TEMPLE_AREAS.length)];
+                  npc.targetNx = Math.max(0.08, Math.min(0.92, area.standNx + (Math.random() - 0.5) * 0.10));
+                  npc.targetNy = Math.max(0.51, Math.min(0.86, area.standNy + (Math.random() - 0.5) * 0.08));
+                  npc.bowTimer = 1.1;
+                } else {
+                  npc.targetNx = 0.14 + Math.random() * 0.72;
+                  npc.targetNy = 0.54 + Math.random() * 0.30;
+                }
+                npc.waitTimer = 3.5 + Math.random() * 5.0;
+              }
+            }
+            if (npc.bowTimer > 0) npc.bowTimer = Math.max(0, npc.bowTimer - dt);
+          }
+        }
+
+        // Spawn soft incense smoke wisps from lit altars
+        if (state.smoke.length < 48 && Math.random() < dt * 11) {
+          const area = TEMPLE_AREAS[Math.floor(Math.random() * 3)]; // first 3 altars have incense
+          const aSt = state.altarState[area.id];
+          if (aSt && aSt.incense > 0) {
+            state.smoke.push({
+              x: area.nx * state.width + (Math.random() - 0.5) * 14,
+              y: area.ny * state.height - 6,
+              vx: (Math.random() - 0.5) * 10,
+              vy: -(16 + Math.random() * 14),
+              r: 3 + Math.random() * 3.5,
+              life: 0,
+              maxLife: 1.5 + Math.random() * 0.9
+            });
+          }
+        }
+
+        // Update smoke, petals, bell rings, particles, popups
+        for (let i = state.smoke.length - 1; i >= 0; i--) {
+          const sm = state.smoke[i];
+          sm.life += dt;
+          sm.x += (sm.vx + Math.sin(state.time * 2.5 + i) * 6) * dt;
+          sm.y += sm.vy * dt;
+          sm.r += dt * 3.5;
+          if (sm.life >= sm.maxLife) state.smoke.splice(i, 1);
+        }
+
+        for (let i = 0; i < state.petals.length; i++) {
+          const pt = state.petals[i];
+          pt.nx += (pt.vx + Math.sin(state.time + pt.phase) * 0.006) * dt;
+          pt.ny += pt.vy * dt;
+          if (pt.nx > 1.04) pt.nx = -0.04;
+          if (pt.ny > 1.04) { pt.ny = -0.04; pt.nx = Math.random(); }
+        }
+
+        for (let i = state.bellRings.length - 1; i >= 0; i--) {
+          const br = state.bellRings[i];
+          br.life += dt;
+          br.r = 14 + (br.life / br.maxLife) * br.maxR;
+          if (br.life >= br.maxLife) state.bellRings.splice(i, 1);
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life += dt;
+          pt.vy += 260 * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          if (pt.life >= pt.maxLife) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.life += dt;
+          if (pop.life >= pop.maxLife) state.popups.splice(i, 1);
+        }
+
+        // Update HUD area name if player walked near an altar
+        const near = getNearestArea(p.nx, p.ny);
+        if (near) state.activeAreaId = near.id;
+        updateHUD(false);
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
+        lastTime = now;
+        try {
+          update(dt);
+          render();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      /* =======================================================================
+         9. CANVAS POINTER & KEYBOARD EVENTS (e.code Safe)
+         ======================================================================= */
+      function hitTestArea(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        for (let i = 0; i < TEMPLE_AREAS.length; i++) {
+          const a = TEMPLE_AREAS[i];
+          const ax = a.nx * state.width;
+          const ay = a.ny * state.height;
+          const rx = a.id === 'tam-bao' ? 92 : 56;
+          const ry = a.id === 'tam-bao' ? 68 : 54;
+          if (Math.abs(x - ax) <= rx && Math.abs(y - ay) <= ry) {
+            return a;
+          }
+        }
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!state.entered || isAnyModalOpen()) return;
+        audio.unlock();
+        const area = hitTestArea(e.clientX, e.clientY);
+        if (area) {
+          state.activeAreaId = area.id;
+          state.player.targetNx = area.standNx;
+          state.player.targetNy = area.standNy;
+          if (area.id === 'sam-hoi') {
+            actionRingBell();
+          } else {
+            audio.playWoodblock();
+            openPrayerModal(area.id);
+          }
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / state.width;
+        const ny = (e.clientY - rect.top) / state.height;
+        state.player.targetNx = Math.max(0.06, Math.min(0.94, nx));
+        state.player.targetNy = Math.max(0.49, Math.min(0.90, ny));
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const area = hitTestArea(e.clientX, e.clientY);
+        state.hoverAreaId = area ? area.id : null;
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        state.hoverAreaId = null;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.code === 'Escape') {
+            document.activeElement.blur();
+          }
+          return;
+        }
+
+        if (e.code === 'KeyM') {
+          const on = audio.toggle();
+          soundIcon.textContent = on ? '🔊' : '🔇';
+          btnSound.classList.toggle('muted', !on);
+          return;
+        }
+
+        if (e.code === 'Escape') {
+          if (state.entered) {
+            profileOverlay.classList.add('hidden');
+            prayerOverlay.classList.add('hidden');
+            offeringOverlay.classList.add('hidden');
+            fortuneOverlay.classList.add('hidden');
+            historyOverlay.classList.add('hidden');
+          }
+          return;
+        }
+
+        if (!state.entered || isAnyModalOpen()) return;
+
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        state.keys[e.code] = true;
+
+        if (e.code === 'Space' && !e.repeat) actionWoodfish();
+        if (e.code === 'KeyB' && !e.repeat) actionRingBell();
+        if (e.code === 'KeyP' && !e.repeat) openPrayerModal(state.activeAreaId);
+        if (e.code === 'KeyO' && !e.repeat) openOfferingModal(state.activeAreaId);
+        if (e.code === 'KeyQ' && !e.repeat) {
+          fortuneOverlay.classList.remove('hidden');
+          drawRandomFortune();
+        }
+        if (e.code === 'KeyH' && !e.repeat) openHistoryModal();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        state.keys[e.code] = false;
+      });
+
+      /* =======================================================================
+         10. BUTTON BINDINGS & INITIALIZATION
+         ======================================================================= */
+      btnProfile.addEventListener('click', () => {
+        audio.playWoodblock();
+        openProfileModal(state.entered);
+      });
+
+      btnCloseProfile.addEventListener('click', () => {
+        profileOverlay.classList.add('hidden');
+      });
+
+      btnRandomProfile.addEventListener('click', () => {
+        audio.playWoodblock();
+        state.draftAvatarId = generateRandomAvatarId();
+        nicknameInput.value = generateRandomNickname();
+        renderAvatarPicker();
+      });
+
+      btnEnterTemple.addEventListener('click', confirmProfileAndEnter);
+
+      btnInvite.addEventListener('click', () => {
+        audio.playWoodblock();
+        const url = `${window.location.origin}${window.location.pathname}?chua=${state.templeId}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            showToast('🔗 Đã chép link sảnh chùa! Gửi cho bạn bè vào lễ cùng nhé!', 2.8);
+          }).catch(() => {
+            showToast('🔗 Link sảnh: ' + url, 3.2);
+          });
+        } else {
+          showToast('🔗 Link sảnh: ' + url, 3.2);
+        }
+      });
+
+      btnNpcToggle.addEventListener('click', () => {
+        audio.playWoodblock();
+        state.showNpcs = !state.showNpcs;
+        npcStateTxt.textContent = state.showNpcs ? 'Bật' : 'Tắt';
+      });
+
+      btnSound.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundIcon.textContent = on ? '🔊' : '🔇';
+        btnSound.classList.toggle('muted', !on);
+      });
+
+      // Bottom toolbar actions
+      btnOpenPrayer.addEventListener('click', () => {
+        audio.playWoodblock();
+        openPrayerModal(state.activeAreaId);
+      });
+      btnClosePrayer.addEventListener('click', () => prayerOverlay.classList.add('hidden'));
+      btnConfirmPrayer.addEventListener('click', performSelectedPrayer);
+
+      btnOpenOffering.addEventListener('click', () => {
+        audio.playWoodblock();
+        openOfferingModal(state.activeAreaId);
+      });
+      btnCloseOffering.addEventListener('click', () => offeringOverlay.classList.add('hidden'));
+      btnConfirmOffering.addEventListener('click', performSelectedOffering);
+
+      btnWoodfish.addEventListener('click', actionWoodfish);
+      btnBell.addEventListener('click', actionRingBell);
+
+      btnFortune.addEventListener('click', () => {
+        fortuneOverlay.classList.remove('hidden');
+        drawRandomFortune();
+      });
+      btnDrawFortune.addEventListener('click', drawRandomFortune);
+      btnCloseFortune.addEventListener('click', () => fortuneOverlay.classList.add('hidden'));
+      btnDoneFortune.addEventListener('click', () => fortuneOverlay.classList.add('hidden'));
+
+      btnHistory.addEventListener('click', () => {
+        audio.playWoodblock();
+        openHistoryModal();
+      });
+      btnCloseHistory.addEventListener('click', () => historyOverlay.classList.add('hidden'));
+      btnCloseHistory2.addEventListener('click', () => historyOverlay.classList.add('hidden'));
+      btnResetSession.addEventListener('click', () => {
+        audio.playWoodblock();
+        state.session = createFreshSession();
+        saveSession();
+        updateHUD(true);
+        sendToNetwork({ type: 'peer_profile', peer: getMyPublicPayload() });
+        openHistoryModal();
+        showToast(`✨ Đã tạo phiên mới: ${state.session.nickname}!`, 2.5);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('beforeunload', cleanupP2P);
+
+      // Boot up
+      renderHallPills();
+      resizeCanvas();
+      updateHUD(true);
+      openProfileModal(false);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -227,6 +227,29 @@
     .val-weapon { color: #38bdf8; }
 
     /* Heat Bar inside HUD */
+    .hp-track {
+      width: 92%;
+      height: 12px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e 0%, #86efac 100%);
+      transition: width 0.12s ease-out;
+    }
+    .hp-fill.mid {
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+    }
+    .hp-fill.low {
+      background: linear-gradient(90deg, #dc2626 0%, #ff5252 100%);
+      animation: heatBlink 0.35s infinite alternate;
+    }
+
     .heat-track {
       width: 92%;
       height: 11px;
@@ -257,7 +280,7 @@
       padding: 3px 6px;
       border-radius: 11px;
       border: 2.5px solid var(--ink);
-      background: linear-gradient(180deg, #ffca3a 0%, #f97316 60%, #c2410c 100%);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
       color: #ffffff;
       font-family: var(--font-fat);
       font-size: clamp(11.5px, 1.5vw, 14px);
@@ -266,11 +289,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 0 #7c2d12, inset 0 2px 0 rgba(255,255,255,0.45);
+      box-shadow: 0 3px 0 #0c4a6e, inset 0 2px 0 rgba(255,255,255,0.45);
       transition: transform 0.07s, filter 0.1s;
     }
     .btn-bomb-hud:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn-bomb-hud:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #7c2d12; }
+    .btn-bomb-hud:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0c4a6e; }
     .btn-bomb-hud:disabled {
       background: linear-gradient(180deg, #64748b 0%, #475569 100%);
       box-shadow: 0 2px 0 #1e293b;
@@ -338,12 +361,11 @@
       box-shadow: 0 2px 0 #cbd5e1;
     }
 
-    /* OVERLAYS */
+    /* OVERLAYS (bỏ backdrop-filter để tránh lag GPU) */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(8, 18, 40, 0.72);
-      backdrop-filter: blur(2px);
+      background: rgba(8, 18, 40, 0.80);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -659,8 +681,10 @@
           <span class="hud-val val-score" id="hudScore">0</span>
         </div>
         <div class="hud-cell">
-          <span class="hud-lbl">❤️ MẠNG</span>
-          <span class="hud-val" id="hudLives">❤️❤️❤️❤️</span>
+          <span class="hud-lbl" id="hudHpLbl">❤️ MÁU: 100/100</span>
+          <div class="hp-track" title="Thanh máu Phi Thuyền - nhặt hộp +HP để hồi máu!">
+            <div class="hp-fill" id="hpFill"></div>
+          </div>
         </div>
         <div class="hud-cell">
           <span class="hud-lbl" id="hudWeaponLbl">🔴 TỎA CẤP 1</span>
@@ -668,9 +692,9 @@
             <div class="heat-fill" id="heatFill"></div>
           </div>
         </div>
-        <button class="btn-bomb-hud soft-shadow" id="btnBomb" type="button" title="Quăng Siêu Dép Tông Lào quét sạch đạn (Chuột phải / Shift / E)">
-          <span>🩴 SIÊU DÉP: <span id="hudBombs">3</span></span>
-          <span class="bomb-sub">Chuột phải / E quét màn!</span>
+        <button class="btn-bomb-hud soft-shadow" id="btnBomb" type="button" title="Ném Ắc Quy 12V giật điện đàn gà & quét sạch đạn (Chuột phải / Shift / E)">
+          <span>🔋 ẮC QUY: <span id="hudBombs">3</span></span>
+          <span class="bomb-sub">Chuột phải / E giật điện!</span>
         </button>
         <div class="hud-cell hide-sm">
           <span class="hud-lbl">🏆 KỶ LỤC</span>
@@ -708,16 +732,16 @@
 
             <div class="legend-grid" style="margin-bottom:10px;">
               <div class="legend-item">
-                <span class="legend-ico">🔫</span>
-                <div class="legend-txt"><b>5 Loại Đạn</b>Tỏa, Laser, Plasma xuyên, Đuổi, Dép xoáy</div>
+                <span class="legend-ico">⬆️</span>
+                <div class="legend-txt"><b>Hộp +1 &amp; x2 Đạn</b>Tăng tia đạn (C1→C5) &amp; x2 đạn 12s</div>
               </div>
               <div class="legend-item">
-                <span class="legend-ico">🤖</span>
-                <div class="legend-txt"><b>Bot Drone Trợ Thủ</b>Bay hộ tống tự bắn phụ tối đa 2 con</div>
+                <span class="legend-ico">🧪</span>
+                <div class="legend-txt"><b>Né Lọ Thuốc Độc!</b>Gà Phù Thủy bắn ra làm giảm cấp đạn</div>
               </div>
               <div class="legend-item">
-                <span class="legend-ico">🍗</span>
-                <div class="legend-txt"><b>Đùi Gà &amp; Siêu Dép</b>Làm mát súng &amp; quét sạch toàn màn</div>
+                <span class="legend-ico">🔋</span>
+                <div class="legend-txt"><b>+HP, Bot &amp; Ắc Quy</b>Hồi +30 HP, Bot tự bắn &amp; Ắc Quy giật điện gà</div>
               </div>
             </div>
 
@@ -783,7 +807,7 @@
           &nbsp;•&nbsp;
           <span class="kbd">Click</span> / <span class="kbd">Space</span> Bắn (cẩn thận quá nhiệt!)
           &nbsp;•&nbsp;
-          <span class="kbd">Chuột phải</span> / <span class="kbd">E</span> Siêu Dép
+          <span class="kbd">Chuột phải</span> / <span class="kbd">E</span> Ném Ắc Quy giật điện
         </div>
         <div>
           <span class="kbd">P</span> Dừng &nbsp;•&nbsp; <span class="kbd">M</span> Âm thanh
@@ -802,14 +826,25 @@
       class ArcadeAudio {
         constructor() {
           this.ctx = null;
+          this.noiseBuf = null;
           this.enabled = true;
+          this.lastShootAt = 0;
+          this.lastCluckAt = 0;
+          this.lastArmorAt = 0;
         }
         unlock() {
           if (!this.enabled) return;
           try {
             if (!this.ctx) {
               const AC = window.AudioContext || window.webkitAudioContext;
-              if (AC) this.ctx = new AC();
+              if (AC) {
+                this.ctx = new AC();
+                const len = Math.floor(this.ctx.sampleRate * 0.36);
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.7);
+                this.noiseBuf = buf;
+              }
             }
             if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
           } catch (e) {}
@@ -838,46 +873,92 @@
           } catch (e) {}
         }
         playShoot(isLaser) {
-          if (isLaser) {
-            this.tone(920, 420, 0.065, 'sawtooth', 0.075);
-          } else {
-            this.tone(680, 260, 0.06, 'square', 0.065);
-          }
+          const now = performance.now();
+          if (now - this.lastShootAt < 55) return;
+          this.lastShootAt = now;
+          if (isLaser) this.tone(920, 420, 0.06, 'sawtooth', 0.07);
+          else this.tone(680, 260, 0.055, 'square', 0.06);
         }
         playChickenCluck() {
-          this.tone(720, 460, 0.07, 'triangle', 0.11);
-          this.tone(520, 860, 0.08, 'sawtooth', 0.09, 0.05);
+          const now = performance.now();
+          if (now - this.lastCluckAt < 65) return;
+          this.lastCluckAt = now;
+          this.tone(720, 460, 0.065, 'triangle', 0.10);
+          this.tone(520, 860, 0.075, 'sawtooth', 0.08, 0.045);
         }
         playHitArmor() {
-          this.tone(240, 140, 0.05, 'square', 0.08);
+          const now = performance.now();
+          if (now - this.lastArmorAt < 70) return;
+          this.lastArmorAt = now;
+          this.tone(240, 140, 0.045, 'square', 0.075);
         }
         playPickup(isPower) {
           if (isPower) {
-            [523.25, 659.25, 1046.5].forEach((f, i) => this.tone(f, f * 1.03, 0.1, 'triangle', 0.13, i * 0.05));
+            [523.25, 659.25, 1046.5].forEach((f, i) => this.tone(f, f * 1.03, 0.09, 'triangle', 0.12, i * 0.048));
           } else {
-            this.tone(700, 1050, 0.09, 'sine', 0.12);
+            this.tone(700, 1050, 0.085, 'sine', 0.11);
           }
         }
         playOverheat() {
-          this.tone(360, 130, 0.25, 'sawtooth', 0.12);
+          this.tone(360, 130, 0.24, 'sawtooth', 0.11);
         }
-        playSuperSandal() {
-          this.tone(280, 920, 0.14, 'sine', 0.15);
-          this.tone(180, 48, 0.42, 'sawtooth', 0.22, 0.12);
+        playPoisonHit() {
+          this.tone(420, 150, 0.15, 'sawtooth', 0.12);
+          this.tone(310, 110, 0.19, 'triangle', 0.11, 0.075);
+        }
+        playBatteryThrow() {
+          this.tone(240, 760, 0.16, 'triangle', 0.14);
+          this.tone(420, 920, 0.11, 'sine', 0.08, 0.04);
+        }
+        playBatteryZap() {
+          this.tone(920, 180, 0.22, 'sawtooth', 0.15);
+          this.tone(160, 52, 0.42, 'sawtooth', 0.19, 0.04);
           if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
           try {
-            const t = this.ctx.currentTime + 0.12;
-            const len = Math.floor(this.ctx.sampleRate * 0.35);
-            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-            const d = buf.getChannelData(0);
-            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.7);
-            const src = this.ctx.createBufferSource();
-            src.buffer = buf;
+            const t = this.ctx.currentTime;
+            // Crackling high-voltage LFO electric buzz
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoG = this.ctx.createGain();
             const g = this.ctx.createGain();
-            g.gain.setValueAtTime(0.32, t);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, t);
+            osc.frequency.exponentialRampToValueAtTime(95, t + 0.56);
+            lfo.type = 'square';
+            lfo.frequency.setValueAtTime(42, t);
+            lfoG.gain.setValueAtTime(110, t);
+            lfo.connect(lfoG); lfoG.connect(osc.frequency);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); lfo.start(t);
+            osc.stop(t + 0.59); lfo.stop(t + 0.59);
+
+            // Reused noise burst for thunder crackle
+            if (this.noiseBuf) {
+              const src = this.ctx.createBufferSource();
+              src.buffer = this.noiseBuf;
+              const ng = this.ctx.createGain();
+              ng.gain.setValueAtTime(0.28, t);
+              ng.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+              src.connect(ng); ng.connect(this.ctx.destination);
+              src.start(t); src.stop(t + 0.35);
+            }
+          } catch (e) {}
+        }
+        playSuperSandal() {
+          this.tone(280, 920, 0.14, 'sine', 0.14);
+          this.tone(180, 48, 0.40, 'sawtooth', 0.20, 0.12);
+          if (!this.enabled || !this.ctx || !this.noiseBuf || this.ctx.state !== 'running') return;
+          try {
+            const t = this.ctx.currentTime + 0.12;
+            const src = this.ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.30, t);
             g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
             src.connect(g); g.connect(this.ctx.destination);
-            src.start(t);
+            src.start(t); src.stop(t + 0.36);
           } catch (e) {}
         }
         playPlayerShock() {
@@ -1000,7 +1081,8 @@
       // DOM elements
       const stagePill = document.getElementById('stagePill');
       const hudScore = document.getElementById('hudScore');
-      const hudLives = document.getElementById('hudLives');
+      const hudHpLbl = document.getElementById('hudHpLbl');
+      const hpFill = document.getElementById('hpFill');
       const hudWeaponLbl = document.getElementById('hudWeaponLbl');
       const heatFill = document.getElementById('heatFill');
       const hudBombs = document.getElementById('hudBombs');
@@ -1071,9 +1153,11 @@
           targetX: W / 2,
           targetY: H - 64,
           usingMouse: false,
-          lives: 4,
-          weaponType: 'spread', // 'spread' | 'laser'
-          weaponLevel: 1,       // 1..4
+          hp: 100,
+          maxHp: 100,
+          weaponType: 'spread', // 'spread' | 'laser' | 'plasma' | 'homing' | 'sandal_shot'
+          weaponLevel: 1,       // 1..5
+          doubleTimer: 0,       // >0: x2 bullets fired for 12s!
           bombs: 3,
           heat: 0,              // 0..100
           overheated: false,
@@ -1102,15 +1186,76 @@
         diveTimer: 2.2,
         rockSpawnTimer: 0,
         stageClearTimer: 0,
-        sandalWave: null, // { y, radius, alpha }
+        batteryBomb: null, // { phase: 'fly'|'zap', x, y, tx, ty, ... }
         shakeTime: 0,
         shakeMag: 0,
         flashAlpha: 0,
         flashColor: '#7df9ff',
 
         keys: {},
-        pointerDown: false
+        pointerDown: false,
+        lastHeatPct: -1,
+        lastOverheated: false
       };
+
+      // Offscreen Caches (nền 4 Chương + sprite Dép Tông Lào -> KHÔNG tạo gradient mỗi frame!)
+      const bgCache = document.createElement('canvas');
+      bgCache.width = W;
+      bgCache.height = H;
+      const bgCtx = bgCache.getContext('2d');
+      let cachedBgChapter = -1;
+
+      const sandalSprite = document.createElement('canvas');
+      sandalSprite.width = 72;
+      sandalSprite.height = 104;
+      (function buildSandalSprite() {
+        const sctx = sandalSprite.getContext('2d');
+        sctx.translate(36, 52);
+        sctx.scale(1.6, 1.6);
+        const soleGrad = sctx.createLinearGradient(0, -22, 0, 22);
+        soleGrad.addColorStop(0, '#fef08a');
+        soleGrad.addColorStop(0.5, '#facc15');
+        soleGrad.addColorStop(1, '#eab308');
+        sctx.fillStyle = soleGrad;
+        sctx.strokeStyle = '#1b2234';
+        sctx.lineWidth = 3;
+        sctx.beginPath();
+        sctx.moveTo(0, -22);
+        sctx.bezierCurveTo(13, -22, 15, -9, 12, 4);
+        sctx.bezierCurveTo(10, 15, 9, 22, 0, 22);
+        sctx.bezierCurveTo(-9, 22, -10, 15, -11, 4);
+        sctx.bezierCurveTo(-14, -9, -12, -22, 0, -22);
+        sctx.closePath();
+        sctx.fill(); sctx.stroke();
+
+        const yPath = () => {
+          sctx.beginPath();
+          sctx.moveTo(-10.5, 4);
+          sctx.quadraticCurveTo(-7.5, -7, 0, -11.5);
+          sctx.quadraticCurveTo(7.5, -7, 10.5, 4);
+          sctx.moveTo(0, -11.5); sctx.lineTo(0, -14.5);
+        };
+        sctx.lineCap = 'round'; sctx.lineJoin = 'round';
+        sctx.strokeStyle = '#1b2234'; sctx.lineWidth = 8; yPath(); sctx.stroke();
+        sctx.strokeStyle = '#f59e0b'; sctx.lineWidth = 4; yPath(); sctx.stroke();
+        sctx.strokeStyle = '#fef08a'; sctx.lineWidth = 1.5; yPath(); sctx.stroke();
+      })();
+
+      // Cached canvas mapping rect (không gọi getBoundingClientRect mỗi lần di chuột!)
+      let cachedMap = { left: 0, top: 0, offX: 0, offY: 0, scale: 1 };
+      function refreshCanvasMap() {
+        const rect = canvas.getBoundingClientRect();
+        const scale = Math.min((rect.width || W) / W, (rect.height || H) / H) || 1;
+        const drawW = W * scale;
+        const drawH = H * scale;
+        cachedMap = {
+          left: rect.left,
+          top: rect.top,
+          offX: ((rect.width || W) - drawW) * 0.5,
+          offY: ((rect.height || H) - drawH) * 0.5,
+          scale
+        };
+      }
 
       /* =======================================================================
          3. BACKGROUND STARS & NEIGHBORHOOD SKYLINE
@@ -1146,20 +1291,25 @@
         hudScore.textContent = state.score.toLocaleString('en-US');
         hudBest.textContent = state.best.toLocaleString('en-US');
 
-        const hearts = '❤️'.repeat(Math.max(0, state.player.lives)) + '🖤'.repeat(Math.max(0, 4 - state.player.lives));
-        hudLives.textContent = hearts;
+        const hp = Math.max(0, Math.ceil(state.player.hp));
+        const hpPct = Math.max(0, Math.min(100, (hp / state.player.maxHp) * 100));
+        hudHpLbl.textContent = `❤️ MÁU: ${hp}/${state.player.maxHp}`;
+        hpFill.style.width = hpPct + '%';
+        hpFill.classList.toggle('low', hpPct <= 30);
+        hpFill.classList.toggle('mid', hpPct > 30 && hpPct <= 60);
 
         const wm = WEAPON_META[state.player.weaponType] || WEAPON_META.spread;
         const botTag = state.drones.length > 0 ? ` +${state.drones.length}🤖` : '';
+        const x2Tag = state.player.doubleTimer > 0 ? ` x2(${Math.ceil(state.player.doubleTimer)}s)` : '';
         hudWeaponLbl.textContent = state.player.overheated
           ? '🔥 QUÁ NHIỆT!'
-          : `${wm.icon} ${wm.label} C${state.player.weaponLevel}${botTag}`;
+          : `${wm.icon} ${wm.label} C${state.player.weaponLevel}${x2Tag}${botTag}`;
 
         heatFill.style.width = Math.min(100, Math.max(0, state.player.heat)) + '%';
         heatFill.classList.toggle('overheated', state.player.overheated);
 
         hudBombs.textContent = state.player.bombs;
-        btnBomb.disabled = state.phase !== 'playing' || state.player.bombs <= 0 || state.sandalWave !== null;
+        btnBomb.disabled = state.phase !== 'playing' || state.player.bombs <= 0 || state.batteryBomb !== null;
       }
 
       function addScore(pts) {
@@ -1172,26 +1322,28 @@
       }
 
       function addPopup(x, y, text, color = '#fff04d', big = false) {
-        state.popups.push({ x, y, text, color, big, life: 1.05, maxLife: 1.05 });
+        if (state.popups.length >= 14) state.popups.shift();
+        state.popups.push({ x, y, text, color, big, life: 1.0, maxLife: 1.0 });
       }
 
       function addStarburst(x, y, text, fill = '#ffe600', textCol = '#dc2626') {
+        if (state.starbursts.length >= 8) state.starbursts.shift();
         state.starbursts.push({ x, y, text, fill, textCol, life: 0.48, maxLife: 0.48 });
       }
 
-      function spawnParticles(x, y, color, count = 12, speed = 170) {
+      function spawnParticles(x, y, color, count = 10, speed = 170) {
         for (let i = 0; i < count; i++) {
-          if (state.particles.length >= 120) state.particles.shift();
+          if (state.particles.length >= 90) state.particles.shift();
           const a = Math.random() * Math.PI * 2;
           const s = speed * (0.3 + Math.random() * 0.85);
           state.particles.push({
             x, y,
             vx: Math.cos(a) * s,
             vy: Math.sin(a) * s,
-            r: 2.5 + Math.random() * 4.5,
+            r: 2.5 + Math.random() * 4.2,
             color,
-            life: 0.35 + Math.random() * 0.35,
-            maxLife: 0.7
+            life: 0.32 + Math.random() * 0.30,
+            maxLife: 0.62
           });
         }
       }
@@ -1212,9 +1364,10 @@
           shades:  { hp: 30,  r: 24, score: 220, fireCD: 2.7 }, // Gà Kính Râm: bắn 2 trứng
           taser:   { hp: 28,  r: 23, score: 250, fireCD: 2.8 }, // Gà Trích Điện: tia điện & lao xuống
           armored: { hp: 58,  r: 26, score: 340, fireCD: 2.9 }, // Gà Giáp Nồi Cơm: 3 hướng
-          ninja:   { hp: 26,  r: 22, score: 260, fireCD: 2.4 }, // MỚI: Gà Ninja phóng phi tiêu trứng
-          poop:    { hp: 36,  r: 25, score: 280, fireCD: 3.1 }, // MỚI: Gà Đau Bụng thả bom shit tách 3
-          cyborg:  { hp: 52,  r: 25, score: 370, fireCD: 2.6 }  // MỚI: Gà Cyborg bắn đôi laser đỏ
+          ninja:   { hp: 26,  r: 22, score: 260, fireCD: 2.4 }, // Gà Ninja phóng phi tiêu trứng
+          poop:    { hp: 36,  r: 25, score: 280, fireCD: 3.1 }, // Gà Đau Bụng thả bom shit tách 3
+          cyborg:  { hp: 52,  r: 25, score: 370, fireCD: 2.6 }, // Gà Cyborg bắn đôi laser đỏ
+          toxic:   { hp: 38,  r: 24, score: 310, fireCD: 2.9 }  // MỚI: Gà Phù Thủy bắn Lọ Thuốc Độc giảm đạn!
         };
         const st = baseStats[type] || baseStats.normal;
         return {
@@ -1361,15 +1514,15 @@
           for (let r = 0; r < 4; r++) {
             for (let c = 0; c < 9; c++) {
               const vOff = Math.abs(c - 4) * 15;
-              const type = r === 0 ? (c % 2 === 0 ? 'ninja' : 'taser') : (r === 1 && c % 2 === 0) ? 'taser' : (r === 2 && (c === 1 || c === 4 || c === 7)) ? 'poop' : 'normal';
+              const type = r === 0 ? (c % 2 === 0 ? 'ninja' : 'taser') : (r === 1 && (c === 2 || c === 6)) ? 'toxic' : (r === 1 && c % 2 === 0) ? 'taser' : (r === 2 && (c === 1 || c === 4 || c === 7)) ? 'poop' : 'normal';
               state.enemies.push(makeChicken(type, 110 + c * 85, 70 + r * 56 + vOff, r * 0.24 + c * 0.04));
             }
           }
         } else if (stageNum === 3) {
           state.boss = makeBoss('miniboss', '🤖 GÀ MÁY NỒI CƠM', 820, 62, 128, 145);
-          state.enemies.push(makeChicken('ninja', 165, 175, 0.2), makeChicken('ninja', W - 165, 175, 0.2));
+          state.enemies.push(makeChicken('ninja', 165, 175, 0.2), makeChicken('toxic', W - 165, 175, 0.2));
         } else if (stageNum === 4) {
-          spawnGrid(4, 8, (r, c) => r === 3 && c % 2 === 0 ? 'armored' : r === 0 ? (c % 2 === 0 ? 'taser' : 'poop') : r === 1 ? 'shades' : 'normal');
+          spawnGrid(4, 8, (r, c) => r === 3 && c % 2 === 0 ? 'armored' : r === 0 ? (c % 2 === 0 ? 'toxic' : 'poop') : r === 1 ? 'shades' : 'normal');
         } else if (stageNum === 5) {
           state.boss = makeBoss('king', '🐔 ĐẠI CA GÀ TRỐNG', 1350, 74, 132, 148);
           state.enemies.push(makeChicken('taser', 150, 172, 0.2), makeChicken('taser', W - 150, 172, 0.2));
@@ -1385,7 +1538,7 @@
             }
           }
         } else if (stageNum === 7) {
-          spawnGrid(4, 9, (r, c) => (r + c) % 3 === 0 ? 'ninja' : (r === 0 || r === 2) && c % 2 === 0 ? 'poop' : 'taser');
+          spawnGrid(4, 9, (r, c) => (r === 1 && c % 3 === 1) ? 'toxic' : (r + c) % 3 === 0 ? 'ninja' : (r === 0 || r === 2) && c % 2 === 0 ? 'poop' : 'taser');
         } else if (stageNum === 8) {
           state.boss = makeBoss('volt_boss', '⚡ GÀ CỘT ĐIỆN CAO THẾ', 1580, 68, 126, 165);
           state.enemies.push(makeChicken('taser', 145, 170, 0.2), makeChicken('cyborg', W / 2, 215, 0.3), makeChicken('taser', W - 145, 170, 0.2));
@@ -1396,15 +1549,15 @@
           state.enemies.push(makeChicken('cyborg', 140, 170, 0.2), makeChicken('cyborg', W - 140, 170, 0.2));
         } else if (stageNum === 11) {
           // Chapter 3: Night Market Assault
-          spawnGrid(4, 8, (r, c) => r === 3 ? (c % 2 === 0 ? 'armored' : 'poop') : r === 0 ? 'poop' : r === 1 ? 'ninja' : 'shades');
+          spawnGrid(4, 8, (r, c) => r === 3 ? (c % 2 === 0 ? 'armored' : 'poop') : r === 0 ? (c % 2 === 0 ? 'toxic' : 'poop') : r === 1 ? 'ninja' : 'shades');
         } else if (stageNum === 12) {
-          spawnGrid(4, 9, (r, c) => (r === 0 || r === 2) ? (c % 2 === 0 ? 'cyborg' : 'armored') : (c % 2 === 0 ? 'ninja' : 'taser'));
+          spawnGrid(4, 9, (r, c) => (r === 0 || r === 2) ? (c % 2 === 0 ? 'cyborg' : 'armored') : (c % 3 === 0 ? 'toxic' : c % 2 === 0 ? 'ninja' : 'taser'));
         } else if (stageNum === 13) {
           state.boss = makeBoss('hotpot_boss', '🍲 NỒI LẨU GÀ BÀ TƯ', 2250, 72, 130, 152);
-          state.enemies.push(makeChicken('poop', 155, 175, 0.2), makeChicken('poop', W - 155, 175, 0.2));
+          state.enemies.push(makeChicken('toxic', 155, 175, 0.2), makeChicken('poop', W - 155, 175, 0.2));
         } else if (stageNum === 14) {
-          // Diamond formation of all 7 chicken types!
-          const pool = ['cyborg', 'armored', 'poop', 'ninja', 'taser', 'shades', 'normal'];
+          // Diamond formation of all 8 chicken types!
+          const pool = ['cyborg', 'toxic', 'armored', 'poop', 'ninja', 'taser', 'shades', 'normal'];
           const rows = [3, 5, 7, 9, 5];
           let idx = 0;
           rows.forEach((cnt, r) => {
@@ -1425,13 +1578,13 @@
           spawnSwirl(14, 18, i => i % 2 === 0 ? 'cyborg' : 'armored', i => elite[i % elite.length]);
         } else if (stageNum === 17) {
           // Twin Pincer Wings
-          spawnGrid(4, 10, (r, c) => (c === 4 || c === 5) ? null : r === 0 ? 'cyborg' : r === 1 ? 'poop' : r === 2 ? 'ninja' : 'armored');
+          spawnGrid(4, 10, (r, c) => (c === 4 || c === 5) ? null : r === 0 ? 'cyborg' : r === 1 ? (c % 2 === 0 ? 'toxic' : 'poop') : r === 2 ? 'ninja' : 'armored');
         } else if (stageNum === 18) {
           state.boss = makeBoss('fortress_boss', '🛡️ PHÁO ĐÀI TRỨNG THÉP', 3050, 78, 130, 158);
-          state.enemies.push(makeChicken('armored', 145, 180, 0.2), makeChicken('cyborg', 240, 210, 0.3), makeChicken('cyborg', W - 240, 210, 0.3), makeChicken('armored', W - 145, 180, 0.2));
+          state.enemies.push(makeChicken('armored', 145, 180, 0.2), makeChicken('toxic', 240, 210, 0.3), makeChicken('cyborg', W - 240, 210, 0.3), makeChicken('armored', W - 145, 180, 0.2));
         } else if (stageNum === 19) {
-          // Imperial Guard — 36 elites across all 7 types!
-          const guard = ['cyborg', 'armored', 'poop', 'ninja', 'taser'];
+          // Imperial Guard — 36 elites including Toxic Witch Chickens!
+          const guard = ['cyborg', 'toxic', 'armored', 'poop', 'ninja', 'taser'];
           spawnGrid(4, 9, (r, c) => guard[(r * 3 + c) % guard.length]);
         } else if (stageNum === 20) {
           // FINAL BOSS: HOÀNG ĐẾ GÀ VŨ TRỤ XÓM TRỌ!
@@ -1461,14 +1614,14 @@
         if (!keepLoop) {
           state.loopCount = 1;
           state.score = 0;
-          state.player.lives = 4;
+          state.player.hp = state.player.maxHp;
           state.player.weaponType = 'spread';
           // Cho cấp súng khởi đầu tương ứng khi vào thẳng các Chương sau!
           state.player.weaponLevel = targetStage >= 16 ? 4 : targetStage >= 11 ? 3 : targetStage >= 6 ? 2 : 1;
           state.player.bombs = 3;
         } else {
           state.loopCount++;
-          state.player.lives = Math.min(4, state.player.lives + 1);
+          state.player.hp = Math.min(state.player.maxHp, state.player.hp + 45);
           state.player.bombs = Math.min(5, state.player.bombs + 1);
         }
 
@@ -1478,6 +1631,7 @@
         state.player.targetY = H - 64;
         state.player.heat = 0;
         state.player.overheated = false;
+        state.player.doubleTimer = 0;
         state.player.invuln = 1.4;
         state.player.shockTimer = 0;
 
@@ -1488,7 +1642,7 @@
         state.particles = [];
         state.starbursts = [];
         state.popups = [];
-        state.sandalWave = null;
+        state.batteryBomb = null;
 
         // Tặng sẵn 1 Bot Drone trợ thủ khi xuất kích!
         addAllyDrone();
@@ -1498,6 +1652,7 @@
         overlayPause.classList.add('hidden');
         overlayEnd.classList.add('hidden');
         canvas.classList.remove('show-cursor');
+        refreshCanvasMap();
 
         startStage(targetStage);
       }
@@ -1520,130 +1675,153 @@
 
         audio.playShoot(wType === 'laser' || wType === 'plasma');
 
-        // Sát thương đạn giảm thêm ~25% để đánh Boss & màn sau thật căng thẳng, đã tay!
-        if (wType === 'spread') {
-          const patterns = {
-            1: [{ dx: 0, vx: 0, dmg: 9 }],
-            2: [{ dx: -10, vx: -28, dmg: 7.5 }, { dx: 10, vx: 28, dmg: 7.5 }],
-            3: [{ dx: 0, vx: 0, dmg: 8 }, { dx: -12, vx: -90, dmg: 6.5 }, { dx: 12, vx: 90, dmg: 6.5 }],
-            4: [
-              { dx: 0, vx: 0, dmg: 8 },
-              { dx: -10, vx: -68, dmg: 6.5 }, { dx: 10, vx: 68, dmg: 6.5 },
-              { dx: -16, vx: -145, dmg: 6 }, { dx: 16, vx: 145, dmg: 6 }
-            ]
-          };
-          for (const p of patterns[lvl]) {
-            state.pBullets.push({
-              x: pl.x + p.dx, y: pl.y - 26, vx: p.vx, vy: -680, r: 6, dmg: p.dmg, kind: 'spread'
-            });
+        const isX2 = pl.doubleTimer > 0;
+        const fireVolley = (yOff, spreadBonus) => {
+          if (wType === 'spread') {
+            const patterns = {
+              1: [{ dx: 0, vx: 0, dmg: 9 }],
+              2: [{ dx: -10, vx: -28, dmg: 7.5 }, { dx: 10, vx: 28, dmg: 7.5 }],
+              3: [{ dx: 0, vx: 0, dmg: 8 }, { dx: -12, vx: -90, dmg: 6.5 }, { dx: 12, vx: 90, dmg: 6.5 }],
+              4: [
+                { dx: 0, vx: 0, dmg: 8 },
+                { dx: -10, vx: -68, dmg: 6.5 }, { dx: 10, vx: 68, dmg: 6.5 },
+                { dx: -16, vx: -145, dmg: 6 }, { dx: 16, vx: 145, dmg: 6 }
+              ],
+              5: [
+                { dx: -7, vx: -22, dmg: 7.5 }, { dx: 7, vx: 22, dmg: 7.5 },
+                { dx: -14, vx: -88, dmg: 6.5 }, { dx: 14, vx: 88, dmg: 6.5 },
+                { dx: -20, vx: -165, dmg: 6 }, { dx: 20, vx: 165, dmg: 6 }
+              ]
+            };
+            for (const p of (patterns[lvl] || patterns[5])) {
+              state.pBullets.push({
+                x: pl.x + p.dx, y: pl.y - 26 + yOff, vx: p.vx + spreadBonus, vy: -680, r: 6, dmg: p.dmg, kind: 'spread'
+              });
+            }
+          } else if (wType === 'laser') {
+            const offsets = lvl === 1 ? [0] : lvl === 2 ? [-11, 11] : lvl === 3 ? [-16, 0, 16] : lvl === 4 ? [-20, -7, 7, 20] : [-26, -13, 0, 13, 26];
+            const dmg = lvl === 1 ? 10.5 : lvl === 2 ? 8.5 : lvl === 3 ? 7.5 : lvl === 4 ? 6.5 : 6;
+            for (const ox of offsets) {
+              state.pBullets.push({
+                x: pl.x + ox, y: pl.y - 28 + yOff, vx: spreadBonus * 0.4, vy: -880, r: 5.5, dmg, kind: 'laser'
+              });
+            }
+          } else if (wType === 'plasma') {
+            const offsets = lvl === 1 ? [0] : lvl === 2 ? [-13, 13] : lvl === 3 ? [-18, 0, 18] : lvl === 4 ? [-22, -8, 8, 22] : [-28, -14, 0, 14, 28];
+            const dmg = lvl === 1 ? 9 : lvl === 2 ? 7.5 : lvl === 3 ? 7 : lvl === 4 ? 6.5 : 6;
+            const pierce = lvl >= 3 ? 3 : 2;
+            for (const ox of offsets) {
+              state.pBullets.push({
+                x: pl.x + ox, y: pl.y - 28 + yOff, vx: spreadBonus * 0.5, vy: -580, r: 9.5, dmg, kind: 'plasma',
+                pierce, hitSet: new Set()
+              });
+            }
+          } else if (wType === 'homing') {
+            const specs = lvl === 1
+              ? [{ dx: 0, vx: 0, dmg: 8.5 }]
+              : lvl === 2
+                ? [{ dx: -14, vx: -95, dmg: 7 }, { dx: 14, vx: 95, dmg: 7 }]
+                : lvl === 3
+                  ? [{ dx: 0, vx: 0, dmg: 7 }, { dx: -16, vx: -135, dmg: 6.5 }, { dx: 16, vx: 135, dmg: 6.5 }]
+                  : lvl === 4
+                    ? [{ dx: -10, vx: -60, dmg: 6.5 }, { dx: 10, vx: 60, dmg: 6.5 }, { dx: -20, vx: -165, dmg: 6 }, { dx: 20, vx: 165, dmg: 6 }]
+                    : [{ dx: 0, vx: 0, dmg: 6.5 }, { dx: -12, vx: -80, dmg: 6 }, { dx: 12, vx: 80, dmg: 6 }, { dx: -22, vx: -180, dmg: 5.8 }, { dx: 22, vx: 180, dmg: 5.8 }];
+            for (const sp of specs) {
+              state.pBullets.push({
+                x: pl.x + sp.dx, y: pl.y - 24 + yOff, vx: sp.vx + spreadBonus, vy: -480, r: 6.5, dmg: sp.dmg, kind: 'homing', age: 0
+              });
+            }
+          } else {
+            const specs = lvl === 1
+              ? [{ dx: 0, phase: 0, amp: 130, dmg: 9.5 }]
+              : lvl === 2
+                ? [{ dx: -12, phase: 0, amp: 150, dmg: 7.5 }, { dx: 12, phase: Math.PI, amp: 150, dmg: 7.5 }]
+                : lvl === 3
+                  ? [{ dx: 0, phase: 0, amp: 85, dmg: 7.5 }, { dx: -14, phase: 0, amp: 185, dmg: 7 }, { dx: 14, phase: Math.PI, amp: 185, dmg: 7 }]
+                  : lvl === 4
+                    ? [
+                        { dx: -8, phase: 0, amp: 110, dmg: 6.5 }, { dx: 8, phase: Math.PI, amp: 110, dmg: 6.5 },
+                        { dx: -18, phase: 0.7, amp: 215, dmg: 6 }, { dx: 18, phase: Math.PI + 0.7, amp: 215, dmg: 6 }
+                      ]
+                    : [
+                        { dx: 0, phase: 0, amp: 70, dmg: 6.5 },
+                        { dx: -12, phase: 0.4, amp: 150, dmg: 6 }, { dx: 12, phase: Math.PI + 0.4, amp: 150, dmg: 6 },
+                        { dx: -22, phase: 1.0, amp: 230, dmg: 5.8 }, { dx: 22, phase: Math.PI + 1.0, amp: 230, dmg: 5.8 }
+                      ];
+            for (const sp of specs) {
+              state.pBullets.push({
+                x: pl.x + sp.dx, y: pl.y - 24 + yOff, vx: 0, vy: -610, r: 8.5, dmg: sp.dmg,
+                kind: 'sandal_shot', age: 0, phase: sp.phase + (yOff ? 0.9 : 0), amp: sp.amp
+              });
+            }
           }
-        } else if (wType === 'laser') {
-          const offsets = lvl === 1 ? [0] : lvl === 2 ? [-11, 11] : lvl === 3 ? [-16, 0, 16] : [-20, -7, 7, 20];
-          const dmg = lvl === 1 ? 10.5 : lvl === 2 ? 8.5 : lvl === 3 ? 7.5 : 6.5;
-          for (const ox of offsets) {
-            state.pBullets.push({
-              x: pl.x + ox, y: pl.y - 28, vx: 0, vy: -880, r: 5.5, dmg, kind: 'laser'
-            });
-          }
-        } else if (wType === 'plasma') {
-          // Cầu Plasma tím xuyên qua 2-3 mục tiêu!
-          const offsets = lvl === 1 ? [0] : lvl === 2 ? [-13, 13] : lvl === 3 ? [-14, 14] : [-22, 0, 22];
-          const dmg = lvl === 1 ? 9 : lvl === 2 ? 7.5 : lvl === 3 ? 7.5 : 6.5;
-          const pierce = lvl >= 3 ? 3 : 2;
-          for (const ox of offsets) {
-            state.pBullets.push({
-              x: pl.x + ox, y: pl.y - 28, vx: 0, vy: -580, r: 9.5, dmg, kind: 'plasma',
-              pierce, hitSet: new Set()
-            });
-          }
-        } else if (wType === 'homing') {
-          // Tên lửa xanh lá tự tìm mục tiêu!
-          const specs = lvl === 1
-            ? [{ dx: 0, vx: 0, dmg: 8.5 }]
-            : lvl === 2
-              ? [{ dx: -14, vx: -95, dmg: 7 }, { dx: 14, vx: 95, dmg: 7 }]
-              : lvl === 3
-                ? [{ dx: 0, vx: 0, dmg: 7 }, { dx: -16, vx: -135, dmg: 6.5 }, { dx: 16, vx: 135, dmg: 6.5 }]
-                : [{ dx: -10, vx: -60, dmg: 6.5 }, { dx: 10, vx: 60, dmg: 6.5 }, { dx: -20, vx: -165, dmg: 6 }, { dx: 20, vx: 165, dmg: 6 }];
-          for (const sp of specs) {
-            state.pBullets.push({
-              x: pl.x + sp.dx, y: pl.y - 24, vx: sp.vx, vy: -480, r: 6.5, dmg: sp.dmg, kind: 'homing', age: 0
-            });
-          }
+        };
+
+        if (isX2) {
+          fireVolley(0, -18);
+          fireVolley(-18, 18);
         } else {
-          // Phi Tiêu Dép Tông Lào Xoáy hình sin!
-          const specs = lvl === 1
-            ? [{ dx: 0, phase: 0, amp: 130, dmg: 9.5 }]
-            : lvl === 2
-              ? [{ dx: -12, phase: 0, amp: 150, dmg: 7.5 }, { dx: 12, phase: Math.PI, amp: 150, dmg: 7.5 }]
-              : lvl === 3
-                ? [{ dx: 0, phase: 0, amp: 85, dmg: 7.5 }, { dx: -14, phase: 0, amp: 185, dmg: 7 }, { dx: 14, phase: Math.PI, amp: 185, dmg: 7 }]
-                : [
-                    { dx: -8, phase: 0, amp: 110, dmg: 6.5 }, { dx: 8, phase: Math.PI, amp: 110, dmg: 6.5 },
-                    { dx: -18, phase: 0.7, amp: 215, dmg: 6 }, { dx: 18, phase: Math.PI + 0.7, amp: 215, dmg: 6 }
-                  ];
-          for (const sp of specs) {
-            state.pBullets.push({
-              x: pl.x + sp.dx, y: pl.y - 24, vx: 0, vy: -610, r: 8.5, dmg: sp.dmg,
-              kind: 'sandal_shot', age: 0, phase: sp.phase, amp: sp.amp
-            });
-          }
+          fireVolley(0, 0);
+        }
+        // Giới hạn tổng số đạn người chơi tránh tụt FPS khi Cấp 5 + x2!
+        if (state.pBullets.length > 130) {
+          state.pBullets.splice(0, state.pBullets.length - 130);
         }
       }
 
-      function useSuperSandal() {
+      function useBatteryBomb() {
         if (state.phase !== 'playing') return;
         const pl = state.player;
-        if (pl.bombs <= 0 || state.sandalWave) return;
+        if (pl.bombs <= 0 || state.batteryBomb) return;
 
         pl.bombs--;
         pl.heat = Math.max(0, pl.heat - 50);
         pl.overheated = false;
-        audio.playSuperSandal();
-        triggerShake(0.42, 12);
+        audio.playBatteryThrow();
 
-        state.sandalWave = { x: pl.x, y: pl.y, r: 28, maxR: 760, alpha: 1 };
-        state.flashAlpha = 0.45;
-        state.flashColor = '#fde047';
-
-        // Clear all enemy bullets & falling rocks immediately!
-        for (const eb of state.eBullets) {
-          spawnParticles(eb.x, eb.y, '#fef08a', 4, 90);
-        }
-        state.eBullets = [];
-        for (const rk of state.rocks) {
-          spawnParticles(rk.x, rk.y, '#94a3b8', 8, 140);
-        }
-        state.rocks = [];
-
-        // Heavy damage to all chickens & boss (balanced with reduced bullet dmg)
-        for (const en of state.enemies) {
-          if (!en.alive) continue;
-          damageEnemy(en, 62);
-        }
-        if (state.boss && state.boss.alive) {
-          damageBoss(125);
-        }
-
-        addStarburst(W / 2, H * 0.45, 'CHÁT TOÀN MÀN!!', '#ffe600', '#dc2626');
+        // Ném bình Ắc Quy 12V bay vút lên giữa đàn gà rồi phát điện giật toàn màn!
+        const tx = Math.max(120, Math.min(W - 120, pl.x));
+        const ty = Math.max(145, Math.min(pl.y - 110, H * 0.38));
+        state.batteryBomb = {
+          phase: 'fly',
+          startX: pl.x,
+          startY: pl.y - 18,
+          x: pl.x,
+          y: pl.y - 18,
+          tx,
+          ty,
+          t: 0,
+          flyDur: 0.24,
+          rot: 0,
+          zapTimer: 0,
+          zapDur: 0.72,
+          ringR: 22,
+          targets: []
+        };
+        spawnParticles(pl.x, pl.y - 16, '#38e8ff', 6, 130);
         updateHUD();
       }
 
       function spawnDrop(x, y, forcePower = false) {
-        // Giảm nhẹ tỷ lệ rơi quà (từ 54% xuống ~32%) để màn hình gọn & quà quý hơn!
+        // Tổng tỷ lệ rơi gọn gàng (~36%), có riêng Hộp +1 TIA ĐẠN, Hộp x2 ĐẠN, Hộp +HP & Ắc Quy!
         const roll = Math.random();
-        if (forcePower || roll < 0.115) {
-          // 5 loại hộp đạn: Tỏa, Laser, Plasma, Đuổi, Dép Xoáy
-          const wType = WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
+        if (forcePower || roll < 0.068) {
+          state.drops.push({ x, y, vy: 112, kind: 'powerup', r: 17 });
+        } else if (roll < 0.102) {
+          state.drops.push({ x, y, vy: 110, kind: 'double_shot', r: 17 });
+        } else if (roll < 0.145) {
+          // Hộp Y Tế +HP (+30 máu)!
+          state.drops.push({ x, y, vy: 108, kind: 'medkit', r: 16 });
+        } else if (roll < 0.205) {
+          const wType = Math.random() < 0.35
+            ? state.player.weaponType
+            : WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
           state.drops.push({ x, y, vy: 115, kind: wType, r: 16 });
-        } else if (roll < 0.148) {
-          // Hộp Bot Drone đồng đội tự bắn!
+        } else if (roll < 0.233) {
           state.drops.push({ x, y, vy: 112, kind: 'drone', r: 16 });
-        } else if (roll < 0.172) {
-          // Siêu Dép Tông Lào
-          state.drops.push({ x, y, vy: 110, kind: 'sandal', r: 17 });
-        } else if (roll < 0.325) {
-          // Đùi Gà Nướng (+150đ & làm mát súng)
+        } else if (roll < 0.255) {
+          state.drops.push({ x, y, vy: 110, kind: 'battery', r: 17 });
+        } else if (roll < 0.365) {
           state.drops.push({ x, y, vy: 126, kind: 'drumstick', r: 14 });
         }
       }
@@ -1700,9 +1878,10 @@
             : b.kind === 'miniboss' ? 'NỔ NỒI CƠM!!'
             : 'NƯỚNG CHÍN BOSS!!';
           addStarburst(b.x, b.y, boomTxt, '#ffe600', '#dc2626');
-          // Intermediate bosses drop a Bot Drone reward!
+          // Intermediate bosses drop a Bot Drone + Medkit +HP reward!
           if (b.kind !== 'emperor') {
-            state.drops.push({ x: b.x, y: b.y, vy: 100, kind: 'drone', r: 16 });
+            state.drops.push({ x: b.x - 28, y: b.y, vy: 95, kind: 'drone', r: 16 });
+            state.drops.push({ x: b.x + 28, y: b.y, vy: 95, kind: 'medkit', r: 16 });
           }
           state.eBullets = [];
           state.enemies = [];
@@ -1712,29 +1891,60 @@
         }
       }
 
-      function hitPlayer() {
+      function hitPlayerPoison() {
+        const pl = state.player;
+        if (state.phase !== 'playing') return;
+        audio.playPoisonHit();
+        triggerShake(0.22, 6);
+        state.flashAlpha = 0.32;
+        state.flashColor = '#84cc16';
+        spawnParticles(pl.x, pl.y, '#84cc16', 14, 160);
+        spawnParticles(pl.x, pl.y, '#a855f7', 10, 140);
+
+        const hadX2 = pl.doubleTimer > 0;
+        const prevLvl = pl.weaponLevel;
+        if (hadX2) pl.doubleTimer = 0;
+        if (pl.weaponLevel > 1) pl.weaponLevel--;
+        pl.heat = Math.min(95, pl.heat + 26);
+
+        if (hadX2 && prevLvl > 1) {
+          addStarburst(pl.x, pl.y - 24, '🧪 MẤT x2 & -1 ĐẠN!', '#a3e635', '#581c87');
+        } else if (hadX2) {
+          addStarburst(pl.x, pl.y - 24, '🧪 MẤT HIỆU ỨNG x2!', '#a3e635', '#581c87');
+        } else if (prevLvl > 1) {
+          addStarburst(pl.x, pl.y - 24, `🧪 GIẢM ĐẠN CẤP ${pl.weaponLevel}!`, '#a3e635', '#581c87');
+        } else {
+          addStarburst(pl.x, pl.y - 24, '🧪 DÍNH ĐỘC NÓNG SÚNG!', '#a3e635', '#581c87');
+        }
+        updateHUD();
+      }
+
+      function hitPlayer(dmg = 22) {
         const pl = state.player;
         if (pl.invuln > 0 || state.phase !== 'playing') return;
 
-        pl.lives--;
-        pl.invuln = 2.5;
-        pl.shockTimer = 0.65;
-        pl.weaponLevel = Math.max(1, pl.weaponLevel - 1);
-        pl.heat = 0;
+        pl.hp = Math.max(0, pl.hp - dmg);
+        pl.invuln = 1.25;
+        pl.shockTimer = 0.55;
+        pl.heat = Math.max(0, pl.heat - 25);
         pl.overheated = false;
         audio.playPlayerShock();
-        triggerShake(0.45, 11);
-        state.flashAlpha = 0.5;
+        triggerShake(0.36, 10);
+        state.flashAlpha = 0.42;
         state.flashColor = '#38e8ff';
-        spawnParticles(pl.x, pl.y, '#38e8ff', 18, 210);
-        spawnParticles(pl.x, pl.y, '#fff04d', 14, 170);
-        addStarburst(pl.x, pl.y - 20, 'GIẬT LỘ XƯƠNG!', '#38e8ff', '#1b2234');
+        spawnParticles(pl.x, pl.y, '#38e8ff', 14, 200);
+        spawnParticles(pl.x, pl.y, '#fff04d', 10, 160);
+        addStarburst(pl.x, pl.y - 20, `-${dmg} HP!`, '#ff5252', '#ffffff');
 
-        // Clear nearby bullets around player so you don't get spawn-trapped
-        state.eBullets = state.eBullets.filter(b => Math.hypot(b.x - pl.x, b.y - pl.y) > 165);
+        // Clear nearby lethal bullets around player so you don't get double-hit
+        const clearSq = 145 * 145;
+        state.eBullets = state.eBullets.filter(b => {
+          const dx = b.x - pl.x, dy = b.y - pl.y;
+          return dx * dx + dy * dy > clearSq;
+        });
         updateHUD();
 
-        if (pl.lives <= 0) {
+        if (pl.hp <= 0) {
           showEndScreen(false);
         }
       }
@@ -1795,12 +2005,69 @@
           state.popups[i].life -= dt;
           if (state.popups[i].life <= 0) state.popups.splice(i, 1);
         }
-        if (state.sandalWave) {
-          state.sandalWave.r += 1150 * dt;
-          state.sandalWave.alpha = Math.max(0, 1 - state.sandalWave.r / state.sandalWave.maxR);
-          if (state.sandalWave.r >= state.sandalWave.maxR) {
-            state.sandalWave = null;
-            updateHUD();
+        if (state.batteryBomb) {
+          const bb = state.batteryBomb;
+          if (bb.phase === 'fly') {
+            bb.t += dt;
+            const p = Math.min(1, bb.t / bb.flyDur);
+            const ease = 1 - (1 - p) * (1 - p);
+            bb.x = bb.startX + (bb.tx - bb.startX) * ease;
+            bb.y = bb.startY + (bb.ty - bb.startY) * ease - Math.sin(p * Math.PI) * 32;
+            bb.rot += 16 * dt;
+            if (Math.random() < 0.55) {
+              spawnParticles(bb.x, bb.y, Math.random() < 0.5 ? '#38e8ff' : '#fff04d', 1, 75);
+            }
+            if (p >= 1) {
+              // Kích nổ Ắc Quy 12V -> phóng sét liên hoàn giật điện toàn đàn gà & Boss!
+              bb.phase = 'zap';
+              bb.zapTimer = bb.zapDur;
+              bb.ringR = 26;
+              bb.targets = [];
+              audio.playBatteryZap();
+              triggerShake(0.45, 13);
+              state.flashAlpha = 0.42;
+              state.flashColor = '#38e8ff';
+
+              // Quét sạch đạn địch & chướng ngại thành tia điện
+              for (const eb of state.eBullets) {
+                spawnParticles(eb.x, eb.y, '#38e8ff', 3, 95);
+              }
+              state.eBullets = [];
+              for (const rk of state.rocks) {
+                spawnParticles(rk.x, rk.y, '#fff04d', 6, 145);
+              }
+              state.rocks = [];
+
+              // Ghi nhận vị trí + giật điện & gây sát thương cho toàn bộ gà và Boss!
+              for (const en of state.enemies) {
+                if (!en.alive) continue;
+                en.shockTimer = 0.72;
+                bb.targets.push({ x: en.x, y: en.y, en });
+                spawnParticles(en.x, en.y, '#38e8ff', 4, 150);
+                damageEnemy(en, 62);
+              }
+              if (state.boss && state.boss.alive) {
+                state.boss.shockTimer = 0.72;
+                bb.targets.push({ x: state.boss.x, y: state.boss.y, boss: state.boss });
+                spawnParticles(state.boss.x, state.boss.y, '#fff04d', 12, 200);
+                damageBoss(125);
+              }
+
+              addStarburst(bb.x, bb.y, '⚡ GIẬT CHÁY LÔNG!!', '#38e8ff', '#0f172a');
+              updateHUD();
+            }
+          } else {
+            bb.zapTimer -= dt;
+            bb.ringR += 1080 * dt;
+            // Giữ tia sét dính theo các con gà còn sống đang bị giật!
+            for (const tg of bb.targets) {
+              if (tg.en && tg.en.alive) { tg.x = tg.en.x; tg.y = tg.en.y; }
+              else if (tg.boss && tg.boss.alive) { tg.x = tg.boss.x; tg.y = tg.boss.y; }
+            }
+            if (bb.zapTimer <= 0) {
+              state.batteryBomb = null;
+              updateHUD();
+            }
           }
         }
 
@@ -1833,6 +2100,11 @@
         if (pl.invuln > 0) pl.invuln = Math.max(0, pl.invuln - dt);
         if (pl.shockTimer > 0) pl.shockTimer = Math.max(0, pl.shockTimer - dt);
         if (pl.fireCooldown > 0) pl.fireCooldown = Math.max(0, pl.fireCooldown - dt);
+        if (pl.doubleTimer > 0) {
+          const prevSec = Math.ceil(pl.doubleTimer);
+          pl.doubleTimer = Math.max(0, pl.doubleTimer - dt);
+          if (Math.ceil(pl.doubleTimer) !== prevSec) updateHUD();
+        }
 
         // Firing & Heat cooling
         const wantsFire = state.pointerDown || state.keys.Space;
@@ -1844,8 +2116,16 @@
         if (pl.overheated && pl.heat <= 18) {
           pl.overheated = false;
         }
-        heatFill.style.width = pl.heat + '%';
-        heatFill.classList.toggle('overheated', pl.overheated);
+        const heatPct = Math.round(pl.heat);
+        if (heatPct !== state.lastHeatPct) {
+          state.lastHeatPct = heatPct;
+          heatFill.style.width = heatPct + '%';
+        }
+        if (pl.overheated !== state.lastOverheated) {
+          state.lastOverheated = pl.overheated;
+          heatFill.classList.toggle('overheated', pl.overheated);
+          updateHUD();
+        }
 
         // Ally Wingman Bot Drones orbiting player & auto-firing at nearest enemy/boss!
         for (let i = state.drones.length - 1; i >= 0; i--) {
@@ -1934,13 +2214,16 @@
           let removeBullet = false;
           const pColor = b.kind === 'laser' ? '#38bdf8' : b.kind === 'plasma' ? '#c084fc' : b.kind === 'homing' ? '#4ade80' : '#fde047';
 
-          // Hit chickens
-          for (const en of state.enemies) {
+          // Hit chickens (fast squared-distance collision — zero Math.hypot in inner loop!)
+          for (let ei = 0; ei < state.enemies.length; ei++) {
+            const en = state.enemies[ei];
             if (!en.alive) continue;
             if (b.hitSet && b.hitSet.has(en)) continue;
-            if (Math.hypot(b.x - en.x, b.y - en.y) <= en.r + b.r) {
+            const dx = b.x - en.x, dy = b.y - en.y;
+            const rr = en.r + b.r;
+            if (dx * dx + dy * dy <= rr * rr) {
               damageEnemy(en, b.dmg);
-              spawnParticles(b.x, b.y, pColor, 4, 90);
+              spawnParticles(b.x, b.y, pColor, 3, 90);
               if (b.pierce && b.pierce > 1) {
                 b.pierce--;
                 b.hitSet.add(en);
@@ -1952,17 +2235,20 @@
           }
           // Hit obstacles (concrete, electric_pole, ufo_pot, trash_barrel)
           if (!removeBullet) {
-            for (const rk of state.rocks) {
+            for (let ri = 0; ri < state.rocks.length; ri++) {
+              const rk = state.rocks[ri];
               if (!rk.alive) continue;
               if (b.hitSet && b.hitSet.has(rk)) continue;
-              if (Math.hypot(b.x - rk.x, b.y - rk.y) <= rk.r + b.r) {
+              const dx = b.x - rk.x, dy = b.y - rk.y;
+              const rr = rk.r + b.r;
+              if (dx * dx + dy * dy <= rr * rr) {
                 rk.hp -= b.dmg;
-                spawnParticles(b.x, b.y, rk.kind === 'electric_pole' ? '#38e8ff' : '#cbd5e1', 4, 100);
+                spawnParticles(b.x, b.y, rk.kind === 'electric_pole' ? '#38e8ff' : '#cbd5e1', 3, 100);
                 if (rk.hp <= 0) {
                   rk.alive = false;
                   const pts = rk.kind === 'trash_barrel' ? 160 : 95;
                   addScore(pts);
-                  spawnParticles(rk.x, rk.y, rk.kind === 'trash_barrel' ? '#ef4444' : '#94a3b8', 11, 160);
+                  spawnParticles(rk.x, rk.y, rk.kind === 'trash_barrel' ? '#ef4444' : '#94a3b8', 9, 160);
                   if (rk.kind === 'trash_barrel' && Math.random() < 0.25) {
                     spawnDrop(rk.x, rk.y, false);
                   }
@@ -1982,9 +2268,11 @@
           // Hit boss
           if (!removeBullet && state.boss && state.boss.alive) {
             if (!(b.hitSet && b.hitSet.has(state.boss))) {
-              if (Math.hypot(b.x - state.boss.x, b.y - state.boss.y) <= state.boss.r + b.r) {
+              const dx = b.x - state.boss.x, dy = b.y - state.boss.y;
+              const rr = state.boss.r + b.r;
+              if (dx * dx + dy * dy <= rr * rr) {
                 damageBoss(b.dmg);
-                spawnParticles(b.x, b.y, pColor, 4, 110);
+                spawnParticles(b.x, b.y, pColor, 3, 110);
                 removeBullet = true;
               }
             }
@@ -2079,7 +2367,7 @@
           rk.x += rk.vx * dt; rk.y += rk.vy * dt; rk.rot += rk.vrot * dt;
           if (Math.hypot(rk.x - pl.x, rk.y - pl.y) < rk.r + 11) {
             rk.alive = false;
-            hitPlayer();
+            hitPlayer(24);
           }
           if (rk.y > H + 50 || rk.x < -60 || rk.x > W + 60) state.rocks.splice(i, 1);
         }
@@ -2112,6 +2400,7 @@
           const en = state.enemies[i];
           if (!en.alive) { state.enemies.splice(i, 1); continue; }
           if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt);
+          if (en.shockTimer > 0) en.shockTimer = Math.max(0, en.shockTimer - dt);
 
           // Target formation coordinate
           let tx = en.homeX + swayX;
@@ -2147,16 +2436,17 @@
             }
           }
 
-          // Enemy Firing (7 chicken types + bullet cap!)
-          en.fireTimer -= dt;
-          if (en.fireTimer <= 0 && en.y > 24 && en.y < H - 150 && state.eBullets.length < 90) {
+          // Enemy Firing (7 chicken types + bullet cap — stunned briefly while electrocuted!)
+          if (!(en.shockTimer > 0)) en.fireTimer -= dt;
+          if (!(en.shockTimer > 0) && en.fireTimer <= 0 && en.y > 24 && en.y < H - 150 && state.eBullets.length < 90) {
             const swarmScale = Math.max(0.45, Math.min(1.5, aliveEnemies.length / 16));
             en.fireTimer = ((en.baseFireCD * swarmScale) + Math.random() * 1.4) / cfg.fireRateMult;
             const bSpd = 195 * cfg.bulletSpeedMult;
 
             if (en.type === 'normal') {
-              const isPoop = Math.random() < 0.25;
-              state.eBullets.push({ x: en.x, y: en.y + 18, vx: 0, vy: bSpd, r: isPoop ? 10 : 8, kind: isPoop ? 'poop' : 'egg' });
+              const rDrop = Math.random();
+              const kind = (state.stage >= 2 && rDrop < 0.09) ? 'poison_vial' : (rDrop < 0.30 ? 'poop' : 'egg');
+              state.eBullets.push({ x: en.x, y: en.y + 18, vx: 0, vy: bSpd, r: kind === 'poison_vial' ? 11 : (kind === 'poop' ? 10 : 8), kind });
             } else if (en.type === 'shades') {
               state.eBullets.push({ x: en.x - 8, y: en.y + 18, vx: -52, vy: bSpd * 1.05, r: 8, kind: 'egg' });
               state.eBullets.push({ x: en.x + 8, y: en.y + 18, vx: 52, vy: bSpd * 1.05, r: 8, kind: 'egg' });
@@ -2171,28 +2461,32 @@
                 state.eBullets.push({ x: en.x, y: en.y + 20, vx, vy: bSpd * 1.05, r: 9, kind: vx === 0 ? 'poop' : 'egg' });
               });
             } else if (en.type === 'ninja') {
-              // Fast diagonal shuriken eggs!
               const side = Math.random() < 0.5 ? -1 : 1;
               state.eBullets.push({ x: en.x, y: en.y + 16, vx: side * 95, vy: bSpd * 1.28, r: 8, kind: 'shuriken', rot: 0 });
               state.eBullets.push({ x: en.x, y: en.y + 16, vx: -side * 95, vy: bSpd * 1.28, r: 8, kind: 'shuriken', rot: 0 });
             } else if (en.type === 'poop') {
-              // Stink poop bomb that splits into 3 droplets mid-screen!
               state.eBullets.push({ x: en.x, y: en.y + 18, vx: 0, vy: bSpd * 0.92, r: 12, kind: 'poop_bomb', splitY: H * (0.48 + Math.random() * 0.14) });
             } else if (en.type === 'cyborg') {
-              // Twin aimed red laser bolts!
               const dx = pl.x - en.x;
               const dy = pl.y - en.y;
               const d = Math.hypot(dx, dy) || 1;
               const spd = bSpd * 1.38;
               state.eBullets.push({ x: en.x - 10, y: en.y + 18, vx: (dx / d) * spd, vy: (dy / d) * spd, r: 7, kind: 'laser_e' });
               state.eBullets.push({ x: en.x + 10, y: en.y + 18, vx: (dx / d) * spd, vy: (dy / d) * spd, r: 7, kind: 'laser_e' });
+            } else if (en.type === 'toxic') {
+              // Gà Phù Thủy bắn Lọ Thuốc Độc hơi ngắm về phía người chơi!
+              const dx = pl.x - en.x;
+              const dy = Math.max(120, pl.y - en.y);
+              const d = Math.hypot(dx, dy) || 1;
+              const spd = bSpd * 1.08;
+              state.eBullets.push({ x: en.x, y: en.y + 18, vx: (dx / d) * spd * 0.65, vy: (dy / d) * spd, r: 11, kind: 'poison_vial' });
             }
           }
 
           // Direct body collision with player core hitbox
           if (Math.hypot(en.x - pl.x, en.y - pl.y) < en.r + 11) {
             damageEnemy(en, 60);
-            hitPlayer();
+            hitPlayer(24);
           }
         }
 
@@ -2200,6 +2494,7 @@
         if (state.boss && state.boss.alive) {
           const b = state.boss;
           if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
+          if (b.shockTimer > 0) b.shockTimer = Math.max(0, b.shockTimer - dt);
           const hpPct = b.hp / b.maxHp;
           const phase = hpPct < 0.32 ? 3 : hpPct < 0.66 ? 2 : 1;
           const isEmperor = b.kind === 'emperor';
@@ -2300,11 +2595,14 @@
                 }
               }
             } else if (isHotpot) {
-              // Nồi Lẩu Bà Tư: Mưa Bom Shit tách 3 + phi tiêu!
+              // Nồi Lẩu Bà Tư: Mưa Bom Shit tách 3 + Lọ Thuốc Độc + phi tiêu!
               const bombCount = phase === 3 ? 3 : 2;
               for (let k = 0; k < bombCount; k++) {
                 const offset = (k - (bombCount - 1) / 2) * 70;
                 state.eBullets.push({ x: b.x + offset, y: b.y + 42, vx: offset * 0.85, vy: spd * 0.88, r: 12, kind: 'poop_bomb', splitY: H * (0.45 + Math.random() * 0.14) });
+              }
+              if (Math.random() < 0.45) {
+                state.eBullets.push({ x: b.x, y: b.y + 44, vx: (pl.x - b.x) * 0.25, vy: spd * 0.95, r: 11, kind: 'poison_vial' });
               }
               if (phase >= 2) {
                 for (let k = -2; k <= 2; k++) {
@@ -2377,7 +2675,7 @@
               b.laserActive -= dt;
               for (const lx of b.laserXs) {
                 if (Math.abs(pl.x - lx) < 28 && pl.y > b.y) {
-                  hitPlayer();
+                  hitPlayer(28);
                   break;
                 }
               }
@@ -2420,7 +2718,7 @@
           }
 
           if (Math.hypot(b.x - pl.x, b.y - pl.y) < b.r + 12) {
-            hitPlayer();
+            hitPlayer(28);
           }
         }
 
@@ -2449,15 +2747,24 @@
         for (const sp of spawnedSplits) {
           if (state.eBullets.length < 95) state.eBullets.push(sp);
         }
-        if (pl.invuln <= 0) {
-          for (let i = state.eBullets.length - 1; i >= 0; i--) {
-            const eb = state.eBullets[i];
-            // Fair tight core hitbox (8px radius on player)
-            if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < eb.r + 8) {
+        for (let i = state.eBullets.length - 1; i >= 0; i--) {
+          const eb = state.eBullets[i];
+          const dx = eb.x - pl.x, dy = eb.y - pl.y;
+          // Lọ Thuốc Độc: giảm cấp đạn thay vì làm mất máu!
+          if (eb.kind === 'poison_vial') {
+            const rr = eb.r + 14;
+            if (dx * dx + dy * dy < rr * rr) {
               state.eBullets.splice(i, 1);
-              hitPlayer();
-              break;
+              hitPlayerPoison();
             }
+            continue;
+          }
+          const rr = eb.r + 8;
+          if (pl.invuln <= 0 && dx * dx + dy * dy < rr * rr) {
+            const dmg = eb.kind === 'poop_bomb' ? 24 : (eb.kind === 'volt' || eb.kind === 'laser_e') ? 22 : 18;
+            state.eBullets.splice(i, 1);
+            hitPlayer(dmg);
+            break;
           }
         }
 
@@ -2473,10 +2780,35 @@
               pl.overheated = false;
               audio.playPickup(false);
               addPopup(dr.x, dr.y - 10, '🍗 +150 & MÁT SÚNG!', '#fde047');
-            } else if (dr.kind === 'sandal') {
+            } else if (dr.kind === 'battery') {
               pl.bombs = Math.min(5, pl.bombs + 1);
               audio.playPickup(true);
-              addPopup(dr.x, dr.y - 12, '🩴 +1 SIÊU DÉP!', '#facc15', true);
+              addPopup(dr.x, dr.y - 12, '🔋 +1 ẮC QUY ĐIỆN!', '#38e8ff', true);
+            } else if (dr.kind === 'medkit') {
+              if (pl.hp < pl.maxHp) {
+                const healed = Math.min(30, pl.maxHp - pl.hp);
+                pl.hp = Math.min(pl.maxHp, pl.hp + 30);
+                state.flashAlpha = 0.25;
+                state.flashColor = '#4ade80';
+                addPopup(dr.x, dr.y - 12, `❤️ +${Math.round(healed)} HP!`, '#4ade80', true);
+              } else {
+                addScore(350);
+                addPopup(dr.x, dr.y - 12, '❤️ ĐẦY MÁU (+350Đ)!', '#fde047', true);
+              }
+              audio.playPickup(true);
+            } else if (dr.kind === 'powerup') {
+              if (pl.weaponLevel < 5) {
+                pl.weaponLevel++;
+                addPopup(dr.x, dr.y - 12, `⬆️ +1 TIA ĐẠN (CẤP ${pl.weaponLevel})!`, '#76ff03', true);
+              } else {
+                addScore(500);
+                addPopup(dr.x, dr.y - 12, '🔥 MAX CẤP 5 (+500Đ)!', '#fde047', true);
+              }
+              audio.playPickup(true);
+            } else if (dr.kind === 'double_shot') {
+              pl.doubleTimer = 12;
+              audio.playPickup(true);
+              addPopup(dr.x, dr.y - 12, '🔥 x2 VIÊN ĐẠN (12 GIÂY)!', '#ff9f1c', true);
             } else if (dr.kind === 'drone') {
               const prevCount = state.drones.length;
               addAllyDrone();
@@ -2486,7 +2818,7 @@
               // 5 Weapon Upgrade Boxes
               const wm = WEAPON_META[dr.kind] || WEAPON_META.spread;
               if (pl.weaponType === dr.kind) {
-                if (pl.weaponLevel < 4) {
+                if (pl.weaponLevel < 5) {
                   pl.weaponLevel++;
                   addPopup(dr.x, dr.y - 12, `⬆️ ${wm.label} CẤP ${pl.weaponLevel}!`, '#76ff03', true);
                 } else {
@@ -2495,7 +2827,7 @@
                 }
               } else {
                 pl.weaponType = dr.kind;
-                addPopup(dr.x, dr.y - 12, `${wm.icon} ĐẠN ${wm.label}!`, wm.color, true);
+                addPopup(dr.x, dr.y - 12, `${wm.icon} ĐỔI ĐẠN ${wm.label}!`, wm.color, true);
               }
               audio.playPickup(true);
             }
@@ -2546,156 +2878,171 @@
         ctx.stroke();
       }
 
-      function drawBackground() {
-        const chapIdx = getChapterForStage(state.stage);
-        const chap = CHAPTERS[chapIdx - 1] || CHAPTERS[0];
+      // Cartoon 12V Battery (Bình Ắc Quy Xóm Trọ — không dùng gradient mỗi frame!)
+      function drawBatteryIcon(x, y, scale = 1, rot = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = '#1b2234';
+        ctx.lineWidth = 2.6;
 
-        // 4 Chapter Sky Themes!
-        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        // Copper / Red (+) & Blue (-) Top Terminals
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-13, -19, 7, 6); ctx.strokeRect(-13, -19, 7, 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(6, -19, 7, 6); ctx.strokeRect(6, -19, 7, 6);
+
+        // Dark Heavy Battery Casing
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.roundRect(-18, -13, 36, 28, 5); ctx.fill(); ctx.stroke();
+
+        // Bright Cyan Top Cap Strip
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(-16.5, -11.5, 33, 7);
+        ctx.strokeRect(-16.5, -11.5, 33, 7);
+
+        // High-Voltage Yellow Center Sticker + Lightning Bolt
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.roundRect(-13, -2, 26, 14, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(2, -1); ctx.lineTo(-4, 5.5); ctx.lineTo(0.5, 5.5);
+        ctx.lineTo(-2, 11.5); ctx.lineTo(4.5, 4.5); ctx.lineTo(0, 4.5);
+        ctx.closePath(); ctx.fill();
+
+        // Tiny + and - labels on cap
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-12, -8.8, 5, 1.8); ctx.fillRect(-10.4, -10.4, 1.8, 5);
+        ctx.fillRect(7, -8.8, 5, 1.8);
+
+        ctx.restore();
+      }
+
+      function rebuildBgCache(chapIdx) {
+        cachedBgChapter = chapIdx;
+        const chap = CHAPTERS[chapIdx - 1] || CHAPTERS[0];
+        const bctx = bgCtx;
+
+        const bg = bctx.createLinearGradient(0, 0, 0, H);
         bg.addColorStop(0, chap.sky[0]);
         bg.addColorStop(0.58, chap.sky[1]);
         bg.addColorStop(1, chap.sky[2]);
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
+        bctx.fillStyle = bg;
+        bctx.fillRect(0, 0, W, H);
 
-        // Twinkling Retro Cartoon Stars
-        for (const s of state.stars) {
-          const alpha = 0.45 + 0.55 * Math.sin(state.time * 4 + s.twinkle);
-          ctx.fillStyle = chapIdx === 4 ? `rgba(216, 180, 254, ${alpha})` : `rgba(255, 250, 210, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Upper-right Celestial Landmark per Chapter!
-        ctx.save();
-        ctx.translate(W - 96, 76);
+        // Upper-right Celestial Landmark per Chapter (cached once!)
+        bctx.save();
+        bctx.translate(W - 96, 76);
         if (chapIdx === 4) {
-          // Chapter 4: Ringed Egg-Planet in Space!
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-          ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.ellipse(0, 0, 52, 14, -0.25, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath(); ctx.ellipse(0, 0, 22, 27, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath(); ctx.arc(-6, -6, 6, 0, Math.PI * 2); ctx.fill();
+          bctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+          bctx.lineWidth = 5;
+          bctx.beginPath(); bctx.ellipse(0, 0, 52, 14, -0.25, 0, Math.PI * 2); bctx.stroke();
+          bctx.fillStyle = '#fef08a';
+          bctx.beginPath(); bctx.ellipse(0, 0, 22, 27, 0, 0, Math.PI * 2); bctx.fill();
+          bctx.fillStyle = '#f97316';
+          bctx.beginPath(); bctx.arc(-6, -6, 6, 0, Math.PI * 2); bctx.fill();
         } else if (chapIdx === 3) {
-          // Chapter 3: Giant Sunset Lantern Moon
-          ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
-          ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+          bctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+          bctx.beginPath(); bctx.arc(0, 0, 48, 0, Math.PI * 2); bctx.fill();
+          bctx.fillStyle = '#fde047';
+          bctx.beginPath(); bctx.arc(0, 0, 28, 0, Math.PI * 2); bctx.fill();
         } else {
-          ctx.fillStyle = chapIdx === 2 ? 'rgba(56, 232, 255, 0.2)' : 'rgba(254, 240, 138, 0.16)';
-          ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = chapIdx === 2 ? '#bae6fd' : '#fef08a';
-          ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = chap.sky[0];
-          ctx.beginPath(); ctx.arc(10, -5, 22, 0, Math.PI * 2); ctx.fill();
+          bctx.fillStyle = chapIdx === 2 ? 'rgba(56, 232, 255, 0.2)' : 'rgba(254, 240, 138, 0.16)';
+          bctx.beginPath(); bctx.arc(0, 0, 44, 0, Math.PI * 2); bctx.fill();
+          bctx.fillStyle = chapIdx === 2 ? '#bae6fd' : '#fef08a';
+          bctx.beginPath(); bctx.arc(0, 0, 25, 0, Math.PI * 2); bctx.fill();
+          bctx.fillStyle = chap.sky[0];
+          bctx.beginPath(); bctx.arc(10, -5, 22, 0, Math.PI * 2); bctx.fill();
         }
-        ctx.restore();
+        bctx.restore();
 
-        // Bottom Chapter Skyline!
+        // Bottom Chapter Skyline (cached once!)
         if (chapIdx === 2) {
-          // Chapter 2: High-voltage power pylons & sagging wires
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 3;
+          bctx.strokeStyle = '#0f172a';
+          bctx.lineWidth = 3;
           for (let px = 110; px < W; px += 220) {
-            ctx.beginPath();
-            ctx.moveTo(px - 18, H); ctx.lineTo(px, H - 82); ctx.lineTo(px + 18, H);
-            ctx.moveTo(px - 26, H - 56); ctx.lineTo(px + 26, H - 56);
-            ctx.moveTo(px - 20, H - 36); ctx.lineTo(px + 20, H - 36);
-            ctx.stroke();
+            bctx.beginPath();
+            bctx.moveTo(px - 18, H); bctx.lineTo(px, H - 82); bctx.lineTo(px + 18, H);
+            bctx.moveTo(px - 26, H - 56); bctx.lineTo(px + 26, H - 56);
+            bctx.moveTo(px - 20, H - 36); bctx.lineTo(px + 20, H - 36);
+            bctx.stroke();
           }
-          ctx.strokeStyle = 'rgba(56, 232, 255, 0.35)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
+          bctx.strokeStyle = 'rgba(56, 232, 255, 0.35)';
+          bctx.lineWidth = 2;
+          bctx.beginPath();
           for (let px = 0; px < W; px += 220) {
-            ctx.moveTo(px, H - 56);
-            ctx.quadraticCurveTo(px + 110, H - 32, px + 220, H - 56);
+            bctx.moveTo(px, H - 56);
+            bctx.quadraticCurveTo(px + 110, H - 32, px + 220, H - 56);
           }
-          ctx.stroke();
+          bctx.stroke();
         } else if (chapIdx === 3) {
-          // Chapter 3: Night Market Rooftops + Glowing Red-Yellow Lanterns!
           for (const hs of state.houses) {
             const y = H - hs.h * 0.85;
-            ctx.fillStyle = '#3b0764';
-            ctx.fillRect(hs.x, y, hs.w, hs.h);
+            bctx.fillStyle = '#3b0764';
+            bctx.fillRect(hs.x, y, hs.w, hs.h);
           }
-          ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, H - 48); ctx.quadraticCurveTo(W / 2, H - 24, W, H - 48);
-          ctx.stroke();
+          bctx.strokeStyle = 'rgba(254, 240, 138, 0.45)';
+          bctx.lineWidth = 2;
+          bctx.beginPath();
+          bctx.moveTo(0, H - 48); bctx.quadraticCurveTo(W / 2, H - 24, W, H - 48);
+          bctx.stroke();
           for (let lx = 50; lx < W; lx += 90) {
-            ctx.fillStyle = lx % 180 === 50 ? '#ef4444' : '#facc15';
-            ctx.beginPath(); ctx.ellipse(lx, H - 38 + Math.sin(lx) * 5, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+            bctx.fillStyle = lx % 180 === 50 ? '#ef4444' : '#facc15';
+            bctx.beginPath(); bctx.ellipse(lx, H - 38 + Math.sin(lx) * 5, 7, 10, 0, 0, Math.PI * 2); bctx.fill();
           }
         } else if (chapIdx === 4) {
-          // Chapter 4: Deep space distant asteroid ridge
-          ctx.fillStyle = '#0f0a2e';
-          ctx.beginPath();
-          ctx.moveTo(0, H);
+          bctx.fillStyle = '#0f0a2e';
+          bctx.beginPath();
+          bctx.moveTo(0, H);
           for (let x = 0; x <= W; x += 60) {
-            ctx.lineTo(x, H - 22 - Math.abs(Math.sin(x * 0.02)) * 28);
+            bctx.lineTo(x, H - 22 - Math.abs(Math.sin(x * 0.02)) * 28);
           }
-          ctx.lineTo(W, H);
-          ctx.closePath();
-          ctx.fill();
+          bctx.lineTo(W, H);
+          bctx.closePath();
+          bctx.fill();
         } else {
-          // Chapter 1: Illuminated Xóm Trọ Rooftops!
           for (const hs of state.houses) {
             const y = H - hs.h;
-            ctx.fillStyle = '#0f2247';
-            ctx.fillRect(hs.x, y, hs.w, hs.h);
+            bctx.fillStyle = '#0f2247';
+            bctx.fillRect(hs.x, y, hs.w, hs.h);
             if (hs.slanted) {
-              ctx.beginPath();
-              ctx.moveTo(hs.x - 2, y); ctx.lineTo(hs.x + hs.w * 0.5, y - 10); ctx.lineTo(hs.x + hs.w + 2, y);
-              ctx.closePath(); ctx.fill();
+              bctx.beginPath();
+              bctx.moveTo(hs.x - 2, y); bctx.lineTo(hs.x + hs.w * 0.5, y - 10); bctx.lineTo(hs.x + hs.w + 2, y);
+              bctx.closePath(); bctx.fill();
             }
-            ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+            bctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
             for (let wy = y + 8; wy < H - 10; wy += 15) {
-              ctx.fillRect(hs.x + 7, wy, 5, 7);
-              if (hs.w > 46) ctx.fillRect(hs.x + hs.w - 13, wy, 5, 7);
+              bctx.fillRect(hs.x + 7, wy, 5, 7);
+              if (hs.w > 46) bctx.fillRect(hs.x + hs.w - 13, wy, 5, 7);
             }
           }
         }
       }
 
-      // Reusable Cartoon Yellow Dép Tông Lào (consistent with dao-vang!)
+      function drawBackground() {
+        const chapIdx = getChapterForStage(state.stage);
+        if (cachedBgChapter !== chapIdx) rebuildBgCache(chapIdx);
+
+        // 1 lệnh drawImage thay cho toàn bộ gradient + skyline mỗi khung hình!
+        ctx.drawImage(bgCache, 0, 0);
+
+        // Twinkling Stars (fast fillRect batch — zero arc/path overhead!)
+        ctx.fillStyle = chapIdx === 4 ? 'rgba(216, 180, 254, 0.8)' : 'rgba(255, 250, 210, 0.8)';
+        for (let i = 0; i < state.stars.length; i++) {
+          const s = state.stars[i];
+          const sz = s.r * (1.2 + 0.45 * Math.sin(state.time * 4 + s.twinkle));
+          ctx.fillRect(s.x, s.y, sz, sz);
+        }
+      }
+
+      // Ultra-fast cached Yellow Dép Tông Lào Sprite (ZERO per-frame gradient!)
       function drawYellowFlipFlop(x, y, scale = 1, rot = 0) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(rot);
         ctx.scale(scale, scale);
-
-        const soleGrad = ctx.createLinearGradient(0, -22, 0, 22);
-        soleGrad.addColorStop(0, '#fef08a');
-        soleGrad.addColorStop(0.5, '#facc15');
-        soleGrad.addColorStop(1, '#eab308');
-        ctx.fillStyle = soleGrad;
-        ctx.strokeStyle = '#1b2234';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, -22);
-        ctx.bezierCurveTo(13, -22, 15, -9, 12, 4);
-        ctx.bezierCurveTo(10, 15, 9, 22, 0, 22);
-        ctx.bezierCurveTo(-9, 22, -10, 15, -11, 4);
-        ctx.bezierCurveTo(-14, -9, -12, -22, 0, -22);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        const yPath = () => {
-          ctx.beginPath();
-          ctx.moveTo(-10.5, 4);
-          ctx.quadraticCurveTo(-7.5, -7, 0, -11.5);
-          ctx.quadraticCurveTo(7.5, -7, 10.5, 4);
-          ctx.moveTo(0, -11.5); ctx.lineTo(0, -14.5);
-        };
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#1b2234'; ctx.lineWidth = 8; yPath(); ctx.stroke();
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; yPath(); ctx.stroke();
-        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.5; yPath(); ctx.stroke();
+        ctx.drawImage(sandalSprite, -22.5, -32.5, 45, 65);
         ctx.restore();
       }
 
@@ -2794,6 +3141,15 @@
         ctx.arc(0, 7, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
+        // Mini HP bar right underneath ship when hurt!
+        if (pl.hp < pl.maxHp) {
+          const frac = Math.max(0, pl.hp / pl.maxHp);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-20, 26, 40, 6);
+          ctx.fillStyle = frac <= 0.3 ? '#ff3b30' : frac <= 0.6 ? '#facc15' : '#22c55e';
+          ctx.fillRect(-19, 27, 38 * frac, 4);
+        }
+
         ctx.restore();
       }
 
@@ -2834,15 +3190,54 @@
         }
       }
 
-      // Hilarious 2000s Cartoon Chickens (7 distinct types!)
+      // Hilarious 2000s Cartoon Chickens (7 distinct types + Electrocuted X-Ray!)
       function drawChicken(en) {
         const flap = Math.sin(state.time * 16 + en.phase) * 7;
+        const shocked = en.shockTimer > 0;
         ctx.save();
-        ctx.translate(en.x, en.y);
+        ctx.translate(
+          en.x + (shocked ? (Math.random() - 0.5) * 9 : 0),
+          en.y + (shocked ? (Math.random() - 0.5) * 7 : 0)
+        );
         if (en.diveState === 'dive') ctx.rotate(Math.atan2(en.vy, en.vx) - Math.PI / 2);
 
         const r = en.r;
         const flash = en.hitFlash > 0;
+
+        // Hiệu ứng GÀ BỊ GIẬT ĐIỆN LỘ XƯƠNG X-RAY cực hài kiểu 2000s!
+        if (shocked && Math.floor(state.time * 28) % 2 === 0) {
+          ctx.fillStyle = 'rgba(56, 232, 255, 0.35)';
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#09152b';
+          ctx.strokeStyle = '#38e8ff';
+          ctx.lineWidth = 2.6;
+          // Spiky frazzled wings & body silhouette
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.95, flap * 0.6, 11, 7, -0.45, 0, Math.PI * 2);
+          ctx.ellipse(r * 0.95, flap * 0.6, 11, 7, 0.45, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.88, r * 0.92, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          // Glowing white chicken skull & ribcage X-ray
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.arc(0, -6, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#09152b';
+          ctx.beginPath(); ctx.arc(-3.5, -6, 2.4, 0, Math.PI * 2); ctx.arc(3.5, -6, 2.4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 3); ctx.lineTo(0, 14);
+          ctx.moveTo(-7, 6); ctx.lineTo(7, 6);
+          ctx.moveTo(-6, 10.5); ctx.lineTo(6, 10.5);
+          ctx.stroke();
+          drawJaggedArc(-r * 1.1, -r * 0.6, r * 1.1, r * 0.6, '#fff04d', 2.4, 9);
+          ctx.restore();
+          return;
+        }
+
         ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 2.6;
 
@@ -2861,6 +3256,7 @@
           : en.type === 'ninja' ? '#dc2626'
           : en.type === 'poop' ? '#a3e635'
           : en.type === 'cyborg' ? '#94a3b8'
+          : en.type === 'toxic' ? '#9333ea'
           : '#f1f5f9';
         ctx.fillStyle = wingCol;
         ctx.beginPath();
@@ -2869,7 +3265,7 @@
         ctx.fill(); ctx.stroke();
 
         // Red comb on head
-        ctx.fillStyle = en.type === 'cyborg' ? '#38bdf8' : '#ef4444';
+        ctx.fillStyle = en.type === 'cyborg' ? '#38bdf8' : en.type === 'toxic' ? '#84cc16' : '#ef4444';
         ctx.beginPath();
         ctx.arc(-5, -r * 0.95, 5, 0, Math.PI * 2);
         ctx.arc(1, -r * 1.05, 5.5, 0, Math.PI * 2);
@@ -2884,6 +3280,7 @@
           : en.type === 'ninja' ? '#fca5a5'
           : en.type === 'poop' ? '#d9f99d'
           : en.type === 'cyborg' ? '#cbd5e1'
+          : en.type === 'toxic' ? '#d8b4fe'
           : '#ffffff';
         ctx.fillStyle = bodyCol;
         ctx.beginPath();
@@ -2938,6 +3335,22 @@
           ctx.fillRect(-13, -8, 26, 5);
           ctx.fillStyle = '#fef08a';
           ctx.beginPath(); ctx.arc(scanX, -5.5, 2.6, 0, Math.PI * 2); ctx.fill();
+        } else if (en.type === 'toxic') {
+          // Gà Phù Thủy Thuốc Độc: Mũ phù thủy tím + vành xanh lá + mắt phát sáng!
+          ctx.fillStyle = '#581c87';
+          ctx.beginPath();
+          ctx.ellipse(0, -14, r * 0.95, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-14, -14); ctx.lineTo(2, -37); ctx.lineTo(14, -14);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#84cc16';
+          ctx.fillRect(-12, -19, 24, 5); ctx.strokeRect(-12, -19, 24, 5);
+          // Glowing lime wicked eyes
+          ctx.fillStyle = '#a3e635';
+          ctx.beginPath(); ctx.arc(-7, -4, 4.5, 0, Math.PI * 2); ctx.arc(7, -4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1b2234';
+          ctx.beginPath(); ctx.arc(-7, -4, 1.8, 0, Math.PI * 2); ctx.arc(7, -4, 1.8, 0, Math.PI * 2); ctx.fill();
         } else {
           [-7, 7].forEach(ex => {
             ctx.fillStyle = '#ffffff';
@@ -2952,6 +3365,11 @@
         ctx.beginPath();
         ctx.moveTo(-6, 4); ctx.lineTo(6, 4); ctx.lineTo(0, 13); ctx.closePath();
         ctx.fill(); ctx.stroke();
+
+        // Crackling arc overlay on shocked chicken frames
+        if (shocked) {
+          drawJaggedArc(-r, -6, r, 8, '#38e8ff', 2.5, 8);
+        }
 
         // Tiny HP bar for damaged multi-HP chickens
         if (en.hp < en.maxHp) {
@@ -2999,8 +3417,12 @@
         const enraged = hpPct < 0.32;
         const flap = Math.sin(state.time * (enraged ? 24 : 13)) * 14;
 
+        const bossShocked = b.shockTimer > 0;
         ctx.save();
-        ctx.translate(b.x, b.y);
+        ctx.translate(
+          b.x + (bossShocked ? (Math.random() - 0.5) * 11 : 0),
+          b.y + (bossShocked ? (Math.random() - 0.5) * 9 : 0)
+        );
         ctx.strokeStyle = '#1b2234';
         ctx.lineWidth = 3.6;
 
@@ -3212,6 +3634,13 @@
           ctx.fill(); ctx.stroke();
         }
 
+        if (bossShocked) {
+          ctx.fillStyle = 'rgba(56, 232, 255, 0.25)';
+          ctx.beginPath(); ctx.arc(0, 0, b.r * 1.05, 0, Math.PI * 2); ctx.fill();
+          drawJaggedArc(-b.r, -24, b.r, 24, '#38e8ff', 3.8, 16);
+          drawJaggedArc(-b.r * 0.7, 32, b.r * 0.7, -32, '#fff04d', 2.6, 14);
+        }
+
         ctx.restore();
 
         // Top Boss HP Bar
@@ -3355,6 +3784,29 @@
               else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
             }
             ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (eb.kind === 'poison_vial') {
+            // Lọ Thuốc Độc (giảm cấp đạn!) — bình thủy tinh cổ nút bần + dung dịch xanh lục phát sáng!
+            ctx.rotate(Math.sin(state.time * 8 + eb.x) * 0.22);
+            ctx.fillStyle = 'rgba(132, 204, 22, 0.32)';
+            ctx.beginPath(); ctx.arc(0, 2, 14, 0, Math.PI * 2); ctx.fill();
+            // Cork stopper
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(-3.5, -14, 7, 5); ctx.strokeRect(-3.5, -14, 7, 5);
+            // Glass flask neck & round body
+            ctx.fillStyle = '#dcfce7';
+            ctx.beginPath();
+            ctx.moveTo(-4, -9); ctx.lineTo(-4, -5);
+            ctx.arc(0, 3, 9.5, -Math.PI * 0.65, Math.PI * 1.65);
+            ctx.lineTo(4, -5); ctx.lineTo(4, -9);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Bubbling toxic green liquid inside
+            ctx.fillStyle = '#84cc16';
+            ctx.beginPath(); ctx.arc(0, 4, 7.5, 0, Math.PI); ctx.closePath(); ctx.fill();
+            ctx.fillRect(-7.2, 1, 14.4, 3.5);
+            // Tiny skull/toxic bubbles
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(-2.5, 4, 1.8, 0, Math.PI * 2); ctx.arc(2.8, 2, 1.4, 0, Math.PI * 2); ctx.fill();
           } else if (eb.kind === 'laser_e') {
             ctx.rotate(Math.atan2(eb.vy, eb.vx) - Math.PI / 2);
             ctx.fillStyle = '#ff3b30';
@@ -3381,8 +3833,40 @@
             ctx.fillRect(-13, -3, 12, 6); ctx.strokeRect(-13, -3, 12, 6);
             ctx.fillStyle = '#d97706';
             ctx.beginPath(); ctx.ellipse(5, 0, 11, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          } else if (dr.kind === 'sandal') {
-            drawYellowFlipFlop(0, 0, 0.72, Math.sin(state.time * 6) * 0.25);
+          } else if (dr.kind === 'battery') {
+            // Vật phẩm +1 Bình Ắc Quy Điện 12V!
+            ctx.fillStyle = 'rgba(56, 232, 255, 0.34)';
+            ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+            drawBatteryIcon(0, 2, 0.86, Math.sin(state.time * 6) * 0.16);
+          } else if (dr.kind === 'medkit') {
+            // Hộp Y Tế +HP (hồi +30 máu)!
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.35)';
+            ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.roundRect(-15, -14, 30, 28, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-3.5, -9, 7, 18);
+            ctx.fillRect(-9, -3.5, 18, 7);
+          } else if (dr.kind === 'powerup') {
+            // Hộp Vàng +1 TIA ĐẠN phát sáng!
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.36)';
+            ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.roundRect(-16, -15, 32, 30, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            ctx.font = '800 15px Coiny, "Baloo 2", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('+1', 0, 1);
+          } else if (dr.kind === 'double_shot') {
+            // Hộp Lửa x2 VIÊN ĐẠN (12 giây)!
+            ctx.fillStyle = 'rgba(255, 115, 0, 0.38)';
+            ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ff5722';
+            ctx.beginPath(); ctx.roundRect(-16, -15, 32, 30, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '800 15px Coiny, "Baloo 2", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('x2', 0, 1);
           } else if (dr.kind === 'drone') {
             ctx.fillStyle = '#06b6d4';
             ctx.beginPath(); ctx.roundRect(-15, -15, 30, 30, 8); ctx.fill(); ctx.stroke();
@@ -3408,26 +3892,76 @@
       }
 
       function drawEffectsAndBanners() {
-        // Expanding Giant Yellow Dép Tông Lào Shockwave!
-        if (state.sandalWave) {
-          const sw = state.sandalWave;
+        // Thrown 12V Battery & High-Voltage Chain-Lightning Electrocution!
+        if (state.batteryBomb) {
+          const bb = state.batteryBomb;
           ctx.save();
-          ctx.globalAlpha = sw.alpha;
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 12;
-          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
-          drawYellowFlipFlop(sw.x, sw.y, 1.5 + (1 - sw.alpha) * 2.2, state.time * 24);
+          if (bb.phase === 'fly') {
+            ctx.fillStyle = 'rgba(56, 232, 255, 0.32)';
+            ctx.beginPath(); ctx.arc(bb.x, bb.y, 28, 0, Math.PI * 2); ctx.fill();
+            drawBatteryIcon(bb.x, bb.y, 1.15, bb.rot);
+            drawJaggedArc(bb.x - 16, bb.y - 16, bb.x + 16, bb.y - 16, '#fff04d', 2.4, 7);
+          } else {
+            const alpha = Math.max(0, bb.zapTimer / bb.zapDur);
+            ctx.globalAlpha = Math.min(1, alpha * 1.35);
+
+            // Expanding High-Voltage EMP Shock Rings
+            ctx.strokeStyle = '#38e8ff';
+            ctx.lineWidth = 9 * alpha + 2;
+            ctx.beginPath(); ctx.arc(bb.x, bb.y, bb.ringR, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 4 * alpha + 1;
+            ctx.beginPath(); ctx.arc(bb.x, bb.y, Math.max(10, bb.ringR * 0.78), 0, Math.PI * 2); ctx.stroke();
+
+            // Chain-Lightning Bolts from Exploding Battery to EVERY Chicken & Boss!
+            if (bb.targets.length > 0) {
+              for (let i = 0; i < bb.targets.length; i++) {
+                const tg = bb.targets[i];
+                drawJaggedArc(bb.x, bb.y, tg.x, tg.y, '#38e8ff', 4.6, 22);
+                drawJaggedArc(bb.x, bb.y, tg.x, tg.y, '#fef08a', 2.1, 14);
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath(); ctx.arc(tg.x, tg.y, 10 * alpha + 4, 0, Math.PI * 2); ctx.fill();
+              }
+            } else {
+              // Radial lightning arcs even when used purely to zap bullets/rocks!
+              const arcR = Math.min(340, bb.ringR);
+              for (let k = 0; k < 8; k++) {
+                const a = (k / 8) * Math.PI * 2 + state.time * 4;
+                const ex = bb.x + Math.cos(a) * arcR;
+                const ey = bb.y + Math.sin(a) * arcR;
+                drawJaggedArc(bb.x, bb.y, ex, ey, '#38e8ff', 4, 18);
+                drawJaggedArc(bb.x, bb.y, ex, ey, '#fef08a', 1.8, 12);
+              }
+            }
+
+            // Overloaded Jittering 12V Battery Core
+            ctx.fillStyle = 'rgba(56, 232, 255, 0.5)';
+            ctx.beginPath(); ctx.arc(bb.x, bb.y, 44 * alpha + 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(bb.x, bb.y, 20 * alpha + 8, 0, Math.PI * 2); ctx.fill();
+            drawBatteryIcon(
+              bb.x + (Math.random() - 0.5) * 9,
+              bb.y + (Math.random() - 0.5) * 9,
+              1.35 + (1 - alpha) * 0.35,
+              Math.sin(state.time * 42) * 0.35
+            );
+          }
           ctx.restore();
         }
 
-        // Particles
-        for (const p of state.particles) {
+        // Particles (single save/restore — zero per-particle state push/pop!)
+        if (state.particles.length > 0) {
           ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color;
           ctx.strokeStyle = '#1b2234';
           ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          for (let i = 0; i < state.particles.length; i++) {
+            const p = state.particles[i];
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
 
@@ -3456,15 +3990,20 @@
           ctx.restore();
         }
 
-        // Borderless Fat Popups
-        for (const pp of state.popups) {
+        // Borderless Fat Popups (fast offset drop shadow — ZERO slow shadowBlur!)
+        if (state.popups.length > 0) {
           ctx.save();
-          ctx.globalAlpha = Math.min(1, (pp.life / pp.maxLife) * 1.4);
-          ctx.font = `800 ${pp.big ? 24 : 18}px Coiny, "Baloo 2", sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(10, 20, 42, 0.6)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-          ctx.fillStyle = pp.color;
-          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i < state.popups.length; i++) {
+            const pp = state.popups[i];
+            ctx.globalAlpha = Math.min(1, (pp.life / pp.maxLife) * 1.4);
+            ctx.font = `800 ${pp.big ? 23 : 17}px Coiny, "Baloo 2", sans-serif`;
+            ctx.fillStyle = 'rgba(10, 20, 42, 0.48)';
+            ctx.fillText(pp.text, pp.x, pp.y + 3);
+            ctx.fillStyle = pp.color;
+            ctx.fillText(pp.text, pp.x, pp.y);
+          }
           ctx.restore();
         }
 
@@ -3552,18 +4091,13 @@
       }
 
       function mapPointerToCanvas(e) {
-        const rect = canvas.getBoundingClientRect();
-        // Account for object-fit: contain letterboxing
-        const scale = Math.min(rect.width / W, rect.height / H);
-        const drawW = W * scale;
-        const drawH = H * scale;
-        const offX = (rect.width - drawW) / 2;
-        const offY = (rect.height - drawH) / 2;
         return {
-          x: (e.clientX - rect.left - offX) / scale,
-          y: (e.clientY - rect.top - offY) / scale
+          x: (e.clientX - cachedMap.left - cachedMap.offX) / cachedMap.scale,
+          y: (e.clientY - cachedMap.top - cachedMap.offY) / cachedMap.scale
         };
       }
+      window.addEventListener('resize', refreshCanvasMap);
+      window.addEventListener('scroll', refreshCanvasMap, { passive: true });
 
       window.addEventListener('keydown', (e) => {
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -3571,7 +4105,7 @@
         if (e.code === 'KeyM') { toggleSound(); return; }
         if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
         if (state.phase === 'playing' && (e.code === 'KeyE' || e.code === 'KeyB' || e.code === 'ShiftLeft' || e.code === 'ShiftRight')) {
-          useSuperSandal();
+          useBatteryBomb();
         }
         if (state.phase === 'menu' && (e.code === 'Space' || e.code === 'Enter')) {
           startNewGame(false);
@@ -3579,13 +4113,46 @@
       });
       window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
+      // Hỗ trợ vừa bấm giữ chuột trái (bắn liên tục) vừa bấm chuột phải (ném Ắc Quy giật điện)!
+      let rightBtnDown = false;
+      let lastBombTriggerAt = 0;
+      let activeTouchId = null;
+
+      function triggerRightClickBomb() {
+        const now = performance.now();
+        if (now - lastBombTriggerAt < 140) return;
+        lastBombTriggerAt = now;
+        useBatteryBomb();
+      }
+
       canvas.addEventListener('pointermove', (e) => {
         if (state.phase !== 'playing') return;
         const pt = mapPointerToCanvas(e);
         state.player.targetX = pt.x;
         state.player.targetY = pt.y;
         state.player.usingMouse = true;
+        if (e.pointerType === 'mouse') {
+          state.pointerDown = (e.buttons & 1) !== 0;
+          const rNow = (e.buttons & 2) !== 0;
+          if (rNow && !rightBtnDown) triggerRightClickBomb();
+          rightBtnDown = rNow;
+        }
       });
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 2) {
+          e.preventDefault();
+          audio.unlock();
+          if (state.phase === 'playing') {
+            rightBtnDown = true;
+            triggerRightClickBomb();
+          }
+        } else if (e.button === 0) {
+          audio.unlock();
+          if (state.phase === 'playing') state.pointerDown = true;
+        }
+      });
+
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         audio.unlock();
@@ -3594,11 +4161,52 @@
         state.player.targetX = pt.x;
         state.player.targetY = pt.y;
         state.player.usingMouse = true;
-        if (e.button === 2) useSuperSandal();
-        else state.pointerDown = true;
+        if (e.pointerType === 'mouse') {
+          state.pointerDown = (e.buttons & 1) !== 0 || e.button === 0;
+          if (e.button === 2 || (e.buttons & 2) !== 0) {
+            if (!rightBtnDown) {
+              rightBtnDown = true;
+              triggerRightClickBomb();
+            }
+          }
+        } else {
+          activeTouchId = e.pointerId;
+          state.pointerDown = true;
+        }
       });
-      window.addEventListener('pointerup', () => { state.pointerDown = false; });
-      canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+      window.addEventListener('mouseup', (e) => {
+        state.pointerDown = (e.buttons & 1) !== 0;
+        if (e.button === 2 || (e.buttons & 2) === 0) rightBtnDown = false;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse') {
+          state.pointerDown = (e.buttons & 1) !== 0;
+          rightBtnDown = (e.buttons & 2) !== 0;
+        } else if (activeTouchId === null || e.pointerId === activeTouchId) {
+          activeTouchId = null;
+          state.pointerDown = false;
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        state.pointerDown = false;
+        rightBtnDown = false;
+        activeTouchId = null;
+      });
+      window.addEventListener('blur', () => {
+        state.pointerDown = false;
+        rightBtnDown = false;
+        activeTouchId = null;
+      });
+
+      canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (state.phase === 'playing' && !rightBtnDown) {
+          triggerRightClickBomb();
+        }
+      });
 
       // UI Buttons
       diffButtons.forEach(btn => {
@@ -3656,9 +4264,10 @@
       btnPause.addEventListener('click', togglePause);
       btnRestart.addEventListener('click', () => startNewGame(false, state.stage));
       btnSound.addEventListener('click', toggleSound);
-      btnBomb.addEventListener('click', useSuperSandal);
+      btnBomb.addEventListener('click', useBatteryBomb);
 
       initScenery();
+      refreshCanvasMap();
       renderCampaignSelector();
       updateHUD();
       requestAnimationFrame(loop);

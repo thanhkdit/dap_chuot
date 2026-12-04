@@ -1803,25 +1803,26 @@
       }
 
       function spawnDrop(x, y, forcePower = false) {
-        // Tổng tỷ lệ rơi gọn gàng (~36%), có riêng Hộp +1 TIA ĐẠN, Hộp x2 ĐẠN, Hộp +HP & Ắc Quy!
+        // Giảm mạnh tỷ lệ Hộp +1 (2.6%) và Hộp x2 (1.2%, tránh rơi chồng) để game cân bằng!
         const roll = Math.random();
-        if (forcePower || roll < 0.068) {
+        const hasX2OnScreen = state.drops.some(d => d.kind === 'double_shot');
+        if (forcePower || roll < 0.026) {
           state.drops.push({ x, y, vy: 112, kind: 'powerup', r: 17 });
-        } else if (roll < 0.102) {
+        } else if (roll < 0.038 && !hasX2OnScreen && state.player.doubleTimer < 4) {
           state.drops.push({ x, y, vy: 110, kind: 'double_shot', r: 17 });
-        } else if (roll < 0.145) {
+        } else if (roll < 0.081) {
           // Hộp Y Tế +HP (+30 máu)!
           state.drops.push({ x, y, vy: 108, kind: 'medkit', r: 16 });
-        } else if (roll < 0.205) {
-          const wType = Math.random() < 0.35
+        } else if (roll < 0.136) {
+          const wType = Math.random() < 0.22
             ? state.player.weaponType
             : WEAPON_KEYS[Math.floor(Math.random() * WEAPON_KEYS.length)];
           state.drops.push({ x, y, vy: 115, kind: wType, r: 16 });
-        } else if (roll < 0.233) {
+        } else if (roll < 0.164) {
           state.drops.push({ x, y, vy: 112, kind: 'drone', r: 16 });
-        } else if (roll < 0.255) {
+        } else if (roll < 0.186) {
           state.drops.push({ x, y, vy: 110, kind: 'battery', r: 17 });
-        } else if (roll < 0.365) {
+        } else if (roll < 0.296) {
           state.drops.push({ x, y, vy: 126, kind: 'drumstick', r: 14 });
         }
       }
@@ -1836,7 +1837,7 @@
           spawnParticles(en.x, en.y, '#ffffff', 8, 170);
           spawnParticles(en.x, en.y, '#facc15', 5, 130);
           const isTough = en.type === 'armored' || en.type === 'cyborg';
-          spawnDrop(en.x, en.y, isTough && Math.random() < 0.20);
+          spawnDrop(en.x, en.y, isTough && Math.random() < 0.06);
           updateHUD();
         } else if (en.type === 'armored' || en.type === 'cyborg') {
           audio.playHitArmor();
@@ -1919,7 +1920,7 @@
         updateHUD();
       }
 
-      function hitPlayer(dmg = 22) {
+      function hitPlayer(dmg = 17) {
         const pl = state.player;
         if (pl.invuln > 0 || state.phase !== 'playing') return;
 
@@ -2367,7 +2368,7 @@
           rk.x += rk.vx * dt; rk.y += rk.vy * dt; rk.rot += rk.vrot * dt;
           if (Math.hypot(rk.x - pl.x, rk.y - pl.y) < rk.r + 11) {
             rk.alive = false;
-            hitPlayer(24);
+            hitPlayer(18);
           }
           if (rk.y > H + 50 || rk.x < -60 || rk.x > W + 60) state.rocks.splice(i, 1);
         }
@@ -2486,7 +2487,7 @@
           // Direct body collision with player core hitbox
           if (Math.hypot(en.x - pl.x, en.y - pl.y) < en.r + 11) {
             damageEnemy(en, 60);
-            hitPlayer(24);
+            hitPlayer(18);
           }
         }
 
@@ -2675,7 +2676,7 @@
               b.laserActive -= dt;
               for (const lx of b.laserXs) {
                 if (Math.abs(pl.x - lx) < 28 && pl.y > b.y) {
-                  hitPlayer(28);
+                  hitPlayer(21);
                   break;
                 }
               }
@@ -2718,7 +2719,7 @@
           }
 
           if (Math.hypot(b.x - pl.x, b.y - pl.y) < b.r + 12) {
-            hitPlayer(28);
+            hitPlayer(21);
           }
         }
 
@@ -2761,7 +2762,7 @@
           }
           const rr = eb.r + 8;
           if (pl.invuln <= 0 && dx * dx + dy * dy < rr * rr) {
-            const dmg = eb.kind === 'poop_bomb' ? 24 : (eb.kind === 'volt' || eb.kind === 'laser_e') ? 22 : 18;
+            const dmg = eb.kind === 'poop_bomb' ? 18 : (eb.kind === 'volt' || eb.kind === 'laser_e') ? 16 : 14;
             state.eBullets.splice(i, 1);
             hitPlayer(dmg);
             break;

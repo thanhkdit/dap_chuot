@@ -1,0 +1,657 @@
+/* =========================================================================
+   PIKACHU 2000s FLASH WEB GAME STYLES
+   Strict rule: Fat rounded fonts, NO text-stroke, NO hard text outlines.
+   ========================================================================= */
+:root {
+  --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+  --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --ink: #1b2438;
+  --xp-top: #5ecaff;
+  --xp-mid: #1684eb;
+  --xp-bot: #0b5ec2;
+  --tile-w: 48px;
+  --tile-h: 52px;
+  --cols: 12;
+  --rows: 8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--ink);
+  /* Classic 2000s vibrant green-teal checkered arcade wallpaper */
+  background-color: #1ba87e;
+  background-image:
+    radial-gradient(circle at 50% 10%, rgba(255, 255, 210, 0.34) 0%, rgba(255, 255, 210, 0) 56%),
+    repeating-conic-gradient(#24bc8e 0% 25%, #179b73 0% 50%);
+  background-size: 100% 100%, 44px 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Soft drop shadow only for legibility — NEVER a hard stroke/outline */
+.soft-shadow {
+  text-shadow: 0 3px 6px rgba(10, 22, 48, 0.28);
+}
+
+/* Main 2000s Flash Player Window */
+.arcade-window {
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  max-height: 820px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: 4px solid var(--ink);
+  background: linear-gradient(180deg, #ffda47 0%, #f59e0b 55%, #d97706 100%);
+  box-shadow:
+    0 12px 0 rgba(10, 52, 42, 0.42),
+    0 18px 34px rgba(0, 0, 0, 0.36),
+    inset 0 4px 0 rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+  position: relative;
+}
+
+/* -------------------------------------------------------------------------
+   TOP GLOSSY 2000s TITLEBAR & ACTION CONTROLS
+   ------------------------------------------------------------------------- */
+.topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1994f4 100%);
+  border-bottom: 3.5px solid var(--ink);
+  box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff9a6, #ffae00);
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.brand-title {
+  font-family: var(--font-fat);
+  font-size: clamp(14px, 2.3vw, 20px);
+  color: #ffffff;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.level-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #fff176 0%, #ffb300 100%);
+  color: #5c2600;
+  font-family: var(--font-fat);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Glossy 3D Beveled 2000s Action Buttons */
+.glossy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 11px;
+  border: 2.5px solid var(--ink);
+  font-family: var(--font-fat);
+  font-size: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+  white-space: nowrap;
+}
+.glossy-btn::before {
+  content: '';
+  position: absolute;
+  top: 2px; left: 5px; right: 5px;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+  border-radius: 7px;
+  pointer-events: none;
+}
+.glossy-btn:hover:not(:disabled) { filter: brightness(1.07); }
+.glossy-btn:active:not(:disabled) { transform: translateY(2px); }
+.glossy-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.btn-hint { background: linear-gradient(180deg, #6ef26e 0%, #16a34a 100%); box-shadow: 0 3px 0 #14532d; }
+.btn-hint:active:not(:disabled) { box-shadow: 0 1px 0 #14532d; }
+
+.btn-shuffle { background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%); box-shadow: 0 3px 0 #4c1d95; }
+.btn-shuffle:active:not(:disabled) { box-shadow: 0 1px 0 #4c1d95; }
+
+.btn-pause { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+.btn-pause:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+
+.btn-sound { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
+.btn-sound:active:not(:disabled) { box-shadow: 0 1px 0 #92400e; }
+.btn-sound.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
+
+.btn-menu { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); box-shadow: 0 3px 0 #881337; }
+.btn-menu:active:not(:disabled) { box-shadow: 0 1px 0 #881337; }
+
+.count-chip {
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+/* -------------------------------------------------------------------------
+   HUD BAR (SCORE, HIGH SCORE, COMBO, TIME PROGRESS BAR)
+   ------------------------------------------------------------------------- */
+.game-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px 10px;
+}
+
+.hud-strip {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.2);
+}
+
+.hud-stat {
+  background: #1e293b;
+  border: 2.5px solid var(--ink);
+  border-radius: 11px;
+  padding: 3px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 92px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+}
+
+.hud-lbl {
+  font-family: var(--font-fat);
+  font-size: 10px;
+  color: #fde047;
+  line-height: 1.1;
+}
+
+.hud-val {
+  font-family: var(--font-fat);
+  font-size: 19px;
+  line-height: 1.15;
+}
+.val-score { color: #76ff03; }
+.val-high { color: #ffeb3b; }
+.val-combo { color: #38bdf8; }
+.val-combo.hot { color: #ff7043; }
+
+/* Draining Time Progress Bar */
+.timer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 140px;
+}
+
+.timer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-fat);
+  font-size: 11.5px;
+  color: #78350f;
+}
+
+.timer-track {
+  height: 18px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: #1e293b;
+  overflow: hidden;
+  padding: 2px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
+  transition: width 0.15s linear;
+}
+.timer-fill.warn {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+}
+.timer-fill.danger {
+  background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+  animation: pulseDanger 0.55s ease-in-out infinite alternate;
+}
+@keyframes pulseDanger {
+  0% { filter: brightness(1); }
+  100% { filter: brightness(1.32); }
+}
+
+/* -------------------------------------------------------------------------
+   BOARD STAGE & CLASSIC 3D BEVELED PIKACHU 2003 TILES
+   ------------------------------------------------------------------------- */
+.board-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-radius: 16px;
+  border: 4px solid var(--ink);
+  background:
+    radial-gradient(circle at 50% 45%, #166534 0%, #0f4c29 65%, #09331b 100%);
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile-w));
+  grid-template-rows: repeat(var(--rows), var(--tile-h));
+  gap: 3px;
+  position: relative;
+  z-index: 2;
+  transition: opacity 0.15s ease;
+}
+
+.board-grid.obscured {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Classic Pikachu 2003 3D Beveled Ivory/Cream Tile */
+.tile {
+  width: var(--tile-w);
+  height: var(--tile-h);
+  border-radius: 9px;
+  border: 2px solid #78350f;
+  background: linear-gradient(180deg, #fffef5 0%, #fdf2d0 78%, #f3d999 100%);
+  box-shadow:
+    0 4px 0 #b4782c,
+    0 5px 5px rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+  border-color: #ea580c;
+}
+
+.tile.selected {
+  transform: translateY(-4px) scale(1.05);
+  border: 3px solid #ff5722;
+  background: linear-gradient(180deg, #fff9c4 0%, #ffe066 100%);
+  box-shadow:
+    0 6px 0 #c2410c,
+    0 0 14px rgba(255, 224, 64, 0.95),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+  z-index: 5;
+}
+
+.tile.hinted {
+  border: 3px solid #22c55e;
+  animation: hintPulse 0.6s ease-in-out infinite alternate;
+  z-index: 4;
+}
+@keyframes hintPulse {
+  0% { transform: scale(1); box-shadow: 0 4px 0 #15803d, 0 0 6px #4ade80; }
+  100% { transform: translateY(-3px) scale(1.06); box-shadow: 0 6px 0 #15803d, 0 0 18px #86efac; }
+}
+
+.tile.mismatch {
+  animation: tileShake 0.24s linear;
+  border-color: #ef4444;
+  background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%);
+}
+@keyframes tileShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.tile.tile-photo {
+  padding: 2px;
+}
+
+.tile-empty {
+  width: var(--tile-w);
+  height: var(--tile-h);
+  pointer-events: none;
+}
+
+.tile-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tile-inner.is-photo {
+  border: 2px solid #f59e0b;
+  background: #fffef5;
+}
+
+.tile-inner svg {
+  width: 92%;
+  height: 92%;
+  display: block;
+}
+
+.tile-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Overlay Canvas for Electric Lightning Bolts, Sparks & Comic Popups */
+#fxCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Flashy Auto-Shuffle / Status Banner */
+.stage-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+  color: #fff9c4;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 6px 20px;
+  font-family: var(--font-fat);
+  font-size: 15px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  z-index: 14;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+}
+.stage-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* -------------------------------------------------------------------------
+   OVERLAYS (START, PAUSE, LEVEL CLEAR, GAME OVER)
+   ------------------------------------------------------------------------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 26, 20, 0.68);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 20;
+}
+.overlay.hidden { display: none !important; }
+
+.flash-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #fffef4 0%, #ffeba6 100%);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  padding: 18px 20px;
+  text-align: center;
+  box-shadow:
+    0 10px 0 rgba(10, 20, 35, 0.42),
+    inset 0 4px 0 rgba(255, 255, 255, 0.92);
+}
+.flash-card.compact { max-width: 420px; }
+
+.tag-pill {
+  display: inline-block;
+  background: #ef4444;
+  color: #fff9c4;
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-family: var(--font-fat);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.card-title {
+  font-family: var(--font-fat);
+  font-size: clamp(26px, 4.8vw, 34px);
+  color: #d9480f;
+  line-height: 1.08;
+  margin-bottom: 6px;
+}
+
+.card-sub {
+  font-weight: 800;
+  font-size: 13.5px;
+  color: #6b3410;
+  margin-bottom: 12px;
+  line-height: 1.38;
+}
+
+/* 4 Difficulty Selector Grid */
+.diff-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.diff-btn {
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px 4px;
+  background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+  color: #334155;
+  font-family: var(--font-fat);
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #64748b, inset 0 2px 0 rgba(255,255,255,0.8);
+  transition: transform 0.07s, box-shadow 0.07s;
+}
+.diff-btn:active { transform: translateY(2px); }
+
+.diff-btn.active[data-diff="easy"] {
+  background: linear-gradient(180deg, #6ef26e 0%, #22c55e 100%);
+  color: #054a19;
+  box-shadow: 0 4px 0 #15803d;
+  transform: translateY(-2px);
+}
+.diff-btn.active[data-diff="normal"] {
+  background: linear-gradient(180deg, #ffe047 0%, #f59e0b 100%);
+  color: #5c2600;
+  box-shadow: 0 4px 0 #b45309;
+  transform: translateY(-2px);
+}
+.diff-btn.active[data-diff="hard"] {
+  background: linear-gradient(180deg, #ff944d 0%, #ea580c 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #9a3412;
+  transform: translateY(-2px);
+}
+.diff-btn.active[data-diff="extreme"] {
+  background: linear-gradient(180deg, #ff5e78 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #7f1d1d;
+  transform: translateY(-2px);
+}
+
+.diff-info {
+  background: #fffbeb;
+  border: 2px solid #d97706;
+  border-radius: 12px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #78350f;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cta-big {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 20px;
+  border-radius: 16px;
+  border: 3.5px solid var(--ink);
+  background: linear-gradient(180deg, #74f745 0%, #22c55e 55%, #15803d 100%);
+  color: #ffffff;
+  font-family: var(--font-fat);
+  cursor: pointer;
+  box-shadow: 0 6px 0 #14532d;
+  position: relative;
+  overflow: hidden;
+}
+.cta-big::before {
+  content: '';
+  position: absolute;
+  top: 3px; left: 8px; right: 8px;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.06) 100%);
+  border-radius: 10px 10px 18px 18px;
+  pointer-events: none;
+}
+.cta-big:hover { filter: brightness(1.06); }
+.cta-big:active { transform: translateY(4px); box-shadow: 0 2px 0 #14532d; }
+
+.cta-orange {
+  background: linear-gradient(180deg, #ffca3a 0%, #ff8500 58%, #d95d00 100%);
+  box-shadow: 0 5px 0 #7c2d12;
+  font-size: 16px;
+  padding: 10px 14px;
+  margin-top: 8px;
+}
+.cta-orange:active { box-shadow: 0 2px 0 #7c2d12; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-box {
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+.stat-box .lbl {
+  font-family: var(--font-fat);
+  font-size: 11px;
+  color: #64748b;
+}
+.stat-box .num {
+  font-family: var(--font-fat);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.new-record-pill {
+  display: inline-block;
+  background: #ef4444;
+  color: #fff9c4;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-family: var(--font-fat);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.new-record-pill.hidden { display: none; }
+
+@media (max-width: 720px) {
+  body { padding: 4px; }
+  .hud-strip { grid-template-columns: 1fr 1fr; }
+  .timer-wrap { grid-column: span 2; }
+  .diff-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-txt { display: none; }
+}

@@ -6,12 +6,22 @@ Mọi game mới thêm vào **KHO GAME 2000** cần thực hiện đầy đủ c
 
 ## 1. Cấu Trúc Thư Mục & File
 
-- Tạo thư mục mới ngay tại root dự án với tên **chữ thường không dấu, nối bằng dấu gạch ngang** (`kebab-case`):
+- Tạo thư mục mới ngay tại root dự án với tên **chữ thường không dấu, nối bằng dấu gạch ngang** (`kebab-case`) theo cấu trúc module gọn gàng, dễ bảo trì:
   ```text
   <ten-game>/
-    └── index.html
+    ├── index.html          # Chỉ chứa markup HTML sạch, nhúng css/ và js/
+    ├── css/
+    │   ├── style.css       # CSS chính của game
+    │   └── responsive.css  # CSS mở rộng màn hình máy tính + bố cục vừa màn hình điện thoại
+    └── js/
+        ├── audio.js        # Bộ tổng hợp âm thanh Web Audio API
+        ├── config.js       # Hằng số, cấu hình độ khó, dữ liệu màn chơi
+        ├── state.js        # Tham chiếu DOM, trạng thái game & hàm cập nhật HUD
+        ├── game.js         # Logic gameplay, va chạm, vật lý, vòng update
+        ├── renderer.js     # Vẽ Canvas 2D / SVG
+        └── main.js         # Lắng nghe sự kiện, nút bấm & khởi chạy vòng lặp 60FPS
   ```
-- Mỗi game là **1 file `index.html` độc lập** (HTML + CSS + JS inline), không cần bước build, không cài npm framework nặng, chạy trực tiếp được trên cả HTTP server lẫn mở file trực tiếp (`file://`).
+- Nhúng các file JS theo đúng thứ tự phụ thuộc bằng thẻ `<script src="./js/..."></script>` (không dùng `type="module"` để chạy trực tiếp được trên cả HTTP server lẫn mở file `file://` mà không bị lỗi CORS, không cần bước build).
 - 100% giao diện, nút bấm, hướng dẫn và thông báo bằng **tiếng Việt** tự nhiên, vui nhộn.
 
 ---

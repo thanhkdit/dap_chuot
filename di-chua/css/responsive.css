@@ -1,0 +1,159 @@
+/* =========================================================================
+   RESPONSIVE UI FOR ĐI CHÙA ONLINE 2000
+   - Desktop: Wider & fuller temple hall window (max-width: 1260px)
+   - Mobile: Exact 100dvh fit, compact topbar & HUD, horizontal scrollable
+     ritual action dock, scrollable profile/prayer/offering/fortune modals.
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1260px;
+    max-height: min(940px, calc(100dvh - 16px));
+  }
+}
+
+/* Tablet & Mobile Portrait */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+    flex-wrap: nowrap;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hall-pills {
+    display: none;
+  }
+  .top-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .top-actions .glossy-btn {
+    padding: 4px 7px;
+    font-size: 11.5px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .btn-txt {
+    display: none;
+  }
+
+  .game-body {
+    padding: 5px;
+    gap: 5px;
+  }
+  .hud-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 5px;
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .hud-cell {
+    padding: 3px 5px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .hud-lbl {
+    font-size: 8.5px;
+  }
+  .hud-val {
+    font-size: 12.5px;
+  }
+
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .controls-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 5px 6px;
+    gap: 5px;
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .controls-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .controls-bar .glossy-btn {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    border-width: 2px;
+    border-radius: 10px;
+    touch-action: manipulation;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+  .modal-card {
+    padding: 13px 12px;
+    border-width: 3px;
+    border-radius: 16px;
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-title {
+    font-size: 19px;
+  }
+  .modal-sub {
+    font-size: 12px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 12.5px;
+  }
+  .controls-bar .glossy-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .game-body {
+    padding: 3px;
+    gap: 3px;
+  }
+  .hud-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .hud-cell {
+    padding: 2px 4px;
+  }
+  .controls-bar {
+    padding: 3px 5px;
+  }
+}

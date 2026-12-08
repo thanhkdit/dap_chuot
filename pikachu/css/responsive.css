@@ -1,0 +1,146 @@
+/* =========================================================================
+   RESPONSIVE UI FOR PIKACHU CỔ ĐIỂN
+   - Desktop: Wider & fuller board window (max-width: 1280px)
+   - Mobile: Exact 100dvh fit, compact topbar & HUD strip so the tile grid
+     maximizes screen space, scrollable start/level/end modals.
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1280px;
+    max-height: min(920px, calc(100dvh - 16px));
+  }
+}
+
+/* Tablet & Mobile Portrait */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .level-pill {
+    padding: 2px 7px;
+    font-size: 10.5px;
+    border-width: 2px;
+  }
+  .top-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .glossy-btn {
+    padding: 4px 7px;
+    font-size: 12px;
+    border-width: 2px;
+    border-radius: 10px;
+    touch-action: manipulation;
+  }
+  .btn-txt {
+    display: none;
+  }
+
+  .game-body {
+    padding: 5px;
+    gap: 5px;
+  }
+  .hud-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 5px;
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .timer-wrap {
+    grid-column: 1 / -1;
+    padding: 2px 4px;
+  }
+  .hud-stat {
+    padding: 3px 5px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .hud-lbl {
+    font-size: 8.5px;
+  }
+  .hud-val {
+    font-size: 13px;
+  }
+
+  .board-stage {
+    border-width: 2.5px;
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+  .flash-card {
+    padding: 13px 12px;
+    border-width: 3px;
+    border-radius: 16px;
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card-title {
+    font-size: 19px;
+  }
+  .card-sub {
+    font-size: 12px;
+  }
+  .diff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 12px;
+  }
+  .level-pill {
+    display: none;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .game-body {
+    padding: 3px;
+    gap: 3px;
+  }
+  .hud-strip {
+    grid-template-columns: repeat(3, auto) 1fr;
+    padding: 2px 4px;
+    gap: 4px;
+  }
+  .timer-wrap {
+    grid-column: auto;
+  }
+  .hud-stat {
+    padding: 2px 5px;
+  }
+}

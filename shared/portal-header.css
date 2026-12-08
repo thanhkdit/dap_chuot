@@ -1,16 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap');
 
 /* =========================================================================
-   SHARED 2000s PORTAL HEADER & BACK-TO-MENU BAR
-   Works seamlessly across all 5 games without breaking full-viewport flex.
+   SHARED 2000s PORTAL NAVIGATION & RESPONSIVE VIEWPORT SHELL
+   - Desktop (>= 1024px): Left vertical sidebar menu, freeing 100% viewport height
+   - Tablet (769px–1023px): Single-row top bar
+   - Mobile (<= 768px): Top bar with 3-row horizontally scrollable game grid
    ========================================================================= */
+html {
+  height: 100%;
+}
+
 body.has-portal-header {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  padding: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding: 0 0 env(safe-area-inset-bottom, 0px) 0 !important;
   gap: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 body.has-portal-header > .flash-window,
@@ -19,8 +31,8 @@ body.has-portal-header > .arcade-window {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   height: auto !important;
-  margin: 8px !important;
-  width: calc(100% - 16px) !important;
+  margin: 8px 12px !important;
+  width: calc(100% - 24px) !important;
 }
 
 .portal-shared-header {
@@ -31,6 +43,7 @@ body.has-portal-header > .arcade-window {
   justify-content: space-between;
   gap: 10px;
   padding: 6px 14px;
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
   background: linear-gradient(180deg, #5ecaff 0%, #1686eb 48%, #0a5ec2 52%, #1994f4 100%);
   border-bottom: 3.5px solid #1a243b;
   box-shadow:
@@ -68,6 +81,7 @@ body.has-portal-header > .arcade-window {
   overflow: hidden;
   transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.1s ease;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 
 .psh-menu-btn::before {
@@ -122,7 +136,9 @@ body.has-portal-header > .arcade-window {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   padding: 2px 0;
+  min-width: 0;
 }
 
 .psh-nav::-webkit-scrollbar {
@@ -145,6 +161,8 @@ body.has-portal-header > .arcade-window {
   text-shadow: none;
   box-shadow: 0 2px 0 #64748b;
   white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
   transition: transform 0.08s ease, filter 0.1s ease;
 }
 
@@ -159,26 +177,219 @@ body.has-portal-header > .arcade-window {
   box-shadow: 0 2px 0 #92400e;
 }
 
-@media (max-width: 720px) {
+/* =========================================================================
+   DESKTOP (>= 1024px): LEFT VERTICAL SIDEBAR MENU
+   Frees full 100dvh vertical height for every game window!
+   ========================================================================= */
+@media (min-width: 1024px) {
+  body.has-portal-header {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 0 12px 0 0 !important;
+  }
+
   .portal-shared-header {
-    padding: 5px 8px;
+    width: 184px;
+    height: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 9px;
+    background: linear-gradient(180deg, #4cc3ff 0%, #1686eb 26%, #0b5ec2 76%, #147ae0 100%);
+    border-bottom: none;
+    border-right: 3.5px solid #1a243b;
+    box-shadow:
+      4px 0 14px rgba(8, 28, 56, 0.34),
+      inset 2px 0 0 rgba(255, 255, 255, 0.55),
+      inset -2px 0 0 rgba(10, 34, 72, 0.28);
+  }
+
+  .psh-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.35);
+  }
+
+  .psh-brand {
+    order: -1;
+    justify-content: center;
+    font-size: 13.5px;
     gap: 6px;
+  }
+
+  .psh-brand-dot {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  .psh-menu-btn {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  .psh-nav {
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 6px;
+    padding: 2px 1px 6px;
+  }
+
+  .psh-pill {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    font-size: 12.5px;
+  }
+
+  .psh-pill:hover {
+    transform: translateX(2px);
+  }
+
+  body.has-portal-header > .flash-window,
+  body.has-portal-header > .arcade-frame,
+  body.has-portal-header > .arcade-window {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: auto !important;
+    height: calc(100% - 16px) !important;
+    margin: 8px auto !important;
+  }
+}
+
+/* =========================================================================
+   MOBILE PORTRAIT (<= 768px): TOP MENU + 3-ROW HORIZONTALLY SCROLLABLE GRID
+   ========================================================================= */
+@media (max-width: 768px) {
+  .portal-shared-header {
+    padding: 5px 6px;
+    padding-top: max(5px, env(safe-area-inset-top, 0px));
+    gap: 6px;
+    align-items: stretch;
+    border-bottom-width: 2.5px;
+    box-shadow: 0 2px 6px rgba(8, 28, 56, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+  }
+  .psh-left {
+    align-items: stretch;
+    gap: 0;
   }
   .psh-brand {
     display: none;
   }
   .psh-menu-btn {
-    padding: 5px 10px;
-    font-size: 12.5px;
+    padding: 5px 8px;
+    font-size: 11px;
+    border-width: 2px;
+    border-radius: 10px;
+    box-shadow: 0 2px 0 #7f1d1d;
+    gap: 3px;
+    flex-direction: column;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .psh-nav {
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-content: center;
+    gap: 4px 5px;
+    padding: 1px 0 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
   .psh-pill {
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+    border-width: 1.8px;
+    box-shadow: 0 1.5px 0 #64748b;
+    justify-content: flex-start;
   }
   body.has-portal-header > .flash-window,
   body.has-portal-header > .arcade-frame,
   body.has-portal-header > .arcade-window {
-    margin: 4px !important;
+    margin: 3px !important;
+    width: calc(100% - 6px) !important;
+    max-width: calc(100% - 6px) !important;
+    max-height: none !important;
+    border-width: 2.5px !important;
+    border-radius: 14px !important;
+  }
+}
+
+/* Very small phones (320px–420px) */
+@media (max-width: 420px) {
+  .psh-menu-btn {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  .psh-pill {
+    padding: 2.5px 7px;
+    font-size: 10px;
+  }
+  body.has-portal-header > .flash-window,
+  body.has-portal-header > .arcade-frame,
+  body.has-portal-header > .arcade-window {
+    margin: 2px !important;
+    width: calc(100% - 4px) !important;
+    max-width: calc(100% - 4px) !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Landscape mobile phones (short viewport height -> single compact top row) */
+@media (max-height: 520px) and (pointer: coarse) {
+  .portal-shared-header {
+    padding: 2px 6px;
+    align-items: center;
+    border-bottom-width: 2px;
+  }
+  .psh-brand {
+    display: none;
+  }
+  .psh-menu-btn {
+    flex-direction: row;
+    padding: 2px 8px;
+    font-size: 11px;
+    border-width: 2px;
+    box-shadow: 0 1.5px 0 #7f1d1d;
+  }
+  .psh-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 0;
+  }
+  .psh-pill {
+    padding: 2px 7px;
+    font-size: 10px;
+    border-width: 1.8px;
+  }
+  body.has-portal-header > .flash-window,
+  body.has-portal-header > .arcade-frame,
+  body.has-portal-header > .arcade-window {
+    margin: 2px 4px !important;
     width: calc(100% - 8px) !important;
+    max-width: calc(100% - 8px) !important;
+    max-height: none !important;
+    border-width: 2px !important;
+    border-radius: 10px !important;
   }
 }

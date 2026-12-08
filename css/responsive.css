@@ -1,0 +1,180 @@
+/* =========================================================================
+   RESPONSIVE UI FOR KHO GAME 2000 PORTAL (ROOT INDEX)
+   - Desktop: Slightly wider framed showcase (max-width: 1220px)
+   - Tablet & Mobile: Clean vertical fit, horizontal scrollable filter tabs,
+     touch-friendly buttons and crisp spacing.
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  html, body {
+    padding: 20px 18px 30px;
+  }
+  .portal-wrapper {
+    max-width: 1220px;
+  }
+  .portal-header {
+    padding: 16px 26px;
+  }
+  .portal-main {
+    padding: 22px 26px 26px;
+  }
+  .games-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 960px) and (min-width: 641px) {
+  .portal-wrapper {
+    max-width: 100%;
+  }
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile Phone */
+@media (max-width: 640px) {
+  html, body {
+    padding: 6px 5px max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  .portal-wrapper {
+    border-radius: 18px;
+    border-width: 3px;
+    box-shadow:
+      0 8px 0 rgba(10, 44, 82, 0.34),
+      0 14px 26px rgba(0, 0, 0, 0.28),
+      inset 0 3px 0 rgba(255, 255, 255, 0.85);
+  }
+  .portal-header {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  .brand-group {
+    gap: 10px;
+    width: 100%;
+  }
+  .logo-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    border-width: 3px;
+  }
+  .logo-badge svg {
+    width: 28px;
+    height: 28px;
+  }
+  .brand-text h1 {
+    font-size: 21px;
+  }
+  .brand-text p {
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+  .header-actions {
+    width: 100%;
+    gap: 7px;
+    justify-content: space-between;
+  }
+  .online-total-pill {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-width: 2.5px;
+  }
+  .glossy-btn {
+    padding: 7px 11px;
+    font-size: 12.5px;
+    border-width: 2.5px;
+    border-radius: 12px;
+    box-shadow: 0 3px 0 #7f1d1d;
+  }
+  .btn-random {
+    flex: 1 1 auto;
+  }
+  .btn-sound {
+    box-shadow: 0 3px 0 #78350f;
+  }
+  .btn-sound #soundText {
+    display: none;
+  }
+  .marquee-bar {
+    padding: 5px 0;
+    border-bottom-width: 2.5px;
+  }
+  .marquee-track {
+    font-size: 12px;
+  }
+  .portal-main {
+    padding: 12px 10px 16px;
+  }
+  .toolbar {
+    gap: 9px;
+    margin-bottom: 13px;
+  }
+  .filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    font-size: 12px;
+    border-width: 2.5px;
+    box-shadow: 0 2px 0 #94a3b8;
+  }
+  .search-box {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .search-input {
+    padding: 7px 12px 7px 34px;
+    font-size: 13px;
+    border-width: 2.5px;
+  }
+  .games-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .game-card {
+    border-width: 3px;
+    border-radius: 16px;
+  }
+  .card-body {
+    padding: 11px 12px 12px;
+  }
+  .card-title {
+    font-size: 18px;
+    margin-bottom: 5px;
+  }
+  .card-desc {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .play-cta {
+    padding: 9px 12px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+  .portal-footer {
+    padding: 10px 12px;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+  .pixel-badge {
+    font-size: 10.5px;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.4;
+  }
+}

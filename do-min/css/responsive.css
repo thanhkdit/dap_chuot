@@ -1,0 +1,150 @@
+/* =========================================================================
+   RESPONSIVE UI FOR DÒ BÃI MÌN XÓM TRỌ
+   - Desktop: Wider & fuller window (max-width: 1160px)
+   - Mobile: Exact 100dvh fit, compact difficulty switcher, thumb-friendly
+     Mở Ô / Cắm Dép toggle, scrollable end modal, clean mine grid fit.
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1160px;
+    max-height: min(920px, calc(100dvh - 16px));
+  }
+}
+
+/* Tablet & Mobile Portrait */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .diff-pills {
+    gap: 4px;
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .diff-pill {
+    flex: 1 1 0;
+    padding: 3px 6px;
+    font-size: 11px;
+    border-width: 2px;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .top-actions {
+    gap: 4px;
+    margin-left: auto;
+  }
+  .glossy-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .btn-txt {
+    display: none;
+  }
+
+  .game-body {
+    padding: 5px;
+    gap: 5px;
+  }
+  .hud-bar {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 5px;
+    padding: 4px 5px;
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .hud-cell.hide-sm {
+    display: none;
+  }
+  .hud-cell {
+    padding: 3px 5px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .hud-lbl {
+    font-size: 8.5px;
+  }
+  .hud-val {
+    font-size: 14px;
+  }
+  #btnMode {
+    grid-column: 1 / -1;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    touch-action: manipulation;
+  }
+  #btnMode small {
+    display: none;
+  }
+
+  .board-stage {
+    border-width: 2.5px;
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+  .modal-card {
+    padding: 13px 12px;
+    border-width: 3px;
+    border-radius: 16px;
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-title {
+    font-size: 19px;
+  }
+  .controls-footer {
+    display: none;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    flex-wrap: nowrap;
+    padding: 3px 7px;
+  }
+  .diff-pills {
+    order: 0;
+    width: auto;
+  }
+  .game-body {
+    padding: 3px;
+    gap: 3px;
+  }
+  .hud-bar {
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .controls-footer {
+    display: none;
+  }
+}

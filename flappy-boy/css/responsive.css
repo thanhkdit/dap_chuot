@@ -1,0 +1,107 @@
+/* =========================================================================
+   RESPONSIVE UI FOR BAY QUA CỘT ĐIỆN (FLAPPY BOY)
+   - Desktop: Slightly wider arcade cabinet frame (max-width: 640px)
+   - Mobile: Edge-to-edge full height 100dvh playfield, compact topbar,
+     scrollable start/game-over cards, no desktop hint clutter.
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  .arcade-frame {
+    max-width: 640px;
+    max-height: min(920px, calc(100dvh - 16px));
+  }
+}
+
+/* Tablet & Mobile Portrait */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .high-pill {
+    padding: 3px 8px;
+    font-size: 11.5px;
+    border-width: 2px;
+  }
+  #btnSound {
+    padding: 4px 8px;
+    font-size: 12px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+
+  .stage-shell {
+    padding: 5px;
+  }
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+  .flash-card {
+    padding: 13px 12px;
+    border-width: 3px;
+    border-radius: 16px;
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .main-title {
+    font-size: 22px;
+  }
+  .subtitle {
+    font-size: 12.5px;
+  }
+  .controls-hint {
+    font-size: 11.5px;
+  }
+  .footer-bar {
+    display: none;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 12.5px;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .stage-shell {
+    padding: 3px;
+  }
+  .footer-bar {
+    display: none;
+  }
+}

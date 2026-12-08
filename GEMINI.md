@@ -16,27 +16,35 @@ Trước khi tạo game mới hoặc chỉnh sửa giao diện/logic, hãy đọ
 
 ## 2. Cấu Trúc Dự Án Hiện Tại
 
+Mỗi thư mục game và trang cổng game chính đều được tách module gọn gàng (`index.html`, `css/`, `js/`) chạy thuần không cần bước build (dùng `<script src="./js/...">` tuần tự để chạy ổn định trên cả `http://` lẫn mở trực tiếp `file://`):
+
 ```text
 dap_chuot/
 ├── GEMINI.md                    # File định hướng cho AI agent (file này)
-├── index.html                   # Trang Menu chính Cổng Game Tuổi Thơ (9 game, lọc, tìm kiếm, quay ngẫu nhiên)
+├── index.html                   # Trang Menu chính Cổng Game Tuổi Thơ (11 game, lọc, tìm kiếm, quay ngẫu nhiên)
+├── css/
+│   ├── portal.css               # CSS nền & giao diện cổng game chính
+│   └── responsive.css           # CSS mở rộng desktop + tương thích màn hình điện thoại
+├── js/
+│   ├── audio.js                 # Âm thanh Web Audio của cổng game
+│   ├── games-data.js            # Danh sách game & ảnh bìa inline SVG
+│   └── portal.js                # Lọc, tìm kiếm, quay ngẫu nhiên & presence online
 ├── shared/
-│   ├── portal-header.css        # CSS thanh Header & nút Menu Chính dùng chung cho mọi game
-│   └── portal-header.js         # Script tự gắn Header + thanh chuyển nhanh giữa tất cả game
+│   ├── portal-header.css        # CSS thanh Header chung & khung viewport 100dvh dùng chung
+│   ├── portal-header.js         # Script tự gắn Header + chuyển nhanh giữa tất cả game
+│   └── presence.js              # Báo danh người đang online giữa menu chính & các game
 ├── docs/
 │   ├── art-and-ui-guide.md      # Chuẩn đồ họa 2000s, font chữ béo & phong cách hài hước
 │   ├── new-game-checklist.md    # Checklist bắt buộc khi thêm game mới & sửa menu
 │   └── performance-guide.md     # Quy chuẩn tối ưu hiệu năng 60FPS, không giật lag
 ├── images/                      # Ảnh cá nhân cho chế độ ảnh của game Pikachu
-├── dap-chuot/index.html         # 🔨 Đập Chuột Siêu Tốc 2000 (Phản xạ)
-├── flappy-boy/index.html        # ⚡ Bay Qua Cột Điện (Hài hước — chuẩn mẫu đồ họa 1)
-├── pikachu/index.html           # 🧩 Pikachu Cổ Điển (Trí tuệ)
-├── bomberman/index.html         # 💣 Đặt Bom Siêu Quậy (Hành động — chuẩn mẫu đồ họa 2)
-├── dao-vang/index.html          # 🩴 Thánh Gắp Xóm Trọ (Hài hước — kiểu Đào Vàng đời thường)
-├── ban-ga/index.html            # 🐔 Bắn Gà Xóm Trọ (Hành động — kiểu Bắn Gà 5 màn + Boss)
-├── do-min/index.html            # 💩 Dò Bãi Mìn Xóm Trọ (Trí tuệ — kiểu Dò Mìn cắm Dép Tông Lào)
-├── ca-lon-nuot-ca-be/index.html # 🐟 Cá Lớn Nuốt Cá Bé Xóm Trọ (Hài hước — tiến hóa 5 cấp Vua Ao Làng)
-└── co-caro/index.html           # ⭕ Cờ Caro Xóm Trọ (Trí tuệ — 5 phòng online P2P 2 người + đấu máy AI)
+└── <ten-game>/                  # 11 game (ban-ga, bomberman, ca-lon-nuot-ca-be, co-caro, dao-vang,
+    ├── index.html               #          dap-chuot, di-chua, do-min, do-nuoc, flappy-boy, pikachu)
+    ├── css/
+    │   ├── style.css            # CSS giao diện chính của game
+    │   └── responsive.css       # CSS mở rộng màn hình máy tính + bố cục vừa màn hình điện thoại
+    └── js/                      # Tách gọn theo chức năng: audio.js, config.js, state.js, game.js,
+                                 # (online.js / ai.js / puzzle.js nếu có), renderer.js, main.js
 ```
 
 ---
@@ -48,3 +56,5 @@ dap_chuot/
 - **Dùng chung Header Menu**: Mọi game con bắt buộc nhúng `../shared/portal-header.css` và `../shared/portal-header.js`. Khi thêm/đổi tên game, luôn cập nhật đồng bộ cả `shared/portal-header.js` và `index.html`.
 - **Tối ưu mượt mà, không giật lag**: Luôn dùng delta-time kẹp `<= 0.05s`, không gọi `innerHTML` hay cấp phát rác trong vòng lặp 60FPS, không sửa mảng đang duyệt dở, kẹp DPR `<= 2`, throttle âm thanh Web Audio và dùng `e.code` cho phím điều khiển để không xung đột bộ gõ tiếng Việt.
 - **Kiểm tra tự động trước khi báo xong**: Luôn chạy Node để kiểm tra cú pháp JS (`new Function`) của mọi file vừa tạo/sửa và xác minh toàn bộ `getElementById` đều khớp với HTML.
+
+Lưu ý: game được deploy trên github web nên ưu tiên code tối ưu, game chạy mượt.

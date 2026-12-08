@@ -76,10 +76,37 @@
       setTimeout(startPresence, 250);
     }
 
-    // Notify games with dynamic canvas sizing after header mounts
-    requestAnimationFrame(() => {
+    // Auto-center active game pill in horizontal mobile nav bar
+    const activePill = header.querySelector('.psh-pill.active');
+    if (activePill && typeof activePill.scrollIntoView === 'function') {
+      requestAnimationFrame(() => {
+        try {
+          activePill.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+        } catch (e) {
+          activePill.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
+    // Notify games with dynamic canvas sizing after header mounts and on mobile viewport changes
+    const triggerResize = () => {
       window.dispatchEvent(new Event('resize'));
+    };
+    requestAnimationFrame(() => {
+      triggerResize();
+      setTimeout(triggerResize, 120);
     });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(triggerResize, 150);
+      setTimeout(triggerResize, 350);
+    });
+    if (window.visualViewport) {
+      let vpTimer = null;
+      window.visualViewport.addEventListener('resize', () => {
+        clearTimeout(vpTimer);
+        vpTimer = setTimeout(triggerResize, 60);
+      });
+    }
   }
 
   if (document.body) {

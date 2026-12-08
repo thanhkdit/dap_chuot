@@ -1,0 +1,175 @@
+/* =========================================================================
+   RESPONSIVE UI FOR ĐẶT BOM SIÊU QUẬY (BOMBERMAN)
+   - Desktop: Slightly wider arena window (max-width: 1360px)
+   - Mobile: Exact 100dvh fit, comfortable D-pad + Bomb touch dock, compact HUD,
+     scrollable Solo/Online start & room modals.
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1360px;
+    max-height: min(940px, calc(100dvh - 16px));
+  }
+}
+
+/* Tablet & Mobile Portrait */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage-pill {
+    padding: 2px 7px;
+    font-size: 10.5px;
+    border-width: 2px;
+  }
+  .top-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .glossy-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .btn-txt {
+    display: none;
+  }
+
+  .game-body {
+    padding: 5px;
+    gap: 4px;
+  }
+  .hud-bar {
+    gap: 4px;
+    padding: 4px 5px;
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .hud-cell {
+    padding: 3px 5px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .hud-lbl {
+    font-size: 8.5px;
+  }
+  .hud-val {
+    font-size: 13px;
+  }
+
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+  .flash-card {
+    padding: 12px 11px;
+    border-width: 3px;
+    border-radius: 16px;
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card-title {
+    font-size: 19px;
+  }
+  .card-sub {
+    font-size: 12px;
+  }
+
+  .touch-dock {
+    display: flex;
+    padding: 5px 8px 2px;
+    gap: 10px;
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 42px);
+    gap: 5px;
+  }
+  .pad-btn {
+    touch-action: none;
+    user-select: none;
+  }
+  #btnTouchBomb {
+    min-width: 108px;
+    min-height: 62px;
+    font-size: 15px;
+    touch-action: none;
+  }
+}
+
+/* Small phones (320px–420px) */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 12.5px;
+  }
+  .hud-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 4px;
+  }
+  #btnTouchBomb {
+    min-width: 96px;
+    min-height: 54px;
+    font-size: 13.5px;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .game-body {
+    padding: 3px;
+    gap: 3px;
+  }
+  .hud-bar {
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .hud-cell {
+    padding: 2px 4px;
+  }
+  .touch-dock {
+    padding: 3px 8px 1px;
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(2, 32px);
+    gap: 3px;
+  }
+  #btnTouchBomb {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}

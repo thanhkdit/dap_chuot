@@ -1,0 +1,231 @@
+/* =========================================================================
+   RESPONSIVE UI FOR ĐẬP CHUỘT SIÊU TỐC 2000
+   - Maximized Canvas Playfield Height on BOTH Desktop & Mobile:
+     * Compact 1-line horizontal HUD cells on desktop (~22px saved)
+     * Slimmer titlebar & hidden decorative .flash-tag (~14px saved)
+     * Sleeker arcade lane keys without redundant "Cột 1..4" sub-labels
+     * Full-height viewport utilization (calc(100dvh - 48px) on desktop)
+     * Mobile hides desktop .mouse-dock hint and compacts chrome tightly
+   ========================================================================= */
+
+/* Narrower, Crisp Arcade Width & Full-Height Desktop View */
+@media (min-width: 1024px) {
+  body.has-portal-header > .flash-window {
+    height: calc(100% - 12px) !important;
+    margin: 6px auto !important;
+  }
+  .flash-window {
+    max-width: 640px;
+    max-height: calc(100dvh - 12px);
+  }
+  .titlebar {
+    padding: 4px 10px;
+    gap: 6px;
+    border-bottom-width: 3px;
+  }
+  .title-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+  .title-text {
+    font-size: 16.5px;
+  }
+  .flash-tag {
+    display: none;
+  }
+  .mode-diff-pill {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .xp-btn {
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+
+  .game-body {
+    padding: 4px 8px 5px;
+    gap: 4px;
+  }
+  /* Compact slim HUD bar that fits comfortably in 640px width */
+  .hud-bar {
+    padding: 3px 5px;
+    gap: 4px;
+    border-radius: 11px;
+    border-width: 2.5px;
+  }
+  .hud-cell {
+    padding: 2px 4px;
+    border-radius: 9px;
+    border-width: 2px;
+  }
+  .hud-label {
+    font-size: 8.5px;
+    line-height: 1.05;
+  }
+  .hud-value {
+    font-size: 15.5px;
+    line-height: 1.1;
+  }
+
+  /* Compact bottom dock -> reclaims ~16px vertical space! */
+  .arcade-key {
+    height: 40px;
+    border-width: 3px;
+    border-radius: 12px;
+  }
+  .arcade-key .k-letter {
+    font-size: 21px;
+  }
+  .arcade-key .k-sub {
+    display: none;
+  }
+  .mouse-dock {
+    padding: 3px 10px;
+    font-size: 11px;
+    border-width: 2.5px;
+    border-radius: 10px;
+  }
+}
+
+/* Tablet & Mobile Portrait (Maximized Stage Height!) */
+@media (max-width: 768px) {
+  .titlebar {
+    padding: 3px 7px;
+    gap: 4px;
+    border-bottom-width: 2.5px;
+  }
+  .title-left {
+    gap: 5px;
+    min-width: 0;
+  }
+  .title-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 13.5px;
+    border-width: 2px;
+    border-radius: 7px;
+  }
+  .title-text {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .flash-tag,
+  .mode-diff-pill {
+    display: none;
+  }
+  .title-actions {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .title-actions button {
+    padding: 3px 7px;
+    font-size: 11.5px;
+    border-width: 2px;
+    border-radius: 9px;
+  }
+  #weaponText,
+  #soundText,
+  .title-actions .btn-lbl {
+    display: none;
+  }
+
+  .game-body {
+    padding: 3px 4px 4px;
+    gap: 3px;
+  }
+  .hud-bar {
+    gap: 3px;
+    padding: 3px 4px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .hud-cell {
+    padding: 2px 3px;
+    border-width: 2px;
+    border-radius: 7px;
+  }
+  .hud-label {
+    font-size: 7.8px;
+  }
+  .hud-value {
+    font-size: 13px;
+  }
+  .hearts-wrap {
+    font-size: 11.5px;
+  }
+
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+
+  .overlay {
+    padding: 6px;
+  }
+  .flash-card {
+    padding: 10px 9px;
+    border-width: 3px;
+    border-radius: 15px;
+    max-height: calc(100% - 6px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bottom-dock {
+    padding: 2px 1px 0;
+  }
+  .key-row {
+    gap: 5px;
+  }
+  .arcade-key {
+    height: 44px;
+    border-width: 2.5px;
+    border-radius: 11px;
+    touch-action: manipulation;
+  }
+  .arcade-key .k-letter {
+    font-size: 20px;
+  }
+  .arcade-key .k-sub {
+    display: none;
+  }
+  /* Hide desktop mouse-click hint on mobile to give full height to the lanes */
+  .mouse-dock {
+    display: none !important;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .title-text {
+    font-size: 12px;
+  }
+  .arcade-key {
+    height: 42px;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .titlebar {
+    padding: 2px 6px;
+  }
+  .game-body {
+    padding: 2px 3px;
+    gap: 2px;
+  }
+  .hud-bar {
+    padding: 2px 4px;
+  }
+  .hud-cell {
+    flex-direction: row;
+    gap: 4px;
+    padding: 2px 4px;
+  }
+  .arcade-key {
+    height: 36px;
+  }
+}

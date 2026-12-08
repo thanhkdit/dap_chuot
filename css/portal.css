@@ -1,0 +1,566 @@
+/* =========================================================================
+   2000s VIETNAMESE FLASH GAME PORTAL STYLES
+   Pure CSS, fat rounded typography, strictly NO text-stroke/text outline.
+   ========================================================================= */
+:root {
+  --font-fat: 'Coiny', 'Baloo 2', 'Arial Black', sans-serif;
+  --font-body: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --ink: #1a243b;
+  --sky-top: #5ecaff;
+  --sky-mid: #1686eb;
+  --sky-bot: #0a5ec2;
+  --card-bg: #fffef5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: var(--font-body);
+  color: var(--ink);
+  /* Classic 2000s retro tiled sky-blue checkered + soft grid backdrop */
+  background-color: #1e96dc;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 220, 0.38) 0%, rgba(255, 255, 220, 0) 58%),
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    repeating-conic-gradient(#29aaef 0% 25%, #188fd4 0% 50%);
+  background-size: 100% 100%, 24px 24px, 24px 24px, 48px 48px;
+  padding: 18px 12px 28px;
+}
+
+/* Soft drop shadow only for legibility — NEVER a hard text stroke */
+.soft-shadow {
+  text-shadow: 0 3px 6px rgba(10, 24, 52, 0.28);
+}
+
+/* Main Centered Portal Container */
+.portal-wrapper {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  border-radius: 26px;
+  border: 4px solid var(--ink);
+  background: linear-gradient(180deg, #fffdf2 0%, #fef3cd 100%);
+  box-shadow:
+    0 14px 0 rgba(10, 44, 82, 0.36),
+    0 24px 44px rgba(0, 0, 0, 0.32),
+    inset 0 4px 0 rgba(255, 255, 255, 0.88);
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------
+   GLOSSY 2000s PORTAL HEADER
+   ------------------------------------------------------------------------- */
+.portal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 15px 22px;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bot) 52%, #1994f4 100%);
+  border-bottom: 4px solid var(--ink);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.72);
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.logo-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  border: 3.5px solid var(--ink);
+  background: linear-gradient(180deg, #fff275 0%, #ffad1f 65%, #e67300 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 0 #7a3500, inset 0 3px 0 rgba(255, 255, 255, 0.75);
+}
+
+.brand-text h1 {
+  font-family: var(--font-fat);
+  font-size: clamp(23px, 4.2vw, 33px);
+  line-height: 1.05;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+}
+
+.brand-text p {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(12.5px, 2vw, 14px);
+  color: #e0f4ff;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Glossy 2000s Candy/Bevel Buttons */
+.glossy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 14px;
+  border: 3px solid var(--ink);
+  font-family: var(--font-fat);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+.glossy-btn::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  right: 6px;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border-radius: 8px 8px 14px 14px;
+  pointer-events: none;
+}
+.glossy-btn:hover { filter: brightness(1.06); }
+.glossy-btn:active { transform: translateY(3px); }
+
+.btn-random {
+  background: linear-gradient(180deg, #ff7eb3 0%, #f43f5e 58%, #be123c 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #7f1d1d;
+}
+.btn-random:active { box-shadow: 0 2px 0 #7f1d1d; }
+
+.btn-sound {
+  background: linear-gradient(180deg, #ffe566 0%, #ff9d00 60%, #d96b00 100%);
+  color: #4f2000;
+  box-shadow: 0 5px 0 #78350f;
+}
+.btn-sound:active { box-shadow: 0 2px 0 #78350f; }
+.btn-sound.muted {
+  background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+  color: #334155;
+  box-shadow: 0 5px 0 #475569;
+}
+
+/* Live Online Total Counter Pill in Header */
+.online-total-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: #17253d;
+  color: #76ff03;
+  font-family: var(--font-fat);
+  font-size: 13px;
+  line-height: 1.1;
+  box-shadow: 0 4px 0 rgba(10, 24, 52, 0.36), inset 0 2px 5px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+  flex-shrink: 0;
+  animation: livePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.65; }
+}
+
+/* -------------------------------------------------------------------------
+   CLASSIC 2000s SCROLLING MARQUEE BANNER
+   ------------------------------------------------------------------------- */
+.marquee-bar {
+  background: linear-gradient(180deg, #ffda47 0%, #ffb703 100%);
+  border-bottom: 3.5px solid var(--ink);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 7px 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+.marquee-track {
+  display: inline-block;
+  padding-left: 100%;
+  font-family: var(--font-fat);
+  font-size: 13.5px;
+  color: #7c2d12;
+  animation: marqueeScroll 25s linear infinite;
+}
+.marquee-bar:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* -------------------------------------------------------------------------
+   MAIN CONTENT AREA: FILTER TABS + SEARCH BAR
+   ------------------------------------------------------------------------- */
+.portal-main {
+  padding: 20px 22px 24px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 6px 15px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: #334155;
+  font-family: var(--font-fat);
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #94a3b8;
+  transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.08s ease;
+}
+.tab-btn:hover { transform: translateY(-1px); }
+.tab-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #94a3b8; }
+.tab-btn.active {
+  background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 60%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #075985;
+}
+
+/* Retro Chunky Search Input */
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 220px;
+  flex: 0 1 270px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 7px 14px 7px 36px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--ink);
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12), 0 3px 0 rgba(26, 36, 59, 0.15);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.search-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+}
+
+/* -------------------------------------------------------------------------
+   GAME CARDS GRID & POP-IN ANIMATION
+   ------------------------------------------------------------------------- */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+@keyframes cardPopIn {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 3.5px solid var(--ink);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 0 rgba(26, 36, 59, 0.2);
+  animation: cardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.12s ease;
+}
+.game-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 0 rgba(26, 36, 59, 0.24), 0 18px 28px rgba(0, 0, 0, 0.14);
+}
+
+/* Highlight state during Random Game roulette spin */
+.game-card.spin-highlight {
+  transform: translateY(-8px) scale(1.03);
+  border-color: #f43f5e;
+  box-shadow: 0 0 0 4px #fde047, 0 14px 28px rgba(244, 63, 94, 0.38);
+  z-index: 5;
+}
+
+/* 16:10 Inline SVG Cover Art Frame */
+.thumb-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-bottom: 3.5px solid var(--ink);
+  overflow: hidden;
+  background: #dbeafe;
+}
+.thumb-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.25s ease;
+}
+.game-card:hover .thumb-wrap svg {
+  transform: scale(1.04);
+}
+
+/* Ribbon Badges */
+.ribbon-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  font-family: var(--font-fat);
+  font-size: 11.5px;
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  z-index: 2;
+}
+.ribbon-hot {
+  background: linear-gradient(180deg, #ff5e5e 0%, #dc2626 100%);
+}
+.ribbon-fire {
+  background: linear-gradient(180deg, #ff9f1c 0%, #ea580c 100%);
+}
+.ribbon-new {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  animation: newBounceGlow 1.1s ease-in-out infinite alternate;
+}
+
+/* Live Players Counter Badge (Top-Right of Card Thumbnail) */
+.players-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: rgba(23, 37, 61, 0.92);
+  color: #cbd5e1;
+  font-family: var(--font-fat);
+  font-size: 11px;
+  line-height: 1.15;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32);
+  z-index: 2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.players-badge .live-dot {
+  width: 7px;
+  height: 7px;
+  background: #94a3b8;
+  box-shadow: none;
+  animation: none;
+}
+.players-badge.is-active {
+  background: linear-gradient(180deg, #166534 0%, #14532d 100%);
+  color: #fef08a;
+}
+.players-badge.is-active .live-dot {
+  background: #4ade80;
+  box-shadow: 0 0 7px rgba(74, 222, 128, 0.95);
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+@keyframes newBounceGlow {
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 0 6px rgba(56, 189, 248, 0.6);
+  }
+  100% {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25), 0 0 16px rgba(250, 204, 21, 0.95);
+  }
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 15px 15px;
+}
+
+.card-title {
+  font-family: var(--font-fat);
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.mini-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 8px;
+  font-family: var(--font-fat);
+  font-size: 11px;
+  border: 2px solid rgba(26, 36, 59, 0.16);
+}
+.badge-cat {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.badge-ctrl {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.card-desc {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.42;
+  margin-bottom: 14px;
+  flex: 1;
+}
+
+/* Glossy Play CTA inside Card */
+.play-cta {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+.cta-green {
+  background: linear-gradient(180deg, #74f745 0%, #22c55e 55%, #15803d 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #14532d;
+}
+.cta-green:active { box-shadow: 0 2px 0 #14532d; }
+
+.cta-orange {
+  background: linear-gradient(180deg, #ffca3a 0%, #ff8500 58%, #d95d00 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #7c2d12;
+}
+.cta-orange:active { box-shadow: 0 2px 0 #7c2d12; }
+
+.cta-blue {
+  background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 58%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #0c4a6e;
+}
+.cta-blue:active { box-shadow: 0 2px 0 #0c4a6e; }
+
+/* Empty Search Result State */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 3px dashed #94a3b8;
+  border-radius: 18px;
+  font-family: var(--font-fat);
+  font-size: 17px;
+  color: #64748b;
+}
+
+/* -------------------------------------------------------------------------
+   COMPACT RETRO 2000s FOOTER
+   ------------------------------------------------------------------------- */
+.portal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px 22px;
+  background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+  border-top: 3.5px solid var(--ink);
+  color: #5c2800;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pixel-badge {
+  display: inline-block;
+  background: #1a243b;
+  color: #7df9ff;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  font-weight: 900;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  body { padding: 8px 6px 18px; }
+  .portal-header { padding: 14px; }
+  .portal-main { padding: 14px; }
+  .portal-footer { padding: 12px 14px; }
+  .search-box { flex: 1 1 100%; }
+  .logo-badge { width: 48px; height: 48px; }
+}

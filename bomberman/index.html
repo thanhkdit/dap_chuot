@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/portal-header.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     /* =========================================================================
        2000s FLASH BOMBERMAN WEB GAME STYLES
@@ -507,6 +508,181 @@
     }
 
     /* -------------------------------------------------------------------------
+       ONLINE 5-ROUND MODE UI (MODE SWITCHER, 5 ROOMS, VERSUS HUD, ROUND BANNER)
+       ------------------------------------------------------------------------- */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .mode-tab {
+      position: relative;
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      padding: 7px 8px;
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #334155;
+      font-family: var(--font-fat);
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #64748b, inset 0 2px 0 rgba(255,255,255,0.75);
+      transition: transform 0.07s, box-shadow 0.07s, filter 0.1s;
+    }
+    .mode-tab:active { transform: translateY(2px); }
+    .mode-tab.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #075985, 0 0 0 2.5px #fef08a;
+      transform: translateY(-1px);
+    }
+    .mode-tab.active.online-tab {
+      background: linear-gradient(180deg, #fb7185 0%, #dc2626 100%);
+      box-shadow: 0 4px 0 #7f1d1d, 0 0 0 2.5px #fef08a;
+    }
+
+    .mode-panel.hidden { display: none !important; }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .room-btn {
+      position: relative;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 3px;
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #ffffff;
+      font-family: var(--font-fat);
+      font-size: 11.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e3a8a, inset 0 2px 0 rgba(255,255,255,0.55);
+      transition: transform 0.07s, filter 0.1s;
+      line-height: 1.2;
+    }
+    .room-btn:hover { filter: brightness(1.08); }
+    .room-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e3a8a; }
+    .room-btn .r-ico { display: block; font-size: 16px; margin-bottom: 1px; }
+
+    .online-rules-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 9px;
+      margin-bottom: 9px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .online-rules-box b { color: #b91c1c; }
+
+    .cta-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 5px 0 #075985;
+      font-size: 15px;
+      padding: 9px 14px;
+      margin-top: 6px;
+    }
+    .cta-blue:active { box-shadow: 0 2px 0 #075985; }
+
+    .cta-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      box-shadow: 0 5px 0 #4c1d95;
+      font-size: 15px;
+      padding: 9px 14px;
+    }
+    .cta-purple:active { box-shadow: 0 2px 0 #4c1d95; }
+
+    /* Versus 5-Round HUD Bar */
+    .hud-bar.hidden { display: none !important; }
+    .vs-team-cell {
+      background: #17253d;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 3px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+    .vs-team-cell.blue-team { border-color: #38bdf8; }
+    .vs-team-cell.red-team { border-color: #fb7185; }
+    .vs-team-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-family: var(--font-fat);
+      font-size: 10.5px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .vs-hp-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      overflow: hidden;
+    }
+    .vs-hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 0.12s ease-out;
+    }
+    .vs-hp-fill.blue { background: linear-gradient(90deg, #38bdf8, #22d3ee); }
+    .vs-hp-fill.red { background: linear-gradient(90deg, #fb7185, #ef4444); }
+    .vs-score-val {
+      font-family: var(--font-fat);
+      font-size: clamp(16px, 2.3vw, 21px);
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .round-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-family: var(--font-fat);
+      font-size: clamp(12px, 2vw, 15px);
+      box-shadow: 0 5px 0 rgba(10, 22, 38, 0.36);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 14;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .round-banner.show { opacity: 1; }
+
+    .copy-toast {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--font-fat);
+      font-size: 12px;
+      color: #15803d;
+      min-height: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .rooms-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* -------------------------------------------------------------------------
        OPTIONAL RESPONSIVE ON-SCREEN TOUCH / MOUSE CONTROLS
        ------------------------------------------------------------------------- */
     .touch-dock {
@@ -603,7 +779,8 @@
 
     <!-- 2. GAME BODY: HUD + CANVAS STAGE + TOUCH DOCK -->
     <div class="game-body">
-      <div class="hud-bar">
+      <!-- SOLO HUD -->
+      <div class="hud-bar" id="soloHudBar">
         <div class="hud-cell">
           <span class="hud-lbl">ĐIỂM SỐ</span>
           <span class="hud-val val-score" id="hudScore">0</span>
@@ -630,38 +807,166 @@
         </div>
       </div>
 
+      <!-- ONLINE / 5-ROUND VERSUS HUD -->
+      <div class="hud-bar hidden" id="vsHudBar">
+        <div class="vs-team-cell blue-team">
+          <div class="vs-team-top">
+            <span style="color:#38bdf8;" id="vsBlueLabel">🔵 XANH</span>
+            <span style="color:#e0f2fe;"><span id="vsBlueHp">100</span>HP • ⚡<span id="vsBlueTroops">6</span></span>
+          </div>
+          <div class="vs-hp-track"><div class="vs-hp-fill blue" id="vsBlueHpBar"></div></div>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl" id="vsRoundLabel">TỈ SỐ • VÁN 1/5</span>
+          <div class="vs-score-val">
+            <span style="color:#38bdf8;" id="vsScoreBlue">0</span>
+            <span style="color:#94a3b8;">-</span>
+            <span style="color:#fb7185;" id="vsScoreRed">0</span>
+          </div>
+        </div>
+        <div class="vs-team-cell red-team">
+          <div class="vs-team-top">
+            <span style="color:#fb7185;" id="vsRedLabel">🔴 ĐỎ</span>
+            <span style="color:#ffe4e6;"><span id="vsRedHp">100</span>HP • ⚡<span id="vsRedTroops">6</span></span>
+          </div>
+          <div class="vs-hp-track"><div class="vs-hp-fill red" id="vsRedHpBar"></div></div>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">TRANG BỊ</span>
+          <div class="powerups-row">
+            <span class="pu-chip" title="Số bom">💣<span id="vsPuBombs">1</span></span>
+            <span class="pu-chip" title="Độ dài lửa">🔥<span id="vsPuFire">1</span></span>
+            <span class="pu-chip" title="Tốc độ">⚡<span id="vsPuSpeed">1</span></span>
+          </div>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">THỜI GIAN</span>
+          <span class="hud-val val-time" id="vsTimer">120s</span>
+        </div>
+      </div>
+
       <!-- 13x11 ARENA CANVAS & OVERLAYS -->
       <div class="stage-wrap" id="stageWrap">
         <canvas id="gameCanvas"></canvas>
         <div class="portal-hint-banner soft-shadow" id="portalHintBanner">🌀 Hãy đi tìm cánh cổng!</div>
+        <div class="round-banner" id="roundBanner">VÁN 1/5: ĐỒNG CỎ — XUẤT QUÂN!</div>
 
         <!-- START MENU OVERLAY -->
         <div class="overlay" id="startOverlay">
           <div class="flash-card">
             <div class="tag-pill">WEB GAME TUỔI THƠ 2000</div>
             <div class="card-title">ĐẶT BOM SIÊU QUẬY</div>
-            <div class="card-sub">
-              Phá thùng gỗ, nhặt vật phẩm, né dùi cui của kẻ trích điện và mở Cổng Thoát ẩn!
+
+            <div class="mode-tabs">
+              <button class="mode-tab active soft-shadow" id="tabSolo" type="button">🎮 Chơi Đơn Cổ Điển</button>
+              <button class="mode-tab online-tab soft-shadow" id="tabOnline" type="button">🌐 Đấu Online (5 Ván)</button>
             </div>
 
-            <div class="diff-row" id="startDiffRow">
-              <button class="diff-btn" data-diff="easy">🌱 Dễ</button>
-              <button class="diff-btn active" data-diff="normal">⚡ Chuẩn</button>
-              <button class="diff-btn" data-diff="hard">🔥 Siêu Khó</button>
-            </div>
-            <div class="diff-desc" id="startDiffDesc">
-              <span>3 mạng • Tốc độ cân bằng • Bom nổ 2.2s</span>
-              <span>🏆 Kỷ lục: 0</span>
+            <!-- PANEL 1: CHƠI ĐƠN -->
+            <div class="mode-panel" id="panelSolo">
+              <div class="card-sub">
+                Phá thùng gỗ, nhặt vật phẩm, né dùi cui kẻ trích điện và mở Cổng Thoát ẩn!
+              </div>
+
+              <div class="diff-row" id="startDiffRow">
+                <button class="diff-btn" data-diff="easy">🌱 Dễ</button>
+                <button class="diff-btn active" data-diff="normal">⚡ Chuẩn</button>
+                <button class="diff-btn" data-diff="hard">🔥 Siêu Khó</button>
+              </div>
+              <div class="diff-desc" id="startDiffDesc">
+                <span>3 mạng • Tốc độ cân bằng • Bom nổ 2.2s</span>
+                <span>🏆 Kỷ lục: 0</span>
+              </div>
+
+              <div class="legend-grid">
+                <div class="legend-item">🕹️ <span>WASD / Mũi tên: Di chuyển</span></div>
+                <div class="legend-item">💣 <span>Space / Enter / Z / J: Đặt bom</span></div>
+                <div class="legend-item">⚡ <span>Chạm kẻ trích điện là bị giật tê tái!</span></div>
+                <div class="legend-item">🌀 <span>Hạ hết kẻ địch để mở Cổng Thoát</span></div>
+              </div>
+
+              <button class="cta-big soft-shadow" id="btnStart">▶ BẮT ĐẦU CHIẾN</button>
             </div>
 
-            <div class="legend-grid">
-              <div class="legend-item">🕹️ <span>WASD / Mũi tên: Di chuyển</span></div>
-              <div class="legend-item">💣 <span>Space / Enter / Z / J: Đặt bom</span></div>
-              <div class="legend-item">⚡ <span>Chạm kẻ trích điện là bị giật tê tái!</span></div>
-              <div class="legend-item">🌀 <span>Hạ hết kẻ địch để mở Cổng Thoát</span></div>
-            </div>
+            <!-- PANEL 2: ĐẤU ONLINE P2P (5 VÁN — 5 MAP) -->
+            <div class="mode-panel hidden" id="panelOnline">
+              <div class="online-rules-box">
+                ⚔️ <b>5 Ván = 5 Map riêng</b> • <b>Phe Xanh (Trên)</b> vs <b>Phe Đỏ (Dưới)</b>, mỗi bên 1 Bomberman (<b>100 HP</b>) + <b>6 Lính Trích Điện</b> tự tỏa đi khắp map!<br>
+                🏆 <b>Thắng ván:</b> Hạ sạch lính địch trước <i>hoặc</i> hạ gục Bomberman địch (lính 2 phe không tự giết nhau).<br>
+                ⚡ <b>Lính địch chạm:</b> Giật điện <b>-20 HP</b> &amp; đứng im <b>1.5s</b> • 💣 <b>Dính bom:</b> Vẫn đi được nhưng mất <b>-30 HP</b> (nặng gấp 1.5 lần!).
+              </div>
 
-            <button class="cta-big soft-shadow" id="btnStart">▶ BẮT ĐẦU CHIẾN</button>
+              <div style="font-family:var(--font-fat); font-size:12px; color:#7c2d12; margin-bottom:5px; text-align:left;">
+                Chọn 1 trong 5 Phòng Đấu Online P2P (Người vào đầu = Xanh, người sau = Đỏ):
+              </div>
+              <div class="rooms-grid" id="onlineRoomsGrid">
+                <button class="room-btn soft-shadow" data-room="1" type="button"><span class="r-ico">🌿</span>Phòng 1</button>
+                <button class="room-btn soft-shadow" data-room="2" type="button"><span class="r-ico">🏜️</span>Phòng 2</button>
+                <button class="room-btn soft-shadow" data-room="3" type="button"><span class="r-ico">🏰</span>Phòng 3</button>
+                <button class="room-btn soft-shadow" data-room="4" type="button"><span class="r-ico">❄️</span>Phòng 4</button>
+                <button class="room-btn soft-shadow" data-room="5" type="button"><span class="r-ico">🌋</span>Phòng 5</button>
+              </div>
+
+              <button class="cta-big cta-purple soft-shadow" id="btnStartBotVs" type="button">
+                🤖 ĐẤU THỬ 5 VÁN VỚI BOT ĐỎ (CHƠI NGAY)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONLINE WAITING ROOM OVERLAY -->
+        <div class="overlay hidden" id="waitOverlay">
+          <div class="flash-card compact">
+            <div class="tag-pill" id="waitPill" style="background:#0284c7;">⏳ PHÒNG 1 • ĐANG CHỜ (1/2)</div>
+            <div class="card-title" style="color:#1d4ed8;" id="waitTitle">BẠN LÀ PHE XANH (TRÊN)</div>
+            <div class="card-sub" id="waitSub">
+              Rủ bạn bè vào cùng phòng hoặc gửi link mời bên dưới để bắt đầu 5 ván đấu!
+            </div>
+            <button class="cta-big cta-blue soft-shadow" id="btnCopyInvite" type="button">📋 COPY LINK MỜI BẠN</button>
+            <div class="copy-toast" id="copyToast"></div>
+            <button class="cta-big cta-orange soft-shadow" id="btnWaitCancel" type="button">⬅️ QUAY LẠI CHỌN PHÒNG</button>
+          </div>
+        </div>
+
+        <!-- ONLINE ROUND RESULT OVERLAY (GIỮA 5 VÁN) -->
+        <div class="overlay hidden" id="vsRoundOverlay">
+          <div class="flash-card compact">
+            <div class="tag-pill" id="vsRoundPill" style="background:#2563eb;">KẾT THÚC VÁN 1/5</div>
+            <div class="card-title" id="vsRoundTitle" style="color:#1d4ed8;">PHE XANH THẮNG VÁN!</div>
+            <div class="card-sub" id="vsRoundReason">Đã tiêu diệt toàn bộ lính Phe Đỏ!</div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="lbl" style="color:#0284c7;">🔵 PHE XANH</div>
+                <div class="num" style="color:#2563eb;" id="vsRoundBlueSc">1</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl" style="color:#dc2626;">🔴 PHE ĐỎ</div>
+                <div class="num" style="color:#dc2626;" id="vsRoundRedSc">0</div>
+              </div>
+            </div>
+            <div class="card-sub" id="vsRoundNextInfo" style="margin-bottom:8px;">Chuẩn bị sang Ván 2/5: Sa Mạc Bão Cát...</div>
+            <button class="cta-big soft-shadow" id="btnVsNextRound" type="button">⚡ SANG VÁN TIẾP THEO</button>
+          </div>
+        </div>
+
+        <!-- ONLINE FINAL 5-ROUND MATCH OVERLAY -->
+        <div class="overlay hidden" id="vsMatchEndOverlay">
+          <div class="flash-card compact">
+            <div class="tag-pill" style="background:#f59e0b; color:#451a03;">🏆 TỔNG KẾT 5 VÁN ĐẤU 🏆</div>
+            <div class="card-title" id="vsEndTitle" style="color:#15803d;">PHE XANH VÔ ĐỊCH!</div>
+            <div class="card-sub" id="vsEndSub">Trận đại chiến 5 bản đồ quá mãn nhãn!</div>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="lbl" style="color:#0284c7;">🔵 PHE XANH</div>
+                <div class="num" style="color:#2563eb;" id="vsEndBlueSc">3</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl" style="color:#dc2626;">🔴 PHE ĐỎ</div>
+                <div class="num" style="color:#dc2626;" id="vsEndRedSc">2</div>
+              </div>
+            </div>
+            <button class="cta-big soft-shadow" id="btnVsRematch" type="button">🔄 ĐẤU LẠI 5 VÁN MỚI</button>
+            <button class="cta-big cta-orange soft-shadow" id="btnVsBackMenu" type="button">🏠 VỀ SẢNH CHÍNH</button>
           </div>
         </div>
 
@@ -1041,6 +1346,123 @@
         }
       ];
 
+      /* =======================================================================
+         2B. 5 MAP ĐẤU ONLINE (5 VÁN — ĐỐI XỨNG TRÊN/DƯỚI — MỞ ĐƯỜNG TỎA QUÂN)
+         Phe Xanh (Host) xuất phát phía TRÊN, Phe Đỏ (Guest/Bot) phía DƯỚI.
+         ======================================================================= */
+      const VS_MAX_HP = 100;
+      const VS_SHOCK_DMG = 20;           // Lính địch đi qua: -20 HP + giật điện đứng im 1.5s
+      const VS_BOMB_DMG = 30;            // Dính bom: -30 HP (gấp 1.5x lính) và vẫn di chuyển được!
+      const VS_STUN_SEC = 1.5;
+      const VS_ROUND_TIME = 120;
+      const VS_TOTAL_ROUNDS = 5;
+
+      const ONLINE_MAPS = [
+        {
+          name: 'Đồng Cỏ Xóm Trọ',
+          icon: '🌿',
+          floorA: '#5ad648', floorB: '#4cc43b',
+          wallTop: '#94a3b8', wallFront: '#475569',
+          crateLight: '#e09a4b', crateDark: '#a65d1e',
+          layout: [
+            '#############',
+            '#...........#',
+            '#.#.#.#.#.#.#',
+            '#.CC..C..CC.#',
+            '#.#C#.#.#C#.#',
+            '#.C.C.C.C.C.#',
+            '#.#C#.#.#C#.#',
+            '#.CC..C..CC.#',
+            '#.#.#.#.#.#.#',
+            '#...........#',
+            '#############'
+          ]
+        },
+        {
+          name: 'Sa Mạc Bão Cát',
+          icon: '🏜️',
+          floorA: '#f6d57a', floorB: '#eac360',
+          wallTop: '#d99a5b', wallFront: '#8c5322',
+          crateLight: '#c97b36', crateDark: '#874414',
+          layout: [
+            '#############',
+            '#...........#',
+            '#..##...##..#',
+            '#.C..CCC..C.#',
+            '#..#.C.C.#..#',
+            '#...C...C...#',
+            '#..#.C.C.#..#',
+            '#.C..CCC..C.#',
+            '#..##...##..#',
+            '#...........#',
+            '#############'
+          ]
+        },
+        {
+          name: 'Pháo Đài Gạch',
+          icon: '🏰',
+          floorA: '#94a3b8', floorB: '#8295ad',
+          wallTop: '#64748b', wallFront: '#334155',
+          crateLight: '#c28149', crateDark: '#78441b',
+          layout: [
+            '#############',
+            '#...........#',
+            '#.#C#...#C#.#',
+            '#...C.#.C...#',
+            '#.##C...C##.#',
+            '#.C...#...C.#',
+            '#.##C...C##.#',
+            '#...C.#.C...#',
+            '#.#C#...#C#.#',
+            '#...........#',
+            '#############'
+          ]
+        },
+        {
+          name: 'Đấu Trường Băng',
+          icon: '❄️',
+          floorA: '#bae6fd', floorB: '#93c5fd',
+          wallTop: '#38bdf8', wallFront: '#0369a1',
+          crateLight: '#e0f2fe', crateDark: '#60a5fa',
+          layout: [
+            '#############',
+            '#...........#',
+            '#.#C.....C#.#',
+            '#..#..#..#..#',
+            '#.C..C.C..C.#',
+            '#..#C...C#..#',
+            '#.C..C.C..C.#',
+            '#..#..#..#..#',
+            '#.#C.....C#.#',
+            '#...........#',
+            '#############'
+          ]
+        },
+        {
+          name: 'Chung Kết Núi Lửa',
+          icon: '🌋',
+          floorA: '#d6d3d1', floorB: '#c5bfb9',
+          wallTop: '#57534e', wallFront: '#292524',
+          crateLight: '#fb923c', crateDark: '#c2410c',
+          layout: [
+            '#############',
+            '#...........#',
+            '#..#.....#..#',
+            '#C..#CCC#..C#',
+            '#..C.....C..#',
+            '#.C.#C.C#.C.#',
+            '#..C.....C..#',
+            '#C..#CCC#..C#',
+            '#..#.....#..#',
+            '#...........#',
+            '#############'
+          ]
+        }
+      ];
+
+      const BLUE_TROOP_SPAWNS = [[2, 1], [4, 1], [8, 1], [10, 1], [5, 2], [7, 2]];
+      const RED_TROOP_SPAWNS  = [[2, 9], [4, 9], [8, 9], [10, 9], [5, 8], [7, 8]];
+
       const audio = new RetroAudio();
 
       /* =======================================================================
@@ -1089,13 +1511,67 @@
       const goScore = document.getElementById('goScore');
       const goHigh = document.getElementById('goHigh');
 
+      // Online / 5-Round Versus UI references
+      const soloHudBar = document.getElementById('soloHudBar');
+      const vsHudBar = document.getElementById('vsHudBar');
+      const roundBanner = document.getElementById('roundBanner');
+      const tabSolo = document.getElementById('tabSolo');
+      const tabOnline = document.getElementById('tabOnline');
+      const panelSolo = document.getElementById('panelSolo');
+      const panelOnline = document.getElementById('panelOnline');
+      const onlineRoomBtns = Array.from(document.querySelectorAll('#onlineRoomsGrid .room-btn'));
+      const btnStartBotVs = document.getElementById('btnStartBotVs');
+
+      const waitOverlay = document.getElementById('waitOverlay');
+      const waitPill = document.getElementById('waitPill');
+      const waitTitle = document.getElementById('waitTitle');
+      const waitSub = document.getElementById('waitSub');
+      const btnCopyInvite = document.getElementById('btnCopyInvite');
+      const copyToast = document.getElementById('copyToast');
+      const btnWaitCancel = document.getElementById('btnWaitCancel');
+
+      const vsRoundOverlay = document.getElementById('vsRoundOverlay');
+      const vsRoundPill = document.getElementById('vsRoundPill');
+      const vsRoundTitle = document.getElementById('vsRoundTitle');
+      const vsRoundReason = document.getElementById('vsRoundReason');
+      const vsRoundBlueSc = document.getElementById('vsRoundBlueSc');
+      const vsRoundRedSc = document.getElementById('vsRoundRedSc');
+      const vsRoundNextInfo = document.getElementById('vsRoundNextInfo');
+      const btnVsNextRound = document.getElementById('btnVsNextRound');
+
+      const vsMatchEndOverlay = document.getElementById('vsMatchEndOverlay');
+      const vsEndTitle = document.getElementById('vsEndTitle');
+      const vsEndSub = document.getElementById('vsEndSub');
+      const vsEndBlueSc = document.getElementById('vsEndBlueSc');
+      const vsEndRedSc = document.getElementById('vsEndRedSc');
+      const btnVsRematch = document.getElementById('btnVsRematch');
+      const btnVsBackMenu = document.getElementById('btnVsBackMenu');
+
+      const vsBlueLabel = document.getElementById('vsBlueLabel');
+      const vsRedLabel = document.getElementById('vsRedLabel');
+      const vsBlueHp = document.getElementById('vsBlueHp');
+      const vsRedHp = document.getElementById('vsRedHp');
+      const vsBlueHpBar = document.getElementById('vsBlueHpBar');
+      const vsRedHpBar = document.getElementById('vsRedHpBar');
+      const vsBlueTroops = document.getElementById('vsBlueTroops');
+      const vsRedTroops = document.getElementById('vsRedTroops');
+      const vsRoundLabel = document.getElementById('vsRoundLabel');
+      const vsScoreBlue = document.getElementById('vsScoreBlue');
+      const vsScoreRed = document.getElementById('vsScoreRed');
+      const vsPuBombs = document.getElementById('vsPuBombs');
+      const vsPuFire = document.getElementById('vsPuFire');
+      const vsPuSpeed = document.getElementById('vsPuSpeed');
+      const vsTimer = document.getElementById('vsTimer');
+
       const state = {
-        phase: 'menu',         // 'menu' | 'playing' | 'paused' | 'stageclear' | 'gameover'
+        gameMode: 'solo',      // 'solo' | 'online' | 'bot_vs'
+        phase: 'menu',         // 'menu' | 'waiting' | 'playing' | 'paused' | 'stageclear' | 'gameover' | 'vs_round_end' | 'vs_match_end'
         difficulty: 'normal',
         stage: 1,
         score: 0,
         highScores: { easy: 0, normal: 0, hard: 0 },
         timeLeft: 180,
+        lastSecDisplayed: 180,
         time: 0,
 
         // Canvas layout metrics
@@ -1141,6 +1617,51 @@
         // Active directional inputs
         keys: { up: false, down: false, left: false, right: false }
       };
+
+      // State riêng cho chế độ Đấu Online 5 Ván / Đấu Bot 5 Ván
+      const vs = {
+        round: 1,              // 1..5 tương ứng 5 map ONLINE_MAPS[0..4]
+        scores: { blue: 0, red: 0 },
+        myTeam: 'blue',        // Host / Bot-mode = 'blue' (trên), Guest = 'red' (dưới)
+        roomNum: 1,
+        timeLeft: VS_ROUND_TIME,
+        lastSecDisplayed: VS_ROUND_TIME,
+        formationTimer: 0,     // 0.65s giữ đội hình đầu ván cho thấy rõ Phe Trên vs Phe Dưới
+        roundBannerTimer: 0,
+        autoNextTimer: 0,
+        gridDirty: false,
+        bombers: { blue: null, red: null },
+        troopers: [],          // { id, team: 'blue'|'red', x, y, tx, ty, dir, speed, bob, decisionTimer, faceLeft }
+        remoteKeys: { up: false, down: false, left: false, right: false },
+        remoteBombQueued: false,
+        pendingEvents: [],
+        nextTroopId: 1,
+        botAi: { dir: 'left', timer: 0, bombCd: 0.9 }
+      };
+
+      // PeerJS P2P state
+      const net = {
+        peer: null,
+        conn: null,
+        isHost: false,
+        connected: false,
+        syncAccum: 0,
+        inpAccum: 0,
+        lastInpSig: ''
+      };
+
+      function isVsMode() {
+        return state.gameMode === 'online' || state.gameMode === 'bot_vs';
+      }
+
+      function sanitizeHost(h) {
+        const s = String(h || 'local').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+        return s || 'local';
+      }
+
+      function getOnlineRoomPeerId(roomNum) {
+        return `kg2000-bomberman-v1-${sanitizeHost(location.hostname)}-r${roomNum}`;
+      }
 
       /* =======================================================================
          4. STORAGE & HUD HELPERS
@@ -1188,6 +1709,53 @@
       }
 
       function updateHUD() {
+        const vsActive = isVsMode();
+        soloHudBar.classList.toggle('hidden', vsActive);
+        vsHudBar.classList.toggle('hidden', !vsActive);
+
+        if (vsActive) {
+          const mapObj = ONLINE_MAPS[(vs.round - 1) % ONLINE_MAPS.length];
+          const modeTag = state.gameMode === 'online' ? `Phòng ${vs.roomNum} • P2P` : 'Đấu Bot';
+          hudStagePill.textContent = `${mapObj.icon} Ván ${vs.round}/${VS_TOTAL_ROUNDS}: ${mapObj.name} (${modeTag})`;
+
+          const bPl = vs.bombers.blue;
+          const rPl = vs.bombers.red;
+          const bHp = bPl ? Math.max(0, Math.ceil(bPl.hp)) : VS_MAX_HP;
+          const rHp = rPl ? Math.max(0, Math.ceil(rPl.hp)) : VS_MAX_HP;
+          let bCount = 0, rCount = 0;
+          for (let i = 0; i < vs.troopers.length; i++) {
+            if (vs.troopers[i].team === 'blue') bCount++;
+            else rCount++;
+          }
+
+          vsBlueLabel.textContent = vs.myTeam === 'blue' ? '🔵 XANH (BẠN)' : '🔵 XANH';
+          vsRedLabel.textContent = vs.myTeam === 'red' ? '🔴 ĐỎ (BẠN)' : (state.gameMode === 'bot_vs' ? '🔴 ĐỎ (BOT)' : '🔴 ĐỎ');
+          vsBlueHp.textContent = bHp;
+          vsRedHp.textContent = rHp;
+          vsBlueHpBar.style.width = bHp + '%';
+          vsRedHpBar.style.width = rHp + '%';
+          vsBlueTroops.textContent = bCount;
+          vsRedTroops.textContent = rCount;
+
+          vsRoundLabel.textContent = `TỈ SỐ • VÁN ${vs.round}/${VS_TOTAL_ROUNDS}`;
+          vsScoreBlue.textContent = vs.scores.blue;
+          vsScoreRed.textContent = vs.scores.red;
+
+          const myPl = vs.bombers[vs.myTeam];
+          if (myPl) {
+            vsPuBombs.textContent = myPl.maxBombs;
+            vsPuFire.textContent = myPl.fireRange;
+            vsPuSpeed.textContent = myPl.speedLevel;
+          }
+
+          const sec = Math.ceil(Math.max(0, vs.timeLeft));
+          vs.lastSecDisplayed = sec;
+          vsTimer.textContent = sec + 's';
+          vsTimer.classList.toggle('danger', sec <= 25);
+          portalHintBanner.classList.remove('show');
+          return;
+        }
+
         const theme = THEMES[(state.stage - 1) % THEMES.length];
         hudStagePill.textContent = `Màn ${state.stage}: ${theme.name}`;
         hudScore.textContent = state.score.toLocaleString('vi-VN');
@@ -1203,6 +1771,7 @@
         puSpeedEl.textContent = state.player.speedLevel;
 
         const sec = Math.ceil(Math.max(0, state.timeLeft));
+        state.lastSecDisplayed = sec;
         hudTimer.textContent = sec + 's';
         hudTimer.classList.toggle('danger', sec <= 30);
 
@@ -1349,6 +1918,8 @@
          7. GAME LIFECYCLE (START, PAUSE, STAGE CLEAR, GAME OVER)
          ======================================================================= */
       function startGame(resetAll = true) {
+        cleanupOnlineP2P();
+        state.gameMode = 'solo';
         const cfg = DIFFICULTIES[state.difficulty];
         audio.unlock();
         audio.playUI();
@@ -1364,15 +1935,23 @@
         }
 
         state.phase = 'playing';
+        hideAllOverlays();
+        roundBanner.classList.remove('show');
+        buildStage();
+      }
+
+      function hideAllOverlays() {
         startOverlay.classList.add('hidden');
         pauseOverlay.classList.add('hidden');
         stageClearOverlay.classList.add('hidden');
         gameOverOverlay.classList.add('hidden');
-
-        buildStage();
+        waitOverlay.classList.add('hidden');
+        vsRoundOverlay.classList.add('hidden');
+        vsMatchEndOverlay.classList.add('hidden');
       }
 
       function togglePause() {
+        if (state.gameMode === 'online') return; // Không tạm dừng giữa trận Online P2P
         if (state.phase === 'playing') {
           state.phase = 'paused';
           pauseOverlay.classList.remove('hidden');
@@ -1386,15 +1965,25 @@
         }
       }
 
-      function openMenu() {
+      function openMenu(keepOnlineTab = false) {
+        cleanupOnlineP2P();
+        state.gameMode = 'solo';
         state.phase = 'menu';
         audio.playUI();
-        pauseOverlay.classList.add('hidden');
-        stageClearOverlay.classList.add('hidden');
-        gameOverOverlay.classList.add('hidden');
+        hideAllOverlays();
+        roundBanner.classList.remove('show');
         startOverlay.classList.remove('hidden');
+        switchStartTab(keepOnlineTab ? 'online' : 'solo');
         syncDifficultyUI();
         updateHUD();
+      }
+
+      function switchStartTab(which) {
+        const isOnline = which === 'online';
+        tabSolo.classList.toggle('active', !isOnline);
+        tabOnline.classList.toggle('active', isOnline);
+        panelSolo.classList.toggle('hidden', isOnline);
+        panelOnline.classList.toggle('hidden', !isOnline);
       }
 
       function triggerStageClear() {
@@ -1888,7 +2477,1184 @@
       }
 
       function spawnPopupTile(tx, ty, text, color, size) {
+        if (state.popups.length >= 16) state.popups.shift();
         state.popups.push({ x: tx, y: ty, text, color, size, life: 0.78, maxLife: 0.78 });
+      }
+
+      /* =======================================================================
+         10B. CHẾ ĐỘ ĐẤU ONLINE P2P & ĐẤU BOT (5 VÁN = 5 MAP, XANH VS ĐỎ)
+         ======================================================================= */
+      function cleanupOnlineP2P() {
+        try { if (net.conn) net.conn.close(); } catch (e) {}
+        try { if (net.peer) net.peer.destroy(); } catch (e) {}
+        net.conn = null;
+        net.peer = null;
+        net.connected = false;
+        net.isHost = false;
+        net.syncAccum = 0;
+        net.inpAccum = 0;
+        net.lastInpSig = '';
+      }
+
+      function createVsBomber(team) {
+        const isBlue = team === 'blue';
+        return {
+          team,
+          x: 6.5,
+          y: isBlue ? 1.5 : 9.5,
+          tx: 6.5,
+          ty: isBlue ? 1.5 : 9.5,
+          dir: isBlue ? 'down' : 'up',
+          walkCycle: 0,
+          hp: VS_MAX_HP,
+          maxBombs: 1,
+          fireRange: 1,
+          speedLevel: 1,
+          stunTimer: 0,        // Đứng im 1.5s khi bị lính địch giật điện
+          shockTimer: 0,       // Hiệu ứng giật điện lộ xương X-Ray
+          electricInvuln: 0,   // Miễn nhiễm chạm lính tạm sau khi giật
+          bombInvuln: 0        // Miễn nhiễm tick lặp trong 1 vụ nổ bom
+        };
+      }
+
+      function serializeGrid() {
+        let s = '';
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) s += state.grid[r][c];
+        }
+        return s;
+      }
+
+      function applySerializedGrid(str) {
+        if (!str || str.length !== ROWS * COLS) return;
+        if (!state.grid || state.grid.length !== ROWS) {
+          state.grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+        }
+        let idx = 0;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            state.grid[r][c] = str.charCodeAt(idx++) - 48;
+          }
+        }
+      }
+
+      function showRoundBanner(text) {
+        roundBanner.textContent = text;
+        roundBanner.classList.add('show');
+        vs.roundBannerTimer = 2.1;
+      }
+
+      function buildVsRound(roundNum) {
+        vs.round = roundNum;
+        const mapDef = ONLINE_MAPS[(roundNum - 1) % ONLINE_MAPS.length];
+
+        state.grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+        state.hiddenItems = [];
+        state.powerups = [];
+        state.bombs = [];
+        state.flames = [];
+        state.enemies = [];
+        state.shocks = [];
+        state.particles = [];
+        state.popups = [];
+
+        const crates = [];
+        for (let r = 0; r < ROWS; r++) {
+          const rowStr = mapDef.layout[r];
+          for (let c = 0; c < COLS; c++) {
+            const ch = rowStr[c];
+            if (ch === '#') state.grid[r][c] = TILE_WALL;
+            else if (ch === 'C') {
+              state.grid[r][c] = TILE_CRATE;
+              crates.push({ r, c });
+            } else {
+              state.grid[r][c] = TILE_EMPTY;
+            }
+          }
+        }
+
+        // Giấu vật phẩm trong thùng gỗ (36% tỉ lệ rơi, có thêm hồi +15 HP)
+        shuffleArray(crates);
+        const puTypes = ['bomb', 'fire', 'speed', 'heal'];
+        const puWeights = [0.32, 0.32, 0.22, 0.14];
+        for (let i = 0; i < crates.length; i++) {
+          if (Math.random() < 0.36) {
+            state.hiddenItems.push({
+              r: crates[i].r,
+              c: crates[i].c,
+              type: weightedPick(puTypes, puWeights)
+            });
+          }
+        }
+
+        // 2 Bomberman: Xanh phía trên, Đỏ phía dưới (100 HP mỗi bên)
+        vs.bombers.blue = createVsBomber('blue');
+        vs.bombers.red = createVsBomber('red');
+
+        // 6 Lính Xanh phía trên + 6 Lính Đỏ phía dưới
+        vs.troopers = [];
+        vs.nextTroopId = 1;
+        for (let i = 0; i < BLUE_TROOP_SPAWNS.length; i++) {
+          const [c, r] = BLUE_TROOP_SPAWNS[i];
+          vs.troopers.push({
+            id: vs.nextTroopId++,
+            team: 'blue',
+            x: c + 0.5, y: r + 0.5, tx: c + 0.5, ty: r + 0.5,
+            dir: 'down',
+            speed: 2.05 + (i % 3) * 0.14,
+            bob: Math.random() * Math.PI * 2,
+            decisionTimer: 0.1,
+            faceLeft: i >= 3
+          });
+        }
+        for (let i = 0; i < RED_TROOP_SPAWNS.length; i++) {
+          const [c, r] = RED_TROOP_SPAWNS[i];
+          vs.troopers.push({
+            id: vs.nextTroopId++,
+            team: 'red',
+            x: c + 0.5, y: r + 0.5, tx: c + 0.5, ty: r + 0.5,
+            dir: 'up',
+            speed: 2.05 + (i % 3) * 0.14,
+            bob: Math.random() * Math.PI * 2,
+            decisionTimer: 0.1,
+            faceLeft: i >= 3
+          });
+        }
+
+        vs.timeLeft = VS_ROUND_TIME;
+        vs.formationTimer = 0.65;
+        vs.autoNextTimer = 0;
+        vs.gridDirty = true;
+        vs.pendingEvents = [];
+        vs.remoteKeys = { up: false, down: false, left: false, right: false };
+        vs.remoteBombQueued = false;
+        vs.botAi = { dir: 'left', timer: 0, bombCd: 1.0 };
+
+        state.phase = 'playing';
+        hideAllOverlays();
+        showRoundBanner(`${mapDef.icon} VÁN ${roundNum}/${VS_TOTAL_ROUNDS}: ${mapDef.name.toUpperCase()} — XUẤT QUÂN!`);
+        updateHUD();
+
+        // Host gửi gói bắt đầu ván mới cho Guest
+        if (state.gameMode === 'online' && net.isHost && net.conn && net.connected) {
+          try {
+            net.conn.send({
+              type: 'round_start',
+              round: roundNum,
+              scores: vs.scores,
+              grid: serializeGrid()
+            });
+          } catch (e) {}
+          net.syncAccum = 1; // Gửi snapshot đầu tiên ngay lập tức
+        }
+      }
+
+      function startBotVsMatch() {
+        cleanupOnlineP2P();
+        audio.unlock();
+        audio.playUI();
+        state.gameMode = 'bot_vs';
+        vs.myTeam = 'blue';
+        vs.scores = { blue: 0, red: 0 };
+        buildVsRound(1);
+      }
+
+      function startOnlineMatchAsHost() {
+        vs.myTeam = 'blue';
+        vs.scores = { blue: 0, red: 0 };
+        buildVsRound(1);
+      }
+
+      function joinOnlineRoom(roomNum) {
+        audio.unlock();
+        audio.playUI();
+        cleanupOnlineP2P();
+
+        if (typeof window.Peer !== 'function') {
+          waitPill.textContent = '⚠️ KHÔNG CÓ MẠNG / PEERJS';
+          waitTitle.textContent = 'KHÔNG TẢI ĐƯỢC P2P';
+          waitSub.textContent = 'Trình duyệt hiện đang offline hoặc chặn PeerJS. Bạn có thể bấm Đấu Thử 5 Ván Với Bot Đỏ để chơi ngay!';
+          btnCopyInvite.style.display = 'none';
+          hideAllOverlays();
+          waitOverlay.classList.remove('hidden');
+          return;
+        }
+
+        state.gameMode = 'online';
+        state.phase = 'waiting';
+        vs.roomNum = roomNum;
+        vs.scores = { blue: 0, red: 0 };
+        vs.round = 1;
+        copyToast.textContent = '';
+        btnCopyInvite.style.display = 'block';
+
+        hideAllOverlays();
+        waitPill.textContent = `🔄 ĐANG VÀO PHÒNG ${roomNum}...`;
+        waitTitle.textContent = 'ĐANG KẾT NỐI P2P...';
+        waitSub.textContent = 'Đang kiểm tra chủ phòng trong mạng P2P...';
+        waitOverlay.classList.remove('hidden');
+        updateHUD();
+
+        const hostId = getOnlineRoomPeerId(roomNum);
+        const peer = new window.Peer(hostId, { debug: 0 });
+        net.peer = peer;
+
+        peer.on('open', () => {
+          if (net.peer !== peer) return;
+          net.isHost = true;
+          vs.myTeam = 'blue';
+          waitPill.textContent = `⏳ PHÒNG ${roomNum} • ĐANG CHỜ (1/2)`;
+          waitTitle.textContent = 'BẠN LÀ PHE XANH (PHÍA TRÊN)';
+          waitSub.innerHTML = `Bảo bạn bè vào <b>Phòng ${roomNum}</b> hoặc bấm <b>Copy Link Mời</b> bên dưới để chiến 5 ván ngay!`;
+          updateHUD();
+        });
+
+        peer.on('connection', (incoming) => {
+          if (net.peer !== peer) return;
+          if (net.conn && net.connected) {
+            incoming.on('open', () => {
+              try { incoming.send({ type: 'full' }); } catch (e) {}
+              setTimeout(() => { try { incoming.close(); } catch (e) {} }, 250);
+            });
+            return;
+          }
+          bindOnlineConn(incoming, true);
+        });
+
+        peer.on('error', (err) => {
+          if (net.peer !== peer) return;
+          if (err && err.type === 'unavailable-id') {
+            try { peer.destroy(); } catch (e) {}
+            net.peer = null;
+            connectOnlineGuest(roomNum, hostId);
+          } else {
+            waitPill.textContent = '⚠️ LỖI KẾT NỐI P2P';
+            waitTitle.textContent = 'KHÔNG KẾT NỐI ĐƯỢC';
+            waitSub.textContent = 'Mạng hiện tại có thể chặn WebRTC. Hãy thử phòng khác hoặc chơi chế độ Đấu Bot 5 Ván!';
+          }
+        });
+      }
+
+      function connectOnlineGuest(roomNum, hostId) {
+        const guest = new window.Peer(undefined, { debug: 0 });
+        net.peer = guest;
+        net.isHost = false;
+        vs.myTeam = 'red';
+
+        guest.on('open', () => {
+          if (net.peer !== guest) return;
+          waitPill.textContent = `⚡ PHÒNG ${roomNum} • ĐANG VÀO (2/2)`;
+          waitTitle.textContent = 'BẠN LÀ PHE ĐỎ (PHÍA DƯỚI)';
+          waitSub.textContent = 'Đã tìm thấy chủ phòng Phe Xanh! Đang đồng bộ bản đồ...';
+          const conn = guest.connect(hostId, { reliable: true });
+          bindOnlineConn(conn, false);
+        });
+
+        guest.on('error', () => {
+          if (net.peer !== guest) return;
+          waitPill.textContent = '⚠️ CHỦ PHÒNG VỪA RỜI ĐI';
+          waitTitle.textContent = 'KHÔNG VÀO ĐƯỢC PHÒNG';
+          waitSub.textContent = `Hãy quay lại chọn lại Phòng ${roomNum} để làm chủ phòng mới!`;
+        });
+      }
+
+      function bindOnlineConn(conn, asHost) {
+        net.conn = conn;
+        net.isHost = asHost;
+
+        conn.on('open', () => {
+          if (net.conn !== conn) return;
+          net.connected = true;
+          audio.playPowerup();
+          if (asHost) {
+            startOnlineMatchAsHost();
+          } else {
+            try { conn.send({ type: 'ready' }); } catch (e) {}
+          }
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'full') {
+            cleanupOnlineP2P();
+            waitPill.textContent = `🚫 PHÒNG ${vs.roomNum} ĐÃ ĐẦY (2/2)`;
+            waitTitle.textContent = 'PHÒNG NÀY ĐANG ĐẤU RỒI!';
+            waitSub.textContent = 'Hãy bấm Quay Lại để chọn một phòng trống khác trong 5 phòng nhé!';
+            btnCopyInvite.style.display = 'none';
+            waitOverlay.classList.remove('hidden');
+            return;
+          }
+
+          if (asHost) {
+            if (msg.type === 'inp') {
+              vs.remoteKeys.up = !!msg.u;
+              vs.remoteKeys.down = !!msg.d;
+              vs.remoteKeys.left = !!msg.l;
+              vs.remoteKeys.right = !!msg.r;
+              if (msg.b) vs.remoteBombQueued = true;
+            } else if (msg.type === 'req_rematch' && state.phase === 'vs_match_end') {
+              startOnlineMatchAsHost();
+            }
+          } else {
+            handleGuestPacket(msg);
+          }
+        });
+
+        conn.on('close', () => {
+          if (net.conn !== conn) return;
+          const wasPlaying = state.gameMode === 'online' && state.phase !== 'menu';
+          cleanupOnlineP2P();
+          if (wasPlaying) {
+            state.phase = 'waiting';
+            hideAllOverlays();
+            roundBanner.classList.remove('show');
+            waitPill.textContent = '🔌 MẤT KẾT NỐI ĐỐI THỦ';
+            waitTitle.textContent = 'ĐỐI THỦ ĐÃ RỜI PHÒNG';
+            waitSub.textContent = 'Kết nối P2P đã kết thúc. Bạn có thể quay lại chọn phòng khác hoặc đấu với Bot!';
+            btnCopyInvite.style.display = 'none';
+            waitOverlay.classList.remove('hidden');
+          }
+        });
+      }
+
+      function handleGuestPacket(msg) {
+        if (msg.type === 'round_start') {
+          vs.round = msg.round || 1;
+          vs.scores = msg.scores || { blue: 0, red: 0 };
+          applySerializedGrid(msg.grid);
+          state.bombs = [];
+          state.flames = [];
+          state.powerups = [];
+          state.shocks = [];
+          state.particles = [];
+          state.popups = [];
+          vs.bombers.blue = createVsBomber('blue');
+          vs.bombers.red = createVsBomber('red');
+          vs.troopers = [];
+          vs.timeLeft = VS_ROUND_TIME;
+          state.phase = 'playing';
+          hideAllOverlays();
+          const mapDef = ONLINE_MAPS[(vs.round - 1) % ONLINE_MAPS.length];
+          showRoundBanner(`${mapDef.icon} VÁN ${vs.round}/${VS_TOTAL_ROUNDS}: ${mapDef.name.toUpperCase()} — XUẤT QUÂN!`);
+          updateHUD();
+          return;
+        }
+
+        if (msg.type === 'snap') {
+          if (msg.g) applySerializedGrid(msg.g);
+          vs.round = msg.rd || vs.round;
+          if (msg.sc) { vs.scores.blue = msg.sc[0]; vs.scores.red = msg.sc[1]; }
+          vs.timeLeft = typeof msg.tm === 'number' ? msg.tm : vs.timeLeft;
+
+          // Đồng bộ 2 Bomberman với target interpolation
+          if (msg.p && msg.p.length === 2) {
+            ['blue', 'red'].forEach((tm, idx) => {
+              const d = msg.p[idx];
+              let pl = vs.bombers[tm];
+              if (!pl) pl = vs.bombers[tm] = createVsBomber(tm);
+              pl.tx = d[0]; pl.ty = d[1];
+              if (Math.hypot(pl.tx - pl.x, pl.ty - pl.y) > 2.2) { pl.x = pl.tx; pl.y = pl.ty; }
+              pl.dir = d[2]; pl.hp = d[3];
+              pl.stunTimer = d[4]; pl.shockTimer = d[5];
+              pl.electricInvuln = d[6]; pl.bombInvuln = d[7];
+              pl.maxBombs = d[8]; pl.fireRange = d[9]; pl.speedLevel = d[10];
+              pl.walkCycle = d[11];
+            });
+          }
+
+          // Đồng bộ quân lính Xanh & Đỏ mượt theo ID
+          if (Array.isArray(msg.t)) {
+            const prevById = new Map();
+            for (let i = 0; i < vs.troopers.length; i++) prevById.set(vs.troopers[i].id, vs.troopers[i]);
+            const nextList = [];
+            for (let i = 0; i < msg.t.length; i++) {
+              const td = msg.t[i];
+              const existing = prevById.get(td[0]);
+              if (existing) {
+                existing.tx = td[2]; existing.ty = td[3];
+                if (Math.hypot(existing.tx - existing.x, existing.ty - existing.y) > 2.2) {
+                  existing.x = existing.tx; existing.y = existing.ty;
+                }
+                existing.dir = td[4];
+                nextList.push(existing);
+              } else {
+                nextList.push({
+                  id: td[0], team: td[1],
+                  x: td[2], y: td[3], tx: td[2], ty: td[3],
+                  dir: td[4], speed: 2.1, bob: td[0], decisionTimer: 0, faceLeft: td[4] === 'left'
+                });
+              }
+            }
+            vs.troopers = nextList;
+          }
+
+          if (Array.isArray(msg.b)) {
+            state.bombs = msg.b.map(b => ({ r: b[0], c: b[1], fuse: b[2], maxFuse: b[3], owner: b[4] }));
+          }
+          if (Array.isArray(msg.f)) {
+            state.flames = msg.f.map(f => ({ r: f[0], c: f[1], life: f[2], maxLife: f[3], kind: 'center' }));
+          }
+          if (Array.isArray(msg.pu)) {
+            state.powerups = msg.pu.map(u => ({ r: u[0], c: u[1], type: u[2], bob: 0 }));
+          }
+
+          if (Array.isArray(msg.ev)) {
+            for (let i = 0; i < msg.ev.length; i++) playVsEvent(msg.ev[i]);
+          }
+          updateHUD();
+          return;
+        }
+
+        if (msg.type === 'round_end') {
+          vs.scores = msg.scores || vs.scores;
+          showVsRoundOverlay(msg.winner, msg.reason, msg.round);
+          return;
+        }
+
+        if (msg.type === 'match_end') {
+          vs.scores = msg.scores || vs.scores;
+          showVsMatchEndOverlay();
+        }
+      }
+
+      function playVsEvent(ev) {
+        const kind = ev[0];
+        if (kind === 'drop') {
+          audio.playBombDrop();
+        } else if (kind === 'exp') {
+          audio.playExplosion();
+          state.shakeTime = Math.max(state.shakeTime, 0.2);
+          state.shakePower = Math.max(state.shakePower, 6);
+          spawnPopupTile(ev[2] + 0.5, ev[1] + 0.3, 'BÙM!', '#ffeb3b', 17);
+        } else if (kind === 'crate') {
+          spawnCrateDebris(ev[2] + 0.5, ev[1] + 0.5);
+        } else if (kind === 'shock') {
+          audio.playElectricShock();
+          state.shakeTime = Math.max(state.shakeTime, 0.32);
+          state.shakePower = Math.max(state.shakePower, 7.5);
+          spawnElectricSparks(ev[3], ev[4], 18);
+          if (state.shocks.length >= 10) state.shocks.shift();
+          state.shocks.push({ x1: ev[1], y1: ev[2], x2: ev[3], y2: ev[4], life: 0.45, maxLife: 0.45 });
+          spawnPopupTile(ev[3], ev[4] - 0.35, `⚡ GIẬT -${VS_SHOCK_DMG}HP (1.5s)`, '#fff04d', 15);
+        } else if (kind === 'bhit') {
+          audio.playHit();
+          state.shakeTime = Math.max(state.shakeTime, 0.22);
+          state.shakePower = Math.max(state.shakePower, 6.5);
+          spawnPopupTile(ev[1], ev[2] - 0.35, `💥 -${VS_BOMB_DMG} HP`, '#ff5252', 17);
+        } else if (kind === 'kill') {
+          audio.playEnemyDefeat();
+          spawnPopupTile(ev[1], ev[2] - 0.25, ev[3] === 'blue' ? 'HẠ LÍNH XANH!' : 'HẠ LÍNH ĐỎ!', '#76ff03', 15);
+        } else if (kind === 'pu') {
+          audio.playPowerup();
+          spawnPopupTile(ev[1], ev[2] - 0.2, ev[3], ev[4], 15);
+        }
+      }
+
+      function pushVsEvent(ev) {
+        playVsEvent(ev);
+        if (state.gameMode === 'online' && net.isHost) {
+          vs.pendingEvents.push(ev);
+        }
+      }
+
+      function isTileSolidForVsBomber(r, c, bomber) {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+        if (state.grid[r][c] !== TILE_EMPTY) return true;
+        for (let i = 0; i < state.bombs.length; i++) {
+          const b = state.bombs[i];
+          if (b.r === r && b.c === c) {
+            if (b.passableBy && b.passableBy[bomber.team]) return false;
+            if (isPlayerTouchingTile(bomber.x, bomber.y, r, c)) return false;
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function canVsBomberOccupy(x, y, bomber) {
+        const minC = Math.floor(x - PLAYER_RAD);
+        const maxC = Math.floor(x + PLAYER_RAD);
+        const minR = Math.floor(y - PLAYER_RAD);
+        const maxR = Math.floor(y + PLAYER_RAD);
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (isTileSolidForVsBomber(r, c, bomber)) return false;
+          }
+        }
+        return true;
+      }
+
+      function moveVsBomberAxis(bomber, dx, dy) {
+        if (dx === 0 && dy === 0) return;
+        const nx = bomber.x + dx;
+        const ny = bomber.y + dy;
+        if (canVsBomberOccupy(nx, ny, bomber)) {
+          bomber.x = nx; bomber.y = ny;
+          return;
+        }
+        for (const frac of [0.5, 0.25]) {
+          const sx = bomber.x + dx * frac;
+          const sy = bomber.y + dy * frac;
+          if (canVsBomberOccupy(sx, sy, bomber)) {
+            bomber.x = sx; bomber.y = sy;
+            break;
+          }
+        }
+        // Corner assist mượt như chế độ đơn
+        const snapSpeed = Math.abs(dx || dy) * 0.95;
+        if (dx !== 0) {
+          const targetCol = Math.floor(bomber.x + dx + Math.sign(dx) * PLAYER_RAD);
+          const baseR = Math.floor(bomber.y);
+          let bestDiff = Infinity, bestSign = 0;
+          for (const r of [baseR, baseR - 1, baseR + 1]) {
+            const diff = (r + 0.5) - bomber.y;
+            if (Math.abs(diff) > 0.01 && Math.abs(diff) <= 0.56 && !isTileSolidForVsBomber(r, targetCol, bomber)) {
+              if (Math.abs(diff) < bestDiff) { bestDiff = Math.abs(diff); bestSign = Math.sign(diff); }
+            }
+          }
+          if (bestSign !== 0) {
+            const nudgeY = bomber.y + bestSign * Math.min(bestDiff, snapSpeed);
+            if (canVsBomberOccupy(bomber.x, nudgeY, bomber)) bomber.y = nudgeY;
+          }
+        } else if (dy !== 0) {
+          const targetRow = Math.floor(bomber.y + dy + Math.sign(dy) * PLAYER_RAD);
+          const baseC = Math.floor(bomber.x);
+          let bestDiff = Infinity, bestSign = 0;
+          for (const c of [baseC, baseC - 1, baseC + 1]) {
+            const diff = (c + 0.5) - bomber.x;
+            if (Math.abs(diff) > 0.01 && Math.abs(diff) <= 0.56 && !isTileSolidForVsBomber(targetRow, c, bomber)) {
+              if (Math.abs(diff) < bestDiff) { bestDiff = Math.abs(diff); bestSign = Math.sign(diff); }
+            }
+          }
+          if (bestSign !== 0) {
+            const nudgeX = bomber.x + bestSign * Math.min(bestDiff, snapSpeed);
+            if (canVsBomberOccupy(nudgeX, bomber.y, bomber)) bomber.x = nudgeX;
+          }
+        }
+      }
+
+      function placeVsBomb(bomber) {
+        if (!bomber || state.phase !== 'playing') return;
+        if (bomber.stunTimer > 0 || bomber.hp <= 0) return; // Đang bị giật điện 1.5s không thể đặt bom!
+        let ownBombs = 0;
+        for (let i = 0; i < state.bombs.length; i++) {
+          if (state.bombs[i].owner === bomber.team) ownBombs++;
+        }
+        if (ownBombs >= bomber.maxBombs) return;
+
+        const r = Math.floor(bomber.y);
+        const c = Math.floor(bomber.x);
+        if (state.bombs.some(b => b.r === r && b.c === c)) return;
+
+        const passableBy = { blue: false, red: false };
+        passableBy[bomber.team] = true;
+        // Nếu đối thủ tình cờ đứng đè ô đó thì cũng không bị kẹt cứng
+        const otherTeam = bomber.team === 'blue' ? 'red' : 'blue';
+        const otherB = vs.bombers[otherTeam];
+        if (otherB && doesPlayerOverlapTile(otherB.x, otherB.y, r, c, 0.02)) {
+          passableBy[otherTeam] = true;
+        }
+
+        state.bombs.push({
+          r, c,
+          fuse: 2.1,
+          maxFuse: 2.1,
+          range: bomber.fireRange,
+          owner: bomber.team,
+          passableBy
+        });
+        pushVsEvent(['drop']);
+      }
+
+      function detonateVsBomb(bomb) {
+        const idx = state.bombs.indexOf(bomb);
+        if (idx === -1) return;
+        state.bombs.splice(idx, 1);
+
+        pushVsEvent(['exp', bomb.r, bomb.c]);
+        state.flames.push({ r: bomb.r, c: bomb.c, kind: 'center', owner: bomb.owner, life: 0.42, maxLife: 0.42 });
+
+        const dirs = [[-1, 0, 'v'], [1, 0, 'v'], [0, -1, 'h'], [0, 1, 'h']];
+        for (let d = 0; d < dirs.length; d++) {
+          const [dr, dc, kind] = dirs[d];
+          for (let step = 1; step <= bomb.range; step++) {
+            const nr = bomb.r + dr * step;
+            const nc = bomb.c + dc * step;
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+            const cell = state.grid[nr][nc];
+            if (cell === TILE_WALL) break;
+
+            const other = state.bombs.find(b => b.r === nr && b.c === nc);
+            if (other) detonateVsBomb(other);
+
+            state.flames.push({ r: nr, c: nc, kind, owner: bomb.owner, life: 0.42, maxLife: 0.42 });
+
+            if (cell === TILE_CRATE) {
+              state.grid[nr][nc] = TILE_EMPTY;
+              vs.gridDirty = true;
+              pushVsEvent(['crate', nr, nc]);
+              const hiIdx = state.hiddenItems.findIndex(it => it.r === nr && it.c === nc);
+              if (hiIdx !== -1) {
+                const it = state.hiddenItems.splice(hiIdx, 1)[0];
+                state.powerups.push({ r: it.r, c: it.c, type: it.type, bob: 0 });
+              }
+              break;
+            }
+          }
+        }
+      }
+
+      function hurtVsBomberByShock(bomber, trooper) {
+        if (!bomber || bomber.hp <= 0 || bomber.electricInvuln > 0) return;
+        bomber.hp = Math.max(0, bomber.hp - VS_SHOCK_DMG);
+        bomber.stunTimer = VS_STUN_SEC;        // Đứng im đúng 1.5s!
+        bomber.shockTimer = VS_STUN_SEC;       // Giật điện X-Ray suốt 1.5s!
+        bomber.electricInvuln = VS_STUN_SEC + 0.65;
+        pushVsEvent(['shock', trooper.x, trooper.y, bomber.x, bomber.y]);
+        updateHUD();
+      }
+
+      function hurtVsBomberByBomb(bomber) {
+        if (!bomber || bomber.hp <= 0 || bomber.bombInvuln > 0) return;
+        bomber.hp = Math.max(0, bomber.hp - VS_BOMB_DMG); // -30 HP (= 1.5x của -20 HP), KHÔNG đứng im!
+        bomber.bombInvuln = 0.65;
+        pushVsEvent(['bhit', bomber.x, bomber.y]);
+        updateHUD();
+      }
+
+      function updateVsBomber(bomber, inputKeys, dt) {
+        if (!bomber || bomber.hp <= 0) return;
+        if (bomber.stunTimer > 0) bomber.stunTimer = Math.max(0, bomber.stunTimer - dt);
+        if (bomber.shockTimer > 0) bomber.shockTimer = Math.max(0, bomber.shockTimer - dt);
+        if (bomber.electricInvuln > 0) bomber.electricInvuln = Math.max(0, bomber.electricInvuln - dt);
+        if (bomber.bombInvuln > 0) bomber.bombInvuln = Math.max(0, bomber.bombInvuln - dt);
+
+        // Nếu đang bị lính địch giật điện -> đứng im 1.5s!
+        if (bomber.stunTimer <= 0) {
+          let dx = 0, dy = 0;
+          if (inputKeys.left) dx -= 1;
+          if (inputKeys.right) dx += 1;
+          if (inputKeys.up) dy -= 1;
+          if (inputKeys.down) dy += 1;
+
+          if (dx !== 0 || dy !== 0) {
+            if (Math.abs(dx) >= Math.abs(dy)) bomber.dir = dx < 0 ? 'left' : 'right';
+            else bomber.dir = dy < 0 ? 'up' : 'down';
+            const speed = 3.45 + (bomber.speedLevel - 1) * 0.45;
+            const len = Math.hypot(dx, dy);
+            moveVsBomberAxis(bomber, (dx / len) * speed * dt, 0);
+            moveVsBomberAxis(bomber, 0, (dy / len) * speed * dt);
+            bomber.walkCycle += dt * 13;
+          }
+        }
+
+        // Nhả passable cho bom sau khi bước ra hẳn
+        for (let i = 0; i < state.bombs.length; i++) {
+          const b = state.bombs[i];
+          if (b.passableBy && b.passableBy[bomber.team] && !doesPlayerOverlapTile(bomber.x, bomber.y, b.r, b.c, 0.03)) {
+            b.passableBy[bomber.team] = false;
+          }
+        }
+
+        // Nhặt vật phẩm
+        const pr = Math.floor(bomber.y);
+        const pc = Math.floor(bomber.x);
+        for (let i = state.powerups.length - 1; i >= 0; i--) {
+          const pu = state.powerups[i];
+          if (pu.r === pr && pu.c === pc) {
+            state.powerups.splice(i, 1);
+            if (pu.type === 'bomb') {
+              bomber.maxBombs = Math.min(5, bomber.maxBombs + 1);
+              pushVsEvent(['pu', pu.c + 0.5, pu.r + 0.3, 'BOM +1', '#38bdf8']);
+            } else if (pu.type === 'fire') {
+              bomber.fireRange = Math.min(5, bomber.fireRange + 1);
+              pushVsEvent(['pu', pu.c + 0.5, pu.r + 0.3, 'LỬA +1', '#ff7043']);
+            } else if (pu.type === 'speed') {
+              bomber.speedLevel = Math.min(4, bomber.speedLevel + 1);
+              pushVsEvent(['pu', pu.c + 0.5, pu.r + 0.3, 'TỐC ĐỘ!', '#fde047']);
+            } else if (pu.type === 'heal') {
+              bomber.hp = Math.min(VS_MAX_HP, bomber.hp + 15);
+              pushVsEvent(['pu', pu.c + 0.5, pu.r + 0.3, '+15 HP!', '#4ade80']);
+            }
+            updateHUD();
+          }
+        }
+      }
+
+      function isTileSolidForTrooper(r, c) {
+        if (r <= 0 || r >= ROWS - 1 || c <= 0 || c >= COLS - 1) return true;
+        if (state.grid[r][c] !== TILE_EMPTY) return true;
+        if (state.bombs.some(b => b.r === r && b.c === c)) return true;
+        return false;
+      }
+
+      function updateVsTroopers(dt) {
+        const dirVec = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+        const oppDir = { up: 'down', down: 'up', left: 'right', right: 'left' };
+        const dirNames = ['up', 'down', 'left', 'right'];
+
+        for (let i = 0; i < vs.troopers.length; i++) {
+          const tr = vs.troopers[i];
+          tr.bob += dt * 9;
+
+          // Đầu ván giữ đội hình 0.65s ở trên/dưới rồi mới tỏa quân khắp map!
+          if (vs.formationTimer > 0) continue;
+
+          tr.decisionTimer -= dt;
+          const [vx, vy] = dirVec[tr.dir];
+          const nx = tr.x + vx * tr.speed * dt;
+          const ny = tr.y + vy * tr.speed * dt;
+          const rad = 0.35;
+          const checkC = Math.floor(nx + vx * rad);
+          const checkR = Math.floor(ny + vy * rad);
+
+          if (!isTileSolidForTrooper(checkR, checkC)) {
+            tr.x = nx;
+            tr.y = ny;
+
+            const nearCenter = Math.abs(tr.x - (Math.floor(tr.x) + 0.5)) < 0.08 &&
+                               Math.abs(tr.y - (Math.floor(tr.y) + 0.5)) < 0.08;
+            if (nearCenter && tr.decisionTimer <= 0) {
+              tr.decisionTimer = 0.35;
+              const er = Math.floor(tr.y);
+              const ec = Math.floor(tr.x);
+              const targetBomber = tr.team === 'blue' ? vs.bombers.red : vs.bombers.blue;
+              const opts = dirNames.filter(d => !isTileSolidForTrooper(er + dirVec[d][1], ec + dirVec[d][0]));
+
+              // Ưu tiên rẽ về phía Bomberman địch nếu nhìn thấy cùng hàng/cột, còn lại tỏa khắp nơi (tránh quay đầu liên tục)
+              let chosen = null;
+              if (targetBomber && targetBomber.hp > 0) {
+                const br = Math.floor(targetBomber.y);
+                const bc = Math.floor(targetBomber.x);
+                if ((er === br || ec === bc) && Math.random() < 0.45) {
+                  const chaseDir = er === br ? (bc < ec ? 'left' : 'right') : (br < er ? 'up' : 'down');
+                  if (opts.includes(chaseDir)) chosen = chaseDir;
+                }
+              }
+              if (!chosen && opts.length > 0 && Math.random() < 0.34) {
+                const nonBack = opts.filter(d => d !== oppDir[tr.dir]);
+                const pool = nonBack.length > 0 ? nonBack : opts;
+                chosen = pool[Math.floor(Math.random() * pool.length)];
+              }
+              if (chosen) tr.dir = chosen;
+            }
+          } else {
+            const er = Math.floor(tr.y);
+            const ec = Math.floor(tr.x);
+            tr.x = ec + 0.5;
+            tr.y = er + 0.5;
+            const opts = dirNames.filter(d => !isTileSolidForTrooper(er + dirVec[d][1], ec + dirVec[d][0]));
+            if (opts.length > 0) {
+              const nonBack = opts.filter(d => d !== oppDir[tr.dir]);
+              const pool = nonBack.length > 0 ? nonBack : opts;
+              tr.dir = pool[Math.floor(Math.random() * pool.length)];
+            }
+          }
+
+          // Lính KHÔNG giết nhau — chỉ kiểm tra va chạm với Bomberman ĐỊCH -> giật điện -20 HP & đứng im 1.5s!
+          const enemyBomber = tr.team === 'blue' ? vs.bombers.red : vs.bombers.blue;
+          if (enemyBomber && enemyBomber.hp > 0 && Math.hypot(tr.x - enemyBomber.x, tr.y - enemyBomber.y) < 0.62) {
+            tr.faceLeft = enemyBomber.x < tr.x;
+            hurtVsBomberByShock(enemyBomber, tr);
+          }
+        }
+      }
+
+      // AI thông minh điều khiển Bomberman Đỏ khi chơi chế độ Đấu Thử 5 Ván Với Bot
+      function computeBotRedKeys(dt) {
+        const bot = vs.bombers.red;
+        const keys = { up: false, down: false, left: false, right: false };
+        if (!bot || bot.hp <= 0 || bot.stunTimer > 0) return keys;
+
+        const br = Math.floor(bot.y);
+        const bc = Math.floor(bot.x);
+        vs.botAi.timer -= dt;
+        vs.botAi.bombCd = Math.max(0, vs.botAi.bombCd - dt);
+
+        // Xác định các ô nguy hiểm (đang cháy hoặc trong tầm nổ bom)
+        const danger = new Set();
+        for (let i = 0; i < state.flames.length; i++) {
+          danger.add(state.flames[i].r * COLS + state.flames[i].c);
+        }
+        for (let i = 0; i < state.bombs.length; i++) {
+          const b = state.bombs[i];
+          danger.add(b.r * COLS + b.c);
+          for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+            for (let s = 1; s <= b.range; s++) {
+              const nr = b.r + dr * s, nc = b.c + dc * s;
+              if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || state.grid[nr][nc] === TILE_WALL) break;
+              danger.add(nr * COLS + nc);
+              if (state.grid[nr][nc] === TILE_CRATE) break;
+            }
+          }
+        }
+
+        const dirVec = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+        const dirs = ['up', 'down', 'left', 'right'];
+        const openDirs = dirs.filter(d => !isTileSolidForVsBomber(br + dirVec[d][1], bc + dirVec[d][0], bot));
+        const inDanger = danger.has(br * COLS + bc);
+
+        // 1) Nếu đang trong vùng nguy hiểm -> tìm hướng thoát an toàn ngay
+        if (inDanger) {
+          const safeDirs = openDirs.filter(d => !danger.has((br + dirVec[d][1]) * COLS + (bc + dirVec[d][0])));
+          const pickPool = safeDirs.length > 0 ? safeDirs : openDirs;
+          if (pickPool.length > 0) {
+            if (!pickPool.includes(vs.botAi.dir)) {
+              vs.botAi.dir = pickPool[Math.floor(Math.random() * pickPool.length)];
+            }
+            keys[vs.botAi.dir] = true;
+          }
+          return keys;
+        }
+
+        // 2) Nếu có mục tiêu gần (Lính Xanh, Bomberman Xanh, hoặc Thùng gỗ) và có đường chạy -> đặt bom!
+        if (vs.botAi.bombCd <= 0 && openDirs.length >= 2) {
+          let shouldBomb = false;
+          const bluePl = vs.bombers.blue;
+          if (bluePl && Math.hypot(bluePl.x - bot.x, bluePl.y - bot.y) <= bot.fireRange + 0.6) shouldBomb = true;
+          if (!shouldBomb) {
+            for (let i = 0; i < vs.troopers.length; i++) {
+              const tr = vs.troopers[i];
+              if (tr.team === 'blue' && Math.hypot(tr.x - bot.x, tr.y - bot.y) <= bot.fireRange + 0.5) {
+                shouldBomb = true; break;
+              }
+            }
+          }
+          if (!shouldBomb && Math.random() < 0.08) {
+            for (const d of dirs) {
+              const nr = br + dirVec[d][1], nc = bc + dirVec[d][0];
+              if (nr > 0 && nr < ROWS - 1 && nc > 0 && nc < COLS - 1 && state.grid[nr][nc] === TILE_CRATE) {
+                shouldBomb = true; break;
+              }
+            }
+          }
+          if (shouldBomb) {
+            placeVsBomb(bot);
+            vs.botAi.bombCd = 1.65;
+            return keys;
+          }
+        }
+
+        // 3) Di chuyển an toàn hướng về lính Xanh / Bomberman Xanh / vật phẩm
+        const safeOpen = openDirs.filter(d => !danger.has((br + dirVec[d][1]) * COLS + (bc + dirVec[d][0])));
+        if (safeOpen.length > 0) {
+          if (vs.botAi.timer <= 0 || !safeOpen.includes(vs.botAi.dir)) {
+            vs.botAi.timer = 0.45 + Math.random() * 0.45;
+            // Chọn hướng tiến gần mục tiêu nhất
+            let target = vs.bombers.blue;
+            let bestDist = Infinity;
+            for (let i = 0; i < vs.troopers.length; i++) {
+              const tr = vs.troopers[i];
+              if (tr.team === 'blue') {
+                const d = Math.hypot(tr.x - bot.x, tr.y - bot.y);
+                if (d < bestDist) { bestDist = d; target = tr; }
+              }
+            }
+            if (target && Math.random() < 0.7) {
+              let bestD = Infinity, bestDir = safeOpen[0];
+              for (const d of safeOpen) {
+                const dist = Math.hypot((bc + 0.5 + dirVec[d][0]) - target.x, (br + 0.5 + dirVec[d][1]) - target.y);
+                if (dist < bestD) { bestD = dist; bestDir = d; }
+              }
+              vs.botAi.dir = bestDir;
+            } else {
+              vs.botAi.dir = safeOpen[Math.floor(Math.random() * safeOpen.length)];
+            }
+          }
+          keys[vs.botAi.dir] = true;
+        }
+        return keys;
+      }
+
+      function checkVsRoundWinner() {
+        const bluePl = vs.bombers.blue;
+        const redPl = vs.bombers.red;
+        let blueTroops = 0, redTroops = 0;
+        for (let i = 0; i < vs.troopers.length; i++) {
+          if (vs.troopers[i].team === 'blue') blueTroops++;
+          else redTroops++;
+        }
+
+        const blueDead = !bluePl || bluePl.hp <= 0 || blueTroops === 0;
+        const redDead = !redPl || redPl.hp <= 0 || redTroops === 0;
+
+        if (!blueDead && !redDead && vs.timeLeft > 0) return false;
+
+        let winner = 'draw';
+        let reason = 'Hai phe bất phân thắng bại trong ván này!';
+
+        if (blueDead && !redDead) {
+          winner = 'red';
+          reason = blueTroops === 0
+            ? 'Phe Đỏ đã tiêu diệt toàn bộ Quân Lính Xanh!'
+            : 'Phe Đỏ đã hạ gục Bomberman Xanh (0 HP)!';
+        } else if (redDead && !blueDead) {
+          winner = 'blue';
+          reason = redTroops === 0
+            ? 'Phe Xanh đã tiêu diệt toàn bộ Quân Lính Đỏ!'
+            : 'Phe Xanh đã hạ gục Bomberman Đỏ (0 HP)!';
+        } else if (vs.timeLeft <= 0) {
+          const bScore = blueTroops * 25 + (bluePl ? bluePl.hp : 0);
+          const rScore = redTroops * 25 + (redPl ? redPl.hp : 0);
+          if (bScore > rScore) { winner = 'blue'; reason = 'Hết giờ! Phe Xanh áp đảo quân số & HP!'; }
+          else if (rScore > bScore) { winner = 'red'; reason = 'Hết giờ! Phe Đỏ áp đảo quân số & HP!'; }
+          else { winner = 'draw'; reason = 'Hết giờ! Hai phe ngang tài ngang sức!'; }
+        }
+
+        if (winner === 'blue') vs.scores.blue++;
+        else if (winner === 'red') vs.scores.red++;
+
+        finishVsRound(winner, reason);
+        return true;
+      }
+
+      function finishVsRound(winner, reason) {
+        const finishedRound = vs.round;
+        if (state.gameMode === 'online' && net.isHost && net.conn && net.connected) {
+          try {
+            net.conn.send({
+              type: finishedRound >= VS_TOTAL_ROUNDS ? 'match_end' : 'round_end',
+              winner, reason, round: finishedRound, scores: vs.scores
+            });
+          } catch (e) {}
+        }
+
+        if (finishedRound >= VS_TOTAL_ROUNDS) {
+          showVsMatchEndOverlay();
+        } else {
+          showVsRoundOverlay(winner, reason, finishedRound);
+        }
+      }
+
+      function showVsRoundOverlay(winner, reason, finishedRound) {
+        state.phase = 'vs_round_end';
+        vs.autoNextTimer = 3.6;
+        roundBanner.classList.remove('show');
+        if (winner === vs.myTeam) audio.playStageClear();
+        else audio.playGameOver();
+
+        vsRoundPill.textContent = `KẾT THÚC VÁN ${finishedRound}/${VS_TOTAL_ROUNDS}`;
+        if (winner === 'blue') {
+          vsRoundTitle.textContent = '🔵 PHE XANH THẮNG VÁN!';
+          vsRoundTitle.style.color = '#1d4ed8';
+          vsRoundPill.style.background = '#2563eb';
+        } else if (winner === 'red') {
+          vsRoundTitle.textContent = '🔴 PHE ĐỎ THẮNG VÁN!';
+          vsRoundTitle.style.color = '#dc2626';
+          vsRoundPill.style.background = '#dc2626';
+        } else {
+          vsRoundTitle.textContent = '⚖️ HÒA VÁN ĐẤU!';
+          vsRoundTitle.style.color = '#b45309';
+          vsRoundPill.style.background = '#d97706';
+        }
+
+        vsRoundReason.textContent = reason;
+        vsRoundBlueSc.textContent = vs.scores.blue;
+        vsRoundRedSc.textContent = vs.scores.red;
+
+        const nextMap = ONLINE_MAPS[finishedRound % ONLINE_MAPS.length];
+        const canControl = state.gameMode === 'bot_vs' || net.isHost;
+        vsRoundNextInfo.textContent = `Tiếp theo — Ván ${finishedRound + 1}/${VS_TOTAL_ROUNDS}: ${nextMap.icon} ${nextMap.name}`;
+        btnVsNextRound.style.display = canControl ? 'block' : 'none';
+
+        updateHUD();
+        vsRoundOverlay.classList.remove('hidden');
+      }
+
+      function showVsMatchEndOverlay() {
+        state.phase = 'vs_match_end';
+        roundBanner.classList.remove('show');
+        const b = vs.scores.blue;
+        const r = vs.scores.red;
+
+        if (b > r) {
+          vsEndTitle.textContent = '🏆 PHE XANH VÔ ĐỊCH!';
+          vsEndTitle.style.color = '#1d4ed8';
+          vsEndSub.textContent = vs.myTeam === 'blue' ? 'Chúc mừng bạn đã thắng chung cuộc 5 bản đồ!' : 'Phe Xanh đã chiến thắng sau 5 ván đấu!';
+          if (vs.myTeam === 'blue') audio.playStageClear(); else audio.playGameOver();
+        } else if (r > b) {
+          vsEndTitle.textContent = '🏆 PHE ĐỎ VÔ ĐỊCH!';
+          vsEndTitle.style.color = '#dc2626';
+          vsEndSub.textContent = vs.myTeam === 'red' ? 'Chúc mừng bạn đã thắng chung cuộc 5 bản đồ!' : 'Phe Đỏ đã chiến thắng sau 5 ván đấu!';
+          if (vs.myTeam === 'red') audio.playStageClear(); else audio.playGameOver();
+        } else {
+          vsEndTitle.textContent = '🤝 HÒA CHUNG CUỘC!';
+          vsEndTitle.style.color = '#b45309';
+          vsEndSub.textContent = 'Cả 2 phe quá cân tài cân sức sau 5 ván đấu!';
+          audio.playStageClear();
+        }
+
+        vsEndBlueSc.textContent = b;
+        vsEndRedSc.textContent = r;
+        updateHUD();
+        vsMatchEndOverlay.classList.remove('hidden');
+      }
+
+      function sendGuestInput(forceBomb) {
+        if (state.gameMode !== 'online' || net.isHost || !net.conn || !net.connected) return;
+        const k = state.keys;
+        const sig = `${k.up ? 1 : 0}${k.down ? 1 : 0}${k.left ? 1 : 0}${k.right ? 1 : 0}`;
+        if (!forceBomb && sig === net.lastInpSig && net.inpAccum < 0.07) return;
+        net.lastInpSig = sig;
+        net.inpAccum = 0;
+        try {
+          net.conn.send({ type: 'inp', u: k.up, d: k.down, l: k.left, r: k.right, b: !!forceBomb });
+        } catch (e) {}
+      }
+
+      function sendHostSnapshot() {
+        if (state.gameMode !== 'online' || !net.isHost || !net.conn || !net.connected) return;
+        const bPl = vs.bombers.blue;
+        const rPl = vs.bombers.red;
+        const packBomber = (p) => [
+          +p.x.toFixed(3), +p.y.toFixed(3), p.dir, p.hp,
+          +p.stunTimer.toFixed(2), +p.shockTimer.toFixed(2),
+          +p.electricInvuln.toFixed(2), +p.bombInvuln.toFixed(2),
+          p.maxBombs, p.fireRange, p.speedLevel, +p.walkCycle.toFixed(2)
+        ];
+
+        const packet = {
+          type: 'snap',
+          rd: vs.round,
+          sc: [vs.scores.blue, vs.scores.red],
+          tm: +vs.timeLeft.toFixed(1),
+          p: [packBomber(bPl), packBomber(rPl)],
+          t: vs.troopers.map(tr => [tr.id, tr.team, +tr.x.toFixed(2), +tr.y.toFixed(2), tr.dir]),
+          b: state.bombs.map(b => [b.r, b.c, +b.fuse.toFixed(2), b.maxFuse, b.owner]),
+          f: state.flames.map(f => [f.r, f.c, +f.life.toFixed(2), f.maxLife]),
+          pu: state.powerups.map(u => [u.r, u.c, u.type])
+        };
+        if (vs.gridDirty) {
+          packet.g = serializeGrid();
+          vs.gridDirty = false;
+        }
+        if (vs.pendingEvents.length > 0) {
+          packet.ev = vs.pendingEvents.splice(0);
+        }
+        try { net.conn.send(packet); } catch (e) {}
+      }
+
+      function updateVs(dt) {
+        if (vs.roundBannerTimer > 0) {
+          vs.roundBannerTimer = Math.max(0, vs.roundBannerTimer - dt);
+          if (vs.roundBannerTimer === 0) roundBanner.classList.remove('show');
+        }
+
+        // Tự động sang ván tiếp theo sau 3.6s (Host hoặc Bot mode)
+        if (state.phase === 'vs_round_end' && (state.gameMode === 'bot_vs' || net.isHost)) {
+          vs.autoNextTimer -= dt;
+          if (vs.autoNextTimer <= 0) {
+            buildVsRound(vs.round + 1);
+          }
+          return;
+        }
+
+        if (state.phase !== 'playing') return;
+
+        // Cập nhật hạt & popup cục bộ
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 6 * dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const p = state.popups[i];
+          p.life -= dt; p.y -= 0.9 * dt;
+          if (p.life <= 0) state.popups.splice(i, 1);
+        }
+
+        // GUEST (Online): gửi input lên Host & nội suy 60FPS cực mượt
+        if (state.gameMode === 'online' && !net.isHost) {
+          net.inpAccum += dt;
+          sendGuestInput(false);
+          const lerpRate = Math.min(1, dt * 18);
+          ['blue', 'red'].forEach(tm => {
+            const p = vs.bombers[tm];
+            if (!p) return;
+            p.x += (p.tx - p.x) * lerpRate;
+            p.y += (p.ty - p.y) * lerpRate;
+            if (p.stunTimer > 0) p.stunTimer = Math.max(0, p.stunTimer - dt);
+            if (p.shockTimer > 0) p.shockTimer = Math.max(0, p.shockTimer - dt);
+          });
+          for (let i = 0; i < vs.troopers.length; i++) {
+            const tr = vs.troopers[i];
+            tr.x += (tr.tx - tr.x) * lerpRate;
+            tr.y += (tr.ty - tr.y) * lerpRate;
+            tr.bob += dt * 9;
+          }
+          return;
+        }
+
+        // HOST (Online) hoặc BOT MODE: chạy toàn bộ vật lý chuẩn xác
+        if (vs.formationTimer > 0) vs.formationTimer = Math.max(0, vs.formationTimer - dt);
+
+        vs.timeLeft = Math.max(0, vs.timeLeft - dt);
+        const secNow = Math.ceil(vs.timeLeft);
+        if (secNow !== vs.lastSecDisplayed) {
+          vs.lastSecDisplayed = secNow;
+          vsTimer.textContent = secNow + 's';
+          vsTimer.classList.toggle('danger', secNow <= 25);
+        }
+
+        // Xử lý đặt bom từ Guest
+        if (vs.remoteBombQueued) {
+          vs.remoteBombQueued = false;
+          placeVsBomb(vs.bombers.red);
+        }
+
+        // Cập nhật bom
+        for (let i = state.bombs.length - 1; i >= 0; i--) {
+          const b = state.bombs[i];
+          b.fuse -= dt;
+          if (b.fuse <= 0) detonateVsBomb(b);
+        }
+
+        // Cập nhật lửa nổ: gây -30 HP (1.5x) lên Bomberman (vẫn đi được!) & hạ lính ĐỊCH
+        const bPl = vs.bombers.blue;
+        const rPl = vs.bombers.red;
+        const br = bPl ? Math.floor(bPl.y) : -1, bc = bPl ? Math.floor(bPl.x) : -1;
+        const rr = rPl ? Math.floor(rPl.y) : -1, rc = rPl ? Math.floor(rPl.x) : -1;
+
+        for (let i = state.flames.length - 1; i >= 0; i--) {
+          const f = state.flames[i];
+          f.life -= dt;
+          if (f.life <= 0) {
+            state.flames.splice(i, 1);
+            continue;
+          }
+          if (bPl && f.r === br && f.c === bc) hurtVsBomberByBomb(bPl);
+          if (rPl && f.r === rr && f.c === rc) hurtVsBomberByBomb(rPl);
+
+          for (let j = vs.troopers.length - 1; j >= 0; j--) {
+            const tr = vs.troopers[j];
+            // Bom chỉ tiêu diệt lính ĐỊCH (không tự giết lính đồng đội)
+            if (tr.team !== f.owner && Math.floor(tr.y) === f.r && Math.floor(tr.x) === f.c) {
+              vs.troopers.splice(j, 1);
+              pushVsEvent(['kill', tr.x, tr.y, tr.team]);
+              updateHUD();
+            }
+          }
+        }
+
+        // Cập nhật 2 Bomberman
+        updateVsBomber(vs.bombers.blue, state.keys, dt);
+        const redKeys = state.gameMode === 'bot_vs' ? computeBotRedKeys(dt) : vs.remoteKeys;
+        updateVsBomber(vs.bombers.red, redKeys, dt);
+
+        // Cập nhật quân lính Xanh & Đỏ
+        updateVsTroopers(dt);
+
+        // Kiểm tra điều kiện thắng ván
+        if (checkVsRoundWinner()) return;
+
+        // Host đồng bộ 20Hz tới Guest
+        if (state.gameMode === 'online' && net.isHost) {
+          net.syncAccum += dt;
+          if (net.syncAccum >= 0.05) {
+            net.syncAccum = 0;
+            sendHostSnapshot();
+          }
+        }
       }
 
       /* =======================================================================
@@ -1904,6 +3670,11 @@
         for (let i = state.shocks.length - 1; i >= 0; i--) {
           state.shocks[i].life -= dt;
           if (state.shocks[i].life <= 0) state.shocks.splice(i, 1);
+        }
+
+        if (isVsMode()) {
+          updateVs(dt);
+          return;
         }
 
         if (state.phase !== 'playing') return;
@@ -2001,9 +3772,13 @@
           if (p.life <= 0) state.popups.splice(i, 1);
         }
 
-        // Refresh timer text smoothly
-        hudTimer.textContent = Math.ceil(state.timeLeft) + 's';
-        hudTimer.classList.toggle('danger', state.timeLeft <= 30);
+        // Refresh timer text only when integer second changes
+        const secNow = Math.ceil(Math.max(0, state.timeLeft));
+        if (secNow !== state.lastSecDisplayed) {
+          state.lastSecDisplayed = secNow;
+          hudTimer.textContent = secNow + 's';
+          hudTimer.classList.toggle('danger', secNow <= 30);
+        }
       }
 
       /* =======================================================================
@@ -2011,7 +3786,10 @@
          ======================================================================= */
       function render() {
         const ts = state.tileSize;
-        const theme = THEMES[(state.stage - 1) % THEMES.length];
+        const vsActive = isVsMode();
+        const theme = vsActive
+          ? ONLINE_MAPS[(vs.round - 1) % ONLINE_MAPS.length]
+          : THEMES[(state.stage - 1) % THEMES.length];
 
         ctx.save();
         ctx.fillStyle = '#14261c';
@@ -2045,8 +3823,8 @@
           }
         }
 
-        // 2) Revealed Exit Portal
-        if (state.portal.revealed) {
+        // 2) Revealed Exit Portal (Solo only)
+        if (!vsActive && state.portal.revealed) {
           drawPortal(state.portal.c * ts + ts * 0.5, state.portal.r * ts + ts * 0.5, ts);
         }
 
@@ -2065,22 +3843,33 @@
           drawFlame(state.flames[i], ts);
         }
 
-        // 6) Cartoon Taser Enemies ("Người Trích Điện")
-        for (let i = 0; i < state.enemies.length; i++) {
-          drawEnemy(state.enemies[i], ts);
+        if (vsActive) {
+          // 6) Quân Lính Xanh & Lính Đỏ
+          for (let i = 0; i < vs.troopers.length; i++) {
+            drawVsTrooper(vs.troopers[i], ts);
+          }
+          // 7) 2 Bomberman Xanh & Đỏ (kèm thanh HP 100 & hiệu ứng giật điện 1.5s)
+          if (vs.bombers.blue) drawVsBomber(vs.bombers.blue, ts);
+          if (vs.bombers.red) drawVsBomber(vs.bombers.red, ts);
+        } else {
+          // 6) Cartoon Taser Enemies ("Người Trích Điện")
+          for (let i = 0; i < state.enemies.length; i++) {
+            drawEnemy(state.enemies[i], ts);
+          }
+          // 7) Bomberman Player Character (with X-ray electrocution state!)
+          drawPlayer(ts);
         }
-
-        // 7) Bomberman Player Character (with X-ray electrocution state!)
-        drawPlayer(ts);
 
         // 7.5) High-voltage Taser Lightning Arcs connecting Enemy -> Player
         for (let i = 0; i < state.shocks.length; i++) {
           const sh = state.shocks[i];
           const alpha = Math.max(0, sh.life / sh.maxLife);
+          const tx2 = vsActive ? sh.x2 : state.player.x;
+          const ty2 = vsActive ? sh.y2 : state.player.y;
           ctx.save();
           ctx.globalAlpha = alpha;
-          drawJaggedArc(sh.x1 * ts, sh.y1 * ts, state.player.x * ts, state.player.y * ts, '#38e8ff', 6.5, 11);
-          drawJaggedArc(sh.x1 * ts, sh.y1 * ts, state.player.x * ts, state.player.y * ts, '#fff04d', 3.0, 9);
+          drawJaggedArc(sh.x1 * ts, sh.y1 * ts, tx2 * ts, ty2 * ts, '#38e8ff', 6.5, 11);
+          drawJaggedArc(sh.x1 * ts, sh.y1 * ts, tx2 * ts, ty2 * ts, '#fff04d', 3.0, 9);
           ctx.restore();
         }
 
@@ -2191,9 +3980,10 @@
           fire: '#fb923c',
           speed: '#facc15',
           shield: '#4ade80',
-          life: '#fb7185'
+          life: '#fb7185',
+          heal: '#4ade80'
         };
-        const icons = { bomb: '💣', fire: '🔥', speed: '⚡', shield: '🛡️', life: '❤️' };
+        const icons = { bomb: '💣', fire: '🔥', speed: '⚡', shield: '🛡️', life: '❤️', heal: '💚' };
 
         ctx.save();
         ctx.fillStyle = colors[pu.type] || '#fff';
@@ -2226,6 +4016,15 @@
         ctx.beginPath();
         ctx.ellipse(0, r * 0.78, r * 0.85, r * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        // Vòng màu phe (Xanh / Đỏ) trong chế độ Đấu Online 5 Ván
+        if (b.owner) {
+          ctx.strokeStyle = b.owner === 'blue' ? '#38bdf8' : '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         // Glossy black/red-flashing bomb body
         ctx.fillStyle = urgency > 0.72 && Math.floor(state.time * 18) % 2 === 0 ? '#dc2626' : '#1e293b';
@@ -2545,6 +4344,227 @@
         ctx.restore();
       }
 
+      // Vẽ Bomberman Xanh / Đỏ trong chế độ Online 5 Ván (100 HP + X-Ray giật điện đứng im 1.5s)
+      function drawVsBomber(pl, ts) {
+        if (pl.hp <= 0) return;
+        const isBlue = pl.team === 'blue';
+        const isShocked = pl.shockTimer > 0 || pl.stunTimer > 0;
+        const isBombBlink = !isShocked && pl.bombInvuln > 0 && Math.floor(state.time * 18) % 2 === 0;
+
+        const jx = isShocked ? (Math.random() - 0.5) * ts * 0.16 : 0;
+        const jy = isShocked ? (Math.random() - 0.5) * ts * 0.16 : 0;
+        const cx = pl.x * ts + jx;
+        const cy = pl.y * ts + jy;
+        const r = ts * 0.36;
+        const bounce = isShocked ? 0 : Math.abs(Math.sin(pl.walkCycle)) * 2.8;
+
+        ctx.save();
+        ctx.translate(cx, cy - bounce);
+
+        // Vòng hào quang chân nhận diện phe Xanh / Đỏ rõ ràng
+        ctx.fillStyle = isBlue ? 'rgba(56, 189, 248, 0.28)' : 'rgba(251, 113, 133, 0.28)';
+        ctx.strokeStyle = isBlue ? '#38bdf8' : '#fb7185';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.88, r * 0.96, r * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hiệu ứng giật điện lộ xương X-Ray + vòng đếm ngược đứng im 1.5s
+        if (isShocked && Math.floor(state.time * 26) % 2 === 0) {
+          ctx.fillStyle = '#091526';
+          ctx.strokeStyle = '#38e8ff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.08, r * 1.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.34, r * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(-r * 0.32, r * 0.12, r * 0.64, r * 0.25);
+
+          ctx.fillStyle = '#091526';
+          ctx.beginPath();
+          ctx.arc(-r * 0.22, -r * 0.36, r * 0.16, 0, Math.PI * 2);
+          ctx.arc(r * 0.22, -r * 0.36, r * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#7df9ff';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, r * 0.36); ctx.lineTo(0, r * 0.92);
+          ctx.moveTo(-r * 0.42, r * 0.50); ctx.lineTo(r * 0.42, r * 0.50);
+          ctx.moveTo(-r * 0.34, r * 0.72); ctx.lineTo(r * 0.34, r * 0.72);
+          ctx.stroke();
+
+          drawJaggedArc(-r * 1.1, -r * 0.5, r * 1.1, -r * 0.7, '#fff04d', 2.4, 7);
+        } else if (!isBombBlink) {
+          // Áo giáp Bomberman Xanh hoặc Đỏ
+          ctx.fillStyle = isShocked ? '#facc15' : (isBlue ? '#2563eb' : '#dc2626');
+          ctx.strokeStyle = isShocked ? '#38e8ff' : '#1a2238';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.72, 0, r * 1.44, r * 0.94, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mũ Bomberman trắng
+          ctx.fillStyle = isShocked ? '#fef08a' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.28, r * 0.80, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Cục bông đỉnh mũ phân biệt phe
+          ctx.fillStyle = isShocked ? '#38e8ff' : (isBlue ? '#38bdf8' : '#facc15');
+          ctx.beginPath();
+          ctx.arc(0, -r * 1.15, r * 0.27, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Mặt & mắt
+          ctx.fillStyle = '#ffdbac';
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.55, -r * 0.56, r * 1.1, r * 0.60, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          if (isShocked) {
+            ctx.strokeStyle = '#1a2238';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.34, -r * 0.40); ctx.lineTo(-r * 0.14, -r * 0.16);
+            ctx.moveTo(-r * 0.14, -r * 0.40); ctx.lineTo(-r * 0.34, -r * 0.16);
+            ctx.moveTo(r * 0.14, -r * 0.40); ctx.lineTo(r * 0.34, -r * 0.16);
+            ctx.moveTo(r * 0.34, -r * 0.40); ctx.lineTo(r * 0.14, -r * 0.16);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#1a2238';
+            ctx.fillRect(-r * 0.27, -r * 0.40, r * 0.15, r * 0.28);
+            ctx.fillRect(r * 0.12, -r * 0.40, r * 0.15, r * 0.28);
+          }
+        }
+
+        // Thanh máu 100 HP + nhãn BẠN / ĐỊCH nổi rõ trên đầu
+        const barW = ts * 0.92;
+        const barH = 6;
+        const barY = -r * 1.72;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-barW * 0.5 - 1, barY - 1, barW + 2, barH + 2);
+        ctx.fillStyle = isBlue ? '#38bdf8' : '#fb7185';
+        ctx.fillRect(-barW * 0.5, barY, barW * (pl.hp / VS_MAX_HP), barH);
+
+        const isMe = pl.team === vs.myTeam;
+        ctx.font = `800 ${Math.max(9, Math.floor(ts * 0.22))}px Coiny, "Baloo 2", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = isShocked ? '#fff04d' : (isMe ? '#fef08a' : '#ffffff');
+        const tag = isShocked
+          ? `⚡ ${pl.stunTimer.toFixed(1)}s`
+          : (isMe ? '▼ BẠN' : (isBlue ? 'XANH' : 'ĐỎ'));
+        ctx.fillText(tag, 0, barY - 2);
+
+        ctx.restore();
+      }
+
+      // Vẽ Quân Lính Xanh & Lính Đỏ cầm dùi cui trích điện
+      function drawVsTrooper(tr, ts) {
+        const isBlue = tr.team === 'blue';
+        const cx = tr.x * ts;
+        const bobOffset = Math.sin(tr.bob) * 2.0;
+        const cy = tr.y * ts + bobOffset;
+        const r = ts * 0.31;
+
+        if (tr.dir === 'left') tr.faceLeft = true;
+        else if (tr.dir === 'right') tr.faceLeft = false;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Vòng tròn màu phe dưới chân
+        ctx.fillStyle = isBlue ? 'rgba(37, 99, 235, 0.34)' : 'rgba(220, 38, 38, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(0, r * 1.0 - bobOffset * 0.5, r * 0.88, r * 0.34, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (tr.faceLeft) ctx.scale(-1, 1);
+
+        const suitColor = isBlue ? '#1d4ed8' : '#dc2626';
+        const hairColor = isBlue ? '#0c4a6e' : '#7f1d1d';
+        const visorGlow = isBlue ? '#67e8f9' : '#fef08a';
+        const arcOuter  = isBlue ? '#38e8ff' : '#fb7185';
+
+        ctx.strokeStyle = '#1a2238';
+        ctx.lineWidth = 2.2;
+
+        // Thân áo giáp phe Xanh / Đỏ
+        ctx.fillStyle = suitColor;
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.65, -r * 0.05, r * 1.2, r * 0.92, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tia sét vàng trên ngực
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.04, r * 0.12);
+        ctx.lineTo(-r * 0.22, r * 0.44);
+        ctx.lineTo(-r * 0.02, r * 0.44);
+        ctx.lineTo(-r * 0.12, r * 0.74);
+        ctx.lineTo(r * 0.14, r * 0.36);
+        ctx.lineTo(-r * 0.03, r * 0.36);
+        ctx.closePath();
+        ctx.fill();
+
+        // Đầu & tóc dựng kiểu xóm trọ
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(-r * 0.05, -r * 0.34, r * 0.64, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = hairColor;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.68, -r * 0.44);
+        ctx.lineTo(-r * 0.50, -r * 1.0);
+        ctx.lineTo(-r * 0.16, -r * 0.78);
+        ctx.lineTo(r * 0.10, -r * 1.08);
+        ctx.lineTo(r * 0.30, -r * 0.76);
+        ctx.lineTo(r * 0.58, -r * 0.90);
+        ctx.lineTo(r * 0.54, -r * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Kính râm phát sáng
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.34, -r * 0.50, r * 0.88, r * 0.28, 3);
+        ctx.fill();
+        ctx.fillStyle = visorGlow;
+        ctx.fillRect(-r * 0.22, -r * 0.42, r * 0.24, r * 0.11);
+        ctx.fillRect(r * 0.16, -r * 0.42, r * 0.24, r * 0.11);
+
+        // Dùi cui trích điện mini
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.roundRect(r * 0.34, r * 0.06, r * 0.62, r * 0.28, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(r * 0.56, r * 0.11, r * 0.18, r * 0.18);
+
+        // Tia lửa điện ở đầu dùi cui
+        const tipX = r * 0.98;
+        drawJaggedArc(tipX, r * 0.04, tipX + r * 0.12, r * 0.34, arcOuter, 3.0, 4.5);
+        drawJaggedArc(tipX, r * 0.06, tipX + r * 0.08, r * 0.32, '#fff04d', 1.5, 3.2);
+
+        ctx.restore();
+      }
+
       /* =======================================================================
          13. INPUT LISTENERS (EVENT.CODE FOR VIETNAMESE IME COMPATIBILITY)
          ======================================================================= */
@@ -2555,44 +4575,70 @@
         ArrowRight: 'right', KeyD: 'right'
       };
 
+      function triggerBombAction() {
+        if (state.phase !== 'playing') return;
+        if (isVsMode()) {
+          if (state.gameMode === 'online' && !net.isHost) {
+            sendGuestInput(true);
+          } else {
+            placeVsBomb(vs.bombers[vs.myTeam]);
+          }
+          return;
+        }
+        placeBomb();
+      }
+
       window.addEventListener('keydown', (e) => {
         const dir = CODE_TO_DIR[e.code];
         if (dir) {
           e.preventDefault();
           state.keys[dir] = true;
+          if (state.gameMode === 'online' && !net.isHost) sendGuestInput(false);
           return;
         }
         if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ' || e.code === 'KeyJ') {
           e.preventDefault();
           if (e.repeat) return;
-          if (state.phase === 'playing') placeBomb();
-          else if (state.phase === 'menu') startGame(true);
+          if (state.phase === 'playing') triggerBombAction();
+          else if (state.phase === 'menu' && !panelSolo.classList.contains('hidden')) startGame(true);
           else if (state.phase === 'stageclear') { state.stage++; startGame(false); }
           return;
         }
         if (e.code === 'KeyP' || e.code === 'Escape') {
           e.preventDefault();
           togglePause();
-        } else if (e.code === 'KeyR' && state.phase === 'playing') {
+        } else if (e.code === 'KeyR' && state.phase === 'playing' && state.gameMode !== 'online') {
           e.preventDefault();
-          startGame(true);
+          if (state.gameMode === 'bot_vs') startBotVsMatch();
+          else startGame(true);
         }
       });
 
       window.addEventListener('keyup', (e) => {
         const dir = CODE_TO_DIR[e.code];
-        if (dir) state.keys[dir] = false;
+        if (dir) {
+          state.keys[dir] = false;
+          if (state.gameMode === 'online' && !net.isHost) sendGuestInput(false);
+        }
       });
 
       window.addEventListener('blur', () => {
         state.keys.up = state.keys.down = state.keys.left = state.keys.right = false;
+        if (state.gameMode === 'online' && !net.isHost) sendGuestInput(false);
       });
 
       // Touch D-Pad & Bomb button bindings
       document.querySelectorAll('.pad-btn').forEach(btn => {
         const dir = btn.dataset.dir;
-        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); state.keys[dir] = true; });
-        const release = () => { state.keys[dir] = false; };
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          state.keys[dir] = true;
+          if (state.gameMode === 'online' && !net.isHost) sendGuestInput(false);
+        });
+        const release = () => {
+          state.keys[dir] = false;
+          if (state.gameMode === 'online' && !net.isHost) sendGuestInput(false);
+        };
         btn.addEventListener('pointerup', release);
         btn.addEventListener('pointerleave', release);
         btn.addEventListener('pointercancel', release);
@@ -2600,10 +4646,62 @@
 
       document.getElementById('btnTouchBomb').addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        placeBomb();
+        triggerBombAction();
       });
 
-      // UI buttons
+      // UI buttons (Solo & Online)
+      tabSolo.addEventListener('click', () => { audio.playUI(); switchStartTab('solo'); });
+      tabOnline.addEventListener('click', () => { audio.playUI(); switchStartTab('online'); });
+
+      onlineRoomBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rNum = parseInt(btn.dataset.room, 10) || 1;
+          joinOnlineRoom(rNum);
+        });
+      });
+
+      btnStartBotVs.addEventListener('click', startBotVsMatch);
+
+      btnCopyInvite.addEventListener('click', () => {
+        audio.playUI();
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', String(vs.roomNum));
+        const inviteStr = url.toString();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inviteStr).then(() => {
+            copyToast.textContent = '✅ Đã copy link mời! Gửi ngay cho bạn bè!';
+          }).catch(() => {
+            copyToast.textContent = inviteStr;
+          });
+        } else {
+          copyToast.textContent = inviteStr;
+        }
+      });
+
+      btnWaitCancel.addEventListener('click', () => openMenu(true));
+
+      btnVsNextRound.addEventListener('click', () => {
+        if (state.phase === 'vs_round_end' && (state.gameMode === 'bot_vs' || net.isHost)) {
+          audio.playUI();
+          buildVsRound(vs.round + 1);
+        }
+      });
+
+      btnVsRematch.addEventListener('click', () => {
+        audio.playUI();
+        if (state.gameMode === 'bot_vs') {
+          startBotVsMatch();
+        } else if (state.gameMode === 'online') {
+          if (net.isHost) startOnlineMatchAsHost();
+          else if (net.conn && net.connected) {
+            try { net.conn.send({ type: 'req_rematch' }); } catch (e) {}
+            vsEndSub.textContent = 'Đã gửi lời mời đấu lại 5 ván mới cho Chủ Phòng...';
+          }
+        }
+      });
+
+      btnVsBackMenu.addEventListener('click', () => openMenu(true));
+
       diffButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           audio.playUI();
@@ -2614,14 +4712,18 @@
 
       btnStart.addEventListener('click', () => startGame(true));
       btnReplay.addEventListener('click', () => startGame(true));
-      btnRestart.addEventListener('click', () => startGame(true));
+      btnRestart.addEventListener('click', () => {
+        if (state.gameMode === 'online') openMenu(true);
+        else if (state.gameMode === 'bot_vs') startBotVsMatch();
+        else startGame(true);
+      });
       btnNextStage.addEventListener('click', () => {
         state.stage++;
         startGame(false);
       });
       btnPause.addEventListener('click', togglePause);
       btnResume.addEventListener('click', togglePause);
-      btnPauseMenu.addEventListener('click', openMenu);
+      btnPauseMenu.addEventListener('click', () => openMenu(false));
 
       btnSound.addEventListener('click', () => {
         const on = audio.toggle();
@@ -2631,18 +4733,24 @@
       });
 
       /* =======================================================================
-         14. MAIN 60FPS ANIMATION LOOP (STARTED ON WINDOW.ONLOAD)
+         14. MAIN 60FPS ANIMATION LOOP (ANTI-FREEZE)
          ======================================================================= */
       let lastTs = 0;
       function gameLoop(ts) {
-        if (!lastTs) lastTs = ts;
-        const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-        lastTs = ts;
-
-        update(dt);
-        render();
         requestAnimationFrame(gameLoop);
+        try {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+          lastTs = ts;
+
+          update(dt);
+          render();
+        } catch (err) {
+          console.error('Bomberman loop error:', err);
+        }
       }
+
+      window.addEventListener('beforeunload', cleanupOnlineP2P);
 
       window.onload = function () {
         loadHighScores();
@@ -2653,6 +4761,17 @@
         if (window.ResizeObserver) {
           new ResizeObserver(resizeCanvas).observe(stageWrap);
         }
+
+        // Hỗ trợ mở thẳng phòng Online qua link mời ?room=1..5
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const roomParam = parseInt(params.get('room') || '', 10);
+          if (roomParam >= 1 && roomParam <= 5) {
+            switchStartTab('online');
+            joinOnlineRoom(roomParam);
+          }
+        } catch (e) {}
+
         requestAnimationFrame(gameLoop);
       };
     })();

@@ -57,19 +57,18 @@
       text-shadow: 0 3px 6px rgba(10, 20, 42, 0.3);
     }
 
-    /* Main 2000s Flash Arcade Frame */
+    /* Main 2000s Flash Arcade Frame — Rộng rãi tối đa cho màn hình máy tính */
     .arcade-window {
       width: 100%;
-      max-width: 920px;
+      max-width: 1260px;
       height: 100%;
-      max-height: 850px;
       display: flex;
       flex-direction: column;
-      border-radius: 22px;
+      border-radius: 20px;
       border: 4px solid var(--ink);
       background: linear-gradient(180deg, #ffda47 0%, #f59e0b 52%, #d97706 100%);
       box-shadow:
-        0 12px 0 rgba(10, 42, 74, 0.42),
+        0 10px 0 rgba(10, 42, 74, 0.42),
         0 18px 34px rgba(0, 0, 0, 0.36),
         inset 0 4px 0 rgba(255, 255, 255, 0.65);
       overflow: hidden;
@@ -189,17 +188,17 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 8px 10px 9px;
+      gap: 5px;
+      padding: 5px 7px 6px;
     }
 
     .hud-bar {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      padding: 6px 8px;
-      border-radius: 14px;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 13px;
       border: 3px solid var(--ink);
       background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
       box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.2);
@@ -812,7 +811,7 @@
         <div class="vs-team-cell blue-team">
           <div class="vs-team-top">
             <span style="color:#38bdf8;" id="vsBlueLabel">🔵 XANH</span>
-            <span style="color:#e0f2fe;"><span id="vsBlueHp">100</span>HP • ⚡<span id="vsBlueTroops">6</span></span>
+            <span style="color:#e0f2fe;"><span id="vsBlueHp">100</span>HP • ⚡<span id="vsBlueTroops">4</span></span>
           </div>
           <div class="vs-hp-track"><div class="vs-hp-fill blue" id="vsBlueHpBar"></div></div>
         </div>
@@ -827,7 +826,7 @@
         <div class="vs-team-cell red-team">
           <div class="vs-team-top">
             <span style="color:#fb7185;" id="vsRedLabel">🔴 ĐỎ</span>
-            <span style="color:#ffe4e6;"><span id="vsRedHp">100</span>HP • ⚡<span id="vsRedTroops">6</span></span>
+            <span style="color:#ffe4e6;"><span id="vsRedHp">100</span>HP • ⚡<span id="vsRedTroops">4</span></span>
           </div>
           <div class="vs-hp-track"><div class="vs-hp-fill red" id="vsRedHpBar"></div></div>
         </div>
@@ -891,7 +890,7 @@
             <!-- PANEL 2: ĐẤU ONLINE P2P (5 VÁN — 5 MAP) -->
             <div class="mode-panel hidden" id="panelOnline">
               <div class="online-rules-box">
-                ⚔️ <b>5 Ván = 5 Map riêng</b> • <b>Phe Xanh (Trên)</b> vs <b>Phe Đỏ (Dưới)</b>, mỗi bên 1 Bomberman (<b>100 HP</b>) + <b>6 Lính Trích Điện</b> tự tỏa đi khắp map!<br>
+                ⚔️ <b>5 Ván = 5 Map lớn (15×13)</b> • <b>Phe Xanh (Trên)</b> vs <b>Phe Đỏ (Dưới)</b>, mỗi bên 1 Bomberman (<b>100 HP</b>) + <b>4 Lính Trích Điện</b>.<br>
                 🏆 <b>Thắng ván:</b> Hạ sạch lính địch trước <i>hoặc</i> hạ gục Bomberman địch (lính 2 phe không tự giết nhau).<br>
                 ⚡ <b>Lính địch chạm:</b> Giật điện <b>-20 HP</b> &amp; đứng im <b>1.5s</b> • 💣 <b>Dính bom:</b> Vẫn đi được nhưng mất <b>-30 HP</b> (nặng gấp 1.5 lần!).
               </div>
@@ -1272,8 +1271,12 @@
       /* =======================================================================
          2. CONSTANTS, DIFFICULTIES & STAGE THEMES
          ======================================================================= */
-      const COLS = 13;
-      const ROWS = 11;
+      const SOLO_COLS = 13;
+      const SOLO_ROWS = 11;
+      const VS_COLS = 15;
+      const VS_ROWS = 13;
+      let COLS = SOLO_COLS;
+      let ROWS = SOLO_ROWS;
       const TILE_EMPTY = 0;
       const TILE_WALL = 1;
       const TILE_CRATE = 2;
@@ -1365,17 +1368,19 @@
           wallTop: '#94a3b8', wallFront: '#475569',
           crateLight: '#e09a4b', crateDark: '#a65d1e',
           layout: [
-            '#############',
-            '#...........#',
-            '#.#.#.#.#.#.#',
-            '#.CC..C..CC.#',
-            '#.#C#.#.#C#.#',
-            '#.C.C.C.C.C.#',
-            '#.#C#.#.#C#.#',
-            '#.CC..C..CC.#',
-            '#.#.#.#.#.#.#',
-            '#...........#',
-            '#############'
+            '###############',
+            '#C.C.C...C.C.C#',
+            '#C#C#C#.#C#C#C#',
+            '#.CC.CC.CC.CC.#',
+            '#C#.#C#C#C#.#C#',
+            '#CC.CCC.CCC.CC#',
+            '#.#C#C#.#C#C#.#',
+            '#CC.CCC.CCC.CC#',
+            '#C#.#C#C#C#.#C#',
+            '#.CC.CC.CC.CC.#',
+            '#C#C#C#.#C#C#C#',
+            '#C.C.C...C.C.C#',
+            '###############'
           ]
         },
         {
@@ -1385,17 +1390,19 @@
           wallTop: '#d99a5b', wallFront: '#8c5322',
           crateLight: '#c97b36', crateDark: '#874414',
           layout: [
-            '#############',
-            '#...........#',
-            '#..##...##..#',
-            '#.C..CCC..C.#',
-            '#..#.C.C.#..#',
-            '#...C...C...#',
-            '#..#.C.C.#..#',
-            '#.C..CCC..C.#',
-            '#..##...##..#',
-            '#...........#',
-            '#############'
+            '###############',
+            '#..C.C...C.C..#',
+            '#C.##C#.#C##.C#',
+            '#CCC.CC.CC.CCC#',
+            '#.#C##C.C##C#.#',
+            '#CC.CCCCCCC.CC#',
+            '#C.C#C...C#C.C#',
+            '#CC.CCCCCCC.CC#',
+            '#.#C##C.C##C#.#',
+            '#CCC.CC.CC.CCC#',
+            '#C.##C#.#C##.C#',
+            '#..C.C...C.C..#',
+            '###############'
           ]
         },
         {
@@ -1405,17 +1412,19 @@
           wallTop: '#64748b', wallFront: '#334155',
           crateLight: '#c28149', crateDark: '#78441b',
           layout: [
-            '#############',
-            '#...........#',
-            '#.#C#...#C#.#',
-            '#...C.#.C...#',
-            '#.##C...C##.#',
-            '#.C...#...C.#',
-            '#.##C...C##.#',
-            '#...C.#.C...#',
-            '#.#C#...#C#.#',
-            '#...........#',
-            '#############'
+            '###############',
+            '#C...C...C...C#',
+            '#C#C##C.C##C#C#',
+            '#CC.C.CCC.C.CC#',
+            '#.#C#C#.#C#C#.#',
+            '#CCC.CC#CC.CCC#',
+            '#.CC#C...C#CC.#',
+            '#CCC.CC#CC.CCC#',
+            '#.#C#C#.#C#C#.#',
+            '#CC.C.CCC.C.CC#',
+            '#C#C##C.C##C#C#',
+            '#C...C...C...C#',
+            '###############'
           ]
         },
         {
@@ -1425,17 +1434,19 @@
           wallTop: '#38bdf8', wallFront: '#0369a1',
           crateLight: '#e0f2fe', crateDark: '#60a5fa',
           layout: [
-            '#############',
-            '#...........#',
-            '#.#C.....C#.#',
-            '#..#..#..#..#',
-            '#.C..C.C..C.#',
-            '#..#C...C#..#',
-            '#.C..C.C..C.#',
-            '#..#..#..#..#',
-            '#.#C.....C#.#',
-            '#...........#',
-            '#############'
+            '###############',
+            '#C.C.C...C.C.C#',
+            '#.C#C.#.#.C#C.#',
+            '#CC.C#CCC#C.CC#',
+            '#C#CC.C.C.CC#C#',
+            '#CC#C##.##C#CC#',
+            '#.C.CC...CC.C.#',
+            '#CC#C##.##C#CC#',
+            '#C#CC.C.C.CC#C#',
+            '#CC.C#CCC#C.CC#',
+            '#.C#C.#.#.C#C.#',
+            '#C.C.C...C.C.C#',
+            '###############'
           ]
         },
         {
@@ -1445,23 +1456,26 @@
           wallTop: '#57534e', wallFront: '#292524',
           crateLight: '#fb923c', crateDark: '#c2410c',
           layout: [
-            '#############',
-            '#...........#',
-            '#..#.....#..#',
-            '#C..#CCC#..C#',
-            '#..C.....C..#',
-            '#.C.#C.C#.C.#',
-            '#..C.....C..#',
-            '#C..#CCC#..C#',
-            '#..#.....#..#',
-            '#...........#',
-            '#############'
+            '###############',
+            '#..C.C...C.C..#',
+            '#C#C#CC.CC#C#C#',
+            '#CCC.C#C#C.CCC#',
+            '#C#C#C...C#C#C#',
+            '#.CC.C#C#C.CC.#',
+            '#CC#CC...CC#CC#',
+            '#.CC.C#C#C.CC.#',
+            '#C#C#C...C#C#C#',
+            '#CCC.C#C#C.CCC#',
+            '#C#C#CC.CC#C#C#',
+            '#..C.C...C.C..#',
+            '###############'
           ]
         }
       ];
 
-      const BLUE_TROOP_SPAWNS = [[2, 1], [4, 1], [8, 1], [10, 1], [5, 2], [7, 2]];
-      const RED_TROOP_SPAWNS  = [[2, 9], [4, 9], [8, 9], [10, 9], [5, 8], [7, 8]];
+      // 4 Lính Xanh phía trên & 4 Lính Đỏ phía dưới (chấp nhận ban đầu lính có thể bị kẹt trong hòm!)
+      const BLUE_TROOP_SPAWNS = [[2, 1], [4, 1], [10, 1], [12, 1]];
+      const RED_TROOP_SPAWNS  = [[2, 11], [4, 11], [10, 11], [12, 11]];
 
       const audio = new RetroAudio();
 
@@ -1804,6 +1818,9 @@
          6. STAGE GENERATION (13x11 GRID, CRATES, POWER-UPS, PORTAL, ENEMIES)
          ======================================================================= */
       function buildStage() {
+        COLS = SOLO_COLS;
+        ROWS = SOLO_ROWS;
+        resizeCanvas();
         const cfg = DIFFICULTIES[state.difficulty];
         state.grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
         state.hiddenItems = [];
@@ -2500,10 +2517,10 @@
         const isBlue = team === 'blue';
         return {
           team,
-          x: 6.5,
-          y: isBlue ? 1.5 : 9.5,
-          tx: 6.5,
-          ty: isBlue ? 1.5 : 9.5,
+          x: 7.5,
+          y: isBlue ? 1.5 : 11.5,
+          tx: 7.5,
+          ty: isBlue ? 1.5 : 11.5,
           dir: isBlue ? 'down' : 'up',
           walkCycle: 0,
           hp: VS_MAX_HP,
@@ -2545,6 +2562,9 @@
       }
 
       function buildVsRound(roundNum) {
+        COLS = VS_COLS;
+        ROWS = VS_ROWS;
+        resizeCanvas();
         vs.round = roundNum;
         const mapDef = ONLINE_MAPS[(roundNum - 1) % ONLINE_MAPS.length];
 
@@ -2591,7 +2611,7 @@
         vs.bombers.blue = createVsBomber('blue');
         vs.bombers.red = createVsBomber('red');
 
-        // 6 Lính Xanh phía trên + 6 Lính Đỏ phía dưới
+        // 4 Lính Xanh phía trên + 4 Lính Đỏ phía dưới (tốc độ vừa phải dễ né & gài bom!)
         vs.troopers = [];
         vs.nextTroopId = 1;
         for (let i = 0; i < BLUE_TROOP_SPAWNS.length; i++) {
@@ -2601,10 +2621,10 @@
             team: 'blue',
             x: c + 0.5, y: r + 0.5, tx: c + 0.5, ty: r + 0.5,
             dir: 'down',
-            speed: 2.05 + (i % 3) * 0.14,
+            speed: 1.28 + (i % 2) * 0.12,
             bob: Math.random() * Math.PI * 2,
             decisionTimer: 0.1,
-            faceLeft: i >= 3
+            faceLeft: i >= 2
           });
         }
         for (let i = 0; i < RED_TROOP_SPAWNS.length; i++) {
@@ -2614,10 +2634,10 @@
             team: 'red',
             x: c + 0.5, y: r + 0.5, tx: c + 0.5, ty: r + 0.5,
             dir: 'up',
-            speed: 2.05 + (i % 3) * 0.14,
+            speed: 1.28 + (i % 2) * 0.12,
             bob: Math.random() * Math.PI * 2,
             decisionTimer: 0.1,
-            faceLeft: i >= 3
+            faceLeft: i >= 2
           });
         }
 
@@ -2819,6 +2839,9 @@
 
       function handleGuestPacket(msg) {
         if (msg.type === 'round_start') {
+          COLS = VS_COLS;
+          ROWS = VS_ROWS;
+          resizeCanvas();
           vs.round = msg.round || 1;
           vs.scores = msg.scores || { blue: 0, red: 0 };
           applySerializedGrid(msg.grid);
@@ -3308,7 +3331,7 @@
         }
 
         // 2) Nếu có mục tiêu gần (Lính Xanh, Bomberman Xanh, hoặc Thùng gỗ) và có đường chạy -> đặt bom!
-        if (vs.botAi.bombCd <= 0 && openDirs.length >= 2) {
+        if (vs.botAi.bombCd <= 0 && openDirs.length >= 1) {
           let shouldBomb = false;
           const bluePl = vs.bombers.blue;
           if (bluePl && Math.hypot(bluePl.x - bot.x, bluePl.y - bot.y) <= bot.fireRange + 0.6) shouldBomb = true;
@@ -3320,7 +3343,7 @@
               }
             }
           }
-          if (!shouldBomb && Math.random() < 0.08) {
+          if (!shouldBomb && Math.random() < 0.35) {
             for (const d of dirs) {
               const nr = br + dirVec[d][1], nc = bc + dirVec[d][0];
               if (nr > 0 && nr < ROWS - 1 && nc > 0 && nc < COLS - 1 && state.grid[nr][nc] === TILE_CRATE) {

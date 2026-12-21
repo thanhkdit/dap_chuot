@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KẸO NGỌT XÓM TRỌ - Kho Game 2000</title>
+  <!-- Fat rounded fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-frame">
+    <!-- TOP GLOSSY XP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🍬</div>
+        <h1 class="brand-title soft-shadow">KẸO NGỌT XÓM TRỌ</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnStages" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Chọn màn chơi">🗺️ 6 Màn</button>
+        <button id="btnHint" class="glossy-mini-btn btn-green soft-shadow" type="button" title="Gợi ý nước đi (H)">💡 Gợi Ý</button>
+        <button id="btnHammer" class="glossy-mini-btn btn-pink soft-shadow" type="button" title="Búa Kẹo đập 1 ô bất kỳ (B)">🔨 <span id="hammerCount">2</span></button>
+        <button id="btnRestart" class="glossy-mini-btn" type="button" title="Chơi lại màn (R)">🔄</button>
+        <button id="btnPause" class="glossy-mini-btn" type="button" title="Tạm dừng (P)">⏸️</button>
+        <button id="btnSound" class="glossy-mini-btn" type="button" title="Bật / Tắt âm thanh (M)">🔊</button>
+      </div>
+    </header>
+
+    <!-- HUD & OBJECTIVE STRIP -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">MÀN</span>
+          <span id="hudStage" class="hud-val val-gold">1/6</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">LƯỢT</span>
+          <span id="hudMoves" class="hud-val val-pink">20</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">ĐIỂM</span>
+          <span id="hudScore" class="hud-val">0</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Stage Objectives & Star Progress Bar -->
+      <div class="hud-group hud-goals">
+        <div id="goalTextPill" class="goal-pill">🎯 Đạt 2.500 điểm</div>
+        <div class="star-bar-wrap" title="Tiến độ sao (1★ - 3★)">
+          <div id="starBarFill" class="star-bar-fill" style="width:0%"></div>
+          <span id="starBadge" class="star-bar-text">☆☆☆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN BOARD STAGE -->
+    <div class="stage-shell">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HAMMER ACTIVE BANNER -->
+        <div id="hammerBanner" class="hammer-banner hidden">
+          🔨 ĐANG CẦM BÚA KẸO — Bấm vào 1 viên kẹo bất kỳ để đập vỡ! (Bấm lại nút 🔨 để hủy)
+        </div>
+
+        <!-- START / STAGE SELECT OVERLAY -->
+        <div id="menuOverlay" class="overlay">
+          <div class="flash-card">
+            <span class="tag-pill">MATCH-3 CHUẨN CANDY CRUSH • 6 MÀN NGỌT LỊM</span>
+            <h2 class="card-heading">KẸO NGỌT XÓM TRỌ</h2>
+            <p class="card-sub">
+              Kéo hoặc bấm đổi 2 viên kẹo kề nhau để ghép <strong>3 viên cùng loại</strong>!
+              Ghép 4 tạo <strong>Kẹo Sọc</strong>, ghép chữ L/T tạo <strong>Kẹo Bom 3×3</strong>, ghép 5 tạo <strong>Bom Cầu Vồng</strong> — đổi 2 kẹo đặc biệt với nhau để tạo <strong>Siêu Combo</strong>!
+            </p>
+
+            <div class="stage-grid" id="stageGrid"></div>
+
+            <div class="stage-preview-box">
+              <div class="sp-title">
+                <span id="previewTitle">Màn 1: Tiệm Kẹo Bà Tư</span>
+                <span id="previewMoves" class="sp-diff">20 lượt</span>
+              </div>
+              <div id="previewDesc" class="sp-desc"></div>
+              <div id="previewRecord" class="sp-record"></div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnPlayStage" class="candy-btn candy-green soft-shadow" type="button">
+                🍬 CHƠI MÀN NÀY
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="flash-card" style="max-width:380px;">
+            <span class="tag-pill">TẠM DỪNG</span>
+            <h2 class="card-heading">NGHỈ XÍU UỐNG TRÀ ĐÁ!</h2>
+            <p class="card-sub">Bàn kẹo vẫn đang giữ nguyên vị trí chờ bạn quay lại!</p>
+            <div class="btn-row">
+              <button id="btnResume" class="candy-btn candy-green soft-shadow" type="button">▶ Tiếp Tục</button>
+              <button id="btnPauseRestart" class="candy-btn candy-orange soft-shadow" type="button">🔄 Chơi Lại</button>
+              <button id="btnPauseMenu" class="candy-btn candy-blue soft-shadow" type="button">🗺️ Chọn Màn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULT (WIN / LOSE) OVERLAY -->
+        <div id="resultOverlay" class="overlay hidden">
+          <div class="flash-card" style="max-width:440px;">
+            <span id="resultTag" class="tag-pill">QUA MÀN NGỌT LỊM!</span>
+            <h2 id="resultHeading" class="card-heading">🎉 CHIẾN THẮNG!</h2>
+            <div id="resultStars" class="big-stars">★★★</div>
+            <p id="resultSub" class="card-sub"></p>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-box-lbl">TỔNG ĐIỂM</div>
+                <div id="statScore" class="stat-box-num">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">COMBO ĐỈNH</div>
+                <div id="statCombo" class="stat-box-num">x1</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">LƯỢT DƯ</div>
+                <div id="statLeft" class="stat-box-num">0</div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnNextStage" class="candy-btn candy-green soft-shadow" type="button">➡️ Màn Tiếp Theo</button>
+              <button id="btnReplayStage" class="candy-btn candy-orange soft-shadow" type="button">🔄 Chơi Lại</button>
+              <button id="btnResultMenu" class="candy-btn candy-blue soft-shadow" type="button">🗺️ 6 Màn</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESKTOP CONTROLS HINT -->
+      <div class="controls-footer">
+        <div>
+          🖱️ <strong>Kéo trượt</strong> hoặc <strong>Bấm chọn 2 viên</strong> để đổi chỗ • Ghép <strong>4</strong> = Sọc • <strong>L/T</strong> = Bom 3×3 • <strong>5 thẳng</strong> = Cầu Vồng
+        </div>
+        <div>
+          <span class="key-cap">H</span> Gợi ý • <span class="key-cap">B</span> Búa Kẹo • <span class="key-cap">P</span> Tạm dừng • <span class="key-cap">R</span> Lại • <span class="key-cap">M</span> Âm
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

@@ -790,7 +790,7 @@ const GAMES = [
     url: './vua-nhay/',
     category: 'hanh-dong',
     categoryLabel: '💣 Hành động',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'CỰC GẮT', className: 'ribbon-fire' },
     controls: 'WASD / Space / Cảm ứng',
     description: 'Chuẩn Jump King 5 màn leo đỉnh cao dần (35m → 150m)! Gồng lực nhảy, băng trơn, mái dốc, gió bão & hoạt ảnh ngã sấp mặt cực chi tiết!',
     ctaClass: 'cta-green',
@@ -848,6 +848,92 @@ const GAMES = [
         <g transform="translate(64, 72)">
           <polygon points="0,-28 8,-11 26,-15 14,-2 28,10 10,11 12,27 0,14 -12,27 -10,11 -28,10 -14,-2 -26,-15 -8,-11" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
           <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">5 MÀN!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'keo-ngot',
+    title: 'Kẹo Ngọt Xóm Trọ',
+    url: './keo-ngot/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Kéo thả / Click / H-B',
+    description: 'Ghép kẹo Match-3 chuẩn Candy Crush 6 màn! Kẹo Sọc, Bom 3×3, Bom Cầu Vồng, phá Thạch Dừa, Bánh Quy & Siêu Combo nổ cực đã!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: Candy Crush board, glossy candies, chocolate rainbow bomb, laser blast & NGỌT LỊM! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="knBg" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#7e22ce"/>
+            <stop offset="100%" stop-color="#1e1b4b"/>
+          </radialGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#knBg)"/>
+        <!-- Subtle candy grid tiles -->
+        <g fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5">
+          <rect x="26" y="24" width="48" height="48" rx="9"/>
+          <rect x="80" y="24" width="48" height="48" rx="9"/>
+          <rect x="134" y="24" width="48" height="48" rx="9"/>
+          <rect x="188" y="24" width="48" height="48" rx="9"/>
+          <rect x="26" y="78" width="48" height="48" rx="9"/>
+          <rect x="80" y="78" width="48" height="48" rx="9" fill="rgba(56,189,248,0.45)" stroke="#bae6fd"/>
+          <rect x="134" y="78" width="48" height="48" rx="9" fill="rgba(244,114,182,0.52)" stroke="#fef08a"/>
+          <rect x="188" y="78" width="48" height="48" rx="9"/>
+          <rect x="26" y="132" width="48" height="48" rx="9"/>
+          <rect x="80" y="132" width="48" height="48" rx="9"/>
+          <rect x="134" y="132" width="48" height="48" rx="9"/>
+          <rect x="188" y="132" width="48" height="48" rx="9"/>
+        </g>
+        <!-- Glowing Horizontal Striped Candy Laser Blast -->
+        <line x1="16" y1="102" x2="296" y2="102" stroke="#fde047" stroke-width="12" stroke-linecap="round" opacity="0.82"/>
+        <line x1="16" y1="102" x2="296" y2="102" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Glossy Red Strawberry Candy -->
+        <g transform="translate(50, 48)">
+          <path d="M0,17 C-20,5 -18,-16 0,-13 C18,-16 20,5 0,17 Z" fill="#ef4444" stroke="#1b2234" stroke-width="2.6"/>
+          <ellipse cx="-5" cy="-4" rx="5" ry="2.6" transform="rotate(-25 -5 -4)" fill="rgba(255,255,255,0.72)"/>
+          <ellipse cx="0" cy="-14" rx="6" ry="3" fill="#4ade80" stroke="#1b2234" stroke-width="1.8"/>
+        </g>
+        <!-- Glossy Green Mint Square -->
+        <g transform="translate(104, 48)">
+          <rect x="-15" y="-15" width="30" height="30" rx="8" fill="#22c55e" stroke="#1b2234" stroke-width="2.6"/>
+          <ellipse cx="-5" cy="-6" rx="5" ry="2.6" transform="rotate(-25 -5 -6)" fill="rgba(255,255,255,0.72)"/>
+        </g>
+        <!-- Striped Orange Candy (Blasting!) -->
+        <g transform="translate(104, 102)">
+          <ellipse cx="0" cy="0" rx="18" ry="14" fill="#f97316" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="-15" y="-6" width="30" height="4" rx="2" fill="#ffffff"/>
+          <rect x="-15" y="2" width="30" height="4" rx="2" fill="#ffffff"/>
+        </g>
+        <!-- Chocolate Rainbow Color Bomb! -->
+        <g transform="translate(158, 102)">
+          <circle cx="0" cy="0" r="20" fill="rgba(253,224,71,0.45)"/>
+          <circle cx="0" cy="0" r="16" fill="#451a03" stroke="#1b2234" stroke-width="2.8"/>
+          <circle cx="-7" cy="-5" r="2.8" fill="#ef4444"/><circle cx="6" cy="-7" r="2.8" fill="#facc15"/>
+          <circle cx="9" cy="4" r="2.8" fill="#22c55e"/><circle cx="-1" cy="8" r="2.8" fill="#38bdf8"/>
+          <circle cx="-8" cy="5" r="2.8" fill="#f472b6"/><circle cx="1" cy="-1" r="3" fill="#ffffff"/>
+        </g>
+        <!-- Purple Diamond Candy -->
+        <g transform="translate(158, 48)">
+          <polygon points="0,-17 16,0 0,17 -16,0" fill="#a855f7" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <ellipse cx="-4" cy="-5" rx="4.5" ry="2.2" transform="rotate(-30 -4 -5)" fill="rgba(255,255,255,0.72)"/>
+        </g>
+        <!-- Blue Sphere Candy -->
+        <g transform="translate(212, 156)">
+          <circle cx="0" cy="0" r="15" fill="#0ea5e9" stroke="#1b2234" stroke-width="2.6"/>
+          <ellipse cx="-5" cy="-5" rx="5" ry="2.6" transform="rotate(-30 -5 -5)" fill="rgba(255,255,255,0.72)"/>
+        </g>
+        <!-- Yellow Lemon Drop Candy -->
+        <g transform="translate(50, 156)">
+          <path d="M0,-17 Q18,-2 13,11 Q0,19 -13,11 Q-18,-2 0,-17 Z" fill="#facc15" stroke="#1b2234" stroke-width="2.6"/>
+          <ellipse cx="-4" cy="-3" rx="4.5" ry="2.4" transform="rotate(-25 -4 -3)" fill="rgba(255,255,255,0.75)"/>
+        </g>
+        <!-- Comic "NGỌT LỊM!" Starburst -->
+        <g transform="translate(262, 62)">
+          <polygon points="0,-32 9,-13 28,-17 15,-2 30,11 11,12 13,30 0,16 -13,30 -11,12 -30,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.5" font-weight="800" fill="#dc2626">NGỌT LỊM!</text>
         </g>
       </svg>
     `

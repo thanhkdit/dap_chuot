@@ -13,7 +13,8 @@
     { id: 'co-caro',          icon: '⭕', label: 'Cờ Caro',    path: '../co-caro/index.html' },
     { id: 'do-nuoc',          icon: '🧪', label: 'Đổ Nước',    path: '../do-nuoc/index.html' },
     { id: 'di-chua',          icon: '🏮', label: 'Đi Chùa',    path: '../di-chua/index.html' },
-    { id: 'vua-nhay',         icon: '👑', label: 'Vua Nhảy',   path: '../vua-nhay/index.html' }
+    { id: 'vua-nhay',         icon: '👑', label: 'Vua Nhảy',   path: '../vua-nhay/index.html' },
+    { id: 'keo-ngot',         icon: '🍬', label: 'Kẹo Ngọt',   path: '../keo-ngot/index.html' }
   ];
 
   function detectCurrentGameId() {

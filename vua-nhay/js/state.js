@@ -87,13 +87,14 @@ function isJump() { return input.jumpHeld || input.touchJump; }
 
 // Game state
 const game = {
-  mode: 'menu', // 'menu', 'playing', 'paused', 'victory_anim', 'clear'
+  mode: 'menu',
   stageIdx: Math.min(STAGES.length - 1, Math.max(0, saveData.lastStage || 0)),
   selectedMenuIdx: Math.min(STAGES.length - 1, Math.max(0, saveData.lastStage || 0)),
   elapsed: 0,
   worldTime: 0,
   jumps: 0,
   splats: 0,
+  starsGot: 0,
   bestAltPx: 0,
   cameraY: -VIEW_H + 56,
   shakeTimer: 0,
@@ -101,14 +102,19 @@ const game = {
   hitstop: 0,
   victoryTimer: 0,
   currentWind: 0,
+  lightningFlash: 0,
   hudCache: { stage: '', alt: '', wind: '', jumps: -1, splats: -1, sec: -1 },
+  // Living animated world entities
   bgClouds: [],
   bgStars: [],
   bgRain: [],
-  bgWindStreaks: []
+  bgWindStreaks: [],
+  bgCritters: [],       // birds, bubbles, leaves, fireflies, UFO, paper planes!
+  stageCollectibles: [],// Golden stars along each stage
+  platBounce: []        // Per-platform spring depression when player lands!
 };
 
-// Player physics & animation rig state
+// Player physics & expressive animation rig state
 const player = {
   x: WORLD_W * 0.5 - PW * 0.5,
   y: 0,
@@ -117,6 +123,7 @@ const player = {
   facing: 1,
   grounded: true,
   groundType: 'normal',
+  groundIdx: 0,
   onSlope: null,
   charging: false,
   chargeTime: 0,
@@ -128,7 +135,7 @@ const player = {
   stateTimer: 0,
   walkPhase: 0,
   stunTimer: 0,
-  splatDuration: 0.86,
+  splatDuration: 0.96,
   bonkTimer: 0,
   bonkDir: 0,
   landTimer: 0,
@@ -141,6 +148,13 @@ const player = {
   blinkTimer: 2.2,
   blinking: false,
   bumpTimer: 0,
+  // Comedy speech bubble ("Hụt có 1 ly!!", "TA LÀ VUA NHẢY!!")
+  quipText: '',
+  quipTimer: 0,
+  // Ghost soul floating briefly on huge splat!
+  soulTimer: 0,
+  soulY: 0,
+  // Loose bouncing crown during splat!
   crownLoose: false,
   crownX: 0,
   crownY: 0,
@@ -148,6 +162,9 @@ const player = {
   crownVy: 0,
   crownAngle: 0,
   crownSpin: 0,
+  // Afterimage motion trail on high-speed jumps/falls
+  trails: [],
+  // Scarf chain (6 nodes)
   scarf: Array.from({ length: 6 }, () => ({ x: 320, y: -20 }))
 };
 

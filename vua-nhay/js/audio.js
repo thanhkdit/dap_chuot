@@ -237,6 +237,26 @@ class SoundFX {
     } catch (e) {}
   }
 
+  playStarPickup() {
+    if (!this.enabled) return;
+    this.unlock();
+    try {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      [783.99, 1046.5, 1318.5].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const st = t + idx * 0.045;
+        osc.frequency.setValueAtTime(f, st);
+        g.gain.setValueAtTime(0.13, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.14);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(st); osc.stop(st + 0.15);
+      });
+    } catch (e) {}
+  }
+
   playVictory() {
     if (!this.enabled) return;
     this.unlock();

@@ -717,7 +717,7 @@ const GAMES = [
     url: './di-chua/',
     category: 'hai-huoc',
     categoryLabel: '😂 Hài hước',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Click / WASD / Space • P2P',
     description: 'Sảnh chùa đa người P2P không giới hạn! Chọn nhân vật, thắp hương, cầu duyên/tài/lộc, gõ mõ, đánh chuông & rút quẻ!',
     ctaClass: 'cta-orange',
@@ -780,6 +780,74 @@ const GAMES = [
         <g transform="translate(268, 74)">
           <polygon points="0,-29 8,-12 26,-16 14,-2 28,10 10,11 12,28 0,15 -12,28 -10,11 -28,10 -14,-2 -26,-16 -8,-12" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
           <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.5" font-weight="800" fill="#dc2626">TÂM AN!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'vua-nhay',
+    title: 'Vua Nhảy Xóm Trọ',
+    url: './vua-nhay/',
+    category: 'hanh-dong',
+    categoryLabel: '💣 Hành động',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'WASD / Space / Cảm ứng',
+    description: 'Chuẩn Jump King 5 màn leo đỉnh cao dần (35m → 150m)! Gồng lực nhảy, băng trơn, mái dốc, gió bão & hoạt ảnh ngã sấp mặt cực chi tiết!',
+    ctaClass: 'cta-green',
+    // Custom 16:10 inline SVG cover art: Jump King spiky hero with golden crown & red scarf leaping toward summit flag
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="vnSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1d4ed8"/>
+            <stop offset="52%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+          <linearGradient id="vnGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="vnIce" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#vnSky)"/>
+        <g fill="rgba(255,255,255,0.85)">
+          <circle cx="52" cy="40" r="14"/><circle cx="70" cy="34" r="18"/><circle cx="88" cy="40" r="13"/>
+          <circle cx="240" cy="128" r="13"/><circle cx="258" cy="122" r="16"/><circle cx="276" cy="128" r="12"/>
+        </g>
+        <rect x="0" y="0" width="16" height="200" fill="#b45309" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="304" y="0" width="16" height="200" fill="#b45309" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="32" y="160" width="96" height="18" rx="5" fill="#d97706" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="34" y="161" width="92" height="5" rx="3" fill="#4ade80"/>
+        <rect x="148" y="122" width="76" height="16" rx="5" fill="url(#vnIce)" stroke="#1b2234" stroke-width="2.6"/>
+        <polygon points="224,122 266,148 224,148" fill="#dc2626" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+        <rect x="176" y="54" width="108" height="20" rx="6" fill="url(#vnGold)" stroke="#1b2234" stroke-width="2.8"/>
+        <line x1="258" y1="54" x2="258" y2="14" stroke="#1b2234" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M258,15 Q276,10 292,22 Q276,30 258,28 Z" fill="#ef4444" stroke="#1b2234" stroke-width="2.2"/>
+        <path d="M84,154 Q112,62 184,74" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="6,6" stroke-linecap="round" opacity="0.88"/>
+        <g transform="translate(128, 92) rotate(14)">
+          <path d="M-8,2 Q-28,12 -40,26" fill="none" stroke="#1b2234" stroke-width="8" stroke-linecap="round"/>
+          <path d="M-8,2 Q-28,12 -40,26" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="-10" y="10" width="20" height="9" rx="3.5" fill="#2563eb" stroke="#1b2234" stroke-width="2.4"/>
+          <ellipse cx="-8" cy="23" rx="6" ry="3.8" fill="#dc2626" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="9" cy="19" rx="6" ry="3.8" fill="#ef4444" stroke="#1b2234" stroke-width="2.2"/>
+          <rect x="-11" y="-8" width="22" height="19" rx="6" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="-9" y="-1" width="18" height="4" fill="#fde047"/>
+          <rect x="7" y="-22" width="6" height="14" rx="3" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.2"/>
+          <circle cx="10" cy="-24" r="3.8" fill="#ffdbac" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="0" cy="-19" r="11.5" fill="#ffdbac" stroke="#1b2234" stroke-width="2.5"/>
+          <path d="M-11,-21 L-13,-31 L-4,-27 L0,-36 L5,-28 L12,-32 L11,-22 Q0,-26 -11,-21 Z" fill="#1e293b" stroke="#1b2234" stroke-width="2"/>
+          <polygon points="-7,-31 -8,-40 -3,-36 0,-43 3,-36 8,-40 7,-31" fill="#fde047" stroke="#1b2234" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="2" cy="-20" r="2.7" fill="#ffffff" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="3" cy="-21" r="1.2" fill="#1b2234"/>
+          <circle cx="7.5" cy="-20" r="2.5" fill="#ffffff" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="8.5" cy="-21" r="1.2" fill="#1b2234"/>
+        </g>
+        <g transform="translate(64, 72)">
+          <polygon points="0,-28 8,-11 26,-15 14,-2 28,10 10,11 12,27 0,14 -12,27 -10,11 -28,10 -14,-2 -26,-15 -8,-11" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">5 MÀN!</text>
         </g>
       </svg>
     `

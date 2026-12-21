@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VUA NHẢY XÓM TRỌ - Kho Game 2000</title>
+  <!-- Fat rounded fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-frame">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">👑</div>
+        <h1 class="brand-title soft-shadow">VUA NHẢY XÓM TRỌ</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnStages" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Chọn 1 trong 5 màn chơi">🗺️ Chọn Màn</button>
+        <button id="btnRestart" class="glossy-mini-btn" type="button" title="Chơi lại màn hiện tại (R)">🔄 Lại</button>
+        <button id="btnPause" class="glossy-mini-btn" type="button" title="Tạm dừng (P)">⏸️</button>
+        <button id="btnSound" class="glossy-mini-btn" type="button" title="Bật / Tắt âm thanh (M)">🔊</button>
+      </div>
+    </header>
+
+    <!-- HUD BAR -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">MÀN</span>
+          <span id="hudStage" class="hud-val val-gold">1/5</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">ĐỘ CAO</span>
+          <span id="hudAlt" class="hud-val">0m / 35m</span>
+        </div>
+        <div class="hud-pill" id="hudWindPill" style="display:none;">
+          <span class="hud-label">GIÓ</span>
+          <span id="hudWind" class="hud-val val-sky">Lặng</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">NHẢY</span>
+          <span id="hudJumps" class="hud-val val-sky">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">SẤP MẶT</span>
+          <span id="hudSplats" class="hud-val val-pink">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">GIỜ</span>
+          <span id="hudTime" class="hud-val val-gold">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GAME STAGE -->
+    <div class="stage-shell">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- START / STAGE SELECT OVERLAY -->
+        <div id="menuOverlay" class="overlay">
+          <div class="flash-card">
+            <span class="tag-pill">CHUẨN JUMP KING • 5 MÀN LEO ĐỈNH</span>
+            <h2 class="card-heading">VUA NHẢY XÓM TRỌ</h2>
+            <p class="card-sub">
+              Giữ <strong>Space</strong> để gồng lực nhảy — thả tay là bay (không thể bẻ lái giữa trời!).
+              Đập tường là bật ngược, ngã cao là <strong>SẤP MẶT</strong>! Leo lên đỉnh chạm cờ vàng để qua màn!
+            </p>
+
+            <div class="stage-grid" id="stageGrid"></div>
+
+            <div class="stage-preview-box">
+              <div class="sp-title">
+                <span id="previewTitle">Màn 1: Xóm Trọ Bình Minh</span>
+                <span id="previewDiff" class="sp-diff">★☆☆☆☆ • 35m</span>
+              </div>
+              <div id="previewDesc" class="sp-desc"></div>
+              <div id="previewRecord" class="sp-record"></div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnPlayStage" class="candy-btn candy-green soft-shadow" type="button">
+                🚀 CHƠI MÀN NÀY
+              </button>
+              <button id="btnToggleTouch" class="candy-btn candy-blue soft-shadow" type="button" style="font-size:13.5px; padding:10px 14px;">
+                📱 Phím Cảm Ứng
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="flash-card" style="max-width:380px;">
+            <span class="tag-pill">TẠM DỪNG</span>
+            <h2 class="card-heading">NGHỈ XÍU ĐỠ MỎI CHÂN!</h2>
+            <p class="card-sub">Hít thở sâu trước cú nhảy định mệnh tiếp theo nhé Vua Nhảy!</p>
+            <div class="btn-row">
+              <button id="btnResume" class="candy-btn candy-green soft-shadow" type="button">▶ Tiếp Tục</button>
+              <button id="btnPauseRestart" class="candy-btn candy-orange soft-shadow" type="button">🔄 Chơi Lại</button>
+              <button id="btnPauseMenu" class="candy-btn candy-blue soft-shadow" type="button">🗺️ Chọn Màn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE CLEAR / ALL CLEAR OVERLAY -->
+        <div id="clearOverlay" class="overlay hidden">
+          <div class="flash-card" style="max-width:440px;">
+            <span id="clearTag" class="tag-pill">QUA MÀN THÀNH CÔNG!</span>
+            <h2 id="clearHeading" class="card-heading">LÊN ĐỈNH XÓM TRỌ!</h2>
+            <div id="clearStars" class="big-stars">★★★</div>
+            <p id="clearSub" class="card-sub"></p>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-box-lbl">THỜI GIAN</div>
+                <div id="statTime" class="stat-box-num">00:35</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">SỐ CÚ NHẢY</div>
+                <div id="statJumps" class="stat-box-num">18</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">NGÃ SẤP MẶT</div>
+                <div id="statSplats" class="stat-box-num">1</div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnNextStage" class="candy-btn candy-green soft-shadow" type="button">➡️ Màn Tiếp Theo</button>
+              <button id="btnReplayStage" class="candy-btn candy-orange soft-shadow" type="button">🔄 Leo Lại</button>
+              <button id="btnClearMenu" class="candy-btn candy-blue soft-shadow" type="button">🗺️ 5 Màn</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE / TOUCH ARCADE CONTROLS -->
+      <div id="touchPad" class="touch-pad">
+        <div class="touch-dir-group">
+          <button id="touchLeft" class="touch-btn soft-shadow" type="button" aria-label="Trái">◀</button>
+          <button id="touchRight" class="touch-btn soft-shadow" type="button" aria-label="Phải">▶</button>
+        </div>
+        <button id="touchJump" class="touch-btn btn-jump soft-shadow" type="button">⬆ GIỮ ĐỂ NHẢY</button>
+      </div>
+
+      <!-- DESKTOP CONTROLS HINT -->
+      <div class="controls-footer">
+        <div>
+          <span class="key-cap">A</span>/<span class="key-cap">D</span> hoặc <span class="key-cap">◀</span>/<span class="key-cap">▶</span> Đi &amp; Chỉnh hướng •
+          <span class="key-cap">Space</span> / <span class="key-cap">W</span> / <span class="key-cap">▲</span> Giữ gồng lực &amp; Thả nhảy
+        </div>
+        <div>
+          <span class="key-cap">P</span> Tạm dừng • <span class="key-cap">R</span> Chơi lại • <span class="key-cap">M</span> Âm thanh
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

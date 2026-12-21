@@ -1,0 +1,131 @@
+/* =========================================================================
+   RESPONSIVE UI FOR VUA NHẢY XÓM TRỌ
+   - Desktop (>= 1024px): Expanded full-height arcade cabinet beside left sidebar
+   - Mobile (<= 768px): Compact topbar/HUD, touch arcade controls, full 100dvh fit
+   ========================================================================= */
+
+/* Wider Desktop View */
+@media (min-width: 1024px) {
+  .arcade-frame {
+    max-width: 1020px;
+    max-height: min(920px, calc(100dvh - 16px));
+  }
+}
+
+/* Tablet & Mobile Portrait */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+  }
+  .brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 27px;
+    height: 27px;
+    font-size: 14px;
+    border-width: 2px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+  }
+  .glossy-mini-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+
+  .hud-bar {
+    padding: 4px 6px;
+    gap: 4px;
+    border-bottom-width: 2.5px;
+  }
+  .hud-group {
+    gap: 4px;
+  }
+  .hud-pill {
+    padding: 2px 7px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .hud-label {
+    font-size: 9.5px;
+  }
+  .hud-val {
+    font-size: 11.5px;
+  }
+
+  .stage-shell {
+    padding: 5px;
+    gap: 5px;
+  }
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .controls-footer {
+    display: none;
+  }
+  .touch-pad {
+    display: flex;
+  }
+
+  .overlay {
+    padding: 8px;
+  }
+  .flash-card {
+    padding: 13px 12px;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+  .stage-grid {
+    gap: 5px;
+  }
+  .stage-num {
+    font-size: 14px;
+  }
+  .stage-meta {
+    font-size: 9.5px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 420px) {
+  .brand-title {
+    font-size: 12px;
+  }
+  .touch-btn {
+    min-width: 54px;
+    height: 44px;
+    font-size: 16px;
+  }
+  .touch-btn.btn-jump {
+    font-size: 14px;
+  }
+}
+
+/* Landscape mobile phones */
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .hud-bar {
+    padding: 3px 6px;
+  }
+  .stage-shell {
+    padding: 3px;
+    gap: 3px;
+  }
+  .touch-btn {
+    height: 38px;
+    font-size: 14px;
+  }
+  .controls-footer {
+    display: none;
+  }
+}

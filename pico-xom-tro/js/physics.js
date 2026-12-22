@@ -114,7 +114,7 @@ function loadHub(worldIndex) {
   hideAllOverlays();
   updateHUD(true);
   renderSoloSwitchBar();
-  showToast(`${hub.worldMeta.icon} ${hub.worldMeta.code}: ${hub.worldMeta.name} — Cả đội đứng chung trước CỬA MÀN (hoặc Click trực tiếp vào cửa) để vào chơi!`, 4.2);
+  showToast(`${hub.worldMeta.icon} ${hub.worldMeta.code}: ${hub.worldMeta.name} — Cả đội đứng chung trước CỬA MÀN rồi bấm ENTER (hoặc Click vào cửa) để vào!`, 4.2);
 }
 
 /* =========================================================================
@@ -791,22 +791,10 @@ function stepHubPhysics(dt) {
     }
   }
 
-  // Check if ALL players are standing at the same Door -> smooth 0.42s launch fill!
+  // Door readiness: wait for player to press Enter (no auto-timer!)
   for (let d = 0; d < state.hubDoors.length; d++) {
     const door = state.hubDoors[d];
-    if (door.readyCount >= state.players.length) {
-      door.charge = Math.min(1, door.charge + dt * 2.4);
-      if (door.charge >= 1) {
-        audio.playJoin();
-        loadLevel(door.levelIndex, true);
-        if (state.mode === 'online' && state.net.isHost) {
-          broadcastLevelLoad(door.levelIndex);
-        }
-        return;
-      }
-    } else {
-      door.charge = Math.max(0, door.charge - dt * 3.5);
-    }
+    door.charge = door.readyCount >= state.players.length ? 1 : 0;
   }
 
   // Side World-Switch Portals (walk into Left/Right portal arch to switch Khu 1 <-> 2 <-> 3!)

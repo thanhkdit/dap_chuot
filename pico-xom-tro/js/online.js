@@ -357,6 +357,13 @@ function handleHostIncomingGuest(conn) {
 
     if (msg.type === 'restart_req') {
       showToast(`🔄 ${slotObj.name} muốn chơi lại màn này! (Chủ phòng bấm R để reset)`, 3.2);
+      return;
+    }
+
+    if (msg.type === 'hub_enter') {
+      if (state.phase === 'hub' && typeof tryEnterReadyHubDoor === 'function') {
+        tryEnterReadyHubDoor();
+      }
     }
   });
 

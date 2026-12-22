@@ -768,31 +768,33 @@ function buildLevelData(levelIndex, playerCount) {
       : [{ x: 576, y: 508 }, { x: 672, y: 508 }];
 
     data.solids.push(
-      // Continuous Ground Floor (open center under divider so zero trap!)
+      // Continuous Ground Floor (open archway under central divider so zero trap!)
       { x: 40, y: 550, w: 1200, h: 90, style: 'neon' },
-      // Central Upper Divider Wall (leaves 110px walkway underneath y=440..550!)
-      { x: 626, y: 110, w: 28, h: 330, style: 'steel' },
-      // Left Wing Mid (reached via Left Spring spL!)
-      { x: 150, y: 380, w: 260, h: 24, style: 'neon' },
-      // Left Wing Top (Key + Sync p1, reached via Orange Bridge brL2 -> 310 -> 230!)
-      { x: 110, y: 230, w: 320, h: 24, style: 'gold' },
-      // Right Wing Outer Mid (reached via Right Spring spR!)
-      { x: 1010, y: 380, w: 230, h: 24, style: 'neon' },
-      // Right Wing Inner Mid (holds Orange Button o1 — bridge brR1 connects 830..1010!)
-      { x: 660, y: 380, w: 170, h: 24, style: 'neon' },
-      // Right Wing Top (holds Sync p2, reached via Spring spR2 on Outer Mid!)
-      { x: 750, y: 230, w: 340, h: 24, style: 'neon' }
+      // Central Upper Divider Wall anchored cleanly to ceiling (leaves 110px archway y=440..550!)
+      { x: 626, y: 24, w: 28, h: 416, style: 'steel' },
+      // Left Wing Mid (reached via Left Ground Spring spL!)
+      { x: 150, y: 390, w: 270, h: 24, style: 'neon' },
+      // Left Wing Top (Key + Sync p1 + Green Toggle g1, reached via Orange Step brL2!)
+      { x: 110, y: 238, w: 340, h: 24, style: 'gold' },
+      // Right Wing Outer Mid (reached via Right Ground Spring spR!)
+      { x: 1010, y: 390, w: 230, h: 24, style: 'neon' },
+      // Right Wing Inner Mid (holds Orange Button o1 + Green-unlocked Spring spR2 -> Right Top!)
+      { x: 654, y: 390, w: 176, h: 24, style: 'neon' },
+      // Right Wing Top (holds Sync p2, reached cleanly via spR2 right from Right Inner Mid!)
+      { x: 750, y: 238, w: 340, h: 24, style: 'neon' }
     );
     data.springs.push(
       { id: 'spL', x: 74, y: 534, w: 44, h: 16 },
       { id: 'spR', x: 1162, y: 534, w: 44, h: 16 },
-      { id: 'spR2', x: 1138, y: 364, w: 44, h: 16 }
+      { id: 'spR2', x: 778, y: 374, w: 44, h: 16, link: 'wingGreen' }
     );
     data.buttons.push(
-      { id: 'b1', x: 256, y: 368, w: 50, h: 12, color: 'blue', mode: 'hold', link: 'wingBlue' },
-      { id: 'o1', x: 716, y: 368, w: 50, h: 12, color: 'orange', mode: 'hold', link: 'wingOrange' },
-      { id: 'p1', x: 330, y: 218, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' },
-      { id: 'p2', x: 900, y: 218, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' }
+      { id: 'b1', x: 256, y: 378, w: 50, h: 12, color: 'blue', mode: 'hold', link: 'wingBlue' },
+      { id: 'o1', x: 696, y: 378, w: 50, h: 12, color: 'orange', mode: 'hold', link: 'wingOrange' },
+      // Green Toggle on Left Top unlocks Right Inner Spring spR2 so Right player jumps straight up!
+      { id: 'g1', x: 392, y: 226, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'wingGreen' },
+      { id: 'p1', x: 306, y: 226, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' },
+      { id: 'p2', x: 900, y: 226, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' }
     );
     if (N === 3) {
       data.buttons.push(
@@ -801,18 +803,18 @@ function buildLevelData(levelIndex, playerCount) {
     }
     data.syncGroups.push({ id: 'sync13', link: 'vault13', color: 'pink', required: N });
     data.bridges.push(
-      { id: 'brR1', x: 830, y: 380, w: 180, h: 20, color: 'blue', link: 'wingBlue' },
-      { id: 'brL2', x: 430, y: 306, w: 140, h: 18, color: 'orange', link: 'wingOrange' }
+      { id: 'brR1', x: 830, y: 390, w: 180, h: 20, color: 'blue', link: 'wingBlue' },
+      { id: 'brL2', x: 436, y: 314, w: 144, h: 18, color: 'orange', link: 'wingOrange' }
     );
     data.gates.push(
-      { id: 'gtKey13', x: 244, y: 118, w: 22, h: 112, color: 'pink', link: 'vault13' }
+      { id: 'gtKey13', x: 244, y: 126, w: 22, h: 112, color: 'pink', link: 'vault13' }
     );
-    data.key = { x: 168, y: 188 };
+    data.key = { x: 168, y: 196 };
     data.door = { x: 611, y: 550 };
     data.signs.push(
-      { x: 280, y: 326, text: 'Giữ Xanh cho cánh Phải!' },
-      { x: 745, y: 326, text: 'Giữ Cam mở bậc Trái!' },
-      { x: 920, y: 174, text: `Đạp Hồng CÙNG LÚC (${N})!` }
+      { x: 280, y: 318, text: '1. Giữ Xanh mở cầu Phải!' },
+      { x: 745, y: 318, text: '2. Giữ Cam mở bậc Trái!' },
+      { x: 920, y: 158, text: `3. Đạp Hồng CÙNG LÚC (${N})!` }
     );
   }
 

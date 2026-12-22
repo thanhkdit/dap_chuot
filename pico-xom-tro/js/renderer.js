@@ -108,7 +108,7 @@ function drawBackground(c, theme, t) {
       c.fillStyle = '#dc2626';
       drawRoundRect(c, 982, 214, 206, 36, 8);
       c.fill(); c.stroke();
-      fillSoftText(c, 'TẠP HÓA BÀ TƯ', 1085, 232, '800 17px Coiny, Baloo 2, sans-serif', '#fef08a');
+      fillSoftText(c, 'TẠP HÓA BÀ TƯ', 1085, 232, '800 17px Coiny, "Baloo 2", sans-serif', '#fef08a');
       c.restore();
     }
   } else if (theme === 'tower') {
@@ -186,13 +186,13 @@ function drawBackground(c, theme, t) {
     c.lineWidth = 1.5;
     for (let x = 40; x < WORLD_W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, WORLD_H); c.stroke(); }
     for (let y = 40; y < WORLD_H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(WORLD_W, y); c.stroke(); }
-    if (!state.level.isHub) {
+    if (!state.level.isHub && state.levelIndex === 4) {
       c.fillStyle = 'rgba(15, 23, 42, 0.72)';
       c.strokeStyle = '#ec4899';
       c.lineWidth = 3;
       drawRoundRect(c, 450, 52, 340, 52, 14);
       c.fill(); c.stroke();
-      fillSoftText(c, 'TIỆM NET CỎ 2000', 620, 79, '800 22px Coiny, Baloo 2, sans-serif', '#38bdf8');
+      fillSoftText(c, 'TIỆM NET CỎ 2000', 620, 79, '800 22px Coiny, "Baloo 2", sans-serif', '#38bdf8');
     }
     c.restore();
   } else {
@@ -291,12 +291,12 @@ function drawHubScene(c, t) {
   drawRoundRect(c, 272, 58, 736, 52, 16);
   c.fill(); c.stroke();
 
-  fillSoftText(c, `${wm.icon}  ${wm.code}: ${wm.name.toUpperCase()}  ${wm.icon}`, 640, 86, '800 28px Coiny, Baloo 2, sans-serif', '#ffffff');
+  fillSoftText(c, `${wm.icon}  ${wm.code}: ${wm.name.toUpperCase()}  ${wm.icon}`, 640, 86, '800 28px Coiny, "Baloo 2", sans-serif', '#ffffff');
   c.fillStyle = '#334155';
   c.font = '800 15px "Baloo 2", sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('Cả đội chạy tới đứng chung trước CỬA MÀN muốn chơi (hoặc Click trực tiếp vào cửa) để vào ngay!', 640, 132);
+  c.fillText('Cả đội đứng chung trước CỬA MÀN rồi bấm phím ENTER (hoặc Click vào cửa) để vào chơi!', 640, 132);
   c.restore();
 
   // Left & Right World Switch Portals
@@ -340,7 +340,7 @@ function drawHubScene(c, t) {
 
     // Big iconic stage code & emoji inside door
     fillSoftText(c, d.icon, cx, y + 34, '800 30px "Baloo 2", sans-serif', '#ffffff');
-    fillSoftText(c, d.code, cx, y + 72, '800 24px Coiny, Baloo 2, sans-serif', d.readyCount > 0 || hovered ? '#fef08a' : '#1b2234');
+    fillSoftText(c, d.code, cx, y + 72, '800 24px Coiny, "Baloo 2", sans-serif', d.readyCount > 0 || hovered ? '#fef08a' : '#1b2234');
 
     // Cleared Golden Key & Stars stamp
     if (cleared) {
@@ -370,24 +370,26 @@ function drawHubScene(c, t) {
     c.textBaseline = 'middle';
     c.fillText(d.name, cx, y - 45);
 
-    const subTxt = d.readyCount > 0
-      ? `👥 ${d.readyCount}/${state.players.length} sẵn sàng!`
-      : (hovered ? '👆 Click để vào!' : `Màn ${d.levelIndex + 1}/18`);
-    c.fillStyle = d.readyCount >= state.players.length ? '#4ade80' : (d.readyCount > 0 ? '#38bdf8' : '#64748b');
+    const allReady = d.readyCount >= state.players.length;
+    const subTxt = allReady
+      ? '⏎ BẤM ENTER ĐỂ VÀO!'
+      : (d.readyCount > 0
+        ? `👥 ${d.readyCount}/${state.players.length} đang đứng cửa`
+        : (hovered ? '👆 Click để vào!' : `Màn ${d.levelIndex + 1}/18`));
+    c.fillStyle = allReady ? '#4ade80' : (d.readyCount > 0 ? '#38bdf8' : '#64748b');
     c.font = '800 11px "Baloo 2", sans-serif';
     c.fillText(subTxt, cx, y - 28);
 
-    // Launch Charge Bar when all players gather in front of this Door!
-    if (d.charge > 0.02) {
-      const bw = d.w;
-      c.fillStyle = '#0f172a';
+    // Bouncing "⏎ ENTER" callout badge right above the Door when ALL players gather!
+    if (allReady) {
+      const bob = Math.sin(t * 7) * 3.5;
+      const bw = 114;
+      c.fillStyle = '#16a34a';
       c.strokeStyle = '#1b2234';
-      c.lineWidth = 2.2;
-      drawRoundRect(c, x, y - 80, bw, 14, 7);
+      c.lineWidth = 2.6;
+      drawRoundRect(c, cx - bw * 0.5, y - 92 + bob, bw, 26, 11);
       c.fill(); c.stroke();
-      c.fillStyle = '#4ade80';
-      drawRoundRect(c, x + 2, y - 78, Math.max(4, (bw - 4) * d.charge), 10, 5);
-      c.fill();
+      fillSoftText(c, '⏎ BẤM ENTER!', cx, y - 78 + bob, '800 12.5px Coiny, "Baloo 2", sans-serif', '#fef08a');
     }
 
     c.restore();
@@ -712,7 +714,7 @@ function drawElevators(c) {
       `${ready ? arrowIcon : ''}${el.weight}/${el.required}`,
       x + el.w * 0.5,
       py + pillH * 0.5 + 1,
-      '800 13px Coiny, Baloo 2, sans-serif',
+      '800 13px Coiny, "Baloo 2", sans-serif',
       ready ? '#4ade80' : '#fef08a'
     );
     c.restore();
@@ -1212,7 +1214,7 @@ function drawSinglePlayer(c, p, t) {
 
   c.save();
   const label = `P${p.id + 1}`;
-  c.font = '800 11px Coiny, Baloo 2, sans-serif';
+  c.font = '800 11px Coiny, "Baloo 2", sans-serif';
   const pw = Math.max(26, c.measureText(label).width + 12);
   c.fillStyle = sk.badgeBg;
   c.strokeStyle = isMe ? '#fef08a' : '#1b2234';
@@ -1280,7 +1282,7 @@ function drawFX(c) {
     const pop = state.popups[i];
     c.save();
     c.globalAlpha = Math.min(1, pop.life * 2);
-    fillSoftText(c, pop.text, pop.x, pop.y, '800 18px Coiny, Baloo 2, sans-serif', pop.color);
+    fillSoftText(c, pop.text, pop.x, pop.y, '800 18px Coiny, "Baloo 2", sans-serif', pop.color);
     c.restore();
   }
   for (let i = 0; i < state.starbursts.length; i++) {
@@ -1302,7 +1304,7 @@ function drawFX(c) {
     c.closePath();
     c.fillStyle = '#ffe600'; c.fill();
     c.strokeStyle = '#1b2234'; c.lineWidth = 3.2; c.stroke();
-    fillSoftText(c, sb.text, 0, 2, '800 17px Coiny, Baloo 2, sans-serif', sb.color);
+    fillSoftText(c, sb.text, 0, 2, '800 17px Coiny, "Baloo 2", sans-serif', sb.color);
     c.restore();
   }
 }

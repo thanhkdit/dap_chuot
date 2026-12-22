@@ -117,6 +117,31 @@ function jumpToLevel(levelIdx) {
   }
 }
 
+function tryEnterReadyHubDoor() {
+  if (state.view !== 'play' || state.phase !== 'hub' || !state.hubDoors) return false;
+  let readyDoor = null;
+  for (let i = 0; i < state.hubDoors.length; i++) {
+    if (state.hubDoors[i].readyCount >= state.players.length) {
+      readyDoor = state.hubDoors[i];
+      break;
+    }
+  }
+  if (!readyDoor) {
+    const anyAtDoor = state.hubDoors.some((d) => d.readyCount > 0);
+    if (anyAtDoor) {
+      showToast(`⏳ Cần đủ ${state.players.length} người đứng chung trước cửa rồi bấm Enter!`, 2.4);
+    }
+    return false;
+  }
+
+  if (state.mode === 'online' && !state.net.isHost) {
+    sendToHost({ type: 'hub_enter' });
+    return true;
+  }
+  jumpToLevel(readyDoor.levelIndex);
+  return true;
+}
+
 function enterPlayView(pillLabel) {
   state.view = 'play';
   dom.lobbyView.classList.add('hidden');
@@ -325,12 +350,19 @@ function bindCanvasHubPointer() {
 
   dom.canvas.addEventListener('pointerdown', (e) => {
     if (state.phase !== 'hub' || !state.level || !state.level.isHub) return;
-    const canClick = state.mode !== 'online' || state.net.isHost;
-    if (!canClick) return;
     audio.unlock();
     const pt = clientToWorld(e.clientX, e.clientY);
-
     const hitDoor = hitTestHubDoor(pt.x, pt.y);
+
+    // Online Guests can tap a ready door (same as pressing Enter!)
+    const canClick = state.mode !== 'online' || state.net.isHost;
+    if (!canClick) {
+      if (hitDoor >= 0 && state.hubDoors[hitDoor] && state.hubDoors[hitDoor].readyCount >= state.players.length) {
+        tryEnterReadyHubDoor();
+      }
+      return;
+    }
+
     if (hitDoor >= 0 && state.hubDoors[hitDoor]) {
       jumpToLevel(state.hubDoors[hitDoor].levelIndex);
       return;
@@ -412,6 +444,11 @@ window.addEventListener('keydown', (e) => {
       if (!dom.overlayStages.classList.contains('hidden')) { closeStageModal(); return; }
     }
     if (state.view === 'play') {
+      if ((code === 'Enter' || code === 'NumpadEnter') && state.phase === 'hub') {
+        e.preventDefault();
+        tryEnterReadyHubDoor();
+        return;
+      }
       if (code === 'KeyT') { e.preventDefault(); toggleChatPanel(); return; }
       if (code === 'KeyR') { restartCurrentLevel(); return; }
       if (code === 'Tab' && state.mode === 'solo') { switchSoloSlot(); return; }
@@ -621,10 +658,16 @@ function bindAllUI() {
     if (pill) switchSoloSlot(parseInt(pill.dataset.slot, 10) || 0);
   });
 
-  // Emotes
+  // Emotes & footer quick chat button
   dom.emoteRow.addEventListener('click', (e) => {
+    if (e.target.closest('#btnFooterChat')) {
+      audio.unlock();
+      audio.playUI();
+      toggleChatPanel();
+      return;
+    }
     const btn = e.target.closest('.emote-btn');
-    if (!btn) return;
+    if (!btn || btn.dataset.emote === undefined) return;
     sendEmote(parseInt(btn.dataset.emote, 10) || 0);
   });
 

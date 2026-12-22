@@ -2,9 +2,9 @@
 
 /* =========================================================================
    PICO XÓM TRỌ — ZERO-SETUP PEERJS WEBRTC 2-3 PLAYER ONLINE NETWORKING
+   - Syncs Playable Pico Park Stage Hub (3 Worlds x 6 Doors) + all 18 Levels!
    - Host-authoritative 60Hz physics + 30Hz compact snapshots to 1-2 Guests
    - Zero-drop jumpSeq inputs from Guests
-   - Supports 6 Default Rooms + Custom Room Codes + Direct Invite URL (?room=)
    ========================================================================= */
 function cleanupP2P() {
   const net = state.net;
@@ -79,7 +79,6 @@ function buildLobbyPayload() {
     type: 'lobby',
     roomKey: state.net.roomKey,
     targetPlayers: state.targetPlayers,
-    startLevel: state.selectedStartLevel,
     slots: state.net.slots.map((s) => (s ? {
       slot: s.slot,
       name: s.name,
@@ -90,6 +89,12 @@ function buildLobbyPayload() {
   };
 }
 
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
 function syncRoomOverlayUI() {
   const net = state.net;
   const N = state.targetPlayers;
@@ -97,14 +102,13 @@ function syncRoomOverlayUI() {
 
   dom.roomBanner.textContent = `🌐 PHÒNG ${net.roomKey} • ${connected}/${N} NGƯỜI`;
   dom.roomTitle.textContent = net.isHost
-    ? (connected >= N ? 'ĐỦ ĐỘI HÌNH — SẴN SÀNG XUẤT PHÁT!' : `ĐANG CHỜ ĐỒNG ĐỘI (${connected}/${N})`)
+    ? (connected >= N ? 'ĐỦ ĐỘI HÌNH — VÀO SẢNH CHỌN MÀN!' : `ĐANG CHỜ ĐỒNG ĐỘI (${connected}/${N})`)
     : (net.connected ? 'ĐÃ VÀO PHÒNG — CHỜ CHỦ PHÒNG BẮT ĐẦU!' : 'ĐANG KẾT NỐI P2P...');
 
   dom.roomSub.innerHTML = net.isHost
-    ? `Gửi link mời hoặc bảo bạn bè vào đúng <b>Phòng ${net.roomKey}</b>. Bạn có thể chọn chơi <b>2 hoặc 3 người</b> và chọn màn bên dưới!`
-    : `Bạn là <b>Người chơi P${net.mySlot + 1}</b>! Trong lúc chờ, bấm <b>Đổi nhân vật</b> để chọn trang phục xóm trọ ưa thích nhé!`;
+    ? `Gửi link mời hoặc bảo bạn bè vào đúng <b>Phòng ${net.roomKey}</b>. Khi đủ người bấm Bắt đầu để cùng nhau vào <b>Sảnh Cửa Chọn 18 Màn</b> chuẩn Pico Park!`
+    : `Bạn là <b>Người chơi P${net.mySlot + 1}</b>! Trong lúc chờ, bấm <b>Đổi áo</b> để chọn trang phục xóm trọ ưa thích nhé!`;
 
-  // Render 2 or 3 player slot cards
   let cardsHtml = '';
   for (let i = 0; i < N; i++) {
     const s = net.slots[i];
@@ -136,30 +140,22 @@ function syncRoomOverlayUI() {
   }
   dom.roomSlotsGrid.innerHTML = cardsHtml;
 
-  // Host-only controls
   if (net.isHost) {
     dom.hostControls.classList.remove('hidden');
     dom.btnCount2.classList.toggle('active', N === 2);
     dom.btnCount3.classList.toggle('active', N === 3);
     dom.btnCount2.disabled = connected > 2;
-    dom.roomLevelSelect.value = String(state.selectedStartLevel);
 
     dom.btnStartOnline.style.display = 'inline-flex';
     const ready = connected >= N;
     dom.btnStartOnline.disabled = !ready;
     dom.btnStartOnline.textContent = ready
-      ? `🚀 BẮT ĐẦU (${connected}/${N} NGƯỜI)`
+      ? `🚀 VÀO SẢNH 18 MÀN (${connected}/${N})`
       : `⏳ CHỜ ĐỦ ${N} NGƯỜI (${connected}/${N})`;
   } else {
     dom.hostControls.classList.add('hidden');
     dom.btnStartOnline.style.display = 'none';
   }
-}
-
-function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, (ch) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[ch]));
 }
 
 function joinOnlineRoom(roomKey) {
@@ -195,7 +191,6 @@ function joinOnlineRoom(roomKey) {
   const peer = new window.Peer(hostPeerId, { debug: 0 });
   state.net.peer = peer;
 
-  // Case 1: Claim Host ID (Slot 0 / P1)!
   peer.on('open', (id) => {
     if (state.net.peer !== peer) return;
     state.net.isHost = true;
@@ -218,7 +213,6 @@ function joinOnlineRoom(roomKey) {
     syncRoomOverlayUI();
   });
 
-  // Incoming Guest connections (up to 2 Guests = 3 Players total!)
   peer.on('connection', (conn) => {
     if (state.net.peer !== peer) return;
     handleHostIncomingGuest(conn);
@@ -227,7 +221,6 @@ function joinOnlineRoom(roomKey) {
   peer.on('error', (err) => {
     if (state.net.peer !== peer) return;
     if (err && err.type === 'unavailable-id') {
-      // Room already has a Host -> Connect as Guest (P2 or P3)!
       try { peer.destroy(); } catch (e) { /* ignore */ }
       state.net.peer = null;
       connectAsGuest(cleanKey, hostPeerId);
@@ -239,7 +232,6 @@ function joinOnlineRoom(roomKey) {
 
 function handleHostIncomingGuest(conn) {
   conn.on('open', () => {
-    // Find first free slot! If in lobby & room was set to 2P, allow 3rd player by auto-expanding to 3P!
     let freeSlot = -1;
     const maxCap = state.phase === 'waiting' ? 3 : state.targetPlayers;
     for (let i = 1; i < maxCap; i++) {
@@ -259,7 +251,6 @@ function handleHostIncomingGuest(conn) {
       state.targetPlayers = 3;
     }
 
-    // Pick a distinct default skin if needed
     const usedSkins = new Set(state.net.slots.filter((s) => s && s.connected).map((s) => s.skinIdx));
     let defSkin = freeSlot;
     while (usedSkins.has(defSkin)) defSkin = (defSkin + 1) % PLAYER_SKINS.length;
@@ -277,19 +268,23 @@ function handleHostIncomingGuest(conn) {
     state.net.guestConns.set(conn.peer, { conn, slot: freeSlot });
 
     try {
-      conn.send({
-        type: 'welcome',
-        slot: freeSlot,
-        lobby: buildLobbyPayload()
-      });
+      conn.send({ type: 'welcome', slot: freeSlot, lobby: buildLobbyPayload() });
     } catch (e) { /* ignore */ }
 
     audio.playJoin();
     broadcastFromHost(buildLobbyPayload());
     syncRoomOverlayUI();
 
-    // If joining mid-game into an empty slot after a drop, send current level immediately
-    if (state.phase !== 'waiting') {
+    if (state.phase === 'hub') {
+      try {
+        conn.send({
+          type: 'start_hub',
+          worldIndex: state.hubWorldIndex,
+          targetPlayers: state.targetPlayers,
+          slots: buildLobbyPayload().slots
+        });
+      } catch (e) { /* ignore */ }
+    } else if (state.phase !== 'waiting') {
       try {
         conn.send({
           type: 'start_level',
@@ -359,7 +354,6 @@ function handleHostIncomingGuest(conn) {
     if (state.phase === 'waiting') {
       syncRoomOverlayUI();
     } else {
-      // Pause back to waiting lobby so Host can wait for replacement or switch to 2P
       state.phase = 'waiting';
       hideAllOverlays();
       dom.overlayRoom.classList.remove('hidden');
@@ -443,11 +437,16 @@ function handleGuestMessage(msg) {
     return;
   }
 
+  if (msg.type === 'start_hub') {
+    state.targetPlayers = msg.targetPlayers === 3 ? 3 : 2;
+    if (Array.isArray(msg.slots)) state.net.slots = msg.slots;
+    loadHub(msg.worldIndex || 0);
+    return;
+  }
+
   if (msg.type === 'start_level') {
     state.targetPlayers = msg.targetPlayers === 3 ? 3 : 2;
-    if (Array.isArray(msg.slots)) {
-      state.net.slots = msg.slots;
-    }
+    if (Array.isArray(msg.slots)) state.net.slots = msg.slots;
     loadLevel(msg.levelIndex || 0, false);
     if (typeof msg.deaths === 'number') state.deaths = msg.deaths;
     updateHUD(true);
@@ -462,11 +461,19 @@ function handleGuestMessage(msg) {
 function applyLobbyPayload(lobby) {
   if (!lobby) return;
   state.targetPlayers = lobby.targetPlayers === 3 ? 3 : 2;
-  state.selectedStartLevel = lobby.startLevel || 0;
   state.net.slots = Array.isArray(lobby.slots) ? lobby.slots : [];
-  if (state.phase === 'waiting') {
-    syncRoomOverlayUI();
-  }
+  if (state.phase === 'waiting') syncRoomOverlayUI();
+}
+
+function broadcastHubLoad(worldIndex) {
+  if (state.mode !== 'online' || !state.net.isHost) return;
+  broadcastFromHost({
+    type: 'start_hub',
+    worldIndex,
+    targetPlayers: state.targetPlayers,
+    slots: buildLobbyPayload().slots
+  });
+  state.net.syncAccum = 1;
 }
 
 function broadcastLevelLoad(levelIndex) {
@@ -478,7 +485,7 @@ function broadcastLevelLoad(levelIndex) {
     slots: buildLobbyPayload().slots,
     deaths: state.deaths
   });
-  state.net.syncAccum = 1; // Send first snapshot immediately
+  state.net.syncAccum = 1;
 }
 
 function hostStartOnlineMatch() {
@@ -487,8 +494,9 @@ function hostStartOnlineMatch() {
   audio.playJoin();
   state.totalDeaths = 0;
   state.totalTime = 0;
-  loadLevel(state.selectedStartLevel, true);
-  broadcastLevelLoad(state.selectedStartLevel);
+  // Launch directly into the Playable Pico Park Stage Hub!
+  loadHub(state.hubWorldIndex || 0);
+  broadcastHubLoad(state.hubWorldIndex || 0);
 }
 
 function sendGuestInput(forceNow) {
@@ -513,8 +521,12 @@ function sendHostSnapshot(forceNow) {
   if (!forceNow && state.net.syncAccum < 0.034) return;
   state.net.syncAccum = 0;
 
+  const isHub = state.phase === 'hub' && state.level && state.level.isHub;
+
   const snap = {
     type: 'snap',
+    hub: isHub ? 1 : 0,
+    w: state.hubWorldIndex,
     lv: state.levelIndex,
     ph: state.phase,
     tm: +state.levelTime.toFixed(1),
@@ -532,18 +544,24 @@ function sendHostSnapshot(forceNow) {
       p.pushing,
       p.squishTimer > 0 ? +(p.squishTimer.toFixed(2)) : 0,
       p.deathKind || ''
-    ]),
-    cr: state.crates.map((c) => [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.pushingCount, c.strainTimer > 0.05 ? 1 : 0]),
-    el: state.elevators.map((e) => [Math.round(e.y * 10) / 10, e.weight]),
-    bt: state.buttons.map((b) => (b.pressed ? 1 : 0) + (b.latched ? 2 : 0)),
-    gt: state.gates.map((g) => Math.round(g.openProgress * 100)),
-    br: state.bridges.map((b) => (b.active ? 1 : 0)),
-    sp: state.springs.map((s) => (s.active ? 1 : 0) + (s.bounceTimer > 0.05 ? 2 : 0)),
-    cm: state.crumbles.map((c) => [c.state === 'solid' ? 0 : (c.state === 'shaking' ? 1 : 2), +(c.timer.toFixed(2))]),
-    mv: state.movers.map((m) => [Math.round(m.x * 10) / 10, Math.round(m.y * 10) / 10, m.active ? 1 : 0, +(m.telegraph.toFixed(2))]),
-    ky: [Math.round(state.key.x), Math.round(state.key.y), state.key.holderId, state.key.used ? 1 : 0],
-    dr: [state.door.locked ? 1 : 0, state.door.inCount]
+    ])
   };
+
+  if (isHub) {
+    snap.hd = state.hubDoors.map((d) => [d.readyCount, Math.round(d.charge * 100)]);
+  } else {
+    snap.cr = state.crates.map((c) => [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.pushingCount, c.strainTimer > 0.05 ? 1 : 0]);
+    snap.el = state.elevators.map((e) => [Math.round(e.x * 10) / 10, Math.round(e.y * 10) / 10, e.weight]);
+    snap.cv = state.conveyors.map((c) => (c.reversed ? 1 : 0));
+    snap.bt = state.buttons.map((b) => (b.pressed ? 1 : 0) + (b.latched ? 2 : 0));
+    snap.gt = state.gates.map((g) => Math.round(g.openProgress * 100));
+    snap.br = state.bridges.map((b) => (b.active ? 1 : 0));
+    snap.sp = state.springs.map((s) => (s.active ? 1 : 0) + (s.bounceTimer > 0.05 ? 2 : 0));
+    snap.cm = state.crumbles.map((c) => [c.state === 'solid' ? 0 : (c.state === 'shaking' ? 1 : 2), +(c.timer.toFixed(2))]);
+    snap.mv = state.movers.map((m) => [Math.round(m.x * 10) / 10, Math.round(m.y * 10) / 10, m.active ? 1 : 0, +(m.telegraph.toFixed(2))]);
+    if (state.key) snap.ky = [Math.round(state.key.x), Math.round(state.key.y), state.key.holderId, state.key.used ? 1 : 0];
+    if (state.door) snap.dr = [state.door.locked ? 1 : 0, state.door.inCount];
+  }
 
   if (state.net.pendingEvents.length > 0) {
     snap.ev = state.net.pendingEvents.splice(0);
@@ -552,10 +570,17 @@ function sendHostSnapshot(forceNow) {
 }
 
 function applyHostSnapshot(s) {
-  if (!state.level || s.lv !== state.levelIndex) {
-    loadLevel(s.lv || 0, false);
+  if (s.hub) {
+    if (!state.level || !state.level.isHub || state.hubWorldIndex !== s.w) {
+      loadHub(s.w || 0);
+    }
+  } else {
+    if (!state.level || state.level.isHub || s.lv !== state.levelIndex) {
+      loadLevel(s.lv || 0, false);
+    }
   }
-  state.phase = s.ph || 'playing';
+
+  state.phase = s.ph || (s.hub ? 'hub' : 'playing');
   state.levelTime = s.tm || 0;
   state.deaths = s.dt || 0;
 
@@ -579,103 +604,105 @@ function applyHostSnapshot(s) {
     }
   }
 
-  if (Array.isArray(s.cr)) {
-    for (let i = 0; i < s.cr.length; i++) {
-      const c = state.crates[i];
-      if (!c) continue;
-      c.x = s.cr[i][0]; c.y = s.cr[i][1];
-      c.tx = c.x; c.ty = c.y;
-      if (Math.hypot(c.tx - c.rx, c.ty - c.ry) > 120) { c.rx = c.tx; c.ry = c.ty; }
-      c.pushingCount = s.cr[i][2];
-      c.strainTimer = s.cr[i][3] ? 0.5 : 0;
+  if (s.hub && Array.isArray(s.hd)) {
+    for (let i = 0; i < s.hd.length; i++) {
+      const hd = state.hubDoors[i];
+      if (!hd) continue;
+      hd.readyCount = s.hd[i][0];
+      hd.charge = s.hd[i][1] / 100;
     }
   }
 
-  if (Array.isArray(s.el)) {
-    for (let i = 0; i < s.el.length; i++) {
-      const e = state.elevators[i];
-      if (!e) continue;
-      e.y = s.el[i][0]; e.ty = e.y; e.weight = s.el[i][1];
+  if (!s.hub) {
+    if (Array.isArray(s.cr)) {
+      for (let i = 0; i < s.cr.length; i++) {
+        const c = state.crates[i];
+        if (!c) continue;
+        c.x = s.cr[i][0]; c.y = s.cr[i][1]; c.tx = c.x; c.ty = c.y;
+        if (Math.hypot(c.tx - c.rx, c.ty - c.ry) > 120) { c.rx = c.tx; c.ry = c.ty; }
+        c.pushingCount = s.cr[i][2];
+        c.strainTimer = s.cr[i][3] ? 0.5 : 0;
+      }
     }
-  }
-
-  if (Array.isArray(s.bt)) {
-    for (let i = 0; i < s.bt.length; i++) {
-      const b = state.buttons[i];
-      if (!b) continue;
-      b.pressed = !!(s.bt[i] & 1);
-      b.latched = !!(s.bt[i] & 2);
+    if (Array.isArray(s.el)) {
+      for (let i = 0; i < s.el.length; i++) {
+        const e = state.elevators[i];
+        if (!e) continue;
+        e.x = s.el[i][0]; e.y = s.el[i][1];
+        e.tx = e.x; e.ty = e.y;
+        e.weight = s.el[i][2];
+      }
     }
-  }
-
-  if (Array.isArray(s.gt)) {
-    for (let i = 0; i < s.gt.length; i++) {
-      const g = state.gates[i];
-      if (!g) continue;
-      g.openProgress = s.gt[i] / 100;
-      g.open = g.openProgress > 0.5;
+    if (Array.isArray(s.cv)) {
+      for (let i = 0; i < s.cv.length; i++) {
+        if (state.conveyors[i]) state.conveyors[i].reversed = !!s.cv[i];
+      }
     }
-  }
-
-  if (Array.isArray(s.br)) {
-    for (let i = 0; i < s.br.length; i++) {
-      const br = state.bridges[i];
-      if (!br) continue;
-      br.active = !!s.br[i];
+    if (Array.isArray(s.bt)) {
+      for (let i = 0; i < s.bt.length; i++) {
+        const b = state.buttons[i];
+        if (!b) continue;
+        b.pressed = !!(s.bt[i] & 1);
+        b.latched = !!(s.bt[i] & 2);
+      }
     }
-  }
-
-  if (Array.isArray(s.sp)) {
-    for (let i = 0; i < s.sp.length; i++) {
-      const sp = state.springs[i];
-      if (!sp) continue;
-      sp.active = !!(s.sp[i] & 1);
-      if (s.sp[i] & 2) sp.bounceTimer = 0.2;
+    if (Array.isArray(s.gt)) {
+      for (let i = 0; i < s.gt.length; i++) {
+        const g = state.gates[i];
+        if (!g) continue;
+        g.openProgress = s.gt[i] / 100;
+        g.open = g.openProgress > 0.5;
+      }
     }
-  }
-
-  if (Array.isArray(s.cm)) {
-    for (let i = 0; i < s.cm.length; i++) {
-      const cm = state.crumbles[i];
-      if (!cm) continue;
-      cm.state = s.cm[i][0] === 0 ? 'solid' : (s.cm[i][0] === 1 ? 'shaking' : 'gone');
-      cm.timer = s.cm[i][1];
+    if (Array.isArray(s.br)) {
+      for (let i = 0; i < s.br.length; i++) {
+        if (state.bridges[i]) state.bridges[i].active = !!s.br[i];
+      }
     }
-  }
-
-  if (Array.isArray(s.mv)) {
-    for (let i = 0; i < s.mv.length; i++) {
-      const m = state.movers[i];
-      if (!m) continue;
-      m.x = s.mv[i][0]; m.y = s.mv[i][1];
-      m.tx = m.x; m.ty = m.y;
-      m.active = !!s.mv[i][2];
-      m.telegraph = s.mv[i][3];
+    if (Array.isArray(s.sp)) {
+      for (let i = 0; i < s.sp.length; i++) {
+        const sp = state.springs[i];
+        if (!sp) continue;
+        sp.active = !!(s.sp[i] & 1);
+        if (s.sp[i] & 2) sp.bounceTimer = 0.2;
+      }
     }
-  }
-
-  if (Array.isArray(s.ky) && state.key) {
-    state.key.x = s.ky[0]; state.key.y = s.ky[1];
-    state.key.tx = s.ky[0]; state.key.ty = s.ky[1];
-    state.key.holderId = s.ky[2];
-    state.key.used = !!s.ky[3];
-  }
-
-  if (Array.isArray(s.dr) && state.door) {
-    state.door.locked = !!s.dr[0];
-    state.door.inCount = s.dr[1];
+    if (Array.isArray(s.cm)) {
+      for (let i = 0; i < s.cm.length; i++) {
+        const cm = state.crumbles[i];
+        if (!cm) continue;
+        cm.state = s.cm[i][0] === 0 ? 'solid' : (s.cm[i][0] === 1 ? 'shaking' : 'gone');
+        cm.timer = s.cm[i][1];
+      }
+    }
+    if (Array.isArray(s.mv)) {
+      for (let i = 0; i < s.mv.length; i++) {
+        const m = state.movers[i];
+        if (!m) continue;
+        m.x = s.mv[i][0]; m.y = s.mv[i][1]; m.tx = m.x; m.ty = m.y;
+        m.active = !!s.mv[i][2];
+        m.telegraph = s.mv[i][3];
+      }
+    }
+    if (Array.isArray(s.ky) && state.key) {
+      state.key.x = s.ky[0]; state.key.y = s.ky[1];
+      state.key.tx = s.ky[0]; state.key.ty = s.ky[1];
+      state.key.holderId = s.ky[2];
+      state.key.used = !!s.ky[3];
+    }
+    if (Array.isArray(s.dr) && state.door) {
+      state.door.locked = !!s.dr[0];
+      state.door.inCount = s.dr[1];
+    }
   }
 
   if (Array.isArray(s.ev)) {
-    for (let i = 0; i < s.ev.length; i++) {
-      applyGameEvent(s.ev[i]);
-    }
+    for (let i = 0; i < s.ev.length; i++) applyGameEvent(s.ev[i]);
   }
 
   updateHUD(false);
 }
 
-// Smooth 60FPS Guest interpolation
 function interpolateGuestFrame(dt) {
   state.elapsed += dt;
   const rate = 1 - Math.exp(-22 * dt);
@@ -696,29 +723,28 @@ function interpolateGuestFrame(dt) {
     c.rx += (c.tx - c.rx) * rate;
     c.ry += (c.ty - c.ry) * rate;
   }
-
   for (let i = 0; i < state.elevators.length; i++) {
     const e = state.elevators[i];
+    e.rx += (e.tx - e.rx) * rate;
     e.ry += (e.ty - e.ry) * rate;
   }
-
+  for (let i = 0; i < state.conveyors.length; i++) {
+    const cv = state.conveyors[i];
+    const effSpeed = cv.speed * (cv.reversed ? -1 : 1);
+    cv.scroll = (cv.scroll + effSpeed * dt) % 28;
+  }
   for (let i = 0; i < state.bridges.length; i++) {
     const br = state.bridges[i];
-    const tgt = br.active ? 1 : 0;
-    br.anim += (tgt - br.anim) * Math.min(1, dt * 16);
+    br.anim += ((br.active ? 1 : 0) - br.anim) * Math.min(1, dt * 16);
   }
-
   for (let i = 0; i < state.springs.length; i++) {
-    const sp = state.springs[i];
-    if (sp.bounceTimer > 0) sp.bounceTimer = Math.max(0, sp.bounceTimer - dt);
+    if (state.springs[i].bounceTimer > 0) state.springs[i].bounceTimer = Math.max(0, state.springs[i].bounceTimer - dt);
   }
-
   for (let i = 0; i < state.movers.length; i++) {
     const m = state.movers[i];
     m.rx += (m.tx - m.rx) * rate;
     m.ry += (m.ty - m.ry) * rate;
   }
-
   if (state.key) {
     state.key.rx += (state.key.tx - state.key.rx) * rate;
     state.key.ry += (state.key.ty - state.key.ry) * rate;
@@ -726,11 +752,10 @@ function interpolateGuestFrame(dt) {
 }
 
 function sendEmote(idx) {
-  if (state.view !== 'play' || state.phase !== 'playing') return;
+  if (state.view !== 'play' || (state.phase !== 'playing' && state.phase !== 'hub')) return;
   const eIdx = Math.max(0, Math.min(QUICK_EMOTES.length - 1, idx));
   if (state.mode === 'online' && !state.net.isHost) {
     sendToHost({ type: 'emote', idx: eIdx });
-    // Instant local feedback
     const me = state.players[state.net.mySlot];
     if (me) { me.emoteId = eIdx; me.emoteTimer = 2.6; }
     audio.playEmote();

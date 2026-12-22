@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>PICO XÓM TRỌ - Game Đồng Đội Online 2–3 Người • Kho Game 2000</title>
+  <title>PICO XÓM TRỌ - 18 Màn Co-op Online 2–3 Người • Kho Game 2000</title>
   <!-- Fat rounded fonts with full Vietnamese diacritics support -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,18 +23,21 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">🔑</div>
         <h1 class="brand-title soft-shadow">PICO XÓM TRỌ</h1>
-        <span class="room-pill" id="roomPill">SẢNH 6 MÀN • 2–3 NGƯỜI</span>
+        <span class="room-pill" id="roomPill">18 MÀN • ONLINE 2–3 NGƯỜI</span>
       </div>
 
       <div class="top-actions">
-        <button class="glossy-btn btn-lobby soft-shadow" id="btnLobby" type="button" style="display:none;" title="Quay về Sảnh chọn phòng / màn">
-          🚪 <span class="btn-txt">Sảnh</span>
+        <button class="glossy-btn btn-stages soft-shadow" id="btnStages" type="button" style="display:none;" title="Mở bảng 18 Màn / Về Sảnh Cửa Pico Park">
+          🗺️ <span class="btn-txt">18 Màn</span>
         </button>
         <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào cùng phòng này">
           🔗 <span class="btn-txt">Mời bạn</span>
         </button>
         <button class="glossy-btn btn-restart" id="btnRestart" type="button" style="display:none;" title="Chơi lại màn hiện tại (R)">
           🔄 <span class="btn-txt">Lại</span>
+        </button>
+        <button class="glossy-btn btn-lobby soft-shadow" id="btnLobby" type="button" style="display:none;" title="Rời trận về Sảnh Phòng">
+          🚪 <span class="btn-txt">Đổi phòng</span>
         </button>
         <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
           <span id="soundIcon">🔊</span>
@@ -46,17 +49,20 @@
     <div class="game-body">
 
       <!-- ================================================================
-           VIEW 1: ONLINE 2-3P ROOMS & MODE LOBBY
+           VIEW 1: CLEAN ONLINE 2-3P ROOMS & OFFLINE MODES LOBBY
            ================================================================ -->
       <section class="lobby-view" id="lobbyView">
         <!-- Hero & Profile Setup -->
         <div class="lobby-hero">
           <div class="lobby-hero-txt">
-            <h2 class="soft-shadow">GAME ĐỒNG ĐỘI PICO PARK • 2 HOẶC 3 NGƯỜI!</h2>
+            <h2 class="soft-shadow">PICO PARK XÓM TRỌ • 18 MÀN • 2–3 NGƯỜI!</h2>
             <p>
-              Đứng lên đầu nhau, cùng đẩy <b>Két Sắt</b>, giữ nút mở cầu, cân <b>Thang Máy</b> &amp; <b>Đu Dây Thừng</b> vượt trọn <b>6 màn cực cuốn</b>!
-              Chỉ cần vào cùng 1 phòng hoặc gửi <b>Link Mời</b> là chơi Online P2P ngay!
+              Vào <b>Sảnh Cửa Chọn Màn chuẩn Pico Park</b>: cùng nhau chạy tới cửa <b>1-1 → 3-6</b> để chơi!
+              Đứng đầu xây tháp, đẩy Két Sắt, sàn xà bông, mật mã 1-2-3, băng chuyền, cáp treo &amp; đu dây thừng!
             </p>
+            <div class="hero-prog-row">
+              <span class="progress-pill" id="lobbyProgressBadge">⭐ 0/54 • Đã qua 0/18 màn</span>
+            </div>
           </div>
           <div class="profile-box">
             <div class="profile-row">
@@ -72,7 +78,7 @@
 
         <!-- Online Rooms Section -->
         <div class="section-heading">
-          <span>🌐 CHƠI ONLINE 2 HOẶC 3 NGƯỜI (TỰ ĐỘNG GHÉP PHÒNG WEBRTC P2P)</span>
+          <span>🌐 CHƠI ONLINE 2 HOẶC 3 NGƯỜI (GHÉP PHÒNG WEBRTC P2P — VÀO SẢNH CHỌN 18 MÀN CÙNG NHAU)</span>
           <span class="p2p-badge" id="p2pBadge">🟢 WebRTC P2P sẵn sàng</span>
         </div>
 
@@ -86,15 +92,9 @@
           <button class="candy-mini candy-orange soft-shadow" id="btnRandomCode" type="button">🎲 Tạo Mã Ngẫu Nhiên</button>
         </div>
 
-        <!-- 6 Levels Selector -->
+        <!-- Offline / Practice Modes -->
         <div class="section-heading">
-          <span>🗺️ CHỌN MÀN BẮT ĐẦU (6 MÀN CHƠI THIẾT KẾ RIÊNG CHO 2P &amp; 3P)</span>
-        </div>
-        <div class="lobby-stage-grid" id="lobbyStageGrid"></div>
-
-        <!-- Local / Solo Test Modes -->
-        <div class="section-heading">
-          <span>🎮 CHƠI OFFLINE / TẬP LUYỆN CÙNG MÁY</span>
+          <span>🎮 CHƠI NGAY KHÔNG CẦN MẠNG (VÀO THẲNG SẢNH CỬA CHỌN 18 MÀN)</span>
         </div>
         <div class="offline-row">
           <button class="mode-card-btn mode-local soft-shadow" id="btnLocal2P" type="button">
@@ -110,15 +110,25 @@
       </section>
 
       <!-- ================================================================
-           VIEW 2: ACTIVE GAMEPLAY STAGE
+           VIEW 2: ACTIVE PLAYABLE PICO HUB & 18-LEVEL STAGE
            ================================================================ -->
       <section class="play-view hidden" id="playView">
-        <!-- HUD Strip -->
-        <div class="hud-bar">
+        <!-- PICO HUB WORLD SELECTOR BAR (Visible while inside Interactive Hub!) -->
+        <div class="hub-world-bar hidden" id="hubWorldBar">
+          <div class="hub-world-tabs">
+            <button class="hub-world-btn active" data-world="0" type="button">🏠 Khu 1 (1-1 → 1-6)</button>
+            <button class="hub-world-btn" data-world="1" type="button">⚡ Khu 2 (2-1 → 2-6)</button>
+            <button class="hub-world-btn" data-world="2" type="button">👑 Khu 3 (3-1 → 3-6)</button>
+          </div>
+          <span class="hub-stars-pill" id="hubStarsCount">⭐ 0/54 • Đã qua 0/18</span>
+        </div>
+
+        <!-- LEVEL HUD BAR (Visible while playing any of the 18 stages!) -->
+        <div class="hud-bar" id="hudBar">
           <div class="hud-group">
             <div class="hud-pill">
               <span class="hud-label">MÀN</span>
-              <span class="hud-val val-gold" id="hudStage">1/6</span>
+              <span class="hud-val val-gold" id="hudStage">1-1 (1/18)</span>
             </div>
             <div class="hud-pill pill-wide">
               <span class="hud-val val-white" id="hudStageName">🏠 Sân Xóm Trọ</span>
@@ -148,16 +158,16 @@
           </div>
         </div>
 
-        <!-- Solo Character Switch Strip (Visible only in Solo Practice Mode) -->
+        <!-- Solo Character Switch Strip -->
         <div class="solo-switch-bar hidden" id="soloSwitchBar"></div>
 
         <!-- Canvas Stage -->
         <div class="stage-wrap" id="stageWrap">
-          <canvas id="gameCanvas" aria-label="Sân chơi Pico Xóm Trọ"></canvas>
+          <canvas id="gameCanvas" aria-label="Sảnh chọn màn & Sân chơi Pico Xóm Trọ"></canvas>
 
           <div class="hint-toast" id="hintToast"></div>
 
-          <!-- OVERLAY 1: ONLINE ROOM WAITING LOBBY (2 OR 3 PLAYERS) -->
+          <!-- OVERLAY 1: ONLINE ROOM WAITING LOBBY -->
           <div class="stage-overlay hidden" id="overlayRoom">
             <div class="modal-card modal-room">
               <div class="modal-banner soft-shadow" id="roomBanner">🌐 PHÒNG 1 • 1/2 NGƯỜI</div>
@@ -166,16 +176,11 @@
 
               <div class="room-slots-grid" id="roomSlotsGrid"></div>
 
-              <!-- Host Configuration Controls -->
               <div class="host-controls hidden" id="hostControls">
                 <div class="hc-group">
                   <span class="hc-lbl">Số người:</span>
                   <button class="hc-toggle active" id="btnCount2" type="button">👥 2 Người</button>
                   <button class="hc-toggle" id="btnCount3" type="button">👥👥 3 Người</button>
-                </div>
-                <div class="hc-group">
-                  <label class="hc-lbl" for="roomLevelSelect">Màn:</label>
-                  <select id="roomLevelSelect" class="retro-select"></select>
                 </div>
               </div>
 
@@ -188,7 +193,23 @@
             </div>
           </div>
 
-          <!-- OVERLAY 2: LEVEL CLEAR / ALL 6 LEVELS VICTORY -->
+          <!-- OVERLAY 2: QUICK 18-STAGE PICKER MODAL (3 WORLDS x 6 BIG CARDS) -->
+          <div class="stage-overlay hidden" id="overlayStages">
+            <div class="modal-card modal-stages">
+              <div class="modal-banner soft-shadow">🗺️ BẢN ĐỒ 18 MÀN • 3 KHU CHƠI</div>
+              <h2 class="modal-title soft-shadow">CHỌN MÀN NHANH PICO XÓM TRỌ</h2>
+
+              <div class="sm-tabs" id="stageModalTabs"></div>
+              <div class="sm-grid" id="stageModalGrid"></div>
+
+              <div class="cta-row">
+                <button class="cta-big cta-blue soft-shadow" id="btnGoHub" type="button">🚪 VỀ SẢNH CỬA (HUB)</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnCloseStages" type="button">✖ ĐÓNG</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERLAY 3: LEVEL CLEAR / ALL 18 LEVELS VICTORY -->
           <div class="stage-overlay hidden" id="overlayClear">
             <div class="modal-card">
               <div class="modal-banner soft-shadow" id="clearBanner">🎉 QUA MÀN THÀNH CÔNG!</div>
@@ -213,13 +234,13 @@
 
               <div class="cta-row">
                 <button class="cta-big cta-green soft-shadow" id="btnNextLevel" type="button">➡️ MÀN TIẾP THEO</button>
-                <button class="cta-big cta-orange soft-shadow" id="btnReplayLevel" type="button">🔄 CHƠI LẠI MÀN</button>
-                <button class="cta-big cta-blue soft-shadow" id="btnClearLobby" type="button">🏠 VỀ SẢNH</button>
+                <button class="cta-big cta-blue soft-shadow" id="btnClearHub" type="button">🚪 SẢNH CHỌN MÀN</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnReplayLevel" type="button">🔄 CHƠI LẠI</button>
               </div>
             </div>
           </div>
 
-          <!-- OVERLAY 3: DISCONNECT / ERROR ALERT -->
+          <!-- OVERLAY 4: DISCONNECT / ERROR ALERT -->
           <div class="stage-overlay hidden" id="overlayAlert">
             <div class="modal-card" style="max-width:440px;">
               <div class="modal-banner soft-shadow" id="alertBanner">⚠️ THÔNG BÁO</div>
@@ -262,7 +283,6 @@
     </div>
   </div>
 
-  <!-- Sequential non-module scripts (runs on both http:// and file://) -->
   <script src="./js/audio.js"></script>
   <script src="./js/config.js"></script>
   <script src="./js/levels.js"></script>

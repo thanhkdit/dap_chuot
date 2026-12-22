@@ -65,6 +65,28 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .hub-world-bar {
+    padding: 4px 6px;
+    gap: 5px;
+    border-width: 2px;
+  }
+  .hub-world-btn {
+    padding: 3.5px 8px;
+    font-size: 10.5px;
+    border-width: 2px;
+  }
+  .hub-stars-pill {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
+  .sm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sm-sub {
+    display: none;
+  }
+
   .hud-bar {
     padding: 4px 6px;
     gap: 4px;
@@ -133,6 +155,28 @@
   .topbar {
     padding: 3px 7px;
   }
+  .hub-world-bar {
+    padding: 4px 6px;
+    gap: 5px;
+    border-width: 2px;
+  }
+  .hub-world-btn {
+    padding: 3.5px 8px;
+    font-size: 10.5px;
+    border-width: 2px;
+  }
+  .hub-stars-pill {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
+  .sm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sm-sub {
+    display: none;
+  }
+
   .hud-bar {
     padding: 2px 5px;
   }

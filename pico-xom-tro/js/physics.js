@@ -1,14 +1,15 @@
 'use strict';
 
 /* =========================================================================
-   PICO XÓM TRỌ — AUTHORITATIVE 60HZ CO-OP PHYSICS ENGINE
+   PICO XÓM TRỌ — AUTHORITATIVE 60HZ CO-OP PHYSICS ENGINE (18 LEVELS + HUB)
    Handles:
+   - Playable Pico Park Stage Hub (6 big doors per World, walk together to enter!)
    - Solid player-on-player collision & smooth 2P/3P head-stacking with carry
    - Chain heavy-crate pushing (1, 2, or 3 players pushing together!)
-   - Weight-counting elevators, retractable bridges, gates, sync-lock buttons
-   - Bouncy spring pads, respawning crumbly tiles, patrolling hazards
-   - Iconic Pico Park Elastic Rope Tether (Level 4)
-   - Key trailing & locked exit door (auto-enter + press Down to step back out)
+   - Soapy Ice floors (low friction!), Reversible Conveyor Belts
+   - Vertical Weight Elevators & Horizontal Weight Cable-Car Shuttles
+   - Hold/Toggle/Sync/Ordered-Sequence (①→②→③) buttons, Gates & Bridges
+   - Springs, Crumbly Tiles, Elastic Rope Tether, Hazards, Key & Exit Door
    ========================================================================= */
 function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
@@ -28,56 +29,37 @@ function getSlotMeta(slotIdx) {
   return { name: `Bạn ${slotIdx + 1}`, skinIdx: sk };
 }
 
-function loadLevel(levelIndex, resetStats) {
-  const N = state.targetPlayers === 3 ? 3 : 2;
-  const lv = buildLevelData(levelIndex, N);
-
-  state.levelIndex = levelIndex;
-  state.level = lv;
-  state.phase = 'playing';
-  state.resetTimer = 0;
-  state.resetReason = '';
-  state.physAccum = 0;
-  state.levelTime = 0;
-  if (resetStats) {
-    state.deaths = 0;
-  }
-  state.soloPushLock = [0, 0, 0];
-  state.activeSoloSlot = 0;
-  state.particles = [];
-  state.starbursts = [];
-  state.popups = [];
-  state.shakeTimer = 0;
-  state.net.pendingEvents = [];
-
-  // Build runtime players
-  state.players = [];
-  for (let i = 0; i < N; i++) {
-    const sp = lv.spawns[i] || { x: 80 + i * 56, y: 460 };
+function createRuntimePlayers(spawns, count) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    const sp = spawns[i] || { x: 80 + i * 56, y: 460 };
     const meta = getSlotMeta(i);
-    state.players.push({
+    list.push({
       id: i,
       name: meta.name,
       skinIdx: meta.skinIdx,
       x: sp.x,
       y: sp.y,
-      rx: sp.x,        // Rendered interpolated X (for Guests)
-      ry: sp.y,        // Rendered interpolated Y (for Guests)
-      tx: sp.x,        // Target network X
-      ty: sp.y,        // Target network Y
+      rx: sp.x,
+      ry: sp.y,
+      tx: sp.x,
+      ty: sp.y,
       vx: 0,
       vy: 0,
       facing: 1,
       onGround: false,
+      onIce: false,
+      conveyorVel: 0,
       coyote: 0,
       jumpBuffer: 0,
       standingOnPlayer: -1,
       ridingElevator: null,
       inDoor: false,
       doorCooldown: 0,
+      atHubDoor: -1,
       alive: true,
-      deathKind: '',   // 'electric' | 'water'
-      pushing: 0,      // -1 left, +1 right, 0 none
+      deathKind: '',
+      pushing: 0,
       walkPhase: 0,
       squishTimer: 0,
       emoteId: -1,
@@ -85,56 +67,132 @@ function loadLevel(levelIndex, resetStats) {
       lastJumpSeq: 0
     });
   }
+  return list;
+}
 
-  // Runtime crates
+/* =========================================================================
+   LOAD PLAYABLE PICO PARK STAGE HUB (WORLD 1 / 2 / 3)
+   ========================================================================= */
+function loadHub(worldIndex) {
+  const N = state.targetPlayers === 3 ? 3 : 2;
+  const wIdx = Math.max(0, Math.min(WORLDS_META.length - 1, worldIndex | 0));
+  const hub = buildHubData(wIdx, N);
+
+  state.hubWorldIndex = wIdx;
+  state.level = hub;
+  state.phase = 'hub';
+  state.portalCooldown = 0.6;
+  state.physAccum = 0;
+  state.soloPushLock = [0, 0, 0];
+  state.activeSoloSlot = 0;
+  state.hoveredHubDoor = -1;
+  state.particles = [];
+  state.starbursts = [];
+  state.popups = [];
+  state.shakeTimer = 0;
+  state.net.pendingEvents = [];
+
+  state.players = createRuntimePlayers(hub.spawns, N);
+  state.hubDoors = hub.hubDoors.map((d) => Object.assign({}, d));
+  state.crates = [];
+  state.elevators = [];
+  state.conveyors = [];
+  state.buttons = [];
+  state.syncUnlocked = {};
+  state.seqProgress = {};
+  state.seqUnlocked = {};
+  state.bridges = [];
+  state.gates = [];
+  state.springs = [];
+  state.crumbles = [];
+  state.movers = [];
+  state.key = null;
+  state.door = null;
+
+  hideAllOverlays();
+  updateHUD(true);
+  renderSoloSwitchBar();
+  showToast(`${hub.worldMeta.icon} ${hub.worldMeta.code}: ${hub.worldMeta.name} — Cả đội đứng chung trước CỬA MÀN (hoặc Click trực tiếp vào cửa) để vào chơi!`, 4.2);
+}
+
+/* =========================================================================
+   LOAD ANY OF THE 18 PLAYABLE LEVELS
+   ========================================================================= */
+function loadLevel(levelIndex, resetStats) {
+  const N = state.targetPlayers === 3 ? 3 : 2;
+  const lv = buildLevelData(levelIndex, N);
+
+  state.levelIndex = lv.index;
+  state.hubWorldIndex = lv.meta.world;
+  state.level = lv;
+  state.phase = 'playing';
+  state.resetTimer = 0;
+  state.resetReason = '';
+  state.physAccum = 0;
+  state.levelTime = 0;
+  if (resetStats) state.deaths = 0;
+  state.soloPushLock = [0, 0, 0];
+  state.activeSoloSlot = 0;
+  state.hubDoors = [];
+  state.particles = [];
+  state.starbursts = [];
+  state.popups = [];
+  state.shakeTimer = 0;
+  state.net.pendingEvents = [];
+
+  state.players = createRuntimePlayers(lv.spawns, N);
+
   state.crates = lv.crates.map((c) => ({
     id: c.id,
-    x: c.x,
-    y: c.y,
-    rx: c.x,
-    ry: c.y,
-    tx: c.x,
-    ty: c.y,
-    w: c.w,
-    h: c.h,
-    vy: 0,
+    x: c.x, y: c.y, rx: c.x, ry: c.y, tx: c.x, ty: c.y,
+    w: c.w, h: c.h,
+    vx: 0, vy: 0,
     required: c.required,
     kind: c.kind || 'safe',
     pushingCount: 0,
     strainTimer: 0,
-    onGround: false
+    onGround: false,
+    onIce: false
   }));
 
-  // Runtime elevators
   state.elevators = lv.elevators.map((e) => ({
     id: e.id,
-    x: e.x,
-    y: e.y,
-    ry: e.y,
-    ty: e.y,
-    w: e.w,
-    h: e.h,
-    bottomY: e.bottomY,
-    topY: e.topY,
+    axis: e.axis || 'y',
+    x: e.x, y: e.y,
+    rx: e.x, ry: e.y,
+    tx: e.x, ty: e.y,
+    w: e.w, h: e.h,
+    bottomY: e.bottomY !== undefined ? e.bottomY : e.y,
+    topY: e.topY !== undefined ? e.topY : e.y,
+    startX: e.startX !== undefined ? e.startX : e.x,
+    endX: e.endX !== undefined ? e.endX : e.x,
     required: e.required,
     speed: e.speed || 110,
     color: e.color || 'gold',
     gateLink: e.gateLink || null,
     weight: 0,
+    dx: 0,
     dy: 0
   }));
 
-  // Runtime buttons
+  state.conveyors = lv.conveyors.map((cv) => ({
+    id: cv.id,
+    x: cv.x, y: cv.y, w: cv.w, h: cv.h,
+    speed: cv.speed || 120,
+    reverseLink: cv.reverseLink || null,
+    reversed: false,
+    scroll: 0
+  }));
+
   state.buttons = lv.buttons.map((b) => ({
     id: b.id,
-    x: b.x,
-    y: b.y,
-    w: b.w,
-    h: b.h,
+    x: b.x, y: b.y, w: b.w, h: b.h,
     color: b.color || 'red',
     mode: b.mode || 'hold',
     link: b.link,
     syncGroup: b.syncGroup || null,
+    seqGroup: b.seqGroup || null,
+    seqOrder: b.seqOrder || 0,
     pressed: false,
     latched: false
   }));
@@ -144,26 +202,25 @@ function loadLevel(levelIndex, resetStats) {
     state.syncUnlocked[lv.syncGroups[i].id] = false;
   }
 
-  // Runtime bridges
+  state.seqProgress = {};
+  state.seqUnlocked = {};
+  for (let i = 0; i < lv.seqGroups.length; i++) {
+    state.seqProgress[lv.seqGroups[i].id] = 0;
+    state.seqUnlocked[lv.seqGroups[i].id] = false;
+  }
+
   state.bridges = lv.bridges.map((b) => ({
     id: b.id,
-    x: b.x,
-    y: b.y,
-    w: b.w,
-    h: b.h,
+    x: b.x, y: b.y, w: b.w, h: b.h,
     color: b.color || 'red',
     link: b.link,
     active: false,
     anim: 0
   }));
 
-  // Runtime gates
   state.gates = lv.gates.map((g) => ({
     id: g.id,
-    x: g.x,
-    y: g.y,
-    w: g.w,
-    h: g.h,
+    x: g.x, y: g.y, w: g.w, h: g.h,
     color: g.color || 'red',
     link: g.link,
     horizontal: !!g.horizontal,
@@ -171,71 +228,48 @@ function loadLevel(levelIndex, resetStats) {
     openProgress: 0
   }));
 
-  // Runtime springs
   state.springs = lv.springs.map((s) => ({
     id: s.id,
-    x: s.x,
-    y: s.y,
-    w: s.w,
-    h: s.h,
+    x: s.x, y: s.y, w: s.w, h: s.h,
     link: s.link || null,
     active: !s.link,
     bounceTimer: 0
   }));
 
-  // Runtime crumbly tiles
   state.crumbles = lv.crumbles.map((cm) => ({
     id: cm.id,
-    x: cm.x,
-    y: cm.y,
-    w: cm.w,
-    h: cm.h,
-    state: 'solid', // 'solid' | 'shaking' | 'gone'
+    x: cm.x, y: cm.y, w: cm.w, h: cm.h,
+    state: 'solid',
     timer: 0
   }));
 
-  // Runtime moving hazards / zappers
   state.movers = lv.movers.map((m) => ({
     id: m.id,
-    x: m.x,
-    y: m.y,
-    rx: m.x,
-    ry: m.y,
-    tx: m.x,
-    ty: m.y,
-    w: m.w,
-    h: m.h,
+    x: m.x, y: m.y, rx: m.x, ry: m.y, tx: m.x, ty: m.y,
+    w: m.w, h: m.h,
     kind: m.kind,
     period: m.period || 2.8,
     onDur: m.onDur || 1.0,
     phase: m.phase || 0,
-    x1: m.x1 || m.x,
-    y1: m.y1 || m.y,
-    x2: m.x2 || m.x,
-    y2: m.y2 || m.y,
+    x1: m.x1 || m.x, y1: m.y1 || m.y,
+    x2: m.x2 || m.x, y2: m.y2 || m.y,
     speed: m.speed || 100,
     active: true,
     telegraph: 0,
     t: m.phase || 0
   }));
 
-  // Key & Exit Door
   state.key = {
-    x: lv.key.x,
-    y: lv.key.y,
-    rx: lv.key.x,
-    ry: lv.key.y,
-    tx: lv.key.x,
-    ty: lv.key.y,
+    x: lv.key.x, y: lv.key.y,
+    rx: lv.key.x, ry: lv.key.y,
+    tx: lv.key.x, ty: lv.key.y,
     holderId: -1,
     used: false
   };
 
   state.door = {
-    x: lv.door.x,
-    y: lv.door.y,
-    w: 58,
-    h: 74,
+    x: lv.door.x, y: lv.door.y,
+    w: 58, h: 74,
     locked: true,
     inCount: 0,
     unlockAnim: 0
@@ -244,7 +278,7 @@ function loadLevel(levelIndex, resetStats) {
   hideAllOverlays();
   updateHUD(true);
   renderSoloSwitchBar();
-  showToast(`${lv.meta.icon} Màn ${lv.meta.id}: ${lv.meta.name} — ${lv.meta.hint}`, 4.5);
+  showToast(`${lv.meta.icon} Màn ${lv.meta.code}: ${lv.meta.name} — ${lv.meta.hint}`, 4.5);
 }
 
 function pushGameEvent(ev) {
@@ -263,60 +297,55 @@ function applyGameEvent(ev) {
     audio.playJump(pid);
     if (p) spawnParticles(p.rx + PW * 0.5, p.ry + PH, '#ffffff', 6, 40, 120);
   } else if (kind === 'bonk') {
-    const x = ev[1], y = ev[2];
     audio.playHeadBonk();
-    spawnParticles(x, y, '#fef08a', 6, 35, 110);
+    spawnParticles(ev[1], ev[2], '#fef08a', 6, 35, 110);
   } else if (kind === 'spring') {
-    const x = ev[1], y = ev[2];
     audio.playSpring();
-    spawnParticles(x, y, '#facc15', 12, 80, 220);
-    spawnPopup(x, y - 24, 'BOING!', '#fef08a');
+    spawnParticles(ev[1], ev[2], '#facc15', 12, 80, 220);
+    spawnPopup(ev[1], ev[2] - 24, 'BOING!', '#fef08a');
   } else if (kind === 'btn') {
     audio.playButton(!!ev[1]);
+  } else if (kind === 'seqStep') {
+    audio.playJoin();
+    spawnParticles(ev[1], ev[2], '#38bdf8', 10, 60, 170);
+    spawnPopup(ev[1], ev[2] - 24, `✓ SỐ ${ev[3]}!`, '#38bdf8');
+  } else if (kind === 'seqFail') {
+    audio.playButton(false);
+    spawnPopup(ev[1], ev[2] - 24, 'SAI THỨ TỰ!', '#fb7185');
   } else if (kind === 'latch') {
-    const x = ev[1], y = ev[2], txt = ev[3] || 'MỞ KHÓA!';
     audio.playLatch();
-    spawnParticles(x, y, '#4ade80', 18, 90, 250);
-    spawnStarburst(x, y - 34, txt, '#16a34a');
+    spawnParticles(ev[1], ev[2], '#4ade80', 18, 90, 250);
+    spawnStarburst(ev[1], ev[2] - 34, ev[3] || 'MỞ KHÓA!', '#16a34a');
   } else if (kind === 'crumble') {
-    const x = ev[1], y = ev[2];
     audio.playCrumble();
-    spawnParticles(x, y, '#cbd5e1', 10, 50, 160);
+    spawnParticles(ev[1], ev[2], '#cbd5e1', 10, 50, 160);
   } else if (kind === 'key') {
-    const x = ev[1], y = ev[2];
     audio.playKey();
-    spawnParticles(x, y, '#fde047', 18, 90, 240);
-    spawnPopup(x, y - 20, '🔑 ĐÃ LẤY KHÓA!', '#fef08a');
+    spawnParticles(ev[1], ev[2], '#fde047', 18, 90, 240);
+    spawnPopup(ev[1], ev[2] - 20, '🔑 ĐÃ LẤY KHÓA!', '#fef08a');
   } else if (kind === 'unlock') {
-    const x = ev[1], y = ev[2];
     audio.playUnlock();
-    spawnParticles(x, y, '#fde047', 24, 110, 280);
-    spawnStarburst(x, y - 44, 'MỞ CỬA!', '#d97706');
+    spawnParticles(ev[1], ev[2], '#fde047', 24, 110, 280);
+    spawnStarburst(ev[1], ev[2] - 44, 'MỞ CỬA!', '#d97706');
   } else if (kind === 'doorIn') {
-    const x = ev[1], y = ev[2];
     audio.playDoorIn();
-    spawnParticles(x, y, '#38bdf8', 12, 70, 180);
+    spawnParticles(ev[1], ev[2], '#38bdf8', 12, 70, 180);
   } else if (kind === 'emote') {
-    const pid = ev[1], idx = ev[2];
-    const p = state.players[pid];
-    if (p) {
-      p.emoteId = idx;
-      p.emoteTimer = 2.6;
-    }
+    const p = state.players[ev[1]];
+    if (p) { p.emoteId = ev[2]; p.emoteTimer = 2.6; }
     audio.playEmote();
   } else if (kind === 'die') {
-    const reason = ev[1], x = ev[2], y = ev[3];
     state.shakeTimer = 0.34;
     state.shakeMag = 7;
-    if (reason === 'water') {
+    if (ev[1] === 'water') {
       audio.playSplash();
-      spawnParticles(x, y, '#38bdf8', 22, 100, 280);
-      spawnStarburst(x, y - 40, 'TŨM!!', '#0284c7');
+      spawnParticles(ev[2], ev[3], '#38bdf8', 22, 100, 280);
+      spawnStarburst(ev[2], ev[3] - 40, 'TŨM!!', '#0284c7');
     } else {
       audio.playZap();
-      spawnParticles(x, y, '#38e8ff', 22, 110, 300);
-      spawnParticles(x, y, '#fef08a', 12, 90, 240);
-      spawnStarburst(x, y - 46, 'GIẬT LỘ XƯƠNG!', '#dc2626');
+      spawnParticles(ev[2], ev[3], '#38e8ff', 22, 110, 300);
+      spawnParticles(ev[2], ev[3], '#fef08a', 12, 90, 240);
+      spawnStarburst(ev[2], ev[3] - 46, 'GIẬT LỘ XƯƠNG!', '#dc2626');
     }
   } else if (kind === 'clear') {
     const stars = ev[1] || 3;
@@ -339,10 +368,7 @@ function getSlotInput(slotIdx) {
   if (state.mode === 'local2p') {
     return slotIdx === 0 ? state.p1Input : state.p2Input;
   }
-  // Solo practice mode: control activeSoloSlot, optional push-lock on inactive slots!
-  if (slotIdx === state.activeSoloSlot) {
-    return state.p1Input;
-  }
+  if (slotIdx === state.activeSoloSlot) return state.p1Input;
   const lk = state.soloPushLock[slotIdx] || 0;
   return {
     left: lk === -1,
@@ -354,58 +380,52 @@ function getSlotInput(slotIdx) {
 }
 
 function isLinkActive(linkName) {
-  if (!linkName) return true;
-  // Check sync group unlock
+  if (!linkName || !state.level || state.level.isHub) return true;
   for (let i = 0; i < state.level.syncGroups.length; i++) {
     const sg = state.level.syncGroups[i];
     if (sg.link === linkName && state.syncUnlocked[sg.id]) return true;
   }
-  // Check any button with matching link (OR logic for relay buttons like r1/r2)
+  for (let i = 0; i < state.level.seqGroups.length; i++) {
+    const sq = state.level.seqGroups[i];
+    if (sq.link === linkName && state.seqUnlocked[sq.id]) return true;
+  }
   for (let i = 0; i < state.buttons.length; i++) {
     const b = state.buttons[i];
-    if (b.link === linkName && b.mode !== 'sync' && (b.pressed || b.latched)) {
+    if (b.link === linkName && b.mode !== 'sync' && b.mode !== 'seq' && (b.pressed || b.latched)) {
       return true;
     }
   }
   return false;
 }
 
-// Gather all solid rectangles (world walls + active bridges + closed gates + solid crumbles + elevators)
+const _solidScratch = [];
+
 function collectSolidRects(outArr) {
   outArr.length = 0;
   const solids = state.level.solids;
   for (let i = 0; i < solids.length; i++) outArr.push(solids[i]);
 
+  for (let i = 0; i < state.conveyors.length; i++) outArr.push(state.conveyors[i]);
+
   for (let i = 0; i < state.bridges.length; i++) {
-    const br = state.bridges[i];
-    if (br.active) outArr.push(br);
+    if (state.bridges[i].active) outArr.push(state.bridges[i]);
   }
 
   for (let i = 0; i < state.gates.length; i++) {
     const g = state.gates[i];
     if (g.openProgress < 0.72) {
-      if (g.horizontal) {
-        const curW = g.w * (1 - g.openProgress);
-        outArr.push({ x: g.x, y: g.y, w: curW, h: g.h });
-      } else {
-        const curH = g.h * (1 - g.openProgress);
-        outArr.push({ x: g.x, y: g.y, w: g.w, h: curH });
-      }
+      if (g.horizontal) outArr.push({ x: g.x, y: g.y, w: g.w * (1 - g.openProgress), h: g.h });
+      else outArr.push({ x: g.x, y: g.y, w: g.w, h: g.h * (1 - g.openProgress) });
     }
   }
 
   for (let i = 0; i < state.crumbles.length; i++) {
-    const cm = state.crumbles[i];
-    if (cm.state !== 'gone') outArr.push(cm);
+    if (state.crumbles[i].state !== 'gone') outArr.push(state.crumbles[i]);
   }
 
-  for (let i = 0; i < state.elevators.length; i++) {
-    outArr.push(state.elevators[i]);
-  }
+  for (let i = 0; i < state.elevators.length; i++) outArr.push(state.elevators[i]);
   return outArr;
 }
-
-const _solidScratch = [];
 
 function resolveBoxX(ent, w, h, solids, skipCrateId) {
   for (let i = 0; i < solids.length; i++) {
@@ -477,14 +497,12 @@ function resolveBoxY(ent, w, h, solids, skipCrateId) {
   return { landed, landedObj };
 }
 
-// Count how many players are pushing crate `c` in `dir` (-1 or +1) including transitive chains!
 function countCratePushers(crate, dir, inputDirs) {
   const active = [];
   for (let i = 0; i < state.players.length; i++) {
     const p = state.players[i];
     if (!p.alive || p.inDoor) continue;
     if (inputDirs[i] !== dir) continue;
-    // Vertical overlap with crate (or standing slightly above while pushing)
     if (p.y + PH <= crate.y + 4 || p.y >= crate.y + crate.h - 4) continue;
     active.push(p);
   }
@@ -492,8 +510,6 @@ function countCratePushers(crate, dir, inputDirs) {
 
   const matched = [];
   const used = new Set();
-
-  // Seed: players directly touching the pushing face of the crate
   for (let i = 0; i < active.length; i++) {
     const p = active[i];
     const dist = dir === 1
@@ -505,7 +521,6 @@ function countCratePushers(crate, dir, inputDirs) {
     }
   }
 
-  // Transitive chain: players behind matched players pushing in the same direction!
   let grew = true;
   while (grew) {
     grew = false;
@@ -526,7 +541,6 @@ function countCratePushers(crate, dir, inputDirs) {
       }
     }
   }
-
   return matched;
 }
 
@@ -541,7 +555,268 @@ function triggerTeamReset(reason, x, y) {
   updateHUD(true);
 }
 
+/* =========================================================================
+   SHARED PLAYER MOVEMENT & STACKING CORE (USED BY BOTH HUB & LEVELS!)
+   ========================================================================= */
+function stepPlayersBasic(dt, solids, inputDirs) {
+  const orderBottomUp = state.players.slice().sort((a, b) => b.y - a.y);
+  const carriedDx = new Array(state.players.length).fill(0);
+
+  // Horizontal motion + bottom-to-top head-stack carry + conveyor belt push
+  for (let i = 0; i < orderBottomUp.length; i++) {
+    const p = orderBottomUp[i];
+    if (!p.alive || p.inDoor) continue;
+    const prevX = p.x;
+    p.x += (p.vx + p.conveyorVel) * dt + carriedDx[p.id];
+    resolveBoxX(p, PW, PH, solids, null);
+
+    const actualDx = p.x - prevX;
+    if (actualDx !== 0) {
+      for (let j = 0; j < state.players.length; j++) {
+        const rider = state.players[j];
+        if (rider.alive && !rider.inDoor && rider.standingOnPlayer === p.id) {
+          carriedDx[rider.id] += actualDx;
+        }
+      }
+    }
+  }
+
+  // Player-vs-Player Horizontal Solid Separation
+  for (let iter = 0; iter < 2; iter++) {
+    for (let i = 0; i < state.players.length; i++) {
+      const a = state.players[i];
+      if (!a.alive || a.inDoor) continue;
+      for (let j = i + 1; j < state.players.length; j++) {
+        const b = state.players[j];
+        if (!b.alive || b.inDoor) continue;
+        const vOverlap = Math.min(a.y + PH, b.y + PH) - Math.max(a.y, b.y);
+        if (vOverlap <= 9) continue;
+        if (rectsOverlap(a.x, a.y, PW, PH, b.x, b.y, PW, PH)) {
+          const aCenter = a.x + PW * 0.5;
+          const bCenter = b.x + PW * 0.5;
+          const pen = aCenter < bCenter ? (a.x + PW) - b.x : (b.x + PW) - a.x;
+          const sign = aCenter < bCenter ? -1 : 1;
+          let shareA = 0.5, shareB = 0.5;
+          if (Math.abs(a.vx) > 20 && Math.abs(b.vx) < 15) { shareA = 0.35; shareB = 0.65; }
+          else if (Math.abs(b.vx) > 20 && Math.abs(a.vx) < 15) { shareA = 0.65; shareB = 0.35; }
+          a.x += sign * pen * shareA;
+          b.x -= sign * pen * shareB;
+          resolveBoxX(a, PW, PH, solids, null);
+          resolveBoxX(b, PW, PH, solids, null);
+        }
+      }
+    }
+  }
+
+  // Vertical motion + Head-Stacking + Ice / Conveyor / Elevator / Crumbly / Spring detection
+  for (let i = 0; i < orderBottomUp.length; i++) {
+    const p = orderBottomUp[i];
+    if (!p.alive || p.inDoor) continue;
+
+    const prevTop = p.y;
+    const prevBottom = p.y + PH;
+    p.onGround = false;
+    p.onIce = false;
+    p.conveyorVel = 0;
+    p.standingOnPlayer = -1;
+    p.ridingElevator = null;
+
+    p.y += p.vy * dt;
+    const res = resolveBoxY(p, PW, PH, solids, null);
+    if (res.landed) {
+      p.onGround = true;
+      const obj = res.landedObj;
+      if (obj) {
+        if (obj.style === 'ice') p.onIce = true;
+        // Conveyor surface?
+        for (let k = 0; k < state.conveyors.length; k++) {
+          const cv = state.conveyors[k];
+          if (cv === obj) {
+            p.conveyorVel = cv.speed * (cv.reversed ? -1 : 1);
+            break;
+          }
+        }
+        // Elevator surface?
+        for (let k = 0; k < state.elevators.length; k++) {
+          if (state.elevators[k] === obj) {
+            p.ridingElevator = state.elevators[k].id;
+            break;
+          }
+        }
+        // Crumbly tile?
+        for (let k = 0; k < state.crumbles.length; k++) {
+          const cm = state.crumbles[k];
+          if (cm === obj && cm.state === 'solid') {
+            cm.state = 'shaking';
+            cm.timer = 0.92;
+          }
+        }
+      }
+    }
+
+    // Head-stacking on teammates
+    for (let j = 0; j < state.players.length; j++) {
+      const q = state.players[j];
+      if (q === p || !q.alive || q.inDoor) continue;
+      const hOverlap = Math.min(p.x + PW, q.x + PW) - Math.max(p.x, q.x);
+      if (hOverlap <= 4) continue;
+
+      if (p.vy >= 0 && prevBottom <= q.y + 15 && p.y + PH >= q.y) {
+        const wasAirborne = p.vy > 110;
+        p.y = q.y - PH;
+        p.vy = Math.max(0, q.vy);
+        p.onGround = true;
+        p.standingOnPlayer = q.id;
+        if (wasAirborne) {
+          q.squishTimer = 0.16;
+          pushGameEvent(['bonk', q.x + PW * 0.5, q.y]);
+        }
+      } else if (p.vy < 0 && prevTop >= q.y + PH - 15 && p.y <= q.y + PH) {
+        p.y = q.y + PH;
+        p.vy = 0;
+      }
+    }
+
+    // Bouncy Spring Pads
+    for (let k = 0; k < state.springs.length; k++) {
+      const sp = state.springs[k];
+      if (!sp.active) continue;
+      if (p.vy >= -40 && rectsOverlap(p.x, p.y + PH - 10, PW, 12, sp.x - 2, sp.y - 4, sp.w + 4, sp.h + 6)) {
+        p.y = sp.y - PH;
+        p.vy = SPRING_VEL;
+        p.onGround = false;
+        p.standingOnPlayer = -1;
+        p.ridingElevator = null;
+        sp.bounceTimer = 0.28;
+        pushGameEvent(['spring', sp.x + sp.w * 0.5, sp.y]);
+      }
+    }
+  }
+}
+
+/* =========================================================================
+   PICO PARK INTERACTIVE HUB STEP (WALK TOGETHER INTO ANY OF 6 DOORS!)
+   ========================================================================= */
+function stepHubPhysics(dt) {
+  state.elapsed += dt;
+  if (state.portalCooldown > 0) state.portalCooldown = Math.max(0, state.portalCooldown - dt);
+
+  const solids = state.level.solids;
+  const inputDirs = [];
+
+  for (let i = 0; i < state.players.length; i++) {
+    const p = state.players[i];
+    const inp = getSlotInput(i);
+    if (p.emoteTimer > 0) p.emoteTimer = Math.max(0, p.emoteTimer - dt);
+    if (p.squishTimer > 0) p.squishTimer = Math.max(0, p.squishTimer - dt);
+
+    const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+    inputDirs.push(dir);
+    if (dir !== 0) p.facing = dir;
+
+    const targetVx = dir * MOVE_SPEED;
+    const accel = p.onGround ? 2800 : 1950;
+    if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
+    else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
+
+    if (p.onGround) p.coyote = COYOTE_TIME;
+    else p.coyote = Math.max(0, p.coyote - dt);
+
+    if (inp.jumpSeq > p.lastJumpSeq) {
+      p.lastJumpSeq = inp.jumpSeq;
+      p.jumpBuffer = JUMP_BUFFER;
+    } else if (p.jumpBuffer > 0) {
+      p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    }
+
+    if (p.jumpBuffer > 0 && p.coyote > 0) {
+      p.vy = JUMP_VEL;
+      p.onGround = false;
+      p.coyote = 0;
+      p.jumpBuffer = 0;
+      p.standingOnPlayer = -1;
+      pushGameEvent(['jump', p.id]);
+    }
+
+    const gravMult = (!inp.jumpHeld && p.vy < -170) ? 2.05 : 1.0;
+    p.vy = Math.min(MAX_FALL, p.vy + GRAVITY * gravMult * dt);
+  }
+
+  stepPlayersBasic(dt, solids, inputDirs);
+
+  // Sync visual coords & check which Hub Door each player stands at!
+  for (let i = 0; i < state.hubDoors.length; i++) {
+    state.hubDoors[i].readyCount = 0;
+  }
+
+  for (let i = 0; i < state.players.length; i++) {
+    const p = state.players[i];
+    p.rx = p.x; p.ry = p.y; p.tx = p.x; p.ty = p.y;
+    if (p.onGround && Math.abs(p.vx) > 25) p.walkPhase += dt * (Math.abs(p.vx) / 24);
+    else if (!p.onGround) p.walkPhase += dt * 3;
+    else p.walkPhase *= 0.85;
+
+    p.atHubDoor = -1;
+    const cx = p.x + PW * 0.5;
+    for (let d = 0; d < state.hubDoors.length; d++) {
+      const door = state.hubDoors[d];
+      if (cx >= door.x - 8 && cx <= door.x + door.w + 8 && p.y + PH >= door.y - door.h - 10) {
+        p.atHubDoor = d;
+        door.readyCount++;
+        break;
+      }
+    }
+  }
+
+  // Check if ALL players are standing at the same Door -> smooth 0.42s launch fill!
+  for (let d = 0; d < state.hubDoors.length; d++) {
+    const door = state.hubDoors[d];
+    if (door.readyCount >= state.players.length) {
+      door.charge = Math.min(1, door.charge + dt * 2.4);
+      if (door.charge >= 1) {
+        audio.playJoin();
+        loadLevel(door.levelIndex, true);
+        if (state.mode === 'online' && state.net.isHost) {
+          broadcastLevelLoad(door.levelIndex);
+        }
+        return;
+      }
+    } else {
+      door.charge = Math.max(0, door.charge - dt * 3.5);
+    }
+  }
+
+  // Side World-Switch Portals (walk into Left/Right portal arch to switch Khu 1 <-> 2 <-> 3!)
+  if (state.portalCooldown <= 0) {
+    const prevP = state.level.prevPortal;
+    const nextP = state.level.nextPortal;
+    for (let i = 0; i < state.players.length; i++) {
+      const p = state.players[i];
+      if (prevP && rectsOverlap(p.x, p.y, PW, PH, prevP.x, prevP.y, prevP.w, prevP.h)) {
+        audio.playUI();
+        loadHub(prevP.targetWorld);
+        if (state.mode === 'online' && state.net.isHost) broadcastHubLoad(prevP.targetWorld);
+        return;
+      }
+      if (nextP && rectsOverlap(p.x, p.y, PW, PH, nextP.x, nextP.y, nextP.w, nextP.h)) {
+        audio.playUI();
+        loadHub(nextP.targetWorld);
+        if (state.mode === 'online' && state.net.isHost) broadcastHubLoad(nextP.targetWorld);
+        return;
+      }
+    }
+  }
+}
+
+/* =========================================================================
+   LEVEL GAMEPLAY PHYSICS STEP (ALL 18 LEVELS!)
+   ========================================================================= */
 function stepPhysics(dt) {
+  if (state.phase === 'hub' && state.level && state.level.isHub) {
+    stepHubPhysics(dt);
+    return;
+  }
+
   state.elapsed += dt;
 
   if (state.phase === 'resetting') {
@@ -555,12 +830,18 @@ function stepPhysics(dt) {
     return;
   }
 
-  if (state.phase !== 'playing' || !state.level) return;
+  if (state.phase !== 'playing' || !state.level || state.level.isHub) return;
 
   state.levelTime += dt;
   state.totalTime += dt;
 
-  // 1. Update Switches, Bridges, Gates, Springs, Crumbly Tiles
+  // 1. Update Conveyors, Bridges, Gates, Springs, Crumbly Tiles
+  for (let i = 0; i < state.conveyors.length; i++) {
+    const cv = state.conveyors[i];
+    cv.reversed = cv.reverseLink ? isLinkActive(cv.reverseLink) : false;
+    const effSpeed = cv.speed * (cv.reversed ? -1 : 1);
+    cv.scroll = (cv.scroll + effSpeed * dt) % 28;
+  }
   for (let i = 0; i < state.bridges.length; i++) {
     const br = state.bridges[i];
     br.active = isLinkActive(br.link);
@@ -597,7 +878,7 @@ function stepPhysics(dt) {
     }
   }
 
-  // 2. Update Weight-Counting Elevators & carry their riders BEFORE player motion
+  // 2. Update Weight-Counting Elevators & Horizontal Shuttles + Carry Riders!
   for (let i = 0; i < state.elevators.length; i++) {
     const el = state.elevators[i];
     let weight = 0;
@@ -623,38 +904,46 @@ function stepPhysics(dt) {
     el.weight = weight;
 
     const gateClear = !el.gateLink || isLinkActive(el.gateLink);
-    const shouldRise = weight >= el.required && gateClear;
+    const shouldGo = weight >= el.required && gateClear;
+    const prevX = el.x;
     const prevY = el.y;
-    if (shouldRise) {
-      el.y = Math.max(el.topY, el.y - el.speed * dt);
-    } else {
-      el.y = Math.min(el.bottomY, el.y + el.speed * 0.85 * dt);
-    }
-    el.dy = el.y - prevY;
-    el.ry = el.y;
-    el.ty = el.y;
 
-    // Carry players & crates riding this elevator
-    if (el.dy !== 0) {
+    if (el.axis === 'x') {
+      const targetX = shouldGo ? el.endX : el.startX;
+      const spd = shouldGo ? el.speed : el.speed * 0.78;
+      if (el.x < targetX) el.x = Math.min(targetX, el.x + spd * dt);
+      else if (el.x > targetX) el.x = Math.max(targetX, el.x - spd * dt);
+    } else {
+      if (shouldGo) el.y = Math.max(el.topY, el.y - el.speed * dt);
+      else el.y = Math.min(el.bottomY, el.y + el.speed * 0.85 * dt);
+    }
+
+    el.dx = el.x - prevX;
+    el.dy = el.y - prevY;
+    el.rx = el.x; el.ry = el.y;
+    el.tx = el.x; el.ty = el.y;
+
+    if (el.dx !== 0 || el.dy !== 0) {
       for (let j = 0; j < state.players.length; j++) {
         const p = state.players[j];
         if (p.alive && !p.inDoor && p.ridingElevator === el.id) {
+          p.x += el.dx;
           p.y += el.dy;
         }
       }
       for (let j = 0; j < state.crates.length; j++) {
         const cr = state.crates[j];
-        if (cr.x + cr.w > el.x + 2 && cr.x < el.x + el.w - 2 && Math.abs((cr.y + cr.h) - prevY) <= 5) {
+        if (cr.x + cr.w > prevX + 2 && cr.x < prevX + el.w - 2 && Math.abs((cr.y + cr.h) - prevY) <= 5) {
+          cr.x += el.dx;
           cr.y += el.dy;
         }
       }
     }
   }
 
-  // Collect all solid geometry for this physics tick
   const solids = collectSolidRects(_solidScratch);
 
-  // 3. Read Inputs & Apply Player Acceleration + Gravity
+  // 3. Player Inputs, Ice Physics & Gravity
   const inputDirs = [];
   for (let i = 0; i < state.players.length; i++) {
     const p = state.players[i];
@@ -663,7 +952,6 @@ function stepPhysics(dt) {
     if (p.squishTimer > 0) p.squishTimer = Math.max(0, p.squishTimer - dt);
     if (p.doorCooldown > 0) p.doorCooldown = Math.max(0, p.doorCooldown - dt);
 
-    // Allow stepping back OUT of unlocked door if teammate still needs help!
     if (p.inDoor) {
       inputDirs.push(0);
       if (inp.down && p.doorCooldown <= 0) {
@@ -671,27 +959,27 @@ function stepPhysics(dt) {
         p.doorCooldown = 0.55;
         p.x = state.door.x + (state.door.w - PW) * 0.5;
         p.y = state.door.y - PH;
-        p.vx = 0;
-        p.vy = 0;
+        p.vx = 0; p.vy = 0;
       }
       continue;
     }
 
-    if (!p.alive) {
-      inputDirs.push(0);
-      continue;
-    }
+    if (!p.alive) { inputDirs.push(0); continue; }
 
     const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
     inputDirs.push(dir);
     if (dir !== 0) p.facing = dir;
 
     const targetVx = dir * MOVE_SPEED;
-    const accel = p.onGround ? 2800 : 1950;
+    let accel;
+    if (p.onGround && p.onIce) {
+      accel = dir !== 0 ? ICE_ACCEL : ICE_DECEL;
+    } else {
+      accel = p.onGround ? 2800 : 1950;
+    }
     if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
     else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
 
-    // Coyote & Jump Buffer (zero-drop jumpSeq detection!)
     if (p.onGround) p.coyote = COYOTE_TIME;
     else p.coyote = Math.max(0, p.coyote - dt);
 
@@ -712,13 +1000,12 @@ function stepPhysics(dt) {
       pushGameEvent(['jump', p.id]);
     }
 
-    // Variable jump height cut when releasing jump early
     const gravMult = (!inp.jumpHeld && p.vy < -170) ? 2.05 : 1.0;
     p.vy = Math.min(MAX_FALL, p.vy + GRAVITY * gravMult * dt);
     p.pushing = 0;
   }
 
-  // 4. Co-op Heavy Crate Pushing & Crate Gravity
+  // 4. Co-op Heavy Crate Pushing + Ice Slide + Conveyor Transport + Gravity
   for (let i = 0; i < state.crates.length; i++) {
     const c = state.crates[i];
     const rightPushers = countCratePushers(c, 1, inputDirs);
@@ -726,183 +1013,74 @@ function stepPhysics(dt) {
 
     let pushDir = 0;
     let pushers = [];
-    if (rightPushers.length > leftPushers.length) {
-      pushDir = 1;
-      pushers = rightPushers;
-    } else if (leftPushers.length > rightPushers.length) {
-      pushDir = -1;
-      pushers = leftPushers;
-    }
+    if (rightPushers.length > leftPushers.length) { pushDir = 1; pushers = rightPushers; }
+    else if (leftPushers.length > rightPushers.length) { pushDir = -1; pushers = leftPushers; }
 
     c.pushingCount = pushers.length;
+    const prevCx = c.x;
+
+    // Check if crate rests on a conveyor belt
+    let crateConvVel = 0;
+    for (let k = 0; k < state.conveyors.length; k++) {
+      const cv = state.conveyors[k];
+      if (c.x + c.w > cv.x + 2 && c.x < cv.x + cv.w - 2 && Math.abs((c.y + c.h) - cv.y) <= 4) {
+        crateConvVel = cv.speed * (cv.reversed ? -1 : 1);
+        break;
+      }
+    }
+
     if (pushDir !== 0 && pushers.length > 0) {
       for (let j = 0; j < pushers.length; j++) pushers[j].pushing = pushDir;
       if (pushers.length >= c.required) {
-        const prevCx = c.x;
-        c.x += pushDir * PUSH_SPEED * dt;
-        resolveBoxX(c, c.w, c.h, solids, c.id);
-        const moved = c.x - prevCx;
-        if (Math.abs(moved) > 0.05) {
-          audio.playPush();
-          // Carry any players standing on top of this crate
-          for (let j = 0; j < state.players.length; j++) {
-            const p = state.players[j];
-            if (p.alive && !p.inDoor &&
-                p.x + PW > prevCx + 2 && p.x < prevCx + c.w - 2 &&
-                Math.abs((p.y + PH) - c.y) <= 4) {
-              p.x += moved;
-            }
-          }
-          // Keep pushing players snug right behind the crate
-          for (let j = 0; j < pushers.length; j++) {
-            pushers[j].vx = pushDir * (PUSH_SPEED + 16);
-          }
-        }
+        c.vx = pushDir * (c.onIce ? PUSH_SPEED * 1.45 : PUSH_SPEED);
         c.strainTimer = 0;
       } else {
+        c.vx = c.onIce ? c.vx * Math.max(0, 1 - dt * 2.4) : 0;
         c.strainTimer += dt;
       }
     } else {
+      c.vx = c.onIce ? c.vx * Math.max(0, 1 - dt * 2.2) : 0;
+      if (Math.abs(c.vx) < 6) c.vx = 0;
       c.strainTimer = Math.max(0, c.strainTimer - dt * 3);
     }
 
-    // Crate gravity
+    const totalCrateVx = c.vx + crateConvVel;
+    if (Math.abs(totalCrateVx) > 0.5) {
+      c.x += totalCrateVx * dt;
+      resolveBoxX(c, c.w, c.h, solids, c.id);
+    }
+
+    const moved = c.x - prevCx;
+    if (Math.abs(moved) > 0.05) {
+      if (pushDir !== 0 && pushers.length >= c.required) {
+        audio.playPush();
+        for (let j = 0; j < pushers.length; j++) {
+          pushers[j].vx = pushDir * (Math.abs(c.vx) + 16);
+        }
+      }
+      // Carry players standing on top of moving crate
+      for (let j = 0; j < state.players.length; j++) {
+        const p = state.players[j];
+        if (p.alive && !p.inDoor &&
+            p.x + PW > prevCx + 2 && p.x < prevCx + c.w - 2 &&
+            Math.abs((p.y + PH) - c.y) <= 4) {
+          p.x += moved;
+        }
+      }
+    }
+
     c.vy = Math.min(MAX_FALL, c.vy + GRAVITY * dt);
     c.y += c.vy * dt;
     const res = resolveBoxY(c, c.w, c.h, solids, c.id);
     c.onGround = res.landed;
-    c.rx = c.x;
-    c.ry = c.y;
-    c.tx = c.x;
-    c.ty = c.y;
+    c.onIce = !!(res.landedObj && res.landedObj.style === 'ice');
+    c.rx = c.x; c.ry = c.y; c.tx = c.x; c.ty = c.y;
   }
 
-  // 5. Horizontal Player Movement + Bottom-to-Top Head-Stack Carry!
-  const orderBottomUp = state.players.slice().sort((a, b) => b.y - a.y);
-  const carriedDx = new Array(state.players.length).fill(0);
+  // 5 & 6. Players Horizontal, Separation, Vertical, Stacking & Springs
+  stepPlayersBasic(dt, solids, inputDirs);
 
-  for (let i = 0; i < orderBottomUp.length; i++) {
-    const p = orderBottomUp[i];
-    if (!p.alive || p.inDoor) continue;
-    const prevX = p.x;
-    p.x += p.vx * dt + carriedDx[p.id];
-    resolveBoxX(p, PW, PH, solids, null);
-
-    // Propagate horizontal movement to any teammate standing on p's head!
-    const actualDx = p.x - prevX;
-    if (actualDx !== 0) {
-      for (let j = 0; j < state.players.length; j++) {
-        const rider = state.players[j];
-        if (rider.alive && !rider.inDoor && rider.standingOnPlayer === p.id) {
-          carriedDx[rider.id] += actualDx;
-        }
-      }
-    }
-  }
-
-  // Player-vs-Player Horizontal Solid Separation (2 passes for 3-player stability!)
-  for (let iter = 0; iter < 2; iter++) {
-    for (let i = 0; i < state.players.length; i++) {
-      const a = state.players[i];
-      if (!a.alive || a.inDoor) continue;
-      for (let j = i + 1; j < state.players.length; j++) {
-        const b = state.players[j];
-        if (!b.alive || b.inDoor) continue;
-        // Require > 9px vertical overlap so jumping onto a head never snags horizontally
-        const vOverlap = Math.min(a.y + PH, b.y + PH) - Math.max(a.y, b.y);
-        if (vOverlap <= 9) continue;
-        if (rectsOverlap(a.x, a.y, PW, PH, b.x, b.y, PW, PH)) {
-          const aCenter = a.x + PW * 0.5;
-          const bCenter = b.x + PW * 0.5;
-          const pen = aCenter < bCenter ? (a.x + PW) - b.x : (b.x + PW) - a.x;
-          const sign = aCenter < bCenter ? -1 : 1;
-          // Gentle Pico Park teammate shove if one is moving and the other is idle
-          let shareA = 0.5, shareB = 0.5;
-          if (Math.abs(a.vx) > 20 && Math.abs(b.vx) < 15) { shareA = 0.35; shareB = 0.65; }
-          else if (Math.abs(b.vx) > 20 && Math.abs(a.vx) < 15) { shareA = 0.65; shareB = 0.35; }
-          a.x += sign * pen * shareA;
-          b.x -= sign * pen * shareB;
-          resolveBoxX(a, PW, PH, solids, null);
-          resolveBoxX(b, PW, PH, solids, null);
-        }
-      }
-    }
-  }
-
-  // 6. Vertical Player Movement + Head-Stacking Resolution (Bottom-to-Top!)
-  for (let i = 0; i < orderBottomUp.length; i++) {
-    const p = orderBottomUp[i];
-    if (!p.alive || p.inDoor) continue;
-
-    const prevTop = p.y;
-    const prevBottom = p.y + PH;
-    p.onGround = false;
-    p.standingOnPlayer = -1;
-    p.ridingElevator = null;
-
-    p.y += p.vy * dt;
-    const res = resolveBoxY(p, PW, PH, solids, null);
-    if (res.landed) {
-      p.onGround = true;
-      if (res.landedObj) {
-        // Check if standing on an elevator
-        for (let k = 0; k < state.elevators.length; k++) {
-          if (state.elevators[k] === res.landedObj) {
-            p.ridingElevator = state.elevators[k].id;
-            break;
-          }
-        }
-        // Check if standing on a crumbly tile -> start shaking!
-        for (let k = 0; k < state.crumbles.length; k++) {
-          const cm = state.crumbles[k];
-          if (cm === res.landedObj && cm.state === 'solid') {
-            cm.state = 'shaking';
-            cm.timer = 0.92;
-          }
-        }
-      }
-    }
-
-    // Check head-stacking on other players!
-    for (let j = 0; j < state.players.length; j++) {
-      const q = state.players[j];
-      if (q === p || !q.alive || q.inDoor) continue;
-      const hOverlap = Math.min(p.x + PW, q.x + PW) - Math.max(p.x, q.x);
-      if (hOverlap <= 4) continue;
-
-      if (p.vy >= 0 && prevBottom <= q.y + 15 && p.y + PH >= q.y) {
-        const wasAirborne = p.vy > 110;
-        p.y = q.y - PH;
-        p.vy = Math.max(0, q.vy);
-        p.onGround = true;
-        p.standingOnPlayer = q.id;
-        if (wasAirborne) {
-          q.squishTimer = 0.16;
-          pushGameEvent(['bonk', q.x + PW * 0.5, q.y]);
-        }
-      } else if (p.vy < 0 && prevTop >= q.y + PH - 15 && p.y <= q.y + PH) {
-        p.y = q.y + PH;
-        p.vy = 0;
-      }
-    }
-
-    // Bouncy Spring Pads!
-    for (let k = 0; k < state.springs.length; k++) {
-      const sp = state.springs[k];
-      if (!sp.active) continue;
-      if (p.vy >= -40 && rectsOverlap(p.x, p.y + PH - 10, PW, 12, sp.x - 2, sp.y - 4, sp.w + 4, sp.h + 6)) {
-        p.y = sp.y - PH;
-        p.vy = SPRING_VEL;
-        p.onGround = false;
-        p.standingOnPlayer = -1;
-        p.ridingElevator = null;
-        sp.bounceTimer = 0.28;
-        pushGameEvent(['spring', sp.x + sp.w * 0.5, sp.y]);
-      }
-    }
-  }
-
-  // 7. Elastic Rope Constraint (Level 4!)
+  // 7. Elastic Rope Constraint (Levels 4, 12, 17!)
   if (state.level.ropeEnabled) {
     const maxLen = state.level.ropeLen;
     for (let iter = 0; iter < 3; iter++) {
@@ -913,21 +1091,17 @@ function stepPhysics(dt) {
 
         const ax = a.x + PW * 0.5, ay = a.y + PH * 0.52;
         const bx = b.x + PW * 0.5, by = b.y + PH * 0.52;
-        const dx = bx - ax;
-        const dy = by - ay;
+        const dx = bx - ax, dy = by - ay;
         const dist = Math.hypot(dx, dy);
 
         if (dist > maxLen && dist > 0.001) {
           const excess = dist - maxLen;
-          const nx = dx / dist;
-          const ny = dy / dist;
+          const nx = dx / dist, ny = dy / dist;
 
-          // Grounded anchor strongly holds a dangling friend!
           let wA = 0.5, wB = 0.5;
           if (a.onGround && !b.onGround) { wA = 0.04; wB = 0.96; }
           else if (!a.onGround && b.onGround) { wA = 0.96; wB = 0.04; }
 
-          // Resolve X and Y axes SEPARATELY so downward tension never causes horizontal wall ejection!
           a.x += nx * excess * wA;
           resolveBoxX(a, PW, PH, solids, null);
           if (!(a.onGround && ny > 0)) {
@@ -942,9 +1116,7 @@ function stepPhysics(dt) {
             resolveBoxY(b, PW, PH, solids, null);
           }
 
-          // Dampen separating velocity component so dangling feels smooth & physical
-          const rvx = b.vx - a.vx;
-          const rvy = b.vy - a.vy;
+          const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
           const sepVel = rvx * nx + rvy * ny;
           if (sepVel > 0) {
             a.vx += nx * sepVel * wA * 0.9;
@@ -957,12 +1129,11 @@ function stepPhysics(dt) {
     }
   }
 
-  // 8. Update Floor Buttons & Simultaneous Sync Groups
+  // 8. Update Floor Buttons, Simultaneous Sync Groups & Ordered Sequence Groups!
   for (let i = 0; i < state.buttons.length; i++) {
     const b = state.buttons[i];
     const wasPressed = b.pressed;
     let nowPressed = false;
-    // Slightly generous top sensor pad
     const bx = b.x - 2, by = b.y - 6, bw = b.w + 4, bh = b.h + 10;
 
     for (let j = 0; j < state.players.length; j++) {
@@ -983,15 +1154,39 @@ function stepPhysics(dt) {
     }
 
     b.pressed = nowPressed;
+
     if (b.mode === 'toggle' && nowPressed && !b.latched) {
       b.latched = true;
       pushGameEvent(['latch', b.x + b.w * 0.5, b.y, 'ĐÃ BẬT!']);
-    } else if (nowPressed !== wasPressed) {
+    } else if (b.mode === 'seq' && nowPressed && !wasPressed && b.seqGroup) {
+      const gid = b.seqGroup;
+      if (!state.seqUnlocked[gid]) {
+        const curProg = state.seqProgress[gid] || 0;
+        const sqDef = state.level.seqGroups.find((g) => g.id === gid);
+        if (b.seqOrder === curProg + 1) {
+          state.seqProgress[gid] = curProg + 1;
+          b.latched = true;
+          if (sqDef && state.seqProgress[gid] >= sqDef.total) {
+            state.seqUnlocked[gid] = true;
+            pushGameEvent(['latch', b.x + b.w * 0.5, b.y, 'MỞ MẬT MÃ!']);
+          } else {
+            pushGameEvent(['seqStep', b.x + b.w * 0.5, b.y, b.seqOrder]);
+          }
+        } else if (b.seqOrder > curProg + 1) {
+          // Wrong order -> reset sequence!
+          state.seqProgress[gid] = 0;
+          for (let k = 0; k < state.buttons.length; k++) {
+            if (state.buttons[k].seqGroup === gid) state.buttons[k].latched = false;
+          }
+          pushGameEvent(['seqFail', b.x + b.w * 0.5, b.y]);
+        }
+      }
+    } else if (nowPressed !== wasPressed && b.mode !== 'seq') {
       pushGameEvent(['btn', nowPressed ? 1 : 0]);
     }
   }
 
-  // Check Simultaneous Sync Groups (Level 5 Pink Lock!)
+  // Simultaneous Sync Groups
   for (let i = 0; i < state.level.syncGroups.length; i++) {
     const sg = state.level.syncGroups[i];
     if (state.syncUnlocked[sg.id]) continue;
@@ -1005,18 +1200,17 @@ function stepPhysics(dt) {
       for (let j = 0; j < state.buttons.length; j++) {
         if (state.buttons[j].syncGroup === sg.id) state.buttons[j].latched = true;
       }
-      pushGameEvent(['latch', 920, 290, 'ĐỒNG THANH MỞ KHÓA!']);
+      pushGameEvent(['latch', 640, 260, 'ĐỒNG THANH MỞ KHÓA!']);
     }
   }
 
-  // 9. Update Moving Hazards / Pulsing Zappers & Check Hazard Collisions
+  // 9. Update Moving Hazards / Pulsing Zappers & Check Collisions
   for (let i = 0; i < state.movers.length; i++) {
     const m = state.movers[i];
     m.t += dt;
     if (m.kind === 'pulseZap') {
       const cyc = m.t % m.period;
       m.active = cyc < m.onDur;
-      // 0.45s telegraph warning before turning on!
       const timeUntilOn = m.period - cyc;
       m.telegraph = (!m.active && timeUntilOn < 0.55) ? (1 - timeUntilOn / 0.55) : 0;
     } else if (m.kind === 'patrolZap' || m.kind === 'chickenDrone') {
@@ -1026,26 +1220,20 @@ function stepPhysics(dt) {
       m.y = m.y1 + (m.y2 - m.y1) * pingPong;
       m.active = true;
     }
-    m.rx = m.x;
-    m.ry = m.y;
-    m.tx = m.x;
-    m.ty = m.y;
+    m.rx = m.x; m.ry = m.y; m.tx = m.x; m.ty = m.y;
   }
 
-  // Check hazards against alive players (fair 4px shrunk hitbox!)
   for (let i = 0; i < state.players.length; i++) {
     const p = state.players[i];
     if (!p.alive || p.inDoor) continue;
     const px = p.x + 4, py = p.y + 4, pw = PW - 8, ph = PH - 6;
 
-    // Void out of screen
     if (p.y > WORLD_H + 30) {
       p.alive = false;
       p.deathKind = 'electric';
       triggerTeamReset('electric', p.x + PW * 0.5, WORLD_H - 40);
       return;
     }
-
     for (let j = 0; j < state.level.hazards.length; j++) {
       const hz = state.level.hazards[j];
       if (rectsOverlap(px, py, pw, ph, hz.x + 4, hz.y + 6, hz.w - 8, hz.h - 6)) {
@@ -1055,7 +1243,6 @@ function stepPhysics(dt) {
         return;
       }
     }
-
     for (let j = 0; j < state.movers.length; j++) {
       const m = state.movers[j];
       if (!m.active) continue;
@@ -1071,7 +1258,6 @@ function stepPhysics(dt) {
   // 10. Golden Key Pickup, Trailing & Exit Door Unlock / Entry!
   const k = state.key;
   const dr = state.door;
-
   if (!k.used) {
     if (k.holderId === -1) {
       for (let i = 0; i < state.players.length; i++) {
@@ -1093,13 +1279,9 @@ function stepPhysics(dt) {
         k.y += (goalY - k.y) * Math.min(1, dt * 10);
       }
     }
-    k.rx = k.x;
-    k.ry = k.y;
-    k.tx = k.x;
-    k.ty = k.y;
+    k.rx = k.x; k.ry = k.y; k.tx = k.x; k.ty = k.y;
   }
 
-  // Unlock door when key holder touches it
   if (dr.locked && k.holderId >= 0) {
     const holder = state.players[k.holderId];
     if (holder && holder.alive && rectsOverlap(holder.x, holder.y, PW, PH, dr.x - 4, dr.y - dr.h, dr.w + 8, dr.h)) {
@@ -1113,21 +1295,16 @@ function stepPhysics(dt) {
 
   if (dr.unlockAnim > 0) dr.unlockAnim = Math.max(0, dr.unlockAnim - dt * 2.5);
 
-  // Enter unlocked door!
   if (!dr.locked) {
     let entered = 0;
     for (let i = 0; i < state.players.length; i++) {
       const p = state.players[i];
-      if (p.inDoor) {
-        entered++;
-        continue;
-      }
+      if (p.inDoor) { entered++; continue; }
       if (p.alive && p.onGround && p.doorCooldown <= 0) {
         if (rectsOverlap(p.x + 4, p.y, PW - 8, PH, dr.x + 4, dr.y - dr.h, dr.w - 8, dr.h)) {
           p.inDoor = true;
           p.doorCooldown = 0.35;
-          p.vx = 0;
-          p.vy = 0;
+          p.vx = 0; p.vy = 0;
           entered++;
           pushGameEvent(['doorIn', dr.x + dr.w * 0.5, dr.y - dr.h * 0.5]);
           updateHUD(true);
@@ -1137,7 +1314,6 @@ function stepPhysics(dt) {
     dr.inCount = entered;
 
     if (entered >= state.players.length) {
-      // LEVEL CLEAR!!
       const par = state.level.meta.parTime;
       let stars = 3;
       if (state.deaths >= 4 || state.levelTime > par * 2.1) stars = 1;
@@ -1153,54 +1329,35 @@ function stepPhysics(dt) {
     }
   }
 
-  // Sync visual render positions & walk cycle on authoritative simulation
   for (let i = 0; i < state.players.length; i++) {
     const p = state.players[i];
-    p.rx = p.x;
-    p.ry = p.y;
-    p.tx = p.x;
-    p.ty = p.y;
-    if (p.onGround && Math.abs(p.vx) > 25) {
-      p.walkPhase += dt * (Math.abs(p.vx) / 24);
-    } else if (!p.onGround) {
-      p.walkPhase += dt * 3;
-    } else {
-      p.walkPhase *= 0.85;
-    }
+    p.rx = p.x; p.ry = p.y; p.tx = p.x; p.ty = p.y;
+    if (p.onGround && Math.abs(p.vx) > 25) p.walkPhase += dt * (Math.abs(p.vx) / 24);
+    else if (!p.onGround) p.walkPhase += dt * 3;
+    else p.walkPhase *= 0.85;
   }
 }
 
 function updateLocalEffects(dt) {
   if (state.toastTimer > 0) {
     state.toastTimer = Math.max(0, state.toastTimer - dt);
-    if (state.toastTimer === 0 && dom.hintToast) {
-      dom.hintToast.classList.remove('show');
-    }
+    if (state.toastTimer === 0 && dom.hintToast) dom.hintToast.classList.remove('show');
   }
-  if (state.shakeTimer > 0) {
-    state.shakeTimer = Math.max(0, state.shakeTimer - dt);
-  }
+  if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
 
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const pt = state.particles[i];
-    pt.life -= dt;
-    pt.x += pt.vx * dt;
-    pt.y += pt.vy * dt;
-    pt.vy += 520 * dt;
+    pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 520 * dt;
     if (pt.life <= 0) state.particles.splice(i, 1);
   }
-
   for (let i = state.starbursts.length - 1; i >= 0; i--) {
     const sb = state.starbursts[i];
-    sb.life -= dt;
-    sb.y -= 18 * dt;
+    sb.life -= dt; sb.y -= 18 * dt;
     if (sb.life <= 0) state.starbursts.splice(i, 1);
   }
-
   for (let i = state.popups.length - 1; i >= 0; i--) {
     const pop = state.popups[i];
-    pop.life -= dt;
-    pop.y -= 36 * dt;
+    pop.life -= dt; pop.y -= 36 * dt;
     if (pop.life <= 0) state.popups.splice(i, 1);
   }
 }

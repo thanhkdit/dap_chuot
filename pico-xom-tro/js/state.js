@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 const dom = {
   // Topbar
   roomPill: $('roomPill'),
+  btnStages: $('btnStages'),
   btnLobby: $('btnLobby'),
   btnCopyInvite: $('btnCopyInvite'),
   btnRestart: $('btnRestart'),
@@ -29,9 +30,10 @@ const dom = {
   btnLocal2P: $('btnLocal2P'),
   btnSolo2P: $('btnSolo2P'),
   btnSolo3P: $('btnSolo3P'),
-  lobbyStageGrid: $('lobbyStageGrid'),
+  lobbyProgressBadge: $('lobbyProgressBadge'),
 
   // HUD
+  hudBar: $('hudBar'),
   hudStage: $('hudStage'),
   hudStageName: $('hudStageName'),
   hudTeam: $('hudTeam'),
@@ -39,6 +41,12 @@ const dom = {
   hudDoor: $('hudDoor'),
   hudDeaths: $('hudDeaths'),
   hudTime: $('hudTime'),
+
+  // Pico Park Hub World Selector Bar (visible when inside Hub!)
+  hubWorldBar: $('hubWorldBar'),
+  hubStarsCount: $('hubStarsCount'),
+
+  // Solo switch strip
   soloSwitchBar: $('soloSwitchBar'),
 
   // Canvas & Overlays
@@ -55,11 +63,17 @@ const dom = {
   hostControls: $('hostControls'),
   btnCount2: $('btnCount2'),
   btnCount3: $('btnCount3'),
-  roomLevelSelect: $('roomLevelSelect'),
   btnStartOnline: $('btnStartOnline'),
   btnRoomCopy: $('btnRoomCopy'),
   btnRoomSkin: $('btnRoomSkin'),
   btnRoomLeave: $('btnRoomLeave'),
+
+  // Quick 18-Stage Picker Drawer Overlay (Pico Park 3 Worlds x 6 Stages)
+  overlayStages: $('overlayStages'),
+  stageModalTabs: $('stageModalTabs'),
+  stageModalGrid: $('stageModalGrid'),
+  btnGoHub: $('btnGoHub'),
+  btnCloseStages: $('btnCloseStages'),
 
   // Stage Clear Overlay
   overlayClear: $('overlayClear'),
@@ -71,8 +85,8 @@ const dom = {
   statDeaths: $('statDeaths'),
   statMode: $('statMode'),
   btnNextLevel: $('btnNextLevel'),
+  btnClearHub: $('btnClearHub'),
   btnReplayLevel: $('btnReplayLevel'),
-  btnClearLobby: $('btnClearLobby'),
 
   // Disconnect / Info Overlay
   overlayAlert: $('overlayAlert'),
@@ -143,30 +157,49 @@ function saveLevelRecord(levelIdx, timeSec, stars) {
   }
 }
 
+function getProgressSummary() {
+  let cleared = 0;
+  let stars = 0;
+  for (let i = 0; i < LEVELS_META.length; i++) {
+    const r = state.records[String(i)];
+    if (r && r.stars > 0) {
+      cleared++;
+      stars += r.stars;
+    }
+  }
+  return { cleared, total: LEVELS_META.length, stars, maxStars: LEVELS_META.length * 3 };
+}
+
 const initProf = loadProfile();
 
 const state = {
   view: 'lobby',           // 'lobby' | 'play'
   mode: 'solo',            // 'online' | 'local2p' | 'solo'
-  phase: 'lobby',          // 'lobby' | 'waiting' | 'playing' | 'resetting' | 'clear' | 'allclear'
+  phase: 'lobby',          // 'lobby' | 'waiting' | 'hub' | 'playing' | 'resetting' | 'clear' | 'allclear'
 
   myName: initProf.name,
   mySkinIdx: initProf.skinIdx,
-  selectedStartLevel: 0,
+  hubWorldIndex: 0,        // 0..2 (Khu 1, Khu 2, Khu 3)
+  stageModalWorld: 0,      // Active tab inside Quick 18-Stage Picker
+  hoveredHubDoor: -1,      // Mouse hover index (0..5) in Hub for 1-click entry
   targetPlayers: 2,        // 2 or 3
 
   // Local / Solo control helpers
   activeSoloSlot: 0,
-  soloPushLock: [0, 0, 0], // -1 = hold left, 0 = none, +1 = hold right (for solo crate testing!)
+  soloPushLock: [0, 0, 0],
 
-  // Current level runtime
+  // Current level or Hub runtime
   levelIndex: 0,
   level: null,
+  hubDoors: [],
   players: [],
   crates: [],
   elevators: [],
+  conveyors: [],
   buttons: [],
   syncUnlocked: {},
+  seqProgress: {},
+  seqUnlocked: {},
   bridges: [],
   gates: [],
   springs: [],
@@ -183,6 +216,7 @@ const state = {
   totalDeaths: 0,
   resetTimer: 0,
   resetReason: '',
+  portalCooldown: 0,
   physAccum: 0,
 
   // Visual FX (local, capped)
@@ -220,8 +254,8 @@ const state = {
     roomKey: '1',
     mySlot: 0,
     hostConn: null,
-    guestConns: new Map(), // peerId -> { conn, slot }
-    slots: [],             // [{ slot, peerId, name, skinIdx, isHost, connected, inp, lastJumpSeq }]
+    guestConns: new Map(),
+    slots: [],
     syncAccum: 0,
     inpAccum: 0,
     lastInpSig: '',
@@ -245,6 +279,7 @@ function showToast(text, duration) {
 
 function hideAllOverlays() {
   dom.overlayRoom.classList.add('hidden');
+  dom.overlayStages.classList.add('hidden');
   dom.overlayClear.classList.add('hidden');
   dom.overlayAlert.classList.add('hidden');
 }
@@ -293,10 +328,29 @@ function spawnPopup(x, y, text, color) {
   });
 }
 
+function updateHubBarUI() {
+  const inHub = state.view === 'play' && state.phase === 'hub';
+  dom.hubWorldBar.classList.toggle('hidden', !inHub);
+  dom.hudBar.classList.toggle('hidden', inHub);
+
+  if (!inHub) return;
+  const prog = getProgressSummary();
+  dom.hubStarsCount.textContent = `⭐ ${prog.stars}/${prog.maxStars} • Đã qua ${prog.cleared}/${prog.total}`;
+  const btns = dom.hubWorldBar.querySelectorAll('.hub-world-btn');
+  for (let i = 0; i < btns.length; i++) {
+    const wId = parseInt(btns[i].dataset.world, 10);
+    btns[i].classList.toggle('active', wId === state.hubWorldIndex);
+  }
+}
+
 function updateHUD(force) {
   if (state.view !== 'play' || !state.level) return;
+  updateHubBarUI();
+  if (state.level.isHub) return;
+
   const c = state.hudCache;
-  const stageStr = `${state.levelIndex + 1}/6`;
+  const totalLv = LEVELS_META.length;
+  const stageStr = `${state.level.meta.code} (${state.levelIndex + 1}/${totalLv})`;
   if (force || c.stage !== stageStr) {
     c.stage = stageStr;
     dom.hudStage.textContent = stageStr;
@@ -305,7 +359,7 @@ function updateHUD(force) {
 
   const teamStr = state.mode === 'online'
     ? `🌐 ${state.players.length}P • Phòng ${state.net.roomKey}`
-    : (state.mode === 'local2p' ? '👥 2P Chung Máy' : `🧠 Tự Điều Khiển ${state.players.length}P`);
+    : (state.mode === 'local2p' ? '👥 2P Chung Máy' : `🧠 Tự Chơi ${state.players.length}P`);
   if (force || c.team !== teamStr) {
     c.team = teamStr;
     dom.hudTeam.textContent = teamStr;

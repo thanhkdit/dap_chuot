@@ -1,8 +1,8 @@
 'use strict';
 
 /* =========================================================================
-   PICO XÓM TRỌ — 60FPS 2000s CARTOON VECTOR CANVAS RENDERER
-   Strictly NO ctx.strokeText(). Uses Coiny/Baloo 2 with soft drop shadows.
+   PICO XÓM TRỌ — 60FPS 2000s CARTOON VECTOR CANVAS RENDERER (HUB + 18 LEVELS)
+   Strictly no hard text outlines; uses Coiny / Baloo 2 with soft shadows.
    ========================================================================= */
 const ctx = dom.canvas ? dom.canvas.getContext('2d') : null;
 let renderScale = 1;
@@ -19,12 +19,22 @@ function resizeCanvas() {
   dom.canvas.width = Math.round(cssW * dpr);
   dom.canvas.height = Math.round(cssH * dpr);
 
-  // Fit 1280x640 world cleanly inside canvas preserving exact 2:1 aspect ratio
   const scaleX = cssW / WORLD_W;
   const scaleY = cssH / WORLD_H;
   renderScale = Math.min(scaleX, scaleY);
   renderOffX = (cssW - WORLD_W * renderScale) * 0.5;
   renderOffY = (cssH - WORLD_H * renderScale) * 0.5;
+}
+
+function clientToWorld(clientX, clientY) {
+  if (!dom.canvas) return { x: -1, y: -1 };
+  const rect = dom.canvas.getBoundingClientRect();
+  const lx = clientX - rect.left;
+  const ly = clientY - rect.top;
+  return {
+    x: (lx - renderOffX) / renderScale,
+    y: (ly - renderOffY) / renderScale
+  };
 }
 
 function drawRoundRect(c, x, y, w, h, r) {
@@ -53,7 +63,7 @@ function fillSoftText(c, text, x, y, font, color, align) {
 }
 
 /* -------------------------------------------------------------------------
-   THEMED 2000s BACKGROUNDS (6 DISTINCT LEVELS!)
+   THEMED 2000s BACKGROUNDS
    ------------------------------------------------------------------------- */
 function drawBackground(c, theme, t) {
   if (theme === 'morning') {
@@ -64,7 +74,6 @@ function drawBackground(c, theme, t) {
     c.fillStyle = grad;
     c.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Sun glow
     c.fillStyle = 'rgba(255, 249, 196, 0.45)';
     c.beginPath(); c.arc(1080, 110, 68, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#fef08a';
@@ -72,7 +81,7 @@ function drawBackground(c, theme, t) {
 
     drawClouds(c, t, 'rgba(255,255,255,0.88)');
     drawTubeHouses(c, '#6ea4d4', '#86b8e3', 440);
-    drawClothesline(c, t);
+    if (!state.level.isHub) drawClothesline(c, t);
   } else if (theme === 'canal') {
     const grad = c.createLinearGradient(0, 0, 0, WORLD_H);
     grad.addColorStop(0, '#1d9bf0');
@@ -84,25 +93,24 @@ function drawBackground(c, theme, t) {
     drawClouds(c, t * 1.2, 'rgba(255,255,255,0.9)');
     drawTubeHouses(c, '#5d98c9', '#75aedb', 420);
 
-    // Tạp Hóa Bà Tư shop facade on right island background
-    c.save();
-    c.fillStyle = '#fef3c7';
-    c.strokeStyle = '#1b2234';
-    c.lineWidth = 3;
-    drawRoundRect(c, 960, 260, 250, 220, 10);
-    c.fill(); c.stroke();
-    // Red striped awning
-    for (let i = 0; i < 6; i++) {
-      c.fillStyle = i % 2 === 0 ? '#ef4444' : '#ffffff';
-      c.fillRect(954 + i * 44, 252, 44, 26);
+    if (state.levelIndex === 1) {
+      c.save();
+      c.fillStyle = '#fef3c7';
+      c.strokeStyle = '#1b2234';
+      c.lineWidth = 3;
+      drawRoundRect(c, 960, 260, 250, 220, 10);
+      c.fill(); c.stroke();
+      for (let i = 0; i < 6; i++) {
+        c.fillStyle = i % 2 === 0 ? '#ef4444' : '#ffffff';
+        c.fillRect(954 + i * 44, 252, 44, 26);
+      }
+      c.strokeRect(954, 252, 264, 26);
+      c.fillStyle = '#dc2626';
+      drawRoundRect(c, 982, 214, 206, 36, 8);
+      c.fill(); c.stroke();
+      fillSoftText(c, 'TẠP HÓA BÀ TƯ', 1085, 232, '800 17px Coiny, Baloo 2, sans-serif', '#fef08a');
+      c.restore();
     }
-    c.strokeRect(954, 252, 264, 26);
-    // Vintage sign
-    c.fillStyle = '#dc2626';
-    drawRoundRect(c, 982, 214, 206, 36, 8);
-    c.fill(); c.stroke();
-    fillSoftText(c, 'TẠP HÓA BÀ TƯ', 1085, 232, '800 17px Coiny, Baloo 2, sans-serif', '#fef08a');
-    c.restore();
   } else if (theme === 'tower') {
     const grad = c.createLinearGradient(0, 0, 0, WORLD_H);
     grad.addColorStop(0, '#38bdf8');
@@ -112,7 +120,6 @@ function drawBackground(c, theme, t) {
     c.fillRect(0, 0, WORLD_W, WORLD_H);
 
     drawClouds(c, t * 0.8, 'rgba(255,255,255,0.82)');
-    // Old yellow Vietnamese apartment blocks in background
     c.save();
     const blocks = [[110, 190, 190, 390], [430, 150, 220, 430], [870, 170, 240, 410]];
     for (let i = 0; i < blocks.length; i++) {
@@ -121,9 +128,7 @@ function drawBackground(c, theme, t) {
       c.fillRect(bx, by, bw, bh);
       c.fillStyle = '#15803d';
       for (let wy = by + 26; wy < 510; wy += 52) {
-        for (let wx = bx + 20; wx < bx + bw - 26; wx += 42) {
-          c.fillRect(wx, wy, 22, 30);
-        }
+        for (let wx = bx + 20; wx < bx + bw - 26; wx += 42) c.fillRect(wx, wy, 22, 30);
       }
     }
     c.restore();
@@ -135,24 +140,20 @@ function drawBackground(c, theme, t) {
     c.fillStyle = grad;
     c.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Twinkling stars
     c.fillStyle = '#fef9c3';
     for (let i = 0; i < 36; i++) {
       const sx = (i * 197 + 43) % WORLD_W;
       const sy = (i * 89 + 30) % 290;
-      const alpha = 0.45 + 0.55 * Math.sin(t * 2.4 + i);
-      c.globalAlpha = alpha;
+      c.globalAlpha = 0.45 + 0.55 * Math.sin(t * 2.4 + i);
       c.beginPath(); c.arc(sx, sy, (i % 3) * 0.7 + 1.2, 0, Math.PI * 2); c.fill();
     }
     c.globalAlpha = 1;
 
-    // Crescent Moon
     c.fillStyle = '#fef08a';
     c.beginPath(); c.arc(1070, 108, 36, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#0e1d42';
     c.beginPath(); c.arc(1086, 98, 32, 0, Math.PI * 2); c.fill();
 
-    // Concrete utility poles & sagging wires in background
     c.save();
     const poleXs = [210, 620, 1010];
     for (let i = 0; i < poleXs.length; i++) {
@@ -180,26 +181,21 @@ function drawBackground(c, theme, t) {
     c.fillStyle = grad;
     c.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Retro 2000s neon grid
     c.save();
     c.strokeStyle = 'rgba(56, 189, 248, 0.14)';
     c.lineWidth = 1.5;
-    for (let x = 40; x < WORLD_W; x += 40) {
-      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, WORLD_H); c.stroke();
+    for (let x = 40; x < WORLD_W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, WORLD_H); c.stroke(); }
+    for (let y = 40; y < WORLD_H; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(WORLD_W, y); c.stroke(); }
+    if (!state.level.isHub) {
+      c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      c.strokeStyle = '#ec4899';
+      c.lineWidth = 3;
+      drawRoundRect(c, 450, 52, 340, 52, 14);
+      c.fill(); c.stroke();
+      fillSoftText(c, 'TIỆM NET CỎ 2000', 620, 79, '800 22px Coiny, Baloo 2, sans-serif', '#38bdf8');
     }
-    for (let y = 40; y < WORLD_H; y += 40) {
-      c.beginPath(); c.moveTo(0, y); c.lineTo(WORLD_W, y); c.stroke();
-    }
-    // Neon Tiệm Net Sign
-    c.fillStyle = 'rgba(15, 23, 42, 0.72)';
-    c.strokeStyle = '#ec4899';
-    c.lineWidth = 3;
-    drawRoundRect(c, 450, 52, 340, 56, 14);
-    c.fill(); c.stroke();
-    fillSoftText(c, 'TIỆM NET CỎ 2000', 620, 81, '800 24px Coiny, Baloo 2, sans-serif', '#38bdf8');
     c.restore();
   } else {
-    // Sunset Finale!
     const grad = c.createLinearGradient(0, 0, 0, WORLD_H);
     grad.addColorStop(0, '#3b1566');
     grad.addColorStop(0.32, '#c2410c');
@@ -208,7 +204,6 @@ function drawBackground(c, theme, t) {
     c.fillStyle = grad;
     c.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Big Golden Sunset Sun
     c.fillStyle = 'rgba(254, 240, 138, 0.28)';
     c.beginPath(); c.arc(640, 260, 145, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#fef08a';
@@ -242,7 +237,6 @@ function drawTubeHouses(c, c1, c2, baseY) {
     const h = 95 + ((i * 47) % 105);
     c.fillStyle = i % 2 === 0 ? c1 : c2;
     c.fillRect(x, baseY - h + 150, w - 4, h + 120);
-    // Little lit windows
     c.fillStyle = 'rgba(255, 248, 200, 0.35)';
     for (let wy = baseY - h + 170; wy < baseY + 120; wy += 28) {
       c.fillRect(x + 12, wy, 12, 16);
@@ -265,10 +259,9 @@ function drawClothesline(c, t) {
     const u = 0.2 + i * 0.2;
     const x = 40 + (620 - 40) * u;
     const y = (1 - u) * (1 - u) * 155 + 2 * (1 - u) * u * 200 + u * u * 148;
-    const sway = Math.sin(t * 2.5 + i) * 0.08;
     c.save();
     c.translate(x, y);
-    c.rotate(sway);
+    c.rotate(Math.sin(t * 2.5 + i) * 0.08);
     c.fillStyle = colors[i];
     c.strokeStyle = '#1b2234';
     c.lineWidth = 2;
@@ -280,9 +273,145 @@ function drawClothesline(c, t) {
 }
 
 /* -------------------------------------------------------------------------
-   SOLID PLATFORMS, BRIDGES, GATES, ELEVATORS, CRATES, SPRINGS, CRUMBLES
+   PICO PARK INTERACTIVE STAGE HUB RENDERING (6 BIG DOORS PER WORLD!)
    ------------------------------------------------------------------------- */
-function drawSolids(c) {
+function drawHubScene(c, t) {
+  const hub = state.level;
+  const wm = hub.worldMeta;
+
+  // Big glossy World Title Arch Banner at top center
+  c.save();
+  c.fillStyle = '#fffef2';
+  c.strokeStyle = '#1b2234';
+  c.lineWidth = 4;
+  drawRoundRect(c, 260, 48, 760, 106, 24);
+  c.fill(); c.stroke();
+
+  c.fillStyle = wm.color;
+  drawRoundRect(c, 272, 58, 736, 52, 16);
+  c.fill(); c.stroke();
+
+  fillSoftText(c, `${wm.icon}  ${wm.code}: ${wm.name.toUpperCase()}  ${wm.icon}`, 640, 86, '800 28px Coiny, Baloo 2, sans-serif', '#ffffff');
+  c.fillStyle = '#334155';
+  c.font = '800 15px "Baloo 2", sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('Cả đội chạy tới đứng chung trước CỬA MÀN muốn chơi (hoặc Click trực tiếp vào cửa) để vào ngay!', 640, 132);
+  c.restore();
+
+  // Left & Right World Switch Portals
+  drawHubSidePortal(c, hub.prevPortal, '◀', `KHU ${hub.worldIndex}`, t);
+  drawHubSidePortal(c, hub.nextPortal, '▶', `KHU ${hub.worldIndex + 2}`, t);
+
+  // 6 Giant Glossy Pico Park Stage Doors!
+  const canClick = state.mode !== 'online' || state.net.isHost;
+  for (let i = 0; i < state.hubDoors.length; i++) {
+    const d = state.hubDoors[i];
+    const rec = state.records[String(d.levelIndex)];
+    const cleared = !!(rec && rec.stars > 0);
+    const hovered = canClick && state.hoveredHubDoor === i;
+    const x = d.x;
+    const y = d.y - d.h;
+    const cx = x + d.w * 0.5;
+
+    c.save();
+    // Door outer arch
+    c.fillStyle = hovered ? '#fde047' : (cleared ? '#f59e0b' : '#d97706');
+    c.strokeStyle = '#1b2234';
+    c.lineWidth = hovered ? 4.5 : 3.5;
+    drawRoundRect(c, x - 6, y - 6, d.w + 12, d.h + 6, 18);
+    c.fill(); c.stroke();
+
+    // Door interior
+    if (d.readyCount > 0 || hovered) {
+      const glow = c.createRadialGradient(cx, y + d.h * 0.55, 8, cx, y + d.h * 0.55, 64);
+      glow.addColorStop(0, '#fef08a');
+      glow.addColorStop(0.55, '#38bdf8');
+      glow.addColorStop(1, '#1d4ed8');
+      c.fillStyle = glow;
+    } else {
+      const dg = c.createLinearGradient(0, y, 0, d.y);
+      dg.addColorStop(0, cleared ? '#fef3c7' : '#fff7ed');
+      dg.addColorStop(1, cleared ? '#fde68a' : '#fed7aa');
+      c.fillStyle = dg;
+    }
+    drawRoundRect(c, x, y, d.w, d.h, 14);
+    c.fill(); c.stroke();
+
+    // Big iconic stage code & emoji inside door
+    fillSoftText(c, d.icon, cx, y + 34, '800 30px "Baloo 2", sans-serif', '#ffffff');
+    fillSoftText(c, d.code, cx, y + 72, '800 24px Coiny, Baloo 2, sans-serif', d.readyCount > 0 || hovered ? '#fef08a' : '#1b2234');
+
+    // Cleared Golden Key & Stars stamp
+    if (cleared) {
+      const starsStr = '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars);
+      fillSoftText(c, starsStr, cx, y + 98, '800 16px "Baloo 2", sans-serif', '#f59e0b');
+      // Crown badge at top-right corner
+      c.fillStyle = '#22c55e';
+      c.strokeStyle = '#1b2234';
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(x + d.w + 2, y - 2, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+      fillSoftText(c, '✓', x + d.w + 2, y - 1, '800 15px Coiny, sans-serif', '#ffffff');
+    } else {
+      fillSoftText(c, 'CHƯA QUA', cx, y + 98, '800 10.5px "Baloo 2", sans-serif', d.readyCount > 0 || hovered ? '#e0f2fe' : '#9a3412');
+    }
+
+    // Floating Stage Name Signboard right above each Door!
+    const signW = 154;
+    c.fillStyle = d.readyCount > 0 || hovered ? '#17253d' : 'rgba(255, 254, 242, 0.95)';
+    c.strokeStyle = d.readyCount > 0 || hovered ? '#fde047' : '#1b2234';
+    c.lineWidth = 2.8;
+    drawRoundRect(c, cx - signW * 0.5, y - 60, signW, 42, 12);
+    c.fill(); c.stroke();
+
+    c.fillStyle = d.readyCount > 0 || hovered ? '#fef08a' : '#1b2234';
+    c.font = '800 12.5px "Baloo 2", sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(d.name, cx, y - 45);
+
+    const subTxt = d.readyCount > 0
+      ? `👥 ${d.readyCount}/${state.players.length} sẵn sàng!`
+      : (hovered ? '👆 Click để vào!' : `Màn ${d.levelIndex + 1}/18`);
+    c.fillStyle = d.readyCount >= state.players.length ? '#4ade80' : (d.readyCount > 0 ? '#38bdf8' : '#64748b');
+    c.font = '800 11px "Baloo 2", sans-serif';
+    c.fillText(subTxt, cx, y - 28);
+
+    // Launch Charge Bar when all players gather in front of this Door!
+    if (d.charge > 0.02) {
+      const bw = d.w;
+      c.fillStyle = '#0f172a';
+      c.strokeStyle = '#1b2234';
+      c.lineWidth = 2.2;
+      drawRoundRect(c, x, y - 80, bw, 14, 7);
+      c.fill(); c.stroke();
+      c.fillStyle = '#4ade80';
+      drawRoundRect(c, x + 2, y - 78, Math.max(4, (bw - 4) * d.charge), 10, 5);
+      c.fill();
+    }
+
+    c.restore();
+  }
+}
+
+function drawHubSidePortal(c, portal, arrow, label, t) {
+  if (!portal) return;
+  const bob = Math.sin(t * 5) * 4;
+  c.save();
+  c.fillStyle = 'rgba(14, 165, 233, 0.85)';
+  c.strokeStyle = '#1b2234';
+  c.lineWidth = 3;
+  drawRoundRect(c, portal.x, portal.y, portal.w, portal.h, 14);
+  c.fill(); c.stroke();
+  fillSoftText(c, arrow, portal.x + portal.w * 0.5 + bob * 0.5, portal.y + 34, '800 24px Coiny, sans-serif', '#fef08a');
+  fillSoftText(c, label, portal.x + portal.w * 0.5, portal.y + 68, '800 11px Coiny, sans-serif', '#ffffff');
+  c.restore();
+}
+
+/* -------------------------------------------------------------------------
+   SOLID PLATFORMS (INCLUDING SOAPY ICE!), CONVEYORS, BRIDGES, GATES, ETC.
+   ------------------------------------------------------------------------- */
+function drawSolids(c, t) {
   const solids = state.level.solids;
   for (let i = 0; i < solids.length; i++) {
     const s = solids[i];
@@ -294,28 +423,39 @@ function drawSolids(c) {
       c.lineWidth = 3;
       c.strokeRect(s.x, s.y, s.w, s.h);
     } else if (s.style === 'grass') {
-      // Rich earthy dirt + caution curb + vibrant green grass top (Flappy Boy signature!)
       c.fillStyle = '#c47a37';
       c.fillRect(s.x, s.y, s.w, s.h);
-      // Subtle brick/stone dots
       c.fillStyle = 'rgba(120, 53, 15, 0.28)';
       for (let gx = s.x + 14; gx < s.x + s.w - 14; gx += 36) {
-        for (let gy = s.y + 34; gy < s.y + s.h - 14; gy += 30) {
-          c.fillRect(gx, gy, 14, 9);
-        }
+        for (let gy = s.y + 34; gy < s.y + s.h - 14; gy += 30) c.fillRect(gx, gy, 14, 9);
       }
-      // Yellow-black caution stripe under grass
       c.fillStyle = '#facc15';
       c.fillRect(s.x, s.y + 13, s.w, 8);
       c.fillStyle = '#1b2234';
-      for (let cx = s.x + 6; cx < s.x + s.w - 12; cx += 28) {
-        c.fillRect(cx, s.y + 13, 12, 8);
-      }
-      // Bright green grass cap
+      for (let cx = s.x + 6; cx < s.x + s.w - 12; cx += 28) c.fillRect(cx, s.y + 13, 12, 8);
       c.fillStyle = '#3ad63c';
       c.fillRect(s.x, s.y, s.w, 14);
       c.fillStyle = '#86efac';
       c.fillRect(s.x + 3, s.y + 2, s.w - 6, 4);
+      c.strokeStyle = '#1b2234';
+      c.lineWidth = 3;
+      c.strokeRect(s.x, s.y, s.w, s.h);
+    } else if (s.style === 'ice') {
+      // Glossy Soapy Ice Block with bubbles!
+      const ig = c.createLinearGradient(0, s.y, 0, s.y + s.h);
+      ig.addColorStop(0, '#e0f2fe');
+      ig.addColorStop(0.28, '#7dd3fc');
+      ig.addColorStop(1, '#0284c7');
+      c.fillStyle = ig;
+      c.fillRect(s.x, s.y, s.w, s.h);
+      // Shimmer streaks
+      c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      c.fillRect(s.x + 3, s.y + 2, s.w - 6, 6);
+      for (let bx = s.x + 22; bx < s.x + s.w - 18; bx += 48) {
+        c.beginPath();
+        c.arc(bx, s.y + 16 + Math.sin(t * 2 + bx) * 2, 4.5, 0, Math.PI * 2);
+        c.fill();
+      }
       c.strokeStyle = '#1b2234';
       c.lineWidth = 3;
       c.strokeRect(s.x, s.y, s.w, s.h);
@@ -343,7 +483,6 @@ function drawSolids(c) {
       c.fillRect(s.x, s.y, s.w, s.h);
       c.fillStyle = 'rgba(255, 255, 255, 0.26)';
       c.fillRect(s.x + 2, s.y + 2, s.w - 4, 6);
-      // Rivets
       c.fillStyle = '#334155';
       for (let rx = s.x + 12; rx < s.x + s.w - 8; rx += 32) {
         c.beginPath(); c.arc(rx, s.y + 11, 2.5, 0, Math.PI * 2); c.fill();
@@ -370,7 +509,6 @@ function drawSolids(c) {
       c.lineWidth = 3;
       c.strokeRect(s.x, s.y, s.w, s.h);
     } else {
-      // Wood plank
       c.fillStyle = '#b45309';
       c.fillRect(s.x, s.y, s.w, s.h);
       c.fillStyle = '#f59e0b';
@@ -383,12 +521,49 @@ function drawSolids(c) {
   }
 }
 
+function drawConveyors(c) {
+  for (let i = 0; i < state.conveyors.length; i++) {
+    const cv = state.conveyors[i];
+    const dir = (cv.speed * (cv.reversed ? -1 : 1)) >= 0 ? 1 : -1;
+    c.save();
+    c.fillStyle = '#1e293b';
+    drawRoundRect(c, cv.x, cv.y, cv.w, cv.h, 10);
+    c.fill();
+
+    // Animated directional chevrons!
+    c.save();
+    c.beginPath();
+    drawRoundRect(c, cv.x + 4, cv.y + 3, cv.w - 8, cv.h - 6, 7);
+    c.clip();
+    c.strokeStyle = cv.reversed ? '#4ade80' : '#f97316';
+    c.lineWidth = 3.2;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    const step = 28;
+    const off = ((cv.scroll % step) + step) % step;
+    const cy = cv.y + cv.h * 0.5;
+    for (let x = cv.x - step + off; x < cv.x + cv.w + step; x += step) {
+      c.beginPath();
+      c.moveTo(x - dir * 5, cy - 6);
+      c.lineTo(x + dir * 4, cy);
+      c.lineTo(x - dir * 5, cy + 6);
+      c.stroke();
+    }
+    c.restore();
+
+    c.strokeStyle = '#1b2234';
+    c.lineWidth = 3;
+    drawRoundRect(c, cv.x, cv.y, cv.w, cv.h, 10);
+    c.stroke();
+    c.restore();
+  }
+}
+
 function drawBridges(c) {
   for (let i = 0; i < state.bridges.length; i++) {
     const br = state.bridges[i];
     const col = LINK_COLORS[br.color] || LINK_COLORS.red;
     c.save();
-    // Dashed ghost outline when retracted so players always see where the bridge appears!
     if (br.anim < 0.98) {
       c.strokeStyle = col.light;
       c.globalAlpha = 0.55;
@@ -419,18 +594,12 @@ function drawGates(c, t) {
     const g = state.gates[i];
     const col = LINK_COLORS[g.color] || LINK_COLORS.red;
     if (g.openProgress >= 0.99) {
-      // Subtle open frame indicator
       c.save();
       c.fillStyle = col.dark;
       c.strokeStyle = '#1b2234';
       c.lineWidth = 2.5;
-      if (g.horizontal) {
-        c.fillRect(g.x, g.y, 12, g.h);
-        c.strokeRect(g.x, g.y, 12, g.h);
-      } else {
-        c.fillRect(g.x, g.y, g.w, 12);
-        c.strokeRect(g.x, g.y, g.w, 12);
-      }
+      if (g.horizontal) { c.fillRect(g.x, g.y, 12, g.h); c.strokeRect(g.x, g.y, 12, g.h); }
+      else { c.fillRect(g.x, g.y, g.w, 12); c.strokeRect(g.x, g.y, g.w, 12); }
       c.restore();
       continue;
     }
@@ -440,7 +609,6 @@ function drawGates(c, t) {
     c.fillStyle = col.fill;
     drawRoundRect(c, g.x, g.y, Math.max(6, w), Math.max(6, h), 5);
     c.fill();
-    // Pulsing energy bar inside gate
     c.fillStyle = col.light;
     c.globalAlpha = 0.55 + 0.35 * Math.sin(t * 8);
     if (g.horizontal) c.fillRect(g.x + 4, g.y + h * 0.35, Math.max(0, w - 8), h * 0.3);
@@ -460,24 +628,30 @@ function drawButtons(c) {
     const col = LINK_COLORS[b.color] || LINK_COLORS.red;
     const active = b.pressed || b.latched;
     c.save();
-    // Base socket
     c.fillStyle = '#1e293b';
     c.strokeStyle = '#1b2234';
     c.lineWidth = 2.5;
     drawRoundRect(c, b.x - 4, b.y + 6, b.w + 8, 8, 4);
     c.fill(); c.stroke();
-    // Plunger cap
+
     const capH = active ? 4 : 11;
     const capY = b.y + (12 - capH);
-    c.fillStyle = active ? col.light : col.fill;
+    c.fillStyle = active ? (b.latched ? '#4ade80' : col.light) : col.fill;
     drawRoundRect(c, b.x, capY, b.w, capH, 4);
     c.fill(); c.stroke();
 
-    // Small icon badge for toggle or sync buttons
-    if (b.mode === 'sync') {
-      fillSoftText(c, b.latched ? '✓' : '★', b.x + b.w * 0.5, b.y - 12, '800 13px Coiny, sans-serif', b.latched ? '#4ade80' : '#f472b6');
+    const cx = b.x + b.w * 0.5;
+    if (b.mode === 'seq') {
+      // Bold numbered sequence badge (① ② ③ ④)!
+      c.fillStyle = b.latched ? '#22c55e' : '#0f172a';
+      c.strokeStyle = b.latched ? '#fef08a' : '#38bdf8';
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(cx, b.y - 16, 12, 0, Math.PI * 2); c.fill(); c.stroke();
+      fillSoftText(c, b.latched ? '✓' : String(b.seqOrder), cx, b.y - 15, '800 13px Coiny, sans-serif', '#ffffff');
+    } else if (b.mode === 'sync') {
+      fillSoftText(c, b.latched ? '✓' : '★', cx, b.y - 12, '800 13px Coiny, sans-serif', b.latched ? '#4ade80' : '#f472b6');
     } else if (b.mode === 'toggle' && b.latched) {
-      fillSoftText(c, '✓', b.x + b.w * 0.5, b.y - 11, '800 13px Coiny, sans-serif', '#4ade80');
+      fillSoftText(c, '✓', cx, b.y - 11, '800 13px Coiny, sans-serif', '#4ade80');
     }
     c.restore();
   }
@@ -486,37 +660,45 @@ function drawButtons(c) {
 function drawElevators(c) {
   for (let i = 0; i < state.elevators.length; i++) {
     const el = state.elevators[i];
+    const x = el.rx;
     const y = el.ry;
     const col = LINK_COLORS[el.color] || LINK_COLORS.gold;
     const ready = el.weight >= el.required && (!el.gateLink || isLinkActive(el.gateLink));
 
     c.save();
-    // Vertical guide cables from topY to bottomY
-    c.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+    // Guide rail (vertical OR horizontal cable car track!)
+    c.strokeStyle = 'rgba(30, 41, 59, 0.58)';
     c.lineWidth = 4;
-    c.setLineDash([6, 5]);
+    c.setLineDash([7, 5]);
     c.beginPath();
-    c.moveTo(el.x + 18, el.topY);
-    c.lineTo(el.x + 18, el.bottomY + el.h);
-    c.moveTo(el.x + el.w - 18, el.topY);
-    c.lineTo(el.x + el.w - 18, el.bottomY + el.h);
+    if (el.axis === 'x') {
+      const minX = Math.min(el.startX, el.endX) + 12;
+      const maxX = Math.max(el.startX, el.endX) + el.w - 12;
+      c.moveTo(minX, y + el.h * 0.5);
+      c.lineTo(maxX, y + el.h * 0.5);
+    } else {
+      c.moveTo(x + 18, el.topY);
+      c.lineTo(x + 18, el.bottomY + el.h);
+      c.moveTo(x + el.w - 18, el.topY);
+      c.lineTo(x + el.w - 18, el.bottomY + el.h);
+    }
     c.stroke();
     c.setLineDash([]);
 
     // Platform body
     c.fillStyle = ready ? '#22c55e' : col.fill;
-    drawRoundRect(c, el.x, y, el.w, el.h, 7);
+    drawRoundRect(c, x, y, el.w, el.h, 7);
     c.fill();
     c.fillStyle = 'rgba(255,255,255,0.42)';
-    c.fillRect(el.x + 5, y + 3, el.w - 10, 5);
+    c.fillRect(x + 5, y + 3, el.w - 10, 5);
     c.strokeStyle = '#1b2234';
     c.lineWidth = 3;
-    drawRoundRect(c, el.x, y, el.w, el.h, 7);
+    drawRoundRect(c, x, y, el.w, el.h, 7);
     c.stroke();
 
-    // Digital counter pill on elevator showing `weight/required` (Pico Park iconic!)
-    const pillW = 66, pillH = 22;
-    const px = el.x + (el.w - pillW) * 0.5;
+    // Digital counter badge
+    const pillW = 72, pillH = 22;
+    const px = x + (el.w - pillW) * 0.5;
     const py = y + el.h + 4;
     c.fillStyle = '#0f172a';
     drawRoundRect(c, px, py, pillW, pillH, 7);
@@ -524,10 +706,11 @@ function drawElevators(c) {
     c.strokeStyle = ready ? '#4ade80' : '#facc15';
     c.lineWidth = 2.2;
     c.stroke();
+    const arrowIcon = el.axis === 'x' ? (el.endX > el.startX ? '▶ ' : '◀ ') : '▲ ';
     fillSoftText(
       c,
-      `${ready ? '▲ ' : ''}${el.weight}/${el.required}`,
-      el.x + el.w * 0.5,
+      `${ready ? arrowIcon : ''}${el.weight}/${el.required}`,
+      x + el.w * 0.5,
       py + pillH * 0.5 + 1,
       '800 13px Coiny, Baloo 2, sans-serif',
       ready ? '#4ade80' : '#fef08a'
@@ -546,7 +729,6 @@ function drawCrates(c, t) {
 
     c.save();
     if (cr.kind === 'safe') {
-      // Heavy Iron Xóm Trọ Safe!
       const grad = c.createLinearGradient(x, y, x, y + cr.h);
       grad.addColorStop(0, '#64748b');
       grad.addColorStop(1, '#334155');
@@ -556,13 +738,11 @@ function drawCrates(c, t) {
       c.strokeStyle = '#1b2234';
       c.lineWidth = 3.2;
       c.stroke();
-      // Inner gold frame
       c.strokeStyle = '#facc15';
       c.lineWidth = 2;
       drawRoundRect(c, x + 6, y + 6, cr.w - 12, cr.h - 12, 4);
       c.stroke();
     } else {
-      // Wooden Push Box
       c.fillStyle = '#d97706';
       drawRoundRect(c, x, y, cr.w, cr.h, 7);
       c.fill();
@@ -578,7 +758,6 @@ function drawCrates(c, t) {
       c.stroke();
     }
 
-    // Required pushers badge in center (e.g., "2" or "3"!)
     const cx = x + cr.w * 0.5;
     const cy = y + cr.h * 0.5;
     c.fillStyle = ready ? '#22c55e' : (cr.strainTimer > 0.05 ? '#ef4444' : '#0f172a');
@@ -601,11 +780,8 @@ function drawSprings(c) {
   for (let i = 0; i < state.springs.length; i++) {
     const sp = state.springs[i];
     c.save();
-    if (!sp.active) {
-      c.globalAlpha = 0.32;
-    }
+    if (!sp.active) c.globalAlpha = 0.32;
     const lift = sp.bounceTimer > 0 ? Math.sin((sp.bounceTimer / 0.28) * Math.PI) * 14 : 0;
-    // Coil zig-zag
     c.strokeStyle = '#cbd5e1';
     c.lineWidth = 3.5;
     c.beginPath();
@@ -614,7 +790,6 @@ function drawSprings(c) {
     c.lineTo(sp.x + 8, sp.y + sp.h * 0.35 - lift * 0.7);
     c.lineTo(sp.x + sp.w - 8, sp.y + 4 - lift);
     c.stroke();
-    // Red-gold top bounce pad
     c.fillStyle = sp.link ? '#06b6d4' : '#ef4444';
     c.strokeStyle = '#1b2234';
     c.lineWidth = 2.6;
@@ -644,7 +819,6 @@ function drawCrumbles(c, t) {
     c.fillStyle = cm.state === 'shaking' ? '#fb923c' : '#cbd5e1';
     drawRoundRect(c, cm.x + jx, cm.y + jy, cm.w, cm.h, 5);
     c.fill();
-    // Crack lines
     c.strokeStyle = '#475569';
     c.lineWidth = 2;
     c.beginPath();
@@ -663,7 +837,7 @@ function drawCrumbles(c, t) {
 }
 
 /* -------------------------------------------------------------------------
-   HAZARDS (WATER CANAL, ELECTRIC FLOOR, PULSING ZAPPERS, GÀ ĐIỆN DRONE!)
+   HAZARDS, SIGNS, KEY, EXIT DOOR, ROPE, PLAYERS & FX
    ------------------------------------------------------------------------- */
 function drawHazards(c, t) {
   const hzList = state.level.hazards;
@@ -675,14 +849,9 @@ function drawHazards(c, t) {
       wg.addColorStop(0, '#38bdf8');
       wg.addColorStop(1, '#0369a1');
       c.fillStyle = wg;
-      c.fillRect(hz.x, hz.y + 6, hz.w, hz.h);
-      // Animated wave surface
       c.beginPath();
       c.moveTo(hz.x, hz.y + 12);
-      for (let x = hz.x; x <= hz.x + hz.w; x += 14) {
-        const wy = hz.y + 7 + Math.sin(x * 0.08 + t * 5) * 4;
-        c.lineTo(x, wy);
-      }
+      for (let x = hz.x; x <= hz.x + hz.w; x += 14) c.lineTo(x, hz.y + 7 + Math.sin(x * 0.08 + t * 5) * 4);
       c.lineTo(hz.x + hz.w, hz.y + hz.h);
       c.lineTo(hz.x, hz.y + hz.h);
       c.closePath();
@@ -692,22 +861,18 @@ function drawHazards(c, t) {
       c.beginPath();
       for (let x = hz.x; x <= hz.x + hz.w; x += 14) {
         const wy = hz.y + 7 + Math.sin(x * 0.08 + t * 5) * 4;
-        if (x === hz.x) c.moveTo(x, wy);
-        else c.lineTo(x, wy);
+        if (x === hz.x) c.moveTo(x, wy); else c.lineTo(x, wy);
       }
       c.stroke();
     } else {
-      // High-voltage electric floor strip!
       c.fillStyle = '#09152b';
       c.fillRect(hz.x, hz.y + 6, hz.w, hz.h);
-      // Crackling electric arcs
       c.strokeStyle = '#38e8ff';
       c.lineWidth = 4;
       c.beginPath();
       for (let x = hz.x; x <= hz.x + hz.w; x += 18) {
         const jy = hz.y + 12 + Math.sin(x * 0.25 + t * 28) * 6;
-        if (x === hz.x) c.moveTo(x, jy);
-        else c.lineTo(x, jy);
+        if (x === hz.x) c.moveTo(x, jy); else c.lineTo(x, jy);
       }
       c.stroke();
       c.strokeStyle = '#fef08a';
@@ -715,20 +880,17 @@ function drawHazards(c, t) {
       c.beginPath();
       for (let x = hz.x; x <= hz.x + hz.w; x += 18) {
         const jy = hz.y + 13 + Math.cos(x * 0.3 - t * 34) * 5;
-        if (x === hz.x) c.moveTo(x, jy);
-        else c.lineTo(x, jy);
+        if (x === hz.x) c.moveTo(x, jy); else c.lineTo(x, jy);
       }
       c.stroke();
     }
     c.restore();
   }
 
-  // Moving / Pulsing hazards
   for (let i = 0; i < state.movers.length; i++) {
     const m = state.movers[i];
     c.save();
     if (m.kind === 'pulseZap') {
-      // Emitter sockets top & bottom
       c.fillStyle = '#475569';
       c.strokeStyle = '#1b2234';
       c.lineWidth = 2.5;
@@ -736,75 +898,53 @@ function drawHazards(c, t) {
       drawRoundRect(c, m.x - 4, m.y + m.h - 6, m.w + 8, 12, 4); c.fill(); c.stroke();
 
       if (m.active) {
-        // Active crackling lightning column
         c.strokeStyle = '#38e8ff';
         c.lineWidth = 9;
-        c.beginPath();
-        c.moveTo(m.x + m.w * 0.5, m.y + 6);
-        c.lineTo(m.x + m.w * 0.5, m.y + m.h - 6);
-        c.stroke();
-
+        c.beginPath(); c.moveTo(m.x + m.w * 0.5, m.y + 6); c.lineTo(m.x + m.w * 0.5, m.y + m.h - 6); c.stroke();
         c.strokeStyle = '#fef08a';
         c.lineWidth = 3.5;
-        c.beginPath();
-        c.moveTo(m.x + m.w * 0.5, m.y + 6);
+        c.beginPath(); c.moveTo(m.x + m.w * 0.5, m.y + 6);
         for (let py = m.y + 14; py < m.y + m.h - 8; py += 12) {
           c.lineTo(m.x + m.w * 0.5 + Math.sin(py * 0.5 + t * 40) * 6, py);
         }
         c.lineTo(m.x + m.w * 0.5, m.y + m.h - 6);
         c.stroke();
       } else if (m.telegraph > 0) {
-        // Clear warning flicker before firing!
         c.strokeStyle = `rgba(250, 204, 21, ${0.35 + 0.55 * m.telegraph})`;
         c.lineWidth = 3;
         c.setLineDash([5, 5]);
-        c.beginPath();
-        c.moveTo(m.x + m.w * 0.5, m.y + 6);
-        c.lineTo(m.x + m.w * 0.5, m.y + m.h - 6);
-        c.stroke();
+        c.beginPath(); c.moveTo(m.x + m.w * 0.5, m.y + 6); c.lineTo(m.x + m.w * 0.5, m.y + m.h - 6); c.stroke();
         c.setLineDash([]);
       }
     } else if (m.kind === 'patrolZap') {
-      const cx = m.rx + m.w * 0.5;
-      const cy = m.ry + m.h * 0.5;
-      // Glowing electric orb
+      const cx = m.rx + m.w * 0.5, cy = m.ry + m.h * 0.5;
       c.fillStyle = 'rgba(56, 232, 255, 0.35)';
       c.beginPath(); c.arc(cx, cy, 22 + Math.sin(t * 14) * 3, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#0ea5e9';
       c.strokeStyle = '#1b2234';
       c.lineWidth = 2.8;
       c.beginPath(); c.arc(cx, cy, 14, 0, Math.PI * 2); c.fill(); c.stroke();
-      // Lightning bolt icon inside
       c.fillStyle = '#fef08a';
       c.beginPath();
       c.moveTo(cx + 2, cy - 8); c.lineTo(cx - 5, cy + 1); c.lineTo(cx, cy + 1);
       c.lineTo(cx - 2, cy + 8); c.lineTo(cx + 5, cy - 1); c.lineTo(cx, cy - 1);
       c.closePath(); c.fill();
     } else if (m.kind === 'chickenDrone') {
-      // Iconic Xóm Trọ Sunglasses Electric Chicken Drone!
-      const cx = m.rx + m.w * 0.5;
-      const cy = m.ry + m.h * 0.5 + Math.sin(t * 10) * 3;
+      const cx = m.rx + m.w * 0.5, cy = m.ry + m.h * 0.5 + Math.sin(t * 10) * 3;
       const flap = Math.sin(t * 22) * 5;
-      // Wings
       c.fillStyle = '#fef08a';
       c.strokeStyle = '#1b2234';
       c.lineWidth = 2.4;
       c.beginPath(); c.ellipse(cx - 19, cy + flap, 9, 5, -0.2, 0, Math.PI * 2); c.fill(); c.stroke();
       c.beginPath(); c.ellipse(cx + 19, cy + flap, 9, 5, 0.2, 0, Math.PI * 2); c.fill(); c.stroke();
-      // Red comb
       c.fillStyle = '#ef4444';
       c.beginPath(); c.arc(cx, cy - 17, 5, 0, Math.PI * 2); c.fill(); c.stroke();
-      // Body
       c.fillStyle = '#ffffff';
       c.beginPath(); c.ellipse(cx, cy, 17, 15, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      // Cool sunglasses
       c.fillStyle = '#0f172a';
-      c.fillRect(cx - 12, cy - 6, 10, 6);
-      c.fillRect(cx + 2, cy - 6, 10, 6);
+      c.fillRect(cx - 12, cy - 6, 10, 6); c.fillRect(cx + 2, cy - 6, 10, 6);
       c.fillStyle = '#38bdf8';
-      c.fillRect(cx - 10, cy - 4, 4, 2);
-      c.fillRect(cx + 4, cy - 4, 4, 2);
-      // Orange beak
+      c.fillRect(cx - 10, cy - 4, 4, 2); c.fillRect(cx + 4, cy - 4, 4, 2);
       c.fillStyle = '#f97316';
       c.beginPath(); c.moveTo(cx - 5, cy + 2); c.lineTo(cx + 5, cy + 2); c.lineTo(cx, cy + 10); c.closePath(); c.fill(); c.stroke();
     }
@@ -812,9 +952,6 @@ function drawHazards(c, t) {
   }
 }
 
-/* -------------------------------------------------------------------------
-   SIGNS, GOLDEN KEY, EXIT DOOR & ELASTIC ROPE
-   ------------------------------------------------------------------------- */
 function drawSigns(c) {
   const signs = state.level.signs;
   for (let i = 0; i < signs.length; i++) {
@@ -838,12 +975,8 @@ function drawSigns(c) {
 function drawDoor(c, t) {
   const dr = state.door;
   if (!dr) return;
-  const x = dr.x;
-  const y = dr.y - dr.h;
-  const cx = x + dr.w * 0.5;
-
+  const x = dr.x, y = dr.y - dr.h, cx = x + dr.w * 0.5;
   c.save();
-  // Arch frame
   c.fillStyle = dr.locked ? '#92400e' : '#f59e0b';
   c.strokeStyle = '#1b2234';
   c.lineWidth = 3.5;
@@ -851,16 +984,13 @@ function drawDoor(c, t) {
   c.fill(); c.stroke();
 
   if (dr.locked) {
-    // Closed wooden xóm trọ door with golden padlock
     c.fillStyle = '#d97706';
     drawRoundRect(c, x, y, dr.w, dr.h, 10);
     c.fill(); c.stroke();
-    // Door panels
     c.strokeStyle = '#78350f';
     c.lineWidth = 2.2;
     c.strokeRect(x + 8, y + 10, dr.w - 16, 22);
     c.strokeRect(x + 8, y + 38, dr.w - 16, 26);
-    // Padlock icon
     c.fillStyle = '#fde047';
     c.strokeStyle = '#1b2234';
     c.lineWidth = 2.5;
@@ -870,7 +1000,6 @@ function drawDoor(c, t) {
     c.fillStyle = '#1b2234';
     c.beginPath(); c.arc(cx, y + 39, 3, 0, Math.PI * 2); c.fill();
   } else {
-    // Open glowing doorway!
     const glow = c.createRadialGradient(cx, y + dr.h * 0.5, 6, cx, y + dr.h * 0.5, 42);
     glow.addColorStop(0, '#fef08a');
     glow.addColorStop(0.55, '#38bdf8');
@@ -879,7 +1008,6 @@ function drawDoor(c, t) {
     drawRoundRect(c, x, y, dr.w, dr.h, 10);
     c.fill(); c.stroke();
 
-    // Counter pill above door (`1/2`, `2/3`!)
     const bob = Math.sin(t * 5) * 3;
     c.fillStyle = '#16a34a';
     c.strokeStyle = '#1b2234';
@@ -887,7 +1015,6 @@ function drawDoor(c, t) {
     drawRoundRect(c, cx - 34, y - 34 + bob, 68, 24, 10);
     c.fill(); c.stroke();
     fillSoftText(c, `${dr.inCount}/${state.players.length}`, cx, y - 21 + bob, '800 14px Coiny, sans-serif', '#fef08a');
-
     if (dr.inCount > 0 && dr.inCount < state.players.length) {
       fillSoftText(c, '↓ Để ra', cx, y - 46 + bob, '800 11px "Baloo 2", sans-serif', '#ffffff');
     }
@@ -899,26 +1026,19 @@ function drawKey(c, t) {
   const k = state.key;
   if (!k || k.used) return;
   const bob = k.holderId === -1 ? Math.sin(t * 4.5) * 6 : Math.sin(t * 7) * 3;
-  const kx = k.rx;
-  const ky = k.ry + bob;
-
+  const kx = k.rx, ky = k.ry + bob;
   c.save();
-  // Sparkle aura
   c.fillStyle = 'rgba(253, 224, 71, 0.35)';
   c.beginPath(); c.arc(kx, ky, 21 + Math.sin(t * 8) * 3, 0, Math.PI * 2); c.fill();
-
   c.translate(kx, ky);
   c.rotate(Math.sin(t * 3.2) * 0.14);
-  // Key shaft & teeth
   c.fillStyle = '#facc15';
   c.strokeStyle = '#1b2234';
   c.lineWidth = 2.8;
-  c.beginPath();
-  c.roundRect(-2, -4, 20, 8, 3);
+  drawRoundRect(c, -2, -4, 20, 8, 3);
   c.fill(); c.stroke();
   c.fillRect(10, 4, 4, 7); c.strokeRect(10, 4, 4, 7);
   c.fillRect(15, 4, 4, 5); c.strokeRect(15, 4, 4, 5);
-  // Key ring head
   c.beginPath(); c.arc(-9, 0, 10, 0, Math.PI * 2); c.fill(); c.stroke();
   c.fillStyle = '#78350f';
   c.beginPath(); c.arc(-9, 0, 4, 0, Math.PI * 2); c.fill();
@@ -928,39 +1048,24 @@ function drawKey(c, t) {
 function drawRope(c) {
   if (!state.level.ropeEnabled) return;
   const maxLen = state.level.ropeLen;
-
   for (let i = 0; i < state.players.length - 1; i++) {
-    const a = state.players[i];
-    const b = state.players[i + 1];
+    const a = state.players[i], b = state.players[i + 1];
     if (!a.alive || !b.alive || a.inDoor || b.inDoor) continue;
-
     const ax = a.rx + PW * 0.5, ay = a.ry + PH * 0.56;
     const bx = b.rx + PW * 0.5, by = b.ry + PH * 0.56;
     const dist = Math.hypot(bx - ax, by - ay);
     const ratio = Math.min(1, dist / maxLen);
     const sag = Math.max(0, (1 - ratio) * 44);
-    const mx = (ax + bx) * 0.5;
-    const my = (ay + by) * 0.5 + sag;
+    const mx = (ax + bx) * 0.5, my = (ay + by) * 0.5 + sag;
 
     c.save();
-    // Dark outline
     c.strokeStyle = '#1b2234';
     c.lineWidth = 8.5;
     c.lineCap = 'round';
-    c.beginPath();
-    c.moveTo(ax, ay);
-    c.quadraticCurveTo(mx, my, bx, by);
-    c.stroke();
-
-    // Inner braided rope (yellow-orange when relaxed -> bright crimson when taut!)
+    c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(mx, my, bx, by); c.stroke();
     c.strokeStyle = ratio > 0.92 ? '#ef4444' : (ratio > 0.78 ? '#f97316' : '#facc15');
     c.lineWidth = 4.5;
-    c.beginPath();
-    c.moveTo(ax, ay);
-    c.quadraticCurveTo(mx, my, bx, by);
-    c.stroke();
-
-    // Knot dots at both waists
+    c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(mx, my, bx, by); c.stroke();
     c.fillStyle = '#d97706';
     c.strokeStyle = '#1b2234';
     c.lineWidth = 2;
@@ -970,9 +1075,6 @@ function drawRope(c) {
   }
 }
 
-/* -------------------------------------------------------------------------
-   EXPRESSIVE 2000s XÓM TRỌ CHARACTERS (+ X-RAY SHOCK & EMOTE BUBBLES!)
-   ------------------------------------------------------------------------- */
 function drawPlayers(c, t) {
   for (let i = 0; i < state.players.length; i++) {
     const p = state.players[i];
@@ -989,17 +1091,12 @@ function drawSinglePlayer(c, p, t) {
   c.save();
   c.translate(cx, bottomY);
 
-  // Electric X-Ray skeleton flash when zapped!
   if (!p.alive && p.deathKind === 'electric') {
-    const jitterX = Math.sin(t * 85) * 4;
-    const jitterY = Math.cos(t * 72) * 3;
-    c.translate(jitterX, jitterY);
-    const xrayFrame = Math.floor(t * 22) % 2 === 0;
-    if (xrayFrame) {
+    c.translate(Math.sin(t * 85) * 4, Math.cos(t * 72) * 3);
+    if (Math.floor(t * 22) % 2 === 0) {
       c.fillStyle = '#09152b';
       c.strokeStyle = '#38e8ff';
       c.lineWidth = 2.5;
-      // Skull & ribs silhouette
       c.beginPath(); c.arc(0, -30, 12, 0, Math.PI * 2); c.fill(); c.stroke();
       c.fillStyle = '#ffffff';
       c.beginPath(); c.arc(-4, -31, 3, 0, Math.PI * 2); c.arc(4, -31, 3, 0, Math.PI * 2); c.fill();
@@ -1017,46 +1114,33 @@ function drawSinglePlayer(c, p, t) {
     }
   }
 
-  // Squish when teammate lands on your head + slight stretch on jump
   let sx = 1, sy = 1;
   if (p.squishTimer > 0) {
     const k = p.squishTimer / 0.16;
     sx = 1 + 0.22 * k;
     sy = 1 - 0.2 * k;
   } else if (!p.onGround) {
-    sx = 0.94;
-    sy = 1.07;
+    sx = 0.94; sy = 1.07;
   }
   c.scale(sx * p.facing, sy);
-
-  // Subtle lean forward when pushing a heavy safe!
-  if (p.pushing !== 0) {
-    c.rotate(0.14);
-  }
+  if (p.pushing !== 0) c.rotate(0.14);
 
   const walk = p.onGround && Math.abs(p.vx) > 20 ? Math.sin(p.walkPhase * 1.4) : 0;
 
-  // Shoes & Legs
   c.fillStyle = sk.shoe;
   c.strokeStyle = '#1b2234';
   c.lineWidth = 2.4;
   c.beginPath(); c.ellipse(-6 + walk * 5, -3.5, 6.5, 4, 0, 0, Math.PI * 2); c.fill(); c.stroke();
   c.beginPath(); c.ellipse(6 - walk * 5, -3.5, 6.5, 4, 0, 0, Math.PI * 2); c.fill(); c.stroke();
 
-  // Shorts / Pants
   c.fillStyle = sk.pants;
-  drawRoundRect(c, -11, -14, 22, 9, 4);
-  c.fill(); c.stroke();
+  drawRoundRect(c, -11, -14, 22, 9, 4); c.fill(); c.stroke();
 
-  // Shirt / Torso
   c.fillStyle = sk.shirt;
-  drawRoundRect(c, -12, -28, 24, 17, 7);
-  c.fill(); c.stroke();
-  // Stripe detail
+  drawRoundRect(c, -12, -28, 24, 17, 7); c.fill(); c.stroke();
   c.fillStyle = sk.stripe;
   c.fillRect(-10, -21, 20, 4);
 
-  // Arms (raised when jumping, stretched forward when pushing!)
   c.fillStyle = sk.skin;
   if (p.pushing !== 0) {
     c.beginPath(); c.arc(14, -21, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -1065,29 +1149,20 @@ function drawSinglePlayer(c, p, t) {
     c.beginPath(); c.arc(-11, -28, 4.2, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  // Head
   c.fillStyle = sk.skin;
   c.beginPath(); c.arc(0, -35, 11.5, 0, Math.PI * 2); c.fill(); c.stroke();
 
-  // Hairstyle / Signature Accessory!
   c.fillStyle = sk.hair;
   if (sk.style === 'spiky') {
     c.beginPath();
-    c.moveTo(-11, -37);
-    c.lineTo(-13, -47);
-    c.lineTo(-4, -43);
-    c.lineTo(0, -51);
-    c.lineTo(5, -43);
-    c.lineTo(12, -46);
-    c.lineTo(11, -37);
+    c.moveTo(-11, -37); c.lineTo(-13, -47); c.lineTo(-4, -43); c.lineTo(0, -51);
+    c.lineTo(5, -43); c.lineTo(12, -46); c.lineTo(11, -37);
     c.quadraticCurveTo(0, -41, -11, -37);
-    c.closePath();
-    c.fill(); c.stroke();
+    c.closePath(); c.fill(); c.stroke();
   } else if (sk.style === 'band') {
     c.beginPath(); c.arc(0, -37, 11.5, Math.PI, 0); c.fill(); c.stroke();
     c.fillStyle = sk.bandColor || '#ef4444';
-    c.fillRect(-11.5, -41, 23, 4.5);
-    c.strokeRect(-11.5, -41, 23, 4.5);
+    c.fillRect(-11.5, -41, 23, 4.5); c.strokeRect(-11.5, -41, 23, 4.5);
   } else if (sk.style === 'bun') {
     c.beginPath(); c.arc(0, -37, 11.5, Math.PI, 0); c.fill(); c.stroke();
     c.beginPath(); c.arc(-9, -46, 5.2, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -1097,18 +1172,13 @@ function drawSinglePlayer(c, p, t) {
     c.beginPath(); c.arc(0, -38, 11.5, Math.PI, 0); c.fill(); c.stroke();
     c.fillRect(-2, -40, 16, 4.5); c.strokeRect(-2, -40, 16, 4.5);
   } else {
-    // Net Cafe Headset
     c.beginPath(); c.arc(0, -37, 11.5, Math.PI, 0); c.fill(); c.stroke();
-    c.strokeStyle = '#38bdf8';
-    c.lineWidth = 3.2;
+    c.strokeStyle = '#38bdf8'; c.lineWidth = 3.2;
     c.beginPath(); c.arc(0, -36, 13, Math.PI * 1.1, -Math.PI * 0.1); c.stroke();
-    c.fillStyle = '#38bdf8';
-    c.strokeStyle = '#1b2234';
-    c.lineWidth = 1.8;
+    c.fillStyle = '#38bdf8'; c.strokeStyle = '#1b2234'; c.lineWidth = 1.8;
     c.beginPath(); c.arc(-11, -35, 4, 0, Math.PI * 2); c.fill(); c.stroke();
   }
 
-  // Expressive eyes
   c.fillStyle = '#ffffff';
   c.strokeStyle = '#1b2234';
   c.lineWidth = 1.6;
@@ -1118,20 +1188,14 @@ function drawSinglePlayer(c, p, t) {
   c.beginPath(); c.arc(3.5, -34.5, 1.4, 0, Math.PI * 2); c.fill();
   c.beginPath(); c.arc(9.1, -34.5, 1.4, 0, Math.PI * 2); c.fill();
 
-  // Expression mouth (grinning or straining!)
   c.strokeStyle = '#1b2234';
   c.lineWidth = 1.8;
   c.beginPath();
-  if (p.pushing !== 0) {
-    c.moveTo(2, -28.5); c.lineTo(8, -28.5);
-  } else {
-    c.arc(5, -29.5, 3.2, 0.15, Math.PI - 0.15);
-  }
+  if (p.pushing !== 0) { c.moveTo(2, -28.5); c.lineTo(8, -28.5); }
+  else { c.arc(5, -29.5, 3.2, 0.15, Math.PI - 0.15); }
   c.stroke();
-
   c.restore();
 
-  // Floating Name Pill & Active Marker above character (unflipped!)
   const isMe = (state.mode === 'online' && p.id === state.net.mySlot) ||
                (state.mode === 'solo' && p.id === state.activeSoloSlot);
   const tagY = p.ry - 22;
@@ -1147,7 +1211,6 @@ function drawSinglePlayer(c, p, t) {
   c.fill(); c.stroke();
   fillSoftText(c, label, cx, tagY, '800 10.5px Coiny, sans-serif', '#ffffff');
 
-  // Golden bouncing pointer arrow over YOUR character (or active Solo character)!
   if (isMe) {
     const ab = Math.sin(t * 7) * 3;
     c.fillStyle = '#fde047';
@@ -1161,13 +1224,10 @@ function drawSinglePlayer(c, p, t) {
     c.fill(); c.stroke();
   }
 
-  // Push-lock badge in Solo mode
   if (state.mode === 'solo' && state.soloPushLock[p.id]) {
-    const dirIcon = state.soloPushLock[p.id] === 1 ? '➡🔒' : '⬅🔒';
-    fillSoftText(c, dirIcon, cx, tagY - 18, '800 12px "Baloo 2", sans-serif', '#fde047');
+    fillSoftText(c, state.soloPushLock[p.id] === 1 ? '➡🔒' : '⬅🔒', cx, tagY - 18, '800 12px "Baloo 2", sans-serif', '#fde047');
   }
 
-  // Emote Speech Bubble!
   if (p.emoteTimer > 0 && p.emoteId >= 0 && QUICK_EMOTES[p.emoteId]) {
     const em = QUICK_EMOTES[p.emoteId];
     const msg = `${em.icon} ${em.text}`;
@@ -1188,11 +1248,7 @@ function drawSinglePlayer(c, p, t) {
   c.restore();
 }
 
-/* -------------------------------------------------------------------------
-   PARTICLES, COMIC STARBURSTS & FLOATING POPUPS
-   ------------------------------------------------------------------------- */
 function drawFX(c) {
-  // Particles
   for (let i = 0; i < state.particles.length; i++) {
     const pt = state.particles[i];
     const alpha = Math.max(0, pt.life / pt.maxLife);
@@ -1206,61 +1262,41 @@ function drawFX(c) {
     c.fill(); c.stroke();
     c.restore();
   }
-
-  // Popups
   for (let i = 0; i < state.popups.length; i++) {
     const pop = state.popups[i];
-    const alpha = Math.min(1, pop.life * 2);
     c.save();
-    c.globalAlpha = alpha;
+    c.globalAlpha = Math.min(1, pop.life * 2);
     fillSoftText(c, pop.text, pop.x, pop.y, '800 18px Coiny, Baloo 2, sans-serif', pop.color);
     c.restore();
   }
-
-  // Comic Starbursts (BỐP! / GIẬT LỘ XƯƠNG! / TŨM!! / MỞ CỬA!)
   for (let i = 0; i < state.starbursts.length; i++) {
     const sb = state.starbursts[i];
     const p = 1 - sb.life / sb.maxLife;
     const scale = p < 0.16 ? 0.5 + (p / 0.16) * 0.65 : (1.15 - p * 0.12);
-    const alpha = sb.life < 0.25 ? sb.life / 0.25 : 1;
-
     c.save();
-    c.globalAlpha = alpha;
+    c.globalAlpha = sb.life < 0.25 ? sb.life / 0.25 : 1;
     c.translate(sb.x, sb.y);
     c.scale(scale, scale);
-
-    // Jagged comic star
-    const spikes = 12;
-    const outerR = 54, innerR = 32;
+    const spikes = 12, outerR = 54, innerR = 32;
     c.beginPath();
     for (let k = 0; k < spikes * 2; k++) {
       const r = k % 2 === 0 ? outerR : innerR;
       const a = (k * Math.PI) / spikes;
-      const px = Math.cos(a) * r * 1.45;
-      const py = Math.sin(a) * r * 0.72;
-      if (k === 0) c.moveTo(px, py);
-      else c.lineTo(px, py);
+      const px = Math.cos(a) * r * 1.45, py = Math.sin(a) * r * 0.72;
+      if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
     }
     c.closePath();
-    c.fillStyle = '#ffe600';
-    c.fill();
-    c.strokeStyle = '#1b2234';
-    c.lineWidth = 3.2;
-    c.stroke();
-
+    c.fillStyle = '#ffe600'; c.fill();
+    c.strokeStyle = '#1b2234'; c.lineWidth = 3.2; c.stroke();
     fillSoftText(c, sb.text, 0, 2, '800 17px Coiny, Baloo 2, sans-serif', sb.color);
     c.restore();
   }
 }
 
-/* -------------------------------------------------------------------------
-   MAIN RENDER ENTRY POINT
-   ------------------------------------------------------------------------- */
 function renderGame() {
   if (!ctx || !dom.canvas) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = dom.canvas.width;
-  const h = dom.canvas.height;
+  const w = dom.canvas.width, h = dom.canvas.height;
 
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1286,28 +1322,36 @@ function renderGame() {
     (renderOffY + sy) * dpr
   );
 
-  // Clip strictly to world bounds
   ctx.beginPath();
   ctx.rect(0, 0, WORLD_W, WORLD_H);
   ctx.clip();
 
   const t = state.elapsed;
   drawBackground(ctx, state.level.theme, t);
-  drawSigns(ctx);
-  drawDoor(ctx, t);
-  drawSolids(ctx);
-  drawBridges(ctx);
-  drawGates(ctx, t);
-  drawCrumbles(ctx, t);
-  drawElevators(ctx);
-  drawButtons(ctx);
-  drawSprings(ctx);
-  drawCrates(ctx, t);
-  drawHazards(ctx, t);
-  drawRope(ctx);
-  drawPlayers(ctx, t);
-  drawKey(ctx, t);
-  drawFX(ctx);
+
+  if (state.level.isHub) {
+    drawSolids(ctx, t);
+    drawHubScene(ctx, t);
+    drawPlayers(ctx, t);
+    drawFX(ctx);
+  } else {
+    drawSigns(ctx);
+    drawDoor(ctx, t);
+    drawSolids(ctx, t);
+    drawConveyors(ctx);
+    drawBridges(ctx);
+    drawGates(ctx, t);
+    drawCrumbles(ctx, t);
+    drawElevators(ctx);
+    drawButtons(ctx);
+    drawSprings(ctx);
+    drawCrates(ctx, t);
+    drawHazards(ctx, t);
+    drawRope(ctx);
+    drawPlayers(ctx, t);
+    drawKey(ctx, t);
+    drawFX(ctx);
+  }
 
   ctx.restore();
 }

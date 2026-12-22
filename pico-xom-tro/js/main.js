@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================================
-   PICO XÓM TRỌ — UI EVENTS, INPUTS (e.code), TOUCH PAD & SAFE 60FPS LOOP
+   PICO XÓM TRỌ — UI EVENTS, PICO HUB CLICK/NAV, INPUTS & SAFE 60FPS LOOP
    ========================================================================= */
 function updateSoundUI() {
   if (!dom.soundIcon || !dom.btnSound) return;
@@ -12,7 +12,9 @@ function updateSoundUI() {
 function renderLobbyUI() {
   dom.playerNameInput.value = state.myName;
 
-  // Skin picker pills
+  const prog = getProgressSummary();
+  dom.lobbyProgressBadge.textContent = `⭐ ${prog.stars}/${prog.maxStars} • Đã qua ${prog.cleared}/${prog.total} màn`;
+
   let skHtml = '';
   for (let i = 0; i < PLAYER_SKINS.length; i++) {
     const sk = PLAYER_SKINS[i];
@@ -21,7 +23,6 @@ function renderLobbyUI() {
   }
   dom.skinPicker.innerHTML = skHtml;
 
-  // 6 Default Online Rooms
   let roomsHtml = '';
   for (let i = 0; i < DEFAULT_ROOMS.length; i++) {
     const r = DEFAULT_ROOMS[i];
@@ -37,39 +38,82 @@ function renderLobbyUI() {
   }
   dom.roomsGrid.innerHTML = roomsHtml;
 
-  // 6 Level Selector cards
-  let stgHtml = '';
-  for (let i = 0; i < LEVELS_META.length; i++) {
-    const lv = LEVELS_META[i];
-    const rec = state.records[String(i)];
-    const stars = rec ? ('★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars)) : '☆☆☆';
-    const active = i === state.selectedStartLevel ? ' active' : '';
-    stgHtml += `
-      <button class="stage-chip${active}" data-level="${i}" type="button">
-        <div class="stage-chip-top"><span>${lv.icon} Màn ${lv.id}</span><span class="chip-stars">${stars}</span></div>
-        <div class="stage-chip-name">${lv.name}</div>
-      </button>
-    `;
-  }
-  dom.lobbyStageGrid.innerHTML = stgHtml;
-
-  // Populate room level select dropdown
-  if (dom.roomLevelSelect.options.length === 0) {
-    for (let i = 0; i < LEVELS_META.length; i++) {
-      const lv = LEVELS_META[i];
-      const opt = document.createElement('option');
-      opt.value = String(i);
-      opt.textContent = `Màn ${lv.id}: ${lv.name}`;
-      dom.roomLevelSelect.appendChild(opt);
-    }
-  }
-  dom.roomLevelSelect.value = String(state.selectedStartLevel);
-
-  // P2P status badge
   if (typeof window.Peer === 'function') {
     dom.p2pBadge.textContent = '🟢 WebRTC P2P sẵn sàng (2–3 Người)';
   } else {
-    dom.p2pBadge.textContent = '🟡 Đang Offline (Chơi Chung Máy / Tự Điều Khiển)';
+    dom.p2pBadge.textContent = '🟡 Đang Offline (Chơi Chung Máy / Tự Chơi)';
+  }
+}
+
+/* -------------------------------------------------------------------------
+   QUICK 18-STAGE PICKER MODAL (3 WORLDS x 6 BIG CARDS)
+   ------------------------------------------------------------------------- */
+function renderStageModal() {
+  const canControl = state.mode !== 'online' || state.net.isHost;
+
+  let tabsHtml = '';
+  for (let w = 0; w < WORLDS_META.length; w++) {
+    const wm = WORLDS_META[w];
+    const active = w === state.stageModalWorld ? ' active' : '';
+    tabsHtml += `<button class="sm-tab${active}" data-world="${w}" type="button">${wm.icon} ${wm.code}: ${wm.name}</button>`;
+  }
+  dom.stageModalTabs.innerHTML = tabsHtml;
+
+  const start = state.stageModalWorld * 6;
+  let cardsHtml = '';
+  for (let i = 0; i < 6; i++) {
+    const idx = start + i;
+    const lv = LEVELS_META[idx];
+    const rec = state.records[String(idx)];
+    const stars = rec ? ('★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars)) : '☆☆☆';
+    const isCurrent = state.phase !== 'hub' && state.levelIndex === idx;
+    cardsHtml += `
+      <button class="sm-card${rec ? ' cleared' : ''}${isCurrent ? ' current' : ''}" data-level="${idx}" type="button" ${canControl ? '' : 'disabled'}>
+        <div class="sm-card-top">
+          <span class="sm-code">${lv.icon} ${lv.code}</span>
+          <span class="sm-stars">${stars}</span>
+        </div>
+        <div class="sm-name">${lv.name}</div>
+        <div class="sm-sub">${lv.subtitle}</div>
+      </button>
+    `;
+  }
+  dom.stageModalGrid.innerHTML = cardsHtml;
+  dom.btnGoHub.style.display = canControl ? 'inline-flex' : 'none';
+}
+
+function openStageModal() {
+  if (state.view !== 'play' || state.phase === 'waiting') return;
+  audio.playUI();
+  state.stageModalWorld = state.hubWorldIndex || 0;
+  renderStageModal();
+  dom.overlayStages.classList.remove('hidden');
+}
+
+function closeStageModal() {
+  dom.overlayStages.classList.add('hidden');
+}
+
+function jumpToHubWorld(worldIdx) {
+  if (state.mode === 'online' && !state.net.isHost) {
+    showToast('👑 Chỉ Chủ phòng mới có thể chuyển Khu nhanh (hoặc cả đội chạy vào cổng 2 bên)!', 2.6);
+    return;
+  }
+  audio.playUI();
+  closeStageModal();
+  loadHub(worldIdx);
+  if (state.mode === 'online' && state.net.isHost) {
+    broadcastHubLoad(worldIdx);
+  }
+}
+
+function jumpToLevel(levelIdx) {
+  if (state.mode === 'online' && !state.net.isHost) return;
+  audio.playJoin();
+  closeStageModal();
+  loadLevel(levelIdx, true);
+  if (state.mode === 'online' && state.net.isHost) {
+    broadcastLevelLoad(levelIdx);
   }
 }
 
@@ -77,27 +121,24 @@ function enterPlayView(pillLabel) {
   state.view = 'play';
   dom.lobbyView.classList.add('hidden');
   dom.playView.classList.remove('hidden');
-  dom.roomPill.textContent = pillLabel || 'PICO CO-OP';
+  dom.roomPill.textContent = pillLabel || 'PICO CO-OP • 18 MÀN';
+  dom.btnStages.style.display = 'inline-flex';
   dom.btnLobby.style.display = 'inline-flex';
   dom.btnRestart.style.display = 'inline-flex';
   dom.btnCopyInvite.style.display = state.mode === 'online' ? 'inline-flex' : 'none';
 
-  // Show Solo extra buttons on mobile touch pad only in Solo mode
   dom.touchSwitch.style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
   dom.touchLock.style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
 
-  // Footer control instructions tailored to mode
   if (state.mode === 'local2p') {
-    dom.footerControls.innerHTML = '<span><b>P1:</b> W A S D</span> • <span><b>P2:</b> ↑ ← ↓ →</span> • <span><b>R:</b> Chơi lại</span>';
+    dom.footerControls.innerHTML = '<span><b>P1:</b> W A S D</span> • <span><b>P2:</b> ↑ ← ↓ →</span> • <span><b>R:</b> Lại</span>';
   } else if (state.mode === 'solo') {
     dom.footerControls.innerHTML = '<span><b>WASD/↑←↓→:</b> Đi & Nhảy</span> • <span><b>Tab:</b> Đổi người</span> • <span><b>F:</b> Khóa đẩy</span> • <span><b>R:</b> Lại</span>';
   } else {
-    dom.footerControls.innerHTML = '<span><b>WASD/↑←↓→/Space:</b> Đi & Nhảy</span> • <span><b>1–5:</b> Gọi đồng đội</span> • <span><b>R:</b> Lại màn</span>';
+    dom.footerControls.innerHTML = '<span><b>WASD/↑←↓→/Space:</b> Đi & Nhảy</span> • <span><b>1–5:</b> Gọi team</span> • <span><b>R:</b> Lại</span>';
   }
 
-  requestAnimationFrame(() => {
-    resizeCanvas();
-  });
+  requestAnimationFrame(() => resizeCanvas());
 }
 
 function returnToLobby() {
@@ -108,7 +149,8 @@ function returnToLobby() {
   hideAllOverlays();
   dom.playView.classList.add('hidden');
   dom.lobbyView.classList.remove('hidden');
-  dom.roomPill.textContent = 'SẢNH 6 MÀN • 2–3 NGƯỜI';
+  dom.roomPill.textContent = '18 MÀN • ONLINE 2–3 NGƯỜI';
+  dom.btnStages.style.display = 'none';
   dom.btnLobby.style.display = 'none';
   dom.btnCopyInvite.style.display = 'none';
   dom.btnRestart.style.display = 'none';
@@ -125,26 +167,33 @@ function showAlertOverlay(banner, title, subHtml) {
 
 function showClearOverlay(stars, isAllClear) {
   hideAllOverlays();
-  const lv = state.level ? state.level.meta : LEVELS_META[state.levelIndex];
+  const lv = state.level && state.level.meta ? state.level.meta : LEVELS_META[state.levelIndex];
   const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
 
-  dom.clearBanner.textContent = isAllClear ? '👑 PHÁ ĐẢO CẢ 6 MÀN!!' : `🎉 QUA MÀN ${lv.id}/6 THÀNH CÔNG!`;
-  dom.clearTitle.textContent = isAllClear ? 'BIỆT ĐỘI XÓM TRỌ VÔ ĐỊCH!' : `${lv.icon} ${lv.name.toUpperCase()}!`;
+  dom.clearBanner.textContent = isAllClear
+    ? '👑 PHÁ ĐẢO TRỌN BỘ 18 MÀN!!'
+    : `🎉 QUA MÀN ${lv.code} (${lv.id}/${LEVELS_META.length}) THÀNH CÔNG!`;
+  dom.clearTitle.textContent = isAllClear
+    ? 'HUYỀN THOẠI PICO XÓM TRỌ!'
+    : `${lv.icon} ${lv.name.toUpperCase()}!`;
   dom.clearStars.textContent = starStr;
   dom.clearSub.textContent = isAllClear
-    ? 'Tuyệt vời! Cả đội đã chinh phục toàn bộ 6 thử thách Pico Xóm Trọ một cách ăn ý đỉnh cao!'
-    : `Phối hợp quá đỉnh! Chuẩn bị bước vào Màn ${lv.id + 1}: ${LEVELS_META[state.levelIndex + 1].name}!`;
+    ? 'Đỉnh cao đồng đội! Cả nhóm đã chinh phục toàn bộ 18 màn chơi qua 3 Khu của Pico Xóm Trọ!'
+    : `Phối hợp quá ăn ý! Sẵn sàng chinh phục Màn ${LEVELS_META[state.levelIndex + 1].code}: ${LEVELS_META[state.levelIndex + 1].name}!`;
 
   dom.statTime.textContent = formatTime(state.levelTime);
   dom.statDeaths.textContent = String(state.deaths);
-  dom.statMode.textContent = state.mode === 'online' ? `Online ${state.players.length}P` : (state.mode === 'local2p' ? '2P Chung Máy' : `Tự Chơi ${state.players.length}P`);
+  dom.statMode.textContent = state.mode === 'online'
+    ? `Online ${state.players.length}P`
+    : (state.mode === 'local2p' ? '2P Chung Máy' : `Tự Chơi ${state.players.length}P`);
 
   const canControl = state.mode !== 'online' || state.net.isHost;
   dom.btnNextLevel.style.display = (!isAllClear && canControl) ? 'inline-flex' : 'none';
+  dom.btnClearHub.style.display = canControl ? 'inline-flex' : 'none';
   dom.btnReplayLevel.style.display = canControl ? 'inline-flex' : 'none';
 
   if (state.mode === 'online' && !state.net.isHost) {
-    dom.clearSub.textContent += ' (Chờ Chủ phòng bấm chuyển màn tiếp theo!)';
+    dom.clearSub.textContent += ' (Chờ Chủ phòng bấm chuyển màn tiếp theo hoặc về Sảnh chọn màn!)';
   }
   dom.overlayClear.classList.remove('hidden');
 }
@@ -162,12 +211,16 @@ function startLocalOrSolo(mode, playerCount) {
 
   const pill = mode === 'local2p' ? '👥 2P CHUNG MÁY' : `🧠 TỰ CHƠI ${state.targetPlayers}P`;
   enterPlayView(pill);
-  loadLevel(state.selectedStartLevel, true);
+  // Enter Playable Pico Park Stage Hub directly!
+  loadHub(state.hubWorldIndex || 0);
 }
 
 function restartCurrentLevel() {
-  if (state.view !== 'play') return;
-  if (state.phase === 'waiting') return;
+  if (state.view !== 'play' || state.phase === 'waiting') return;
+  if (state.phase === 'hub') {
+    jumpToHubWorld(state.hubWorldIndex);
+    return;
+  }
   if (state.mode === 'online' && !state.net.isHost) {
     sendToHost({ type: 'restart_req' });
     showToast('📢 Đã nhắn Chủ phòng xin chơi lại màn!', 2.5);
@@ -184,7 +237,7 @@ function goNextLevel() {
   if (state.mode === 'online' && !state.net.isHost) return;
   const next = state.levelIndex + 1;
   if (next >= LEVELS_META.length) {
-    returnToLobby();
+    jumpToHubWorld(0);
     return;
   }
   audio.playJoin();
@@ -197,12 +250,8 @@ function goNextLevel() {
 function switchSoloSlot(targetSlot) {
   if (state.mode !== 'solo' || state.view !== 'play') return;
   const n = state.players.length || 2;
-  if (typeof targetSlot === 'number') {
-    state.activeSoloSlot = ((targetSlot % n) + n) % n;
-  } else {
-    state.activeSoloSlot = (state.activeSoloSlot + 1) % n;
-  }
-  // Clear push-lock on the newly focused character so player has direct control
+  if (typeof targetSlot === 'number') state.activeSoloSlot = ((targetSlot % n) + n) % n;
+  else state.activeSoloSlot = (state.activeSoloSlot + 1) % n;
   state.soloPushLock[state.activeSoloSlot] = 0;
   audio.playUI();
   renderSoloSwitchBar();
@@ -222,6 +271,65 @@ function toggleSoloPushLock() {
   }
   audio.playUI();
   renderSoloSwitchBar();
+}
+
+/* -------------------------------------------------------------------------
+   CANVAS INTERACTION IN PICO HUB (HOVER + 1-CLICK TO ENTER ANY DOOR!)
+   ------------------------------------------------------------------------- */
+function hitTestHubDoor(wx, wy) {
+  if (state.phase !== 'hub' || !state.hubDoors) return -1;
+  for (let i = 0; i < state.hubDoors.length; i++) {
+    const d = state.hubDoors[i];
+    if (wx >= d.x - 10 && wx <= d.x + d.w + 10 && wy >= d.y - d.h - 62 && wy <= d.y + 4) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function bindCanvasHubPointer() {
+  if (!dom.canvas) return;
+  dom.canvas.addEventListener('pointermove', (e) => {
+    if (state.phase !== 'hub') {
+      state.hoveredHubDoor = -1;
+      dom.canvas.style.cursor = 'default';
+      return;
+    }
+    const canClick = state.mode !== 'online' || state.net.isHost;
+    if (!canClick) return;
+    const pt = clientToWorld(e.clientX, e.clientY);
+    const hit = hitTestHubDoor(pt.x, pt.y);
+    state.hoveredHubDoor = hit;
+
+    const pPrev = state.level && state.level.prevPortal;
+    const pNext = state.level && state.level.nextPortal;
+    const hitPortal = (pPrev && rectsOverlap(pt.x, pt.y, 1, 1, pPrev.x, pPrev.y, pPrev.w, pPrev.h)) ||
+                      (pNext && rectsOverlap(pt.x, pt.y, 1, 1, pNext.x, pNext.y, pNext.w, pNext.h));
+    dom.canvas.style.cursor = (hit >= 0 || hitPortal) ? 'pointer' : 'default';
+  });
+
+  dom.canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase !== 'hub' || !state.level || !state.level.isHub) return;
+    const canClick = state.mode !== 'online' || state.net.isHost;
+    if (!canClick) return;
+    audio.unlock();
+    const pt = clientToWorld(e.clientX, e.clientY);
+
+    const hitDoor = hitTestHubDoor(pt.x, pt.y);
+    if (hitDoor >= 0 && state.hubDoors[hitDoor]) {
+      jumpToLevel(state.hubDoors[hitDoor].levelIndex);
+      return;
+    }
+    const pPrev = state.level.prevPortal;
+    if (pPrev && rectsOverlap(pt.x, pt.y, 1, 1, pPrev.x, pPrev.y, pPrev.w, pPrev.h)) {
+      jumpToHubWorld(pPrev.targetWorld);
+      return;
+    }
+    const pNext = state.level.nextPortal;
+    if (pNext && rectsOverlap(pt.x, pt.y, 1, 1, pNext.x, pNext.y, pNext.w, pNext.h)) {
+      jumpToHubWorld(pNext.targetWorld);
+    }
+  });
 }
 
 /* -------------------------------------------------------------------------
@@ -257,7 +365,6 @@ function syncKeyboardInputs(jumpTriggeredP1, jumpTriggeredP2) {
 }
 
 window.addEventListener('keydown', (e) => {
-  // Ignore typing inside input fields
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -279,20 +386,14 @@ window.addEventListener('keydown', (e) => {
       updateSoundUI();
       return;
     }
+    if (code === 'Escape' && !dom.overlayStages.classList.contains('hidden')) {
+      closeStageModal();
+      return;
+    }
     if (state.view === 'play') {
-      if (code === 'KeyR') {
-        restartCurrentLevel();
-        return;
-      }
-      if (code === 'Tab' && state.mode === 'solo') {
-        switchSoloSlot();
-        return;
-      }
-      if (code === 'KeyF' && state.mode === 'solo') {
-        toggleSoloPushLock();
-        return;
-      }
-      // Quick Emotes 1..5
+      if (code === 'KeyR') { restartCurrentLevel(); return; }
+      if (code === 'Tab' && state.mode === 'solo') { switchSoloSlot(); return; }
+      if (code === 'KeyF' && state.mode === 'solo') { toggleSoloPushLock(); return; }
       if (code === 'Digit1') { sendEmote(0); return; }
       if (code === 'Digit2') { sendEmote(1); return; }
       if (code === 'Digit3') { sendEmote(2); return; }
@@ -353,13 +454,11 @@ function bindTouchHold(btn, prop, isJump) {
    DOM EVENT LISTENERS
    ------------------------------------------------------------------------- */
 function bindAllUI() {
-  // Player name input
   dom.playerNameInput.addEventListener('input', () => {
     state.myName = dom.playerNameInput.value.trim().slice(0, 14) || 'Thanh Niên';
     saveProfile();
   });
 
-  // Skin picker (event delegation)
   dom.skinPicker.addEventListener('click', (e) => {
     const btn = e.target.closest('.skin-dot');
     if (!btn) return;
@@ -370,18 +469,16 @@ function bindAllUI() {
     renderLobbyUI();
   });
 
-  // 6 Default rooms (event delegation)
   dom.roomsGrid.addEventListener('click', (e) => {
     const card = e.target.closest('.room-card');
     if (!card) return;
     joinOnlineRoom(card.dataset.room);
   });
 
-  // Custom room join & random code generator
   dom.btnJoinCustom.addEventListener('click', () => {
     const raw = dom.customRoomInput.value.trim();
     if (!raw) {
-      showToast('⚠️ Hãy nhập mã phòng (ví dụ: XOM99) hoặc bấm Mã ngẫu nhiên!', 2.8);
+      showToast('⚠️ Hãy nhập mã phòng (VD: XOM99) hoặc bấm Mã ngẫu nhiên!', 2.8);
       dom.customRoomInput.focus();
       return;
     }
@@ -398,22 +495,12 @@ function bindAllUI() {
     joinOnlineRoom(code);
   });
 
-  // Level selector in lobby
-  dom.lobbyStageGrid.addEventListener('click', (e) => {
-    const chip = e.target.closest('.stage-chip');
-    if (!chip) return;
-    state.selectedStartLevel = parseInt(chip.dataset.level, 10) || 0;
-    audio.unlock();
-    audio.playUI();
-    renderLobbyUI();
-  });
-
-  // Offline / Local / Solo mode buttons
   dom.btnLocal2P.addEventListener('click', () => startLocalOrSolo('local2p', 2));
   dom.btnSolo2P.addEventListener('click', () => startLocalOrSolo('solo', 2));
   dom.btnSolo3P.addEventListener('click', () => startLocalOrSolo('solo', 3));
 
   // Topbar actions
+  dom.btnStages.addEventListener('click', openStageModal);
   dom.btnLobby.addEventListener('click', returnToLobby);
   dom.btnCopyInvite.addEventListener('click', copyInviteLink);
   dom.btnRestart.addEventListener('click', restartCurrentLevel);
@@ -421,6 +508,29 @@ function bindAllUI() {
     audio.toggleMute();
     updateSoundUI();
   });
+
+  // Hub World Switch Bar (Khu 1 / Khu 2 / Khu 3)
+  dom.hubWorldBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.hub-world-btn');
+    if (!btn) return;
+    jumpToHubWorld(parseInt(btn.dataset.world, 10) || 0);
+  });
+
+  // Quick 18-Stage Modal
+  dom.stageModalTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('.sm-tab');
+    if (!tab) return;
+    state.stageModalWorld = parseInt(tab.dataset.world, 10) || 0;
+    audio.playUI();
+    renderStageModal();
+  });
+  dom.stageModalGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.sm-card');
+    if (!card || card.disabled) return;
+    jumpToLevel(parseInt(card.dataset.level, 10) || 0);
+  });
+  dom.btnGoHub.addEventListener('click', () => jumpToHubWorld(state.stageModalWorld));
+  dom.btnCloseStages.addEventListener('click', closeStageModal);
 
   // Online Room Overlay buttons
   dom.btnCount2.addEventListener('click', () => {
@@ -436,12 +546,6 @@ function bindAllUI() {
     audio.playUI();
     broadcastFromHost(buildLobbyPayload());
     syncRoomOverlayUI();
-  });
-  dom.roomLevelSelect.addEventListener('change', () => {
-    if (!state.net.isHost) return;
-    state.selectedStartLevel = parseInt(dom.roomLevelSelect.value, 10) || 0;
-    audio.playUI();
-    broadcastFromHost(buildLobbyPayload());
   });
   dom.btnStartOnline.addEventListener('click', hostStartOnlineMatch);
   dom.btnRoomCopy.addEventListener('click', copyInviteLink);
@@ -459,51 +563,41 @@ function bindAllUI() {
     }
   });
 
-  // Clear & Alert overlay buttons
+  // Stage Clear & Alert buttons
   dom.btnNextLevel.addEventListener('click', goNextLevel);
+  dom.btnClearHub.addEventListener('click', () => jumpToHubWorld(state.hubWorldIndex));
   dom.btnReplayLevel.addEventListener('click', restartCurrentLevel);
-  dom.btnClearLobby.addEventListener('click', returnToLobby);
   dom.btnAlertLobby.addEventListener('click', returnToLobby);
 
-  // Solo Switch Bar (event delegation)
+  // Solo Switch Bar
   dom.soloSwitchBar.addEventListener('click', (e) => {
     const lockBtn = e.target.closest('#btnSoloPushLock');
-    if (lockBtn) {
-      toggleSoloPushLock();
-      return;
-    }
+    if (lockBtn) { toggleSoloPushLock(); return; }
     const pill = e.target.closest('.solo-pill');
-    if (pill) {
-      switchSoloSlot(parseInt(pill.dataset.slot, 10) || 0);
-    }
+    if (pill) switchSoloSlot(parseInt(pill.dataset.slot, 10) || 0);
   });
 
-  // Emote Bar (event delegation)
+  // Emotes
   dom.emoteRow.addEventListener('click', (e) => {
     const btn = e.target.closest('.emote-btn');
     if (!btn) return;
     sendEmote(parseInt(btn.dataset.emote, 10) || 0);
   });
 
-  // Mobile touch pad
+  // Touch Pad
   bindTouchHold(dom.touchLeft, 'left', false);
   bindTouchHold(dom.touchRight, 'right', false);
   bindTouchHold(dom.touchJump, 'jumpHeld', true);
   bindTouchHold(dom.touchDown, 'down', false);
-  dom.touchSwitch.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    switchSoloSlot();
-  });
-  dom.touchLock.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    toggleSoloPushLock();
-  });
+  dom.touchSwitch.addEventListener('pointerdown', (e) => { e.preventDefault(); switchSoloSlot(); });
+  dom.touchLock.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleSoloPushLock(); });
 
+  bindCanvasHubPointer();
   window.addEventListener('resize', resizeCanvas);
 }
 
 /* -------------------------------------------------------------------------
-   SAFE 60FPS ANIMATION LOOP (ANTI-FREEZE + FIXED TIMESTEP PHYSICS)
+   SAFE 60FPS ANIMATION LOOP
    ------------------------------------------------------------------------- */
 let lastFrameTime = performance.now();
 
@@ -517,12 +611,10 @@ function gameLoop(now) {
 
     if (state.view === 'play' && state.level) {
       if (state.mode === 'online' && !state.net.isHost) {
-        // Guest: 60FPS interpolation + heartbeat input
         state.net.inpAccum += dt;
         sendGuestInput(false);
         interpolateGuestFrame(dt);
-      } else if (state.phase === 'playing' || state.phase === 'resetting') {
-        // Authoritative 60Hz fixed-timestep physics (Host / Local2P / Solo)
+      } else if (state.phase === 'hub' || state.phase === 'playing' || state.phase === 'resetting') {
         state.physAccum = Math.min(0.1, state.physAccum + dt);
         let substeps = 0;
         while (state.physAccum >= FIXED_DT && substeps < 4) {
@@ -544,16 +636,12 @@ function gameLoop(now) {
   }
 }
 
-/* -------------------------------------------------------------------------
-   INIT & AUTO-JOIN INVITE LINK (?room=XXX)
-   ------------------------------------------------------------------------- */
 function init() {
   updateSoundUI();
   bindAllUI();
   renderLobbyUI();
   resizeCanvas();
 
-  // Check invite URL param ?room=
   try {
     const params = new URLSearchParams(window.location.search);
     const inviteRoom = params.get('room');

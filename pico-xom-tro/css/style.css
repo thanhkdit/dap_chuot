@@ -173,6 +173,11 @@ html, body {
   color: #ffffff;
   box-shadow: 0 3px 0 #075985;
 }
+.glossy-btn.btn-stages {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 58%, #15803d 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #14532d;
+}
 .glossy-btn.muted {
   background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
   color: #334155;
@@ -237,6 +242,21 @@ html, body {
   font-weight: 700;
   color: #f0f9ff;
   line-height: 1.35;
+}
+
+.hero-prog-row {
+  margin-top: 7px;
+}
+
+.progress-pill {
+  display: inline-block;
+  padding: 2.5px 11px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #fef08a;
+  color: #78350f;
+  font-family: var(--font-fat);
+  font-size: 11.5px;
 }
 
 .profile-box {
@@ -507,6 +527,147 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Pico Park Hub World Selector Bar */
+.hub-world-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  border-radius: 13px;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+}
+
+.hub-world-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hub-world-btn {
+  padding: 5px 13px;
+  border-radius: 11px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: var(--ink);
+  font-family: var(--font-fat);
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #64748b;
+  transition: transform 0.06s, filter 0.1s;
+  touch-action: manipulation;
+}
+.hub-world-btn:hover { filter: brightness(1.04); }
+.hub-world-btn:active { transform: translateY(2px); }
+.hub-world-btn.active {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #14532d;
+}
+
+.hub-stars-pill {
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 2.2px solid var(--ink);
+  background: #17253d;
+  color: #fde047;
+  font-family: var(--font-fat);
+  font-size: 12px;
+}
+
+/* Quick 18-Stage Picker Modal */
+.modal-stages {
+  max-width: 680px;
+}
+
+.sm-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sm-tab {
+  padding: 6px 13px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-fat);
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #94a3b8;
+}
+.sm-tab.active {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #075985;
+}
+
+.sm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sm-card {
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 14px;
+  border: 2.8px solid var(--ink);
+  background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b45309;
+  transition: transform 0.06s, filter 0.1s;
+  touch-action: manipulation;
+}
+.sm-card:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); }
+.sm-card:active:not(:disabled) { transform: translateY(2px); }
+.sm-card:disabled { opacity: 0.72; cursor: default; }
+.sm-card.cleared {
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  box-shadow: 0 4px 0 #15803d;
+}
+.sm-card.current {
+  box-shadow: 0 0 0 3px #f97316, 0 4px 0 #b45309;
+}
+
+.sm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.sm-code {
+  font-family: var(--font-fat);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.sm-stars {
+  color: #d97706;
+  font-size: 13px;
+}
+.sm-name {
+  margin-top: 2px;
+  font-family: var(--font-fat);
+  font-size: 12.5px;
+  color: #0c4a6e;
+}
+.sm-sub {
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.25;
 }
 
 .hud-bar {

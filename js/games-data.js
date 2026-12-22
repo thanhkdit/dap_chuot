@@ -946,7 +946,7 @@ const GAMES = [
     categoryLabel: '💣 Hành động',
     badge: { text: 'MỚI!', className: 'ribbon-new' },
     controls: 'WASD / ↑←↓→ • Online 2–3P',
-    description: 'Game đồng đội chuẩn Pico Park 6 màn cực cuốn! Online P2P 2–3 người, đứng đầu xây tháp, đẩy két sắt, cầu rút, thang máy & đu dây trói chung!',
+    description: 'Game đồng đội chuẩn Pico Park 18 màn (3 Khu • Sảnh Cửa Chọn Màn)! Online P2P 2–3 người, đứng đầu xây tháp, đẩy két, sàn xà bông, mật mã 1-2-3, băng chuyền, cáp treo & đu dây!',
     ctaClass: 'cta-green',
     // Custom 16:10 inline SVG cover art: 3-player Xóm Trọ tower grabbing golden key, heavy safe [3], red button, exit door & starburst
     thumbnailSVG: `

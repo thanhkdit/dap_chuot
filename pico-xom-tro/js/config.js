@@ -7,18 +7,29 @@ const WORLD_W = 1280;
 const WORLD_H = 640;
 const TILE = 40;
 
-// Physics constants (tuned & mathematically verified for all 6 levels)
+// Physics constants (tuned & mathematically verified for all 18 levels)
 const FIXED_DT = 1 / 60;
 const PW = 30;               // Player hitbox width
 const PH = 42;               // Player hitbox height
 const MOVE_SPEED = 240;      // px/s horizontal walk
 const PUSH_SPEED = 112;      // px/s heavy crate push
 const GRAVITY = 1480;        // px/s^2
-const JUMP_VEL = -558;       // Max solo jump = 558^2 / (2*1480) = 105.2 px (clears 80px, blocks 120px)
+const JUMP_VEL = -558;       // Max solo jump = 100.6px (clears 80px, blocks 120px)
 const SPRING_VEL = -795;     // Max spring bounce = 213.5 px
 const MAX_FALL = 880;
 const COYOTE_TIME = 0.095;
 const JUMP_BUFFER = 0.115;
+
+// Soapy ice floor physics (low friction comedy!)
+const ICE_ACCEL = 620;
+const ICE_DECEL = 230;
+
+// 3 Worlds (6 stages each = 18 total stages!)
+const WORLDS_META = [
+  { id: 0, code: 'KHU 1', name: 'Xóm Trọ Khởi Động', icon: '🏠', color: '#22c55e', accent: '#dcfce7', desc: 'Màn 1–6 • Làm quen đứng đầu, đẩy két, thang máy & dây thừng!' },
+  { id: 1, code: 'KHU 2', name: 'Phố Xá Rắc Rối',    icon: '⚡', color: '#0ea5e9', accent: '#e0f2fe', desc: 'Màn 7–12 • Sàn xà bông, mật mã 1-2-3, băng chuyền & cáp treo!' },
+  { id: 2, code: 'KHU 3', name: 'Đại Cao Thủ',       icon: '👑', color: '#f59e0b', accent: '#fef3c7', desc: 'Màn 13–18 • Phòng đôi, cầu gạch vỡ, kho lạnh & Chung Kết Đại Tháp!' }
+];
 
 // Elastic rope settings (Level 4)
 const ROPE_LEN_2P = 176;

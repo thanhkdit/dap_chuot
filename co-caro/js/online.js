@@ -142,6 +142,7 @@ function bindDataChannel(conn, isHost) {
       state.oppName = msg.guestName || 'Khách (O)';
       syncPlayersHUD();
       showToast(`🎉 ${state.oppName} đã vào phòng! Chiến thôi!`);
+      appendCaroChat({ isSys: true, text: `🟢 ${state.oppName} (Quân O) đã vào phòng!` });
       return;
     }
     if (msg.type === 'welcome') {
@@ -150,6 +151,7 @@ function bindDataChannel(conn, isHost) {
       resetBoardState(msg.turn || 'X');
       syncPlayersHUD();
       showToast(`🎉 Đã ghép đôi với ${state.oppName}!`);
+      appendCaroChat({ isSys: true, text: `🟢 Đã ghép đôi với ${state.oppName} (Quân X)!` });
       return;
     }
     if (msg.type === 'move') {
@@ -160,12 +162,22 @@ function bindDataChannel(conn, isHost) {
       resetBoardState(msg.starter || 'X');
       overlayResult.classList.add('hidden');
       showToast('🔄 Đối thủ đã mở ván mới!');
+      appendCaroChat({ isSys: true, text: `🔄 ${state.oppName} đã mở ván mới!` });
       audio.playJoin();
       return;
     }
     if (msg.type === 'react') {
       audio.playReact();
       showToast(`${state.oppName}: ${msg.text}`);
+      handleCaroIncomingChat({
+        sender: `${state.oppName} (${state.myRole === 'X' ? 'O' : 'X'})`,
+        side: state.myRole === 'X' ? 'O' : 'X',
+        text: msg.text
+      }, false, true);
+      return;
+    }
+    if (msg.type === 'chat') {
+      handleCaroIncomingChat(msg, false, false);
     }
   });
 
@@ -177,6 +189,7 @@ function bindDataChannel(conn, isHost) {
 
     if (state.myRole === 'X') {
       // Host stays in room waiting for next challenger!
+      appendCaroChat({ isSys: true, text: `👋 ${state.oppName} đã rời phòng.` });
       state.oppName = 'Đang chờ...';
       syncPlayersHUD();
       overlayResult.classList.add('hidden');
@@ -185,6 +198,7 @@ function bindDataChannel(conn, isHost) {
       waitSub.innerHTML = 'Đối thủ vừa thoát phòng. Bạn vẫn giữ phòng — chờ người khác vào hoặc gửi lại link mời nhé!';
       overlayWait.classList.remove('hidden');
     } else {
+      appendCaroChat({ isSys: true, text: '🔌 Chủ phòng đã thoát.' });
       overlayResult.classList.add('hidden');
       waitBanner.textContent = '🔌 CHỦ PHÒNG ĐÃ THOÁT';
       waitTitle.textContent = 'MẤT KẾT NỐI PHÒNG';
@@ -192,4 +206,129 @@ function bindDataChannel(conn, isHost) {
       overlayWait.classList.remove('hidden');
     }
   });
+}
+
+/* =======================================================================
+   5B. ROOM CHAT FOR CỜ CARO (REAL-TIME P2P + QUICK MESSAGES)
+   ======================================================================= */
+function getCaroClockHM() {
+  const d = new Date();
+  const h = d.getHours();
+  const m = d.getMinutes();
+  return `${h < 10 ? '0' : ''}${h}:${m < 10 ? '0' : ''}${m}`;
+}
+
+function updateCaroChatBadge() {
+  if (!chatBadge) return;
+  if (state.chatUnread > 0 && !state.chatOpen) {
+    chatBadge.textContent = state.chatUnread > 9 ? '9+' : String(state.chatUnread);
+    chatBadge.classList.remove('hidden');
+  } else {
+    chatBadge.classList.add('hidden');
+  }
+}
+
+function clearCaroChat(welcomeText) {
+  state.chatUnread = 0;
+  updateCaroChatBadge();
+  if (chatMessages) chatMessages.innerHTML = '';
+  if (welcomeText) appendCaroChat({ isSys: true, text: welcomeText });
+}
+
+function appendCaroChat(opts) {
+  if (!chatMessages) return;
+  const el = document.createElement('div');
+  if (opts.isSys) {
+    el.className = 'chat-msg sys';
+    el.textContent = opts.text;
+  } else {
+    el.className = 'chat-msg' + (opts.isMe ? ' me' : '');
+    const head = document.createElement('div');
+    head.className = 'chat-msg-head';
+
+    const senderEl = document.createElement('span');
+    senderEl.className = 'chat-sender';
+    senderEl.style.color = opts.side === 'O' ? '#2563eb' : '#dc2626';
+    senderEl.textContent = opts.sender || 'Kỳ thủ';
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'chat-time';
+    timeEl.textContent = getCaroClockHM();
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'chat-text';
+    bodyEl.textContent = opts.text;
+
+    head.appendChild(senderEl);
+    head.appendChild(timeEl);
+    el.appendChild(head);
+    el.appendChild(bodyEl);
+  }
+
+  chatMessages.appendChild(el);
+  while (chatMessages.children.length > 80) {
+    chatMessages.removeChild(chatMessages.firstChild);
+  }
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function handleCaroIncomingChat(msg, isMe, skipToast) {
+  const txt = String(msg.text || '').trim().slice(0, 140);
+  if (!txt) return;
+  appendCaroChat({
+    sender: msg.sender || state.oppName,
+    side: msg.side || (state.myRole === 'X' ? 'O' : 'X'),
+    text: txt,
+    isMe: !!isMe
+  });
+  if (!isMe && !skipToast) {
+    audio.playReact();
+    if (!state.chatOpen) {
+      state.chatUnread++;
+      updateCaroChatBadge();
+      showToast(`💬 ${msg.sender || state.oppName}: ${txt}`);
+    }
+  } else if (!isMe && !state.chatOpen) {
+    state.chatUnread++;
+    updateCaroChatBadge();
+  }
+}
+
+function toggleCaroChat(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !state.chatOpen;
+  state.chatOpen = next;
+  if (chatPanel) chatPanel.classList.toggle('hidden', !next);
+  if (btnChat) btnChat.classList.toggle('open', next);
+
+  if (next) {
+    state.chatUnread = 0;
+    updateCaroChatBadge();
+    heldKeys.clear();
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+    if (chatInput) setTimeout(() => { try { chatInput.focus(); } catch (e) {} }, 20);
+  } else if (chatInput) {
+    try { chatInput.blur(); } catch (e) {}
+  }
+}
+
+function sendCaroChat(rawText) {
+  const now = performance.now();
+  if (now - state.lastChatSentAt < 220) return;
+  const txt = String(rawText || '').trim().slice(0, 140);
+  if (!txt) return;
+  state.lastChatSentAt = now;
+
+  audio.unlock();
+  const side = state.mode === 'p2p' ? state.myRole : state.turn;
+  const senderLabel = `${state.myName} (${side})`;
+
+  handleCaroIncomingChat({ sender: senderLabel, side, text: txt }, true, true);
+
+  if (state.mode === 'p2p' && state.conn && state.connected) {
+    try {
+      state.conn.send({ type: 'chat', sender: senderLabel, side, text: txt });
+    } catch (e) {}
+  } else if (state.mode === 'p2p' && !state.connected) {
+    appendCaroChat({ isSys: true, text: '⏳ Đối thủ chưa vào phòng — tin nhắn chỉ hiện cục bộ.' });
+  }
 }

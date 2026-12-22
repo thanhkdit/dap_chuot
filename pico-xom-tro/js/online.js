@@ -58,9 +58,10 @@ function getConnectedSlotCount() {
   return cnt;
 }
 
-function broadcastFromHost(msg) {
+function broadcastFromHost(msg, excludePeerId) {
   if (!state.net.isHost) return;
-  state.net.guestConns.forEach((entry) => {
+  state.net.guestConns.forEach((entry, pid) => {
+    if (excludePeerId && pid === excludePeerId) return;
     if (entry && entry.conn && entry.conn.open) {
       try { entry.conn.send(msg); } catch (e) { /* ignore */ }
     }
@@ -315,7 +316,25 @@ function handleHostIncomingGuest(conn) {
       syncRoomOverlayUI();
       if (msg.type === 'hello') {
         showToast(`🎉 ${slotObj.name} (P${entry.slot + 1}) vừa vào phòng!`, 2.6);
+        appendChatMessage({ isSys: true, text: `🟢 ${slotObj.name} (P${entry.slot + 1}) vừa vào phòng!` });
+        broadcastFromHost({ type: 'chat_sys', text: `🟢 ${slotObj.name} (P${entry.slot + 1}) vừa vào phòng!` }, conn.peer);
       }
+      return;
+    }
+
+    if (msg.type === 'chat') {
+      const cleanTxt = String(msg.text || '').trim().slice(0, 140);
+      if (!cleanTxt) return;
+      const sk = PLAYER_SKINS[slotObj.skinIdx] || PLAYER_SKINS[entry.slot] || PLAYER_SKINS[0];
+      const payload = {
+        type: 'chat',
+        slot: entry.slot,
+        sender: `${slotObj.name} (P${entry.slot + 1})`,
+        color: sk.badgeBg,
+        text: cleanTxt
+      };
+      handleIncomingChat(payload, false);
+      broadcastFromHost(payload, conn.peer);
       return;
     }
 
@@ -349,6 +368,8 @@ function handleHostIncomingGuest(conn) {
     state.net.slots[entry.slot] = null;
 
     showToast(`👋 ${leftName} đã rời phòng!`, 3.0);
+    appendChatMessage({ isSys: true, text: `👋 ${leftName} đã rời phòng.` });
+    broadcastFromHost({ type: 'chat_sys', text: `👋 ${leftName} đã rời phòng.` });
     broadcastFromHost(buildLobbyPayload());
 
     if (state.phase === 'waiting') {
@@ -420,6 +441,17 @@ function handleGuestMessage(msg) {
     state.net.mySlot = msg.slot || 1;
     applyLobbyPayload(msg.lobby);
     audio.playJoin();
+    appendChatMessage({ isSys: true, text: `🎉 Đã vào Phòng ${state.net.roomKey} với vị trí P${state.net.mySlot + 1}! Nhấn T để chat cùng đồng đội.` });
+    return;
+  }
+
+  if (msg.type === 'chat') {
+    handleIncomingChat(msg, false);
+    return;
+  }
+
+  if (msg.type === 'chat_sys') {
+    if (msg.text) appendChatMessage({ isSys: true, text: String(msg.text).slice(0, 140) });
     return;
   }
 
@@ -713,6 +745,7 @@ function interpolateGuestFrame(dt) {
     p.rx += (p.tx - p.rx) * rate;
     p.ry += (p.ty - p.ry) * rate;
     if (p.emoteTimer > 0) p.emoteTimer = Math.max(0, p.emoteTimer - dt);
+    if (p.chatBubbleTimer > 0) p.chatBubbleTimer = Math.max(0, p.chatBubbleTimer - dt);
     if (p.squishTimer > 0) p.squishTimer = Math.max(0, p.squishTimer - dt);
     if (p.onGround && Math.abs(p.vx) > 25) p.walkPhase += dt * (Math.abs(p.vx) / 24);
     else if (!p.onGround) p.walkPhase += dt * 3;
@@ -764,4 +797,148 @@ function sendEmote(idx) {
   }
   const slot = state.mode === 'solo' ? state.activeSoloSlot : 0;
   pushGameEvent(['emote', slot, eIdx]);
+}
+
+/* =========================================================================
+   ROOM CHAT (ONLINE 2-3P P2P + LOCAL SPEECH BUBBLES!)
+   ========================================================================= */
+function getClockHM() {
+  const d = new Date();
+  const h = d.getHours();
+  const m = d.getMinutes();
+  return `${h < 10 ? '0' : ''}${h}:${m < 10 ? '0' : ''}${m}`;
+}
+
+function updateChatBadge() {
+  if (!dom.chatBadge) return;
+  if (state.chatUnread > 0 && !state.chatOpen) {
+    dom.chatBadge.textContent = state.chatUnread > 9 ? '9+' : String(state.chatUnread);
+    dom.chatBadge.classList.remove('hidden');
+  } else {
+    dom.chatBadge.classList.add('hidden');
+  }
+}
+
+function clearRoomChat(welcomeText) {
+  state.chatUnread = 0;
+  updateChatBadge();
+  if (dom.chatMessages) dom.chatMessages.innerHTML = '';
+  if (welcomeText) appendChatMessage({ isSys: true, text: welcomeText });
+}
+
+function appendChatMessage(opts) {
+  if (!dom.chatMessages) return;
+  const el = document.createElement('div');
+  if (opts.isSys) {
+    el.className = 'chat-msg sys';
+    el.textContent = opts.text;
+  } else {
+    el.className = 'chat-msg' + (opts.isMe ? ' me' : '');
+    const head = document.createElement('div');
+    head.className = 'chat-msg-head';
+
+    const senderEl = document.createElement('span');
+    senderEl.className = 'chat-sender';
+    senderEl.style.color = opts.color || '#0284c7';
+    senderEl.textContent = opts.sender || 'Người chơi';
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'chat-time';
+    timeEl.textContent = getClockHM();
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'chat-text';
+    bodyEl.textContent = opts.text;
+
+    head.appendChild(senderEl);
+    head.appendChild(timeEl);
+    el.appendChild(head);
+    el.appendChild(bodyEl);
+  }
+
+  dom.chatMessages.appendChild(el);
+  while (dom.chatMessages.children.length > 80) {
+    dom.chatMessages.removeChild(dom.chatMessages.firstChild);
+  }
+  dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
+}
+
+function showPlayerChatBubble(slot, text) {
+  if (typeof slot !== 'number' || slot < 0 || !state.players[slot]) return;
+  const p = state.players[slot];
+  p.chatBubble = text.length > 34 ? text.slice(0, 33) + '…' : text;
+  p.chatBubbleTimer = 3.8;
+}
+
+function handleIncomingChat(msg, isMe) {
+  const txt = String(msg.text || '').trim().slice(0, 140);
+  if (!txt) return;
+  appendChatMessage({
+    sender: msg.sender || 'Đồng đội',
+    color: msg.color || '#0284c7',
+    text: txt,
+    isMe: !!isMe
+  });
+  showPlayerChatBubble(msg.slot, txt);
+
+  if (!isMe) {
+    audio.playEmote();
+    if (!state.chatOpen) {
+      state.chatUnread++;
+      updateChatBadge();
+      showToast(`💬 ${msg.sender || 'Đồng đội'}: ${txt}`, 3.2);
+    }
+  }
+}
+
+function toggleChatPanel(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !state.chatOpen;
+  state.chatOpen = next;
+  if (dom.chatPanel) dom.chatPanel.classList.toggle('hidden', !next);
+  if (dom.btnChat) dom.btnChat.classList.toggle('open', next);
+
+  if (next) {
+    state.chatUnread = 0;
+    updateChatBadge();
+    // Clear any held movement keys so character doesn't keep walking while typing
+    for (const k of Object.keys(state.keysDown)) state.keysDown[k] = false;
+    if (typeof syncKeyboardInputs === 'function') syncKeyboardInputs(false, false);
+    if (dom.chatMessages) dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
+    if (dom.chatInput) {
+      setTimeout(() => { try { dom.chatInput.focus(); } catch (e) {} }, 20);
+    }
+  } else if (dom.chatInput) {
+    try { dom.chatInput.blur(); } catch (e) {}
+  }
+}
+
+function sendRoomChat(rawText) {
+  const now = performance.now();
+  if (now - state.lastChatSentAt < 220) return;
+  const txt = String(rawText || '').trim().slice(0, 140);
+  if (!txt) return;
+  state.lastChatSentAt = now;
+
+  audio.unlock();
+  const mySlot = state.mode === 'online' ? state.net.mySlot : (state.mode === 'solo' ? state.activeSoloSlot : 0);
+  const sk = PLAYER_SKINS[state.mySkinIdx] || PLAYER_SKINS[mySlot] || PLAYER_SKINS[0];
+  const senderLabel = `${state.myName || 'Bạn'} (P${mySlot + 1})`;
+
+  const payload = {
+    type: 'chat',
+    slot: mySlot,
+    sender: senderLabel,
+    color: sk.badgeBg,
+    text: txt
+  };
+
+  handleIncomingChat(payload, true);
+
+  if (state.mode === 'online') {
+    if (state.net.isHost) {
+      broadcastFromHost(payload);
+    } else {
+      sendToHost({ type: 'chat', text: txt });
+    }
+  }
 }

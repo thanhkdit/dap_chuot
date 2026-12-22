@@ -27,6 +27,9 @@
       </div>
 
       <div class="top-actions">
+        <button class="glossy-btn btn-chat soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
+          💬 <span class="btn-txt">Chat</span><span class="chat-badge hidden" id="chatBadge">0</span>
+        </button>
         <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
           🚪 <span class="btn-txt">Đổi phòng</span>
         </button>
@@ -118,6 +121,28 @@
           </div>
 
           <div class="react-toast" id="reactToast">😂 Gà quá!</div>
+
+          <!-- FLOATING 2000s ROOM CHAT DRAWER (LEFT SIDE, CLEAR OF ZOOM CONTROLS!) -->
+          <aside class="chat-panel hidden" id="chatPanel" aria-label="Phòng chat Cờ Caro">
+            <div class="chat-header">
+              <div class="chat-title-grp">
+                <span>💬</span>
+                <span class="chat-title soft-shadow" id="chatTitle">PHÒNG CHAT CARO</span>
+              </div>
+              <button class="chat-close-btn" id="btnCloseChat" type="button" title="Đóng phòng chat (Esc)">✖</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-quick-bar" id="chatQuickBar">
+              <button class="cq-btn" data-text="😂 Gà quá bạn ơi!" type="button">😂 Gà quá!</button>
+              <button class="cq-btn" data-text="😱 Nước cờ khét lẹt!" type="button">😱 Khét đấy!</button>
+              <button class="cq-btn" data-text="🤔 Chờ xíu đang tính..." type="button">🤔 Đang tính...</button>
+              <button class="cq-btn" data-text="👍 Chơi hay lắm!" type="button">👍 Hay lắm!</button>
+            </div>
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input type="text" id="chatInput" class="chat-input" maxlength="140" placeholder="Nhắn cho đối thủ... (Enter gửi)">
+              <button class="chat-send-btn soft-shadow" id="btnSendChat" type="submit">Gửi</button>
+            </form>
+          </aside>
 
           <!-- WAITING FOR OPPONENT / CONNECTION OVERLAY -->
           <div class="stage-overlay hidden" id="overlayWait">

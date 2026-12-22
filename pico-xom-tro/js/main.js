@@ -122,10 +122,23 @@ function enterPlayView(pillLabel) {
   dom.lobbyView.classList.add('hidden');
   dom.playView.classList.remove('hidden');
   dom.roomPill.textContent = pillLabel || 'PICO CO-OP • 18 MÀN';
+  dom.btnChat.style.display = 'inline-flex';
   dom.btnStages.style.display = 'inline-flex';
   dom.btnLobby.style.display = 'inline-flex';
   dom.btnRestart.style.display = 'inline-flex';
   dom.btnCopyInvite.style.display = state.mode === 'online' ? 'inline-flex' : 'none';
+
+  toggleChatPanel(false);
+  if (dom.chatTitle) {
+    dom.chatTitle.textContent = state.mode === 'online'
+      ? `PHÒNG CHAT • PHÒNG ${state.net.roomKey}`
+      : 'PHÒNG CHAT NHANH (CỤC BỘ)';
+  }
+  clearRoomChat(
+    state.mode === 'online'
+      ? `💬 Đã mở phòng chat cho Phòng ${state.net.roomKey}! Nhấn phím T để mở/đóng nhanh.`
+      : '💬 Chat thử hoặc nhắn ghi chú trên đầu nhân vật (Online P2P sẽ gửi trực tiếp tới bạn bè)!'
+  );
 
   dom.touchSwitch.style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
   dom.touchLock.style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
@@ -150,6 +163,8 @@ function returnToLobby() {
   dom.playView.classList.add('hidden');
   dom.lobbyView.classList.remove('hidden');
   dom.roomPill.textContent = '18 MÀN • ONLINE 2–3 NGƯỜI';
+  toggleChatPanel(false);
+  dom.btnChat.style.display = 'none';
   dom.btnStages.style.display = 'none';
   dom.btnLobby.style.display = 'none';
   dom.btnCopyInvite.style.display = 'none';
@@ -366,7 +381,13 @@ function syncKeyboardInputs(jumpTriggeredP1, jumpTriggeredP2) {
 
 window.addEventListener('keydown', (e) => {
   const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    if (e.code === 'Escape' && state.chatOpen) {
+      e.preventDefault();
+      toggleChatPanel(false);
+    }
+    return;
+  }
 
   const code = e.code;
   if (
@@ -386,11 +407,12 @@ window.addEventListener('keydown', (e) => {
       updateSoundUI();
       return;
     }
-    if (code === 'Escape' && !dom.overlayStages.classList.contains('hidden')) {
-      closeStageModal();
-      return;
+    if (code === 'Escape') {
+      if (state.chatOpen) { toggleChatPanel(false); return; }
+      if (!dom.overlayStages.classList.contains('hidden')) { closeStageModal(); return; }
     }
     if (state.view === 'play') {
+      if (code === 'KeyT') { e.preventDefault(); toggleChatPanel(); return; }
       if (code === 'KeyR') { restartCurrentLevel(); return; }
       if (code === 'Tab' && state.mode === 'solo') { switchSoloSlot(); return; }
       if (code === 'KeyF' && state.mode === 'solo') { toggleSoloPushLock(); return; }
@@ -500,6 +522,28 @@ function bindAllUI() {
   dom.btnSolo3P.addEventListener('click', () => startLocalOrSolo('solo', 3));
 
   // Topbar actions
+  dom.btnChat.addEventListener('click', () => {
+    audio.unlock();
+    audio.playUI();
+    toggleChatPanel();
+  });
+  dom.btnCloseChat.addEventListener('click', () => {
+    audio.playUI();
+    toggleChatPanel(false);
+  });
+  dom.chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = dom.chatInput.value;
+    if (!val.trim()) return;
+    dom.chatInput.value = '';
+    sendRoomChat(val);
+  });
+  dom.chatQuickBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.cq-btn');
+    if (!btn) return;
+    sendRoomChat(btn.dataset.text || '');
+  });
+
   dom.btnStages.addEventListener('click', openStageModal);
   dom.btnLobby.addEventListener('click', returnToLobby);
   dom.btnCopyInvite.addEventListener('click', copyInviteLink);

@@ -64,6 +64,8 @@ function createRuntimePlayers(spawns, count) {
       squishTimer: 0,
       emoteId: -1,
       emoteTimer: 0,
+      chatBubble: '',
+      chatBubbleTimer: 0,
       lastJumpSeq: 0
     });
   }
@@ -728,6 +730,7 @@ function stepHubPhysics(dt) {
     const p = state.players[i];
     const inp = getSlotInput(i);
     if (p.emoteTimer > 0) p.emoteTimer = Math.max(0, p.emoteTimer - dt);
+    if (p.chatBubbleTimer > 0) p.chatBubbleTimer = Math.max(0, p.chatBubbleTimer - dt);
     if (p.squishTimer > 0) p.squishTimer = Math.max(0, p.squishTimer - dt);
 
     const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
@@ -1013,6 +1016,7 @@ function stepPhysics(dt) {
     const p = state.players[i];
     const inp = getSlotInput(i);
     if (p.emoteTimer > 0) p.emoteTimer = Math.max(0, p.emoteTimer - dt);
+    if (p.chatBubbleTimer > 0) p.chatBubbleTimer = Math.max(0, p.chatBubbleTimer - dt);
     if (p.squishTimer > 0) p.squishTimer = Math.max(0, p.squishTimer - dt);
     if (p.doorCooldown > 0) p.doorCooldown = Math.max(0, p.doorCooldown - dt);
 

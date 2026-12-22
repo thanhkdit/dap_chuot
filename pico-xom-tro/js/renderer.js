@@ -1238,22 +1238,26 @@ function drawSinglePlayer(c, p, t) {
     fillSoftText(c, state.soloPushLock[p.id] === 1 ? '➡🔒' : '⬅🔒', cx, tagY - 18, '800 12px "Baloo 2", sans-serif', '#fde047');
   }
 
-  if (p.emoteTimer > 0 && p.emoteId >= 0 && QUICK_EMOTES[p.emoteId]) {
-    const em = QUICK_EMOTES[p.emoteId];
-    const msg = `${em.icon} ${em.text}`;
+  const bubbleTxt = (p.chatBubbleTimer > 0 && p.chatBubble)
+    ? `💬 ${p.chatBubble}`
+    : ((p.emoteTimer > 0 && p.emoteId >= 0 && QUICK_EMOTES[p.emoteId])
+      ? `${QUICK_EMOTES[p.emoteId].icon} ${QUICK_EMOTES[p.emoteId].text}`
+      : '');
+
+  if (bubbleTxt) {
     c.font = '800 13px "Baloo 2", sans-serif';
-    const bw = c.measureText(msg).width + 20;
+    const bw = Math.min(280, c.measureText(bubbleTxt).width + 22);
     const bx = Math.max(14, Math.min(WORLD_W - bw - 14, cx - bw * 0.5));
     const by = Math.max(28, tagY - 46);
-    c.fillStyle = '#fffef2';
-    c.strokeStyle = '#1b2234';
+    c.fillStyle = p.chatBubbleTimer > 0 ? '#e0f2fe' : '#fffef2';
+    c.strokeStyle = p.chatBubbleTimer > 0 ? '#0284c7' : '#1b2234';
     c.lineWidth = 2.5;
     drawRoundRect(c, bx, by, bw, 28, 12);
     c.fill(); c.stroke();
     c.fillStyle = '#1b2234';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(msg, bx + bw * 0.5, by + 14);
+    c.fillText(bubbleTxt, bx + bw * 0.5, by + 14);
   }
   c.restore();
 }

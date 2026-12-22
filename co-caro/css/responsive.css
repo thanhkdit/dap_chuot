@@ -131,6 +131,13 @@
     padding: 4px 6px;
     font-size: 11px;
   }
+  .chat-panel {
+    left: 6px;
+    bottom: 6px;
+    width: calc(100% - 12px);
+    height: min(300px, calc(100% - 12px));
+    border-width: 2.8px;
+  }
 }
 
 /* Small phones */

@@ -32,6 +32,8 @@ function getRoomPeerId(roomNum) {
 
 // DOM References
 const roomPill = document.getElementById('roomPill');
+const btnChat = document.getElementById('btnChat');
+const chatBadge = document.getElementById('chatBadge');
 const btnBackLobby = document.getElementById('btnBackLobby');
 const btnCopyInvite = document.getElementById('btnCopyInvite');
 const btnToggleSkin = document.getElementById('btnToggleSkin');
@@ -79,6 +81,15 @@ const resBanner = document.getElementById('resBanner');
 const resTitle = document.getElementById('resTitle');
 const resSub = document.getElementById('resSub');
 
+const chatPanel = document.getElementById('chatPanel');
+const chatTitle = document.getElementById('chatTitle');
+const btnCloseChat = document.getElementById('btnCloseChat');
+const chatMessages = document.getElementById('chatMessages');
+const chatQuickBar = document.getElementById('chatQuickBar');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const btnSendChat = document.getElementById('btnSendChat');
+
 const state = {
   mode: 'lobby', // 'lobby' | 'p2p' | 'local' | 'bot'
   roomNum: null,
@@ -116,7 +127,12 @@ const state = {
   peer: null,
   conn: null,
   connected: false,
-  toastTimer: null
+  toastTimer: null,
+
+  // Room chat state
+  chatOpen: false,
+  chatUnread: 0,
+  lastChatSentAt: 0
 };
 
 /* =======================================================================

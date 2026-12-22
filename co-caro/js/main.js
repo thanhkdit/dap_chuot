@@ -255,18 +255,58 @@ reactRow.addEventListener('click', (e) => {
   const msg = btn.dataset.msg;
   audio.playReact();
   showToast(`Bạn: ${msg}`);
+  appendCaroChat({ sender: `${state.myName} (${state.myRole})`, side: state.myRole, text: msg, isMe: true });
   if (state.mode === 'p2p' && state.conn && state.connected) {
     state.conn.send({ type: 'react', text: msg });
   }
+});
+
+btnChat.addEventListener('click', () => {
+  audio.unlock();
+  audio.playPlace('X');
+  toggleCaroChat();
+});
+btnCloseChat.addEventListener('click', () => {
+  toggleCaroChat(false);
+});
+chatForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const val = chatInput.value;
+  if (!val.trim()) return;
+  chatInput.value = '';
+  sendCaroChat(val);
+});
+chatQuickBar.addEventListener('click', (e) => {
+  const btn = e.target.closest('.cq-btn');
+  if (!btn) return;
+  sendCaroChat(btn.dataset.text || '');
 });
 
 playerNameInput.addEventListener('change', savePlayerName);
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('beforeunload', cleanupP2P);
 window.addEventListener('keydown', (e) => {
-  if (e.target === playerNameInput) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    if (e.code === 'Escape' && state.chatOpen) {
+      e.preventDefault();
+      toggleCaroChat(false);
+    }
+    return;
+  }
   if (e.code === 'KeyM') { btnSound.click(); return; }
   if (playView.classList.contains('hidden')) return;
+
+  if (e.code === 'Escape' && state.chatOpen) {
+    e.preventDefault();
+    toggleCaroChat(false);
+    return;
+  }
+  if (e.code === 'KeyT') {
+    e.preventDefault();
+    toggleCaroChat();
+    return;
+  }
 
   if (e.code === 'Equal' || e.code === 'NumpadAdd') {
     e.preventDefault();

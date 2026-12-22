@@ -361,7 +361,7 @@ function tickLoop(now) {
     if (playView.classList.contains('hidden')) return;
 
     // Keyboard arrow / WASD panning
-    if (heldKeys.size > 0 && document.activeElement !== playerNameInput) {
+    if (heldKeys.size > 0 && document.activeElement !== playerNameInput && document.activeElement !== chatInput) {
       const panSpd = (540 / state.zoom) * dt;
       let dx = 0, dy = 0;
       if (heldKeys.has('ArrowLeft') || heldKeys.has('KeyA')) dx -= panSpd;
@@ -409,9 +409,19 @@ function enterPlayScreen(pillText, modeLabel) {
   playView.classList.remove('hidden');
   roomPill.textContent = pillText;
   modeBadgeLbl.textContent = modeLabel;
+  btnChat.style.display = 'inline-flex';
   btnBackLobby.style.display = 'inline-flex';
   btnCopyInvite.style.display = state.mode === 'p2p' ? 'inline-flex' : 'none';
   reactRow.style.display = state.mode === 'p2p' ? 'flex' : 'none';
+  toggleCaroChat(false);
+  chatTitle.textContent = state.mode === 'p2p'
+    ? `PHÒNG CHAT • PHÒNG ${state.roomNum}`
+    : 'PHÒNG CHAT CARO (CỤC BỘ)';
+  clearCaroChat(
+    state.mode === 'p2p'
+      ? `💬 Đã mở phòng chat Phòng ${state.roomNum}! Nhấn phím T để mở/đóng nhanh.`
+      : '💬 Khung chat ghi chú cục bộ (Vào Phòng Online để chat trực tiếp với đối thủ!).'
+  );
   overlayResult.classList.add('hidden');
   overlayWait.classList.add('hidden');
   requestAnimationFrame(() => {
@@ -427,6 +437,8 @@ function backToLobby() {
   playView.classList.add('hidden');
   lobbyView.classList.remove('hidden');
   roomPill.textContent = 'SẢNH 5 PHÒNG';
+  toggleCaroChat(false);
+  btnChat.style.display = 'none';
   btnBackLobby.style.display = 'none';
   btnCopyInvite.style.display = 'none';
   overlayWait.classList.add('hidden');

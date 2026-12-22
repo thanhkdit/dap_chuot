@@ -8,6 +8,8 @@ const $ = (id) => document.getElementById(id);
 const dom = {
   // Topbar
   roomPill: $('roomPill'),
+  btnChat: $('btnChat'),
+  chatBadge: $('chatBadge'),
   btnStages: $('btnStages'),
   btnLobby: $('btnLobby'),
   btnCopyInvite: $('btnCopyInvite'),
@@ -87,6 +89,16 @@ const dom = {
   btnNextLevel: $('btnNextLevel'),
   btnClearHub: $('btnClearHub'),
   btnReplayLevel: $('btnReplayLevel'),
+
+  // Room Chat Drawer
+  chatPanel: $('chatPanel'),
+  chatTitle: $('chatTitle'),
+  btnCloseChat: $('btnCloseChat'),
+  chatMessages: $('chatMessages'),
+  chatQuickBar: $('chatQuickBar'),
+  chatForm: $('chatForm'),
+  chatInput: $('chatInput'),
+  btnSendChat: $('btnSendChat'),
 
   // Disconnect / Info Overlay
   overlayAlert: $('overlayAlert'),
@@ -247,6 +259,10 @@ const state = {
   touchInput: { left: false, right: false, jumpHeld: false, down: false },
 
   // Online P2P state
+  chatOpen: false,
+  chatUnread: 0,
+  lastChatSentAt: 0,
+
   net: {
     peer: null,
     isHost: false,

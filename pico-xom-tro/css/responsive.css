@@ -134,6 +134,13 @@
     padding: 7px 12px;
     font-size: 12px;
   }
+  .chat-panel {
+    right: 6px;
+    bottom: 6px;
+    width: calc(100% - 12px);
+    height: min(310px, calc(100% - 12px));
+    border-width: 2.8px;
+  }
 }
 
 @media (max-width: 440px) {

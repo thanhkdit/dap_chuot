@@ -772,6 +772,16 @@ function drawCrates(c, t) {
       cr.pushingCount > 0 && !ready ? '800 12px Coiny, sans-serif' : '800 16px Coiny, sans-serif',
       '#fef08a'
     );
+
+    // Cute "↓ Thả hòm" helper badge when carried on a player's head!
+    if (cr.carriedBy >= 0) {
+      c.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      c.strokeStyle = '#fde047';
+      c.lineWidth = 2;
+      drawRoundRect(c, cx - 32, y - 24, 64, 18, 7);
+      c.fill(); c.stroke();
+      fillSoftText(c, '↓ Thả hòm', cx, y - 14, '800 10.5px "Baloo 2", sans-serif', '#fef08a');
+    }
     c.restore();
   }
 }

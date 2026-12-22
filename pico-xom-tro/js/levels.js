@@ -71,7 +71,7 @@ const LEVELS_META = [
     id: 10, code: '2-4', world: 1,
     name: 'Cân Thùng Lên Thang', subtitle: 'Thang nặng hơn cả đội — Đẩy thùng lên chung!',
     icon: '📦', theme: 'morning', parTime: 65,
-    hint: 'Thang máy cần nhiều trọng lượng hơn số người! Hãy đẩy Thùng Gỗ lên thang đi CÙNG CẢ ĐỘI, rồi dùng nó đè nút Đỏ tầng trên!'
+    hint: 'Thang máy cần nhiều trọng lượng hơn số người! Có thể ĐỘI THÙNG LÊN ĐẦU (nhấn ↓/S để thả) hoặc đẩy thẳng thùng lên thang đi cùng cả đội!'
   },
   {
     id: 11, code: '2-5', world: 1,
@@ -631,17 +631,20 @@ function buildLevelData(levelIndex, playerCount) {
      ===================================================================== */
   else if (idx === 9) {
     data.spawns = N === 3
-      ? [{ x: 270, y: 518 }, { x: 330, y: 518 }, { x: 390, y: 518 }]
-      : [{ x: 290, y: 518 }, { x: 370, y: 518 }];
+      ? [{ x: 260, y: 518 }, { x: 320, y: 518 }, { x: 380, y: 518 }]
+      : [{ x: 280, y: 518 }, { x: 360, y: 518 }];
 
     data.solids.push(
-      { x: 40, y: 560, w: 740, h: 80, style: 'grass' },
-      // Left Mezzanine holding Wooden Crate [1] (120px high -> 2P stack at x=240!)
+      // Ground floor stops at x=616 so Elevator el10a sits 100% FLUSH at y=560 (easy smooth crate push!)
+      { x: 40, y: 560, w: 576, h: 80, style: 'grass' },
+      // Recessed elevator shaft floor under el10a
+      { x: 616, y: 584, w: 164, h: 56, style: 'concrete' },
+      // Left Mezzanine holding Wooden Crate [1] (120px high -> 2P stack at x=236!)
       { x: 60, y: 440, w: 160, h: 22, style: 'brick' },
-      // Central Dividing Wall
-      { x: 780, y: 380, w: 36, h: 180, style: 'steel' },
-      // Right Elevated Floor (y = 380)
-      { x: 780, y: 380, w: 460, h: 260, style: 'brick' },
+      // Right Elevated Floor (y = 380, stops at x=1092 so el10b sits 100% FLUSH at y=380!)
+      { x: 780, y: 380, w: 312, h: 260, style: 'brick' },
+      // Recessed elevator shaft floor under el10b
+      { x: 1092, y: 404, w: 148, h: 236, style: 'concrete' },
       // Stopper lip right after Red Plate r1 on y=380
       { x: 966, y: 354, w: 14, h: 26, style: 'steel' },
       // Attic Key Deck (y = 200, reached via Elevator 2!)
@@ -650,20 +653,20 @@ function buildLevelData(levelIndex, playerCount) {
     data.crates.push(
       { id: 'box10', x: 112, y: 396, w: 46, h: 44, required: 1, kind: 'wood' }
     );
-    // Elevator 1 needs N + 1 weight -> ALL N players + Wooden Crate!
+    // Elevator 1 sits 100% FLUSH with floor (y=560) & wide (160px) so Crate + ALL N players slide right on!
     data.elevators.push(
-      { id: 'el10a', x: 634, y: 536, w: 140, h: 24, bottomY: 536, topY: 380, required: N + 1, speed: 115, color: 'gold' },
-      { id: 'el10b', x: 1094, y: 356, w: 136, h: 24, bottomY: 356, topY: 200, required: N, speed: 110, color: 'cyan', gateLink: 'atticGate' }
+      { id: 'el10a', x: 618, y: 560, w: 160, h: 24, bottomY: 560, topY: 380, required: N + 1, speed: 115, color: 'gold' },
+      { id: 'el10b', x: 1094, y: 380, w: 140, h: 24, bottomY: 380, topY: 200, required: N, speed: 110, color: 'cyan', gateLink: 'atticGate' }
     );
     data.buttons.push(
       { id: 'g1', x: 822, y: 368, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'rescueSp10' },
       { id: 'r1', x: 900, y: 368, w: 60, h: 12, color: 'red', mode: 'hold', link: 'atticGate' }
     );
     data.springs.push(
-      { id: 'sp10', x: 564, y: 544, w: 44, h: 16, link: 'rescueSp10' }
+      { id: 'sp10', x: 552, y: 544, w: 44, h: 16, link: 'rescueSp10' }
     );
     data.gates.push(
-      { id: 'gt10', x: 1094, y: 268, w: 136, h: 22, color: 'red', link: 'atticGate', horizontal: true }
+      { id: 'gt10', x: 1094, y: 268, w: 140, h: 22, color: 'red', link: 'atticGate', horizontal: true }
     );
     data.movers.push(
       { id: 'zap10', x: 924, y: 130, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.95, phase: 0 }
@@ -671,9 +674,9 @@ function buildLevelData(levelIndex, playerCount) {
     data.key = { x: 812, y: 158 };
     data.door = { x: 1004, y: 380 };
     data.signs.push(
-      { x: 140, y: 374, text: 'Lấy thùng xuống!' },
-      { x: 704, y: 472, text: `Cần ${N}+1 (Đội + Thùng)!` },
-      { x: 930, y: 318, text: 'Đè thùng vào Đỏ!' }
+      { x: 140, y: 374, text: 'Đội thùng lên đầu / đẩy xuống!' },
+      { x: 698, y: 492, text: `Thùng + ${N} người lên thang!` },
+      { x: 930, y: 318, text: 'Nhấn ↓/S thả đè nút Đỏ!' }
     );
   }
 

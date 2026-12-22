@@ -550,7 +550,7 @@ function sendHostSnapshot(forceNow) {
   if (isHub) {
     snap.hd = state.hubDoors.map((d) => [d.readyCount, Math.round(d.charge * 100)]);
   } else {
-    snap.cr = state.crates.map((c) => [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.pushingCount, c.strainTimer > 0.05 ? 1 : 0]);
+    snap.cr = state.crates.map((c) => [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.pushingCount, c.strainTimer > 0.05 ? 1 : 0, c.carriedBy]);
     snap.el = state.elevators.map((e) => [Math.round(e.x * 10) / 10, Math.round(e.y * 10) / 10, e.weight]);
     snap.cv = state.conveyors.map((c) => (c.reversed ? 1 : 0));
     snap.bt = state.buttons.map((b) => (b.pressed ? 1 : 0) + (b.latched ? 2 : 0));
@@ -622,6 +622,7 @@ function applyHostSnapshot(s) {
         if (Math.hypot(c.tx - c.rx, c.ty - c.ry) > 120) { c.rx = c.tx; c.ry = c.ty; }
         c.pushingCount = s.cr[i][2];
         c.strainTimer = s.cr[i][3] ? 0.5 : 0;
+        c.carriedBy = typeof s.cr[i][4] === 'number' ? s.cr[i][4] : -1;
       }
     }
     if (Array.isArray(s.el)) {

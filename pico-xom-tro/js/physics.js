@@ -152,7 +152,10 @@ function loadLevel(levelIndex, resetStats) {
     pushingCount: 0,
     strainTimer: 0,
     onGround: false,
-    onIce: false
+    onIce: false,
+    carriedBy: -1,
+    dropCooldown: 0,
+    dropperId: -1
   }));
 
   state.elevators = lv.elevators.map((e) => ({
@@ -171,6 +174,7 @@ function loadLevel(levelIndex, resetStats) {
     color: e.color || 'gold',
     gateLink: e.gateLink || null,
     weight: 0,
+    dockTimer: 0,
     dx: 0,
     dy: 0
   }));
@@ -299,6 +303,13 @@ function applyGameEvent(ev) {
   } else if (kind === 'bonk') {
     audio.playHeadBonk();
     spawnParticles(ev[1], ev[2], '#fef08a', 6, 35, 110);
+  } else if (kind === 'crateCatch') {
+    audio.playHeadBonk();
+    spawnParticles(ev[1], ev[2], '#fde047', 10, 45, 130);
+    spawnPopup(ev[1], ev[2] - 46, '📦 ĐỘI HÒM!', '#fef08a');
+  } else if (kind === 'crateDrop') {
+    audio.playButton(true);
+    spawnParticles(ev[1], ev[2], '#fed7aa', 8, 40, 120);
   } else if (kind === 'spring') {
     audio.playSpring();
     spawnParticles(ev[1], ev[2], '#facc15', 12, 80, 220);
@@ -427,6 +438,13 @@ function collectSolidRects(outArr) {
   return outArr;
 }
 
+function getCarriedCrate(playerId) {
+  for (let i = 0; i < state.crates.length; i++) {
+    if (state.crates[i].carriedBy === playerId) return state.crates[i];
+  }
+  return null;
+}
+
 function resolveBoxX(ent, w, h, solids, skipCrateId) {
   for (let i = 0; i < solids.length; i++) {
     const s = solids[i];
@@ -441,6 +459,7 @@ function resolveBoxX(ent, w, h, solids, skipCrateId) {
   for (let i = 0; i < state.crates.length; i++) {
     const c = state.crates[i];
     if (c.id === skipCrateId) continue;
+    if (ent.id !== undefined && c.carriedBy === ent.id) continue;
     if (rectsOverlap(ent.x, ent.y, w, h, c.x, c.y, c.w, c.h)) {
       const overlapL = (ent.x + w) - c.x;
       const overlapR = (c.x + c.w) - ent.x;
@@ -481,6 +500,7 @@ function resolveBoxY(ent, w, h, solids, skipCrateId) {
   for (let i = 0; i < state.crates.length; i++) {
     const c = state.crates[i];
     if (c.id === skipCrateId) continue;
+    if (ent.id !== undefined && c.carriedBy === ent.id) continue;
     if (rectsOverlap(ent.x, ent.y, w, h, c.x, c.y, c.w, c.h)) {
       const overlapTop = (ent.y + h) - c.y;
       const overlapBot = (c.y + c.h) - ent.y;
@@ -878,29 +898,63 @@ function stepPhysics(dt) {
     }
   }
 
-  // 2. Update Weight-Counting Elevators & Horizontal Shuttles + Carry Riders!
+  // 2. Update Weight-Counting Elevators & Horizontal Shuttles + Carry Riders (including stacked players & crates!)
   for (let i = 0; i < state.elevators.length; i++) {
     const el = state.elevators[i];
-    let weight = 0;
+    const cratesOnEl = [];
+    const playersOnEl = new Set();
+
+    // 2a. Crates resting directly on elevator
+    for (let j = 0; j < state.crates.length; j++) {
+      const cr = state.crates[j];
+      if (cr.x + cr.w > el.x + 2 && cr.x < el.x + el.w - 2 && Math.abs((cr.y + cr.h) - el.y) <= 6) {
+        cratesOnEl.push(cr);
+      }
+    }
+
+    // 2b. Players directly on elevator OR standing on top of a crate on this elevator!
     for (let j = 0; j < state.players.length; j++) {
       const p = state.players[j];
       if (!p.alive || p.inDoor) continue;
-      if (p.ridingElevator === el.id) {
-        weight++;
-      } else if (
-        p.x + PW > el.x + 2 && p.x < el.x + el.w - 2 &&
-        Math.abs((p.y + PH) - el.y) <= 5
+      if (
+        p.ridingElevator === el.id ||
+        (p.x + PW > el.x + 2 && p.x < el.x + el.w - 2 && Math.abs((p.y + PH) - el.y) <= 6)
       ) {
-        weight++;
+        playersOnEl.add(p.id);
         p.ridingElevator = el.id;
+        continue;
+      }
+      for (let k = 0; k < cratesOnEl.length; k++) {
+        const cr = cratesOnEl[k];
+        if (p.x + PW > cr.x + 2 && p.x < cr.x + cr.w - 2 && Math.abs((p.y + PH) - cr.y) <= 6) {
+          playersOnEl.add(p.id);
+          p.ridingElevator = el.id;
+          break;
+        }
       }
     }
+
+    // 2c. Propagate upward to teammates head-stacked on players riding this elevator!
+    for (let pass = 0; pass < 3; pass++) {
+      for (let j = 0; j < state.players.length; j++) {
+        const p = state.players[j];
+        if (!p.alive || p.inDoor || playersOnEl.has(p.id)) continue;
+        if (p.standingOnPlayer >= 0 && playersOnEl.has(p.standingOnPlayer)) {
+          playersOnEl.add(p.id);
+          p.ridingElevator = el.id;
+        }
+      }
+    }
+
+    // 2d. Also count wooden crates being carried on the head of any player riding this elevator!
     for (let j = 0; j < state.crates.length; j++) {
       const cr = state.crates[j];
-      if (cr.x + cr.w > el.x + 2 && cr.x < el.x + el.w - 2 && Math.abs((cr.y + cr.h) - el.y) <= 5) {
-        weight++;
+      if (cr.carriedBy >= 0 && playersOnEl.has(cr.carriedBy) && !cratesOnEl.includes(cr)) {
+        cratesOnEl.push(cr);
       }
     }
+
+    const weight = playersOnEl.size + cratesOnEl.length;
     el.weight = weight;
 
     const gateClear = !el.gateLink || isLinkActive(el.gateLink);
@@ -909,13 +963,26 @@ function stepPhysics(dt) {
     const prevY = el.y;
 
     if (el.axis === 'x') {
-      const targetX = shouldGo ? el.endX : el.startX;
-      const spd = shouldGo ? el.speed : el.speed * 0.78;
-      if (el.x < targetX) el.x = Math.min(targetX, el.x + spd * dt);
-      else if (el.x > targetX) el.x = Math.max(targetX, el.x - spd * dt);
+      if (shouldGo) {
+        if (el.x < el.endX) el.x = Math.min(el.endX, el.x + el.speed * dt);
+        else if (el.x > el.endX) el.x = Math.max(el.endX, el.x - el.speed * dt);
+        if (Math.abs(el.x - el.endX) < 0.5) el.dockTimer = 1.6;
+      } else if (el.dockTimer > 0) {
+        el.dockTimer = Math.max(0, el.dockTimer - dt);
+      } else {
+        const retSpd = el.speed * 0.78;
+        if (el.x < el.startX) el.x = Math.min(el.startX, el.x + retSpd * dt);
+        else if (el.x > el.startX) el.x = Math.max(el.startX, el.x - retSpd * dt);
+      }
     } else {
-      if (shouldGo) el.y = Math.max(el.topY, el.y - el.speed * dt);
-      else el.y = Math.min(el.bottomY, el.y + el.speed * 0.85 * dt);
+      if (shouldGo) {
+        el.y = Math.max(el.topY, el.y - el.speed * dt);
+        if (Math.abs(el.y - el.topY) < 0.5) el.dockTimer = 2.2;
+      } else if (el.dockTimer > 0) {
+        el.dockTimer = Math.max(0, el.dockTimer - dt);
+      } else {
+        el.y = Math.min(el.bottomY, el.y + el.speed * 0.85 * dt);
+      }
     }
 
     el.dx = el.x - prevX;
@@ -926,17 +993,14 @@ function stepPhysics(dt) {
     if (el.dx !== 0 || el.dy !== 0) {
       for (let j = 0; j < state.players.length; j++) {
         const p = state.players[j];
-        if (p.alive && !p.inDoor && p.ridingElevator === el.id) {
+        if (p.alive && !p.inDoor && playersOnEl.has(p.id)) {
           p.x += el.dx;
           p.y += el.dy;
         }
       }
-      for (let j = 0; j < state.crates.length; j++) {
-        const cr = state.crates[j];
-        if (cr.x + cr.w > prevX + 2 && cr.x < prevX + el.w - 2 && Math.abs((cr.y + cr.h) - prevY) <= 5) {
-          cr.x += el.dx;
-          cr.y += el.dy;
-        }
+      for (let j = 0; j < cratesOnEl.length; j++) {
+        cratesOnEl[j].x += el.dx;
+        cratesOnEl[j].y += el.dy;
       }
     }
   }
@@ -970,7 +1034,23 @@ function stepPhysics(dt) {
     inputDirs.push(dir);
     if (dir !== 0) p.facing = dir;
 
-    const targetVx = dir * MOVE_SPEED;
+    // Check if carrying a wooden crate on head (slightly weighted speed/jump + press Down/S to drop!)
+    const headCrate = getCarriedCrate(p.id);
+    if (headCrate && inp.down) {
+      headCrate.carriedBy = -1;
+      headCrate.dropCooldown = 0.38;
+      headCrate.dropperId = p.id;
+      const dropX = p.facing > 0 ? p.x + PW + 2 : p.x - headCrate.w - 2;
+      headCrate.x = dropX;
+      headCrate.y = p.y - 4;
+      resolveBoxX(headCrate, headCrate.w, headCrate.h, solids, headCrate.id);
+      headCrate.vx = p.facing * 125;
+      headCrate.vy = -135;
+      pushGameEvent(['crateDrop', headCrate.x + headCrate.w * 0.5, headCrate.y + headCrate.h * 0.5]);
+    }
+
+    const speedMult = headCrate ? 0.9 : 1.0;
+    const targetVx = dir * MOVE_SPEED * speedMult;
     let accel;
     if (p.onGround && p.onIce) {
       accel = dir !== 0 ? ICE_ACCEL : ICE_DECEL;
@@ -991,7 +1071,7 @@ function stepPhysics(dt) {
     }
 
     if (p.jumpBuffer > 0 && p.coyote > 0) {
-      p.vy = JUMP_VEL;
+      p.vy = headCrate ? JUMP_VEL * 0.95 : JUMP_VEL;
       p.onGround = false;
       p.coyote = 0;
       p.jumpBuffer = 0;
@@ -1005,9 +1085,18 @@ function stepPhysics(dt) {
     p.pushing = 0;
   }
 
-  // 4. Co-op Heavy Crate Pushing + Ice Slide + Conveyor Transport + Gravity
+  // 4. Co-op Heavy Crate Pushing + Ice Slide + Conveyor Transport + Gravity + Head-Catch!
   for (let i = 0; i < state.crates.length; i++) {
     const c = state.crates[i];
+    if (c.dropCooldown > 0) c.dropCooldown = Math.max(0, c.dropCooldown - dt);
+
+    // Crates currently carried on a player's head are updated smoothly right after player motion below!
+    if (c.carriedBy >= 0) {
+      c.pushingCount = 0;
+      c.strainTimer = 0;
+      continue;
+    }
+
     const rightPushers = countCratePushers(c, 1, inputDirs);
     const leftPushers = countCratePushers(c, -1, inputDirs);
 
@@ -1018,6 +1107,7 @@ function stepPhysics(dt) {
 
     c.pushingCount = pushers.length;
     const prevCx = c.x;
+    const prevBottom = c.y + c.h;
 
     // Check if crate rests on a conveyor belt
     let crateConvVel = 0;
@@ -1039,7 +1129,8 @@ function stepPhysics(dt) {
         c.strainTimer += dt;
       }
     } else {
-      c.vx = c.onIce ? c.vx * Math.max(0, 1 - dt * 2.2) : 0;
+      const decay = c.onIce ? 2.2 : (c.onGround ? 14 : 2.5);
+      c.vx = c.vx * Math.max(0, 1 - dt * decay);
       if (Math.abs(c.vx) < 6) c.vx = 0;
       c.strainTimer = Math.max(0, c.strainTimer - dt * 3);
     }
@@ -1058,7 +1149,6 @@ function stepPhysics(dt) {
           pushers[j].vx = pushDir * (Math.abs(c.vx) + 16);
         }
       }
-      // Carry players standing on top of moving crate
       for (let j = 0; j < state.players.length; j++) {
         const p = state.players[j];
         if (p.alive && !p.inDoor &&
@@ -1074,11 +1164,82 @@ function stepPhysics(dt) {
     const res = resolveBoxY(c, c.w, c.h, solids, c.id);
     c.onGround = res.landed;
     c.onIce = !!(res.landedObj && res.landedObj.style === 'ice');
+
+    // HEAD-CATCH! Wooden crates falling onto a teammate's head land right on their head!
+    if (c.kind === 'wood' && !c.onGround && c.vy >= 0) {
+      for (let j = 0; j < state.players.length; j++) {
+        const p = state.players[j];
+        if (!p.alive || p.inDoor) continue;
+        if (c.dropCooldown > 0 && c.dropperId === p.id) continue;
+        if (getCarriedCrate(p.id)) continue;
+        const hOv = Math.min(c.x + c.w, p.x + PW) - Math.max(c.x, p.x);
+        if (hOv > 6 && prevBottom <= p.y + 18 && c.y + c.h >= p.y) {
+          c.y = p.y - c.h;
+          c.vy = 0;
+          c.vx = 0;
+          c.onGround = true;
+          c.carriedBy = p.id;
+          p.squishTimer = 0.22;
+          pushGameEvent(['crateCatch', p.x + PW * 0.5, p.y]);
+          break;
+        }
+      }
+    }
+
     c.rx = c.x; c.ry = c.y; c.tx = c.x; c.ty = c.y;
   }
 
   // 5 & 6. Players Horizontal, Separation, Vertical, Stacking & Springs
   stepPlayersBasic(dt, solids, inputDirs);
+
+  // 6b. Update Head-Carried Wooden Crates to ride smoothly on their carrier's head!
+  for (let i = 0; i < state.crates.length; i++) {
+    const c = state.crates[i];
+    if (c.carriedBy < 0) continue;
+    const carrier = state.players[c.carriedBy];
+    if (!carrier || !carrier.alive || carrier.inDoor) {
+      c.carriedBy = -1;
+      continue;
+    }
+
+    const prevX = c.x;
+    const goalX = carrier.x + (PW - c.w) * 0.5;
+    c.x += (goalX - c.x) * Math.min(1, dt * 18);
+    resolveBoxX(c, c.w, c.h, solids, c.id);
+
+    // Check if a wall pushed the crate completely off the carrier's head
+    const hOv = Math.min(c.x + c.w, carrier.x + PW) - Math.max(c.x, carrier.x);
+    if (hOv <= 4) {
+      c.carriedBy = -1;
+      continue;
+    }
+
+    c.y = carrier.y - c.h;
+    c.vy = -1;
+    resolveBoxY(c, c.w, c.h, solids, c.id);
+    c.vy = 0;
+    // If ceiling pushed the carried crate downward, stop carrier from clipping upward into crate
+    if (c.y + c.h > carrier.y + 1) {
+      carrier.y = c.y + c.h;
+      carrier.vy = Math.max(0, carrier.vy);
+    }
+
+    // Carry any teammate standing ON TOP of the head-carried crate (Sandwich Tower!)
+    const dx = c.x - prevX;
+    if (Math.abs(dx) > 0.01) {
+      for (let j = 0; j < state.players.length; j++) {
+        const rider = state.players[j];
+        if (rider === carrier || !rider.alive || rider.inDoor) continue;
+        if (rider.x + PW > prevX + 2 && rider.x < prevX + c.w - 2 && Math.abs((rider.y + PH) - c.y) <= 6) {
+          rider.x += dx;
+          resolveBoxX(rider, PW, PH, solids, c.id);
+        }
+      }
+    }
+
+    c.onGround = carrier.onGround;
+    c.rx = c.x; c.ry = c.y; c.tx = c.x; c.ty = c.y;
+  }
 
   // 7. Elastic Rope Constraint (Levels 4, 12, 17!)
   if (state.level.ropeEnabled) {

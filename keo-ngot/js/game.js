@@ -29,6 +29,10 @@ function isPlayableCell(r, c) {
   return !game.blocked[r][c] && game.icing[r][c] === 0;
 }
 
+function canSwapCell(r, c) {
+  return isPlayableCell(r, c) && game.locked[r][c] === 0 && game.grid[r][c] !== null;
+}
+
 function randomColor(numColors) {
   return Math.floor(Math.random() * numColors);
 }
@@ -141,21 +145,36 @@ function startStage(idx) {
   game.blocked = [];
   game.icing = [];
   game.jelly = [];
+  game.locked = [];
+  game.initialJellyCount = 0;
   game.totalJellyLeft = 0;
+  game.totalIcingLeft = 0;
+  game.totalLockLeft = 0;
 
   for (let r = 0; r < GRID_SIZE; r++) {
     game.grid[r] = [];
     game.blocked[r] = [];
     game.icing[r] = [];
     game.jelly[r] = [];
+    game.locked[r] = [];
     const rowStr = stage.layout[r];
     for (let c = 0; c < GRID_SIZE; c++) {
       const ch = rowStr[c];
       game.blocked[r][c] = (ch === 'X');
-      game.icing[r][c] = (ch === 'I') ? 1 : 0;
-      const j = (ch === '1') ? 1 : (ch === '2' ? 2 : 0);
+      const ic = (ch === 'I' || ch === 'J') ? 1 : ((ch === 'B' || ch === 'D') ? 2 : 0);
+      const j = (ch === '1' || ch === 'J' || ch === 'K') ? 1
+        : ((ch === '2' || ch === 'D' || ch === 'Q') ? 2
+        : (ch === '3' ? 3 : 0));
+      const lk = (ch === 'L' || ch === 'K' || ch === 'Q') ? 1 : 0;
+      game.icing[r][c] = ic;
       game.jelly[r][c] = j;
-      if (j > 0) game.totalJellyLeft++;
+      game.locked[r][c] = lk;
+      if (j > 0) {
+        game.totalJellyLeft++;
+        game.initialJellyCount++;
+      }
+      if (ic > 0) game.totalIcingLeft++;
+      if (lk > 0) game.totalLockLeft++;
       game.grid[r][c] = null;
     }
   }
@@ -199,6 +218,8 @@ function fillInitialBoardNoMatches(numColors) {
       return;
     }
   }
+  ensureValidMoveOnBoard(numColors);
+  game.phase = 'falling';
 }
 
 // =======================================================================
@@ -292,13 +313,22 @@ function findMatchClusters() {
       spawnSpecial = 'striped-h';
     }
 
-    // Choose anchor cell for special spawn (prefer one of the player's swapped cells!)
-    let anchor = cells[Math.floor(cells.length / 2)];
+    // Choose anchor cell for special spawn (prefer unlocked swapped cell, never locked!)
+    let anchor = null;
     for (let s = 0; s < game.lastSwapCells.length; s++) {
       const sw = game.lastSwapCells[s];
-      if (cellMap.has(sw.r + ',' + sw.c)) {
+      if (cellMap.has(sw.r + ',' + sw.c) && game.locked[sw.r][sw.c] === 0) {
         anchor = { r: sw.r, c: sw.c };
         break;
+      }
+    }
+    if (!anchor) {
+      const unlockedCells = cells.filter(p => game.locked[p.r][p.c] === 0);
+      if (unlockedCells.length > 0) {
+        anchor = unlockedCells[Math.floor(unlockedCells.length / 2)];
+      } else {
+        spawnSpecial = 'none';
+        anchor = cells[0];
       }
     }
 
@@ -319,8 +349,7 @@ function findMatchClusters() {
 function attemptSwap(r1, c1, r2, c2) {
   if (game.mode !== 'playing' || game.phase !== 'idle') return;
   if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
-  if (!isPlayableCell(r1, c1) || !isPlayableCell(r2, c2)) return;
-  if (!game.grid[r1][c1] || !game.grid[r2][c2]) return;
+  if (!canSwapCell(r1, c1) || !canSwapCell(r2, c2)) return;
 
   game.selected = null;
   game.hintPair = null;
@@ -416,10 +445,12 @@ function executeSpecialCombo(r1, c1, r2, c2) {
       for (let c = 0; c < GRID_SIZE; c++) {
         const cell = game.grid[r][c];
         if (cell && cell.color === targetCol) {
-          if (upgradeSpec === 'striped-h' || upgradeSpec === 'striped-v') {
-            cell.special = ((r + c) % 2 === 0) ? 'striped-h' : 'striped-v';
-          } else if (upgradeSpec === 'wrapped') {
-            cell.special = 'wrapped';
+          if (game.locked[r][c] === 0) {
+            if (upgradeSpec === 'striped-h' || upgradeSpec === 'striped-v') {
+              cell.special = ((r + c) % 2 === 0) ? 'striped-h' : 'striped-v';
+            } else if (upgradeSpec === 'wrapped') {
+              cell.special = 'wrapped';
+            }
           }
           spawnBeam(bx, by, cellCenterX(c), cellCenterY(r), CANDIES[targetCol].fill, 7, 'lightning');
           toClear.add(key(r, c));
@@ -515,6 +546,7 @@ function detonateCellSet(initialKeys, spawnsMap) {
   const queue = Array.from(initialKeys);
   const key = (r, c) => r + ',' + c;
   const icingHit = new Set();
+  const lockHit = new Set();
 
   while (queue.length > 0) {
     const k = queue.shift();
@@ -537,6 +569,12 @@ function detonateCellSet(initialKeys, spawnsMap) {
       if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && game.icing[nr][nc] > 0) {
         icingHit.add(key(nr, nc));
       }
+    }
+
+    // Sugar cage lock absorbs 1 hit to unlock the candy inside!
+    if (game.locked[r][c] > 0) {
+      lockHit.add(k);
+      continue;
     }
 
     const candy = game.grid[r][c];
@@ -598,14 +636,16 @@ function detonateCellSet(initialKeys, spawnsMap) {
 
   visited.forEach(k => {
     const [r, c] = k.split(',').map(Number);
-    if (game.blocked[r][c] || game.icing[r][c] > 0) return;
+    if (game.blocked[r][c] || game.icing[r][c] > 0 || game.locked[r][c] > 0) return;
 
     // Strip 1 layer of jelly if present!
     if (game.jelly[r][c] > 0) {
+      const prevLayer = game.jelly[r][c];
       game.jelly[r][c]--;
       if (game.jelly[r][c] === 0) game.totalJellyLeft = Math.max(0, game.totalJellyLeft - 1);
       pointsEarned += Math.round(120 * comboMul);
-      spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#38bdf8', 6);
+      const jColor = prevLayer >= 3 ? '#facc15' : (prevLayer === 2 ? '#f472b6' : '#38bdf8');
+      spawnCandyBurst(cellCenterX(c), cellCenterY(r), jColor, 6);
     }
 
     const candy = game.grid[r][c];
@@ -631,14 +671,42 @@ function detonateCellSet(initialKeys, spawnsMap) {
     }
   });
 
-  // Smash hit icing crackers
+  // Unlock hit sugar cages (Lồng Đường)
+  lockHit.forEach(k => {
+    const [r, c] = k.split(',').map(Number);
+    if (game.locked[r][c] > 0) {
+      game.locked[r][c]--;
+      if (game.locked[r][c] === 0) {
+        game.totalLockLeft = Math.max(0, game.totalLockLeft - 1);
+      }
+      pointsEarned += Math.round(140 * comboMul);
+      poppedCount++;
+      const cell = game.grid[r][c];
+      if (cell) {
+        cell.scaleX = 1.28;
+        cell.scaleY = 0.8;
+      }
+      spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#f59e0b', 10);
+      spawnPopup(cellCenterX(c), cellCenterY(r), 'MỞ KHÓA!', '#fde047');
+    }
+  });
+
+  // Smash hit icing crackers (1-HP Bánh Quy & 2-HP Bánh Quy Sô-cô-la)
   icingHit.forEach(k => {
     const [r, c] = k.split(',').map(Number);
     if (game.icing[r][c] > 0) {
       game.icing[r][c]--;
-      pointsEarned += 150;
-      spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#fde68a', 10);
-      spawnPopup(cellCenterX(c), cellCenterY(r), 'VỠ BÁNH!', '#fde047');
+      if (game.icing[r][c] === 0) {
+        game.totalIcingLeft = Math.max(0, game.totalIcingLeft - 1);
+        pointsEarned += 150;
+        spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#fde68a', 11);
+        spawnPopup(cellCenterX(c), cellCenterY(r), 'VỠ BÁNH!', '#fde047');
+      } else {
+        pointsEarned += 100;
+        spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#78350f', 9);
+        spawnPopup(cellCenterX(c), cellCenterY(r), 'NỨT BÁNH!', '#fdba74');
+      }
+      poppedCount++;
     }
   });
 
@@ -687,6 +755,14 @@ function useHammerAt(r, c) {
   triggerShake(5, 0.2);
   spawnStarburst(cellCenterX(c), cellCenterY(r), 'BỐP!!', 0.95);
 
+  // Hammer breaks sugar cage AND smashes the candy inside!
+  if (game.locked[r][c] > 0) {
+    game.locked[r][c] = 0;
+    game.totalLockLeft = Math.max(0, game.totalLockLeft - 1);
+    spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#f59e0b', 10);
+    spawnPopup(cellCenterX(c), cellCenterY(r) - 18, 'PHÁ LỒNG!', '#fde047');
+  }
+
   const set = new Set([r + ',' + c]);
   detonateCellSet(set, new Map());
   updateHUD(false);
@@ -712,10 +788,10 @@ function applyGravityAndRefill() {
   for (let c = 0; c < GRID_SIZE; c++) {
     for (let r = GRID_SIZE - 1; r >= 0; r--) {
       if (!isPlayableCell(r, c) || game.grid[r][c] !== null) continue;
-      // Search upward for an existing candy to drop down
+      // Search upward for an existing unlocked candy to drop down
       let found = -1;
       for (let up = r - 1; up >= 0; up--) {
-        if (game.grid[up][c] !== null) {
+        if (game.grid[up][c] !== null && game.locked[up][c] === 0) {
           found = up;
           break;
         }
@@ -754,10 +830,10 @@ function findValidMove() {
   const dirs = [[0, 1], [1, 0]];
   for (let r = 0; r < GRID_SIZE; r++) {
     for (let c = 0; c < GRID_SIZE; c++) {
-      if (!isPlayableCell(r, c) || !game.grid[r][c]) continue;
+      if (!canSwapCell(r, c)) continue;
       for (let d = 0; d < dirs.length; d++) {
         const nr = r + dirs[d][0], nc = c + dirs[d][1];
-        if (!isPlayableCell(nr, nc) || !game.grid[nr][nc]) continue;
+        if (!canSwapCell(nr, nc)) continue;
 
         const a = game.grid[r][c];
         const b = game.grid[nr][nc];
@@ -792,13 +868,43 @@ function hasMatchAt(r, c) {
   return v >= 3;
 }
 
+function ensureValidMoveOnBoard(numColors) {
+  if (findValidMove()) return;
+  // Plant a guaranteed swappable L-trio on unlocked normal cells without creating an instant match
+  const patterns = [
+    [[0, 0], [0, 1], [1, 2]],
+    [[0, 0], [0, 1], [-1, 2]],
+    [[0, 0], [1, 0], [2, 1]],
+    [[0, 0], [1, 0], [2, -1]],
+    [[0, 0], [0, 2], [1, 1]],
+    [[0, 0], [2, 0], [1, 1]]
+  ];
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      for (let p = 0; p < patterns.length; p++) {
+        const pts = patterns[p].map(([dr, dc]) => ({ r: r + dr, c: c + dc }));
+        if (!pts.every(pt => canSwapCell(pt.r, pt.c) && game.grid[pt.r][pt.c].special === 'none')) continue;
+        // Also ensure the cell being swapped into is swappable
+        const target = p < 2 ? { r, c: c + 2 } : (p < 4 ? { r: r + 2, c } : (p === 4 ? { r, c: c + 1 } : { r: r + 1, c }));
+        if (!canSwapCell(target.r, target.c)) continue;
+        for (let col = 0; col < numColors; col++) {
+          const saved = pts.map(pt => game.grid[pt.r][pt.c].color);
+          pts.forEach(pt => { game.grid[pt.r][pt.c].color = col; });
+          if (findMatchClusters().length === 0 && findValidMove()) return;
+          pts.forEach((pt, idx) => { game.grid[pt.r][pt.c].color = saved[idx]; });
+        }
+      }
+    }
+  }
+}
+
 function shuffleBoard() {
   const coords = [];
   const colors = [];
   for (let r = 0; r < GRID_SIZE; r++) {
     for (let c = 0; c < GRID_SIZE; c++) {
       const cell = game.grid[r][c];
-      if (cell && cell.special === 'none') {
+      if (cell && cell.special === 'none' && game.locked[r][c] === 0) {
         coords.push({ r, c });
         colors.push(cell.color);
       }
@@ -822,6 +928,9 @@ function shuffleBoard() {
       for (let i = 0; i < colors.length; i++) colors[i] = randomColor(numColors);
     }
   }
+  if (!findValidMove()) {
+    ensureValidMoveOnBoard(numColors);
+  }
   spawnStarburst(BOARD_LOGICAL * 0.5, BOARD_LOGICAL * 0.5, 'XÁO BÀN KẸO!', 1.1);
   audio.playSpecialCreate();
 }
@@ -837,6 +946,9 @@ function isStageGoalMet() {
   if (stage.goalType === 'jelly') {
     return game.totalJellyLeft === 0;
   }
+  if (stage.goalType === 'icing') {
+    return game.totalIcingLeft === 0;
+  }
   if (stage.goalType === 'collect') {
     for (const k in stage.collectTargets) {
       if ((game.collected[Number(k)] || 0) < stage.collectTargets[k]) return false;
@@ -844,9 +956,12 @@ function isStageGoalMet() {
     return true;
   }
   if (stage.goalType === 'mixed') {
-    if (game.totalJellyLeft > 0) return false;
-    for (const k in stage.collectTargets) {
-      if ((game.collected[Number(k)] || 0) < stage.collectTargets[k]) return false;
+    if (game.initialJellyCount > 0 && game.totalJellyLeft > 0) return false;
+    if (stage.requireIcing && game.totalIcingLeft > 0) return false;
+    if (stage.collectTargets) {
+      for (const k in stage.collectTargets) {
+        if ((game.collected[Number(k)] || 0) < stage.collectTargets[k]) return false;
+      }
     }
     return true;
   }
@@ -910,11 +1025,11 @@ function showResultModal(won) {
 
   const isFinal = game.stageIdx === STAGES.length - 1;
   if (won) {
-    resultTag.textContent = isFinal ? 'PHÁ ĐẢO TOÀN BỘ 6 MÀN!!' : `QUA MÀN ${stage.id} / ${STAGES.length} THÀNH CÔNG!`;
-    resultHeading.textContent = isFinal ? '👑 CHÍNH THỨC LÊN NGÔI VUA KẸO!' : `🎉 NGỌT LỊM ${stage.name.toUpperCase()}!`;
+    resultTag.textContent = isFinal ? `PHÁ ĐẢO TOÀN BỘ ${STAGES.length} MÀN!!` : `QUA MÀN ${stage.id} / ${STAGES.length} THÀNH CÔNG!`;
+    resultHeading.textContent = isFinal ? '👑 LÊN NGÔI HOÀNG ĐẾ KẸO 2000!' : `🎉 NGỌT LỊM ${stage.name.toUpperCase()}!`;
     resultStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     resultSub.textContent = isFinal
-      ? 'Tuyệt đỉnh Match-3! Bạn đã chinh phục trọn vẹn 6 màn Kẹo Ngọt Xóm Trọ!'
+      ? `Tuyệt đỉnh Match-3! Bạn đã chinh phục trọn vẹn ${STAGES.length} màn Kẹo Ngọt Xóm Trọ!`
       : 'Cú combo quá đã tay! Sẵn sàng bước vào màn thử thách tiếp theo chưa?';
     btnNextStage.style.display = isFinal ? 'none' : 'inline-flex';
   } else {

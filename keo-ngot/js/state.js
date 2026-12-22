@@ -89,9 +89,13 @@ const game = {
   // Board matrices (8x8)
   grid: [],            // Candy object or null
   blocked: [],         // boolean (cut wall 'X')
-  icing: [],           // number 0..1 (cracker blocker 'I')
-  jelly: [],           // number 0..2 (jelly layers)
+  icing: [],           // number 0..2 (cracker blocker 'I'/'J' = 1, choco 'B'/'D' = 2)
+  jelly: [],           // number 0..3 (jelly layers 1..3)
+  locked: [],          // number 0..1 (sugar cage lock 'L'/'K'/'Q')
+  initialJellyCount: 0,
   totalJellyLeft: 0,
+  totalIcingLeft: 0,
+  totalLockLeft: 0,
   collected: {},       // colorId -> count
   // Interaction & animation refs
   selected: null,      // { r, c } or null
@@ -159,8 +163,11 @@ function getGoalSummaryText(stage) {
   if (stage.goalType === 'score') {
     parts.push(`🎯 ${game.score.toLocaleString('vi-VN')} / ${stage.targetScore.toLocaleString('vi-VN')}đ`);
   }
-  if (stage.goalType === 'jelly' || stage.goalType === 'mixed') {
-    parts.push(`🧊 Thạch còn: ${game.totalJellyLeft}`);
+  if (stage.goalType === 'jelly' || (stage.goalType === 'mixed' && game.initialJellyCount > 0)) {
+    parts.push(`🧊 Thạch: ${game.totalJellyLeft}`);
+  }
+  if (stage.goalType === 'icing' || (stage.goalType === 'mixed' && stage.requireIcing)) {
+    parts.push(`🍪 Bánh: ${game.totalIcingLeft}`);
   }
   if ((stage.goalType === 'collect' || stage.goalType === 'mixed') && stage.collectTargets) {
     for (const k in stage.collectTargets) {

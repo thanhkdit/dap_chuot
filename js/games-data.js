@@ -860,7 +860,7 @@ const GAMES = [
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Kéo thả / Click / H-B',
-    description: 'Ghép kẹo Match-3 chuẩn Candy Crush 6 màn! Kẹo Sọc, Bom 3×3, Bom Cầu Vồng, phá Thạch Dừa, Bánh Quy & Siêu Combo nổ cực đã!',
+    description: 'Ghép kẹo Match-3 chuẩn Candy Crush 16 màn tăng độ khó! Kẹo Sọc, Bom 3×3, Bom Cầu Vồng, Lồng Đường, Bánh Quy Sô-cô-la 2 lớp & Thạch Hoàng Kim 3 lớp!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Candy Crush board, glossy candies, chocolate rainbow bomb, laser blast & NGỌT LỊM! starburst
     thumbnailSVG: `

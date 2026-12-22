@@ -5,16 +5,23 @@
    ======================================================================= */
 function renderStageSelectMenu() {
   let html = '';
+  let clearedCount = 0;
+  let totalStars = 0;
+
   for (let i = 0; i < STAGES.length; i++) {
     const st = STAGES[i];
     const rec = saveData.stages[st.id];
     const cleared = rec && rec.cleared;
+    if (cleared) {
+      clearedCount++;
+      totalStars += rec.stars || 0;
+    }
     const stars = cleared ? ('★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars)) : '☆☆☆';
-    const cls = `stage-btn${i === game.selectedMenuIdx ? ' selected' : ''}${cleared ? ' cleared' : ''}`;
+    const cls = `stage-btn tier-${st.tier || 1}${i === game.selectedMenuIdx ? ' selected' : ''}${cleared ? ' cleared' : ''}`;
     html += `
       <button class="${cls}" data-stage-idx="${i}" type="button">
         <span class="stage-num">Màn ${st.id}</span>
-        <span class="stage-meta">${st.moves} lượt</span>
+        <span class="stage-meta">${st.diff || (st.moves + ' lượt')}</span>
         <span class="stage-stars">${stars}</span>
       </button>
     `;
@@ -24,11 +31,12 @@ function renderStageSelectMenu() {
   const cur = STAGES[game.selectedMenuIdx];
   const rec = saveData.stages[cur.id];
   previewTitle.textContent = `🍬 Màn ${cur.id}: ${cur.name}`;
-  previewMoves.textContent = `${cur.moves} lượt • ${cur.colors} màu`;
+  previewMoves.textContent = `${cur.diff} • ${cur.moves} lượt • ${cur.colors} màu`;
   previewDesc.textContent = cur.desc;
+  const progressStr = `Tiến độ: ${clearedCount}/${STAGES.length} màn (${totalStars}/${STAGES.length * 3}★)`;
   previewRecord.textContent = rec && rec.cleared
-    ? `🏆 Kỷ lục: ${rec.bestScore.toLocaleString('vi-VN')} điểm • ${'★'.repeat(rec.stars)}`
-    : '🎯 Chưa hoàn thành — hoàn thành mục tiêu trước khi hết lượt!';
+    ? `🏆 Kỷ lục: ${rec.bestScore.toLocaleString('vi-VN')}đ • ${'★'.repeat(rec.stars)}  |  ${progressStr}`
+    : `🎯 Chưa hoàn thành  |  ${progressStr}`;
 }
 
 stageGrid.addEventListener('click', (e) => {
@@ -91,6 +99,15 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 
   if (!isPlayableCell(cell.r, cell.c) || !game.grid[cell.r][cell.c]) return;
+
+  // Locked candy feedback: wobble & buzz!
+  if (game.locked[cell.r][cell.c] > 0) {
+    game.selected = null;
+    game.grid[cell.r][cell.c].scaleX = 1.2;
+    game.grid[cell.r][cell.c].scaleY = 0.82;
+    audio.playInvalid();
+    return;
+  }
 
   game.dragStart = { r: cell.r, c: cell.c, px: e.clientX, py: e.clientY };
 

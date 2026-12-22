@@ -58,7 +58,7 @@ function drawBoardTiles() {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
       ctx.stroke();
 
-      // Jelly Layers (Thạch Dừa 1 lớp xanh ngọc / Thạch Đôi 2 lớp tím-hồng lấp lánh!)
+      // Jelly Layers (Thạch Dừa 1 lớp xanh / Thạch Đôi 2 lớp hồng / Thạch Hoàng Kim 3 lớp vàng!)
       const j = game.jelly[r][c];
       if (j > 0) {
         roundRectPath(ctx, x + 3, y + 3, CELL_SIZE - 6, CELL_SIZE - 6, 10);
@@ -66,41 +66,88 @@ function drawBoardTiles() {
         if (j === 1) {
           jg.addColorStop(0, 'rgba(125, 211, 252, 0.72)');
           jg.addColorStop(1, 'rgba(2, 132, 199, 0.65)');
+        } else if (j === 2) {
+          jg.addColorStop(0, 'rgba(249, 168, 212, 0.86)');
+          jg.addColorStop(1, 'rgba(190, 24, 93, 0.84)');
         } else {
-          jg.addColorStop(0, 'rgba(249, 168, 212, 0.85)');
-          jg.addColorStop(1, 'rgba(190, 24, 93, 0.82)');
+          jg.addColorStop(0, 'rgba(254, 240, 138, 0.94)');
+          jg.addColorStop(0.5, 'rgba(245, 158, 11, 0.90)');
+          jg.addColorStop(1, 'rgba(180, 83, 9, 0.92)');
         }
         ctx.fillStyle = jg;
         ctx.fill();
-        ctx.lineWidth = 2.6;
-        ctx.strokeStyle = j === 1 ? '#e0f2fe' : '#fef08a';
+        ctx.lineWidth = j >= 3 ? 3.2 : 2.6;
+        ctx.strokeStyle = j === 1 ? '#e0f2fe' : (j === 2 ? '#fef08a' : '#ffffff');
         ctx.stroke();
         // Glossy jelly highlight
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.fillStyle = j >= 3 ? 'rgba(255, 255, 255, 0.62)' : 'rgba(255, 255, 255, 0.45)';
         roundRectPath(ctx, x + 8, y + 7, CELL_SIZE - 16, 8, 4);
         ctx.fill();
+        // Extra golden crystal corner glints for 3-layer jelly
+        if (j >= 3) {
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(x + 11, y + CELL_SIZE - 11, 2.8, 0, Math.PI * 2);
+          ctx.arc(x + CELL_SIZE - 11, y + CELL_SIZE - 11, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Icing Cracker Blocker (Bánh Quy giòn!)
-      if (game.icing[r][c] > 0) {
-        roundRectPath(ctx, x + 5, y + 5, CELL_SIZE - 10, CELL_SIZE - 10, 12);
-        const ig = ctx.createLinearGradient(x, y + 5, x, y + CELL_SIZE - 5);
-        ig.addColorStop(0, '#fef3c7');
-        ig.addColorStop(0.55, '#f59e0b');
-        ig.addColorStop(1, '#b45309');
+      // Icing Cracker Blocker (1-HP Bánh Quy Giòn / 2-HP Bánh Quy Sô-cô-la Kép!)
+      const ic = game.icing[r][c];
+      if (ic > 0) {
+        const pad = j > 0 ? 7 : 5; // Slightly inset when hiding jelly so jelly rim peeks out!
+        roundRectPath(ctx, x + pad, y + pad, CELL_SIZE - pad * 2, CELL_SIZE - pad * 2, 11);
+        const ig = ctx.createLinearGradient(x, y + pad, x, y + CELL_SIZE - pad);
+        if (ic >= 2) {
+          ig.addColorStop(0, '#92400e');
+          ig.addColorStop(0.52, '#5c2408');
+          ig.addColorStop(1, '#2d1103');
+        } else {
+          ig.addColorStop(0, '#fef3c7');
+          ig.addColorStop(0.55, '#f59e0b');
+          ig.addColorStop(1, '#b45309');
+        }
         ctx.fillStyle = ig;
         ctx.fill();
         ctx.lineWidth = 3;
         ctx.strokeStyle = '#1b2234';
         ctx.stroke();
-        // White frosting drizzle + cracker dots
-        ctx.fillStyle = '#fffef5';
-        roundRectPath(ctx, x + 10, y + 10, CELL_SIZE - 20, 14, 7);
-        ctx.fill();
-        ctx.fillStyle = '#92400e';
-        const pts = [[20, 32], [44, 32], [32, 44], [20, 44], [44, 44]];
-        for (let k = 0; k < pts.length; k++) {
-          ctx.beginPath(); ctx.arc(x + pts[k][0], y + pts[k][1], 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (ic >= 2) {
+          // Thick choco glaze + colorful sprinkles + x2 badge
+          ctx.fillStyle = '#fde68a';
+          roundRectPath(ctx, x + 11, y + 11, CELL_SIZE - 22, 13, 6);
+          ctx.fill();
+          const sprs = [
+            [18, 17, '#ef4444'], [28, 15, '#38bdf8'], [38, 18, '#22c55e'], [46, 16, '#f472b6'],
+            [20, 35, '#facc15'], [32, 32, '#f97316'], [43, 35, '#a855f7']
+          ];
+          for (let k = 0; k < sprs.length; k++) {
+            ctx.fillStyle = sprs[k][2];
+            ctx.beginPath();
+            ctx.arc(x + sprs[k][0], y + sprs[k][1], 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Crisp "2" HP pill in bottom-right corner
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(x + CELL_SIZE - 15, y + CELL_SIZE - 15, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#1b2234';
+          ctx.stroke();
+          drawSoftText('2', x + CELL_SIZE - 15, y + CELL_SIZE - 14.5, '800 11px "Coiny", "Baloo 2", sans-serif', '#9a3412', 'center');
+        } else {
+          // White frosting drizzle + cracker dots
+          ctx.fillStyle = '#fffef5';
+          roundRectPath(ctx, x + 11, y + 11, CELL_SIZE - 22, 13, 6);
+          ctx.fill();
+          ctx.fillStyle = '#92400e';
+          const pts = [[20, 33], [44, 33], [32, 44], [20, 44], [44, 44]];
+          for (let k = 0; k < pts.length; k++) {
+            ctx.beginPath(); ctx.arc(x + pts[k][0], y + pts[k][1], 2.5, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
     }
@@ -318,6 +365,68 @@ function drawCandySprite(candy, isHinted) {
   ctx.restore();
 }
 
+// Draw Sugar Lattice Cage (Lồng Đường khóa kẹo!) over locked cells
+function drawSugarLockOverlay(r, c) {
+  const x = BOARD_PAD + c * CELL_SIZE;
+  const y = BOARD_PAD + r * CELL_SIZE;
+  const pad = 6;
+  const w = CELL_SIZE - pad * 2;
+  const h = CELL_SIZE - pad * 2;
+
+  ctx.save();
+  // Diagonal crisscross caramel-gold sugar bars
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1b2234';
+  ctx.lineWidth = 7.5;
+  ctx.beginPath();
+  ctx.moveTo(x + pad + 4, y + pad + 4); ctx.lineTo(x + CELL_SIZE - pad - 4, y + CELL_SIZE - pad - 4);
+  ctx.moveTo(x + CELL_SIZE - pad - 4, y + pad + 4); ctx.lineTo(x + pad + 4, y + CELL_SIZE - pad - 4);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 3.8;
+  ctx.beginPath();
+  ctx.moveTo(x + pad + 4, y + pad + 4); ctx.lineTo(x + CELL_SIZE - pad - 4, y + CELL_SIZE - pad - 4);
+  ctx.moveTo(x + CELL_SIZE - pad - 4, y + pad + 4); ctx.lineTo(x + pad + 4, y + CELL_SIZE - pad - 4);
+  ctx.stroke();
+
+  // Outer lattice frame
+  roundRectPath(ctx, x + pad, y + pad, w, h, 10);
+  ctx.lineWidth = 5.5;
+  ctx.strokeStyle = '#1b2234';
+  ctx.stroke();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#fef08a';
+  ctx.stroke();
+
+  // Mini golden padlock badge at bottom-right
+  const lx = x + CELL_SIZE - 14;
+  const ly = y + CELL_SIZE - 14;
+  ctx.strokeStyle = '#1b2234';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(lx, ly - 5, 4.5, Math.PI, 0);
+  ctx.stroke();
+  ctx.strokeStyle = '#fef08a';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(lx, ly - 5, 4.5, Math.PI, 0);
+  ctx.stroke();
+
+  roundRectPath(ctx, lx - 6.5, ly - 4.5, 13, 10.5, 3);
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#1b2234';
+  ctx.stroke();
+
+  ctx.fillStyle = '#1b2234';
+  ctx.beginPath();
+  ctx.arc(lx, ly + 0.5, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawFX() {
   // Laser stripe beams & rainbow lightning bolts
   for (let i = 0; i < beams.length; i++) {
@@ -455,6 +564,9 @@ function render() {
       if (!cell) continue;
       const isHinted = game.hintPair && ((game.hintPair[0].r === r && game.hintPair[0].c === c) || (game.hintPair[1].r === r && game.hintPair[1].c === c));
       drawCandySprite(cell, isHinted);
+      if (game.locked[r][c] > 0) {
+        drawSugarLockOverlay(r, c);
+      }
     }
   }
   ctx.restore();

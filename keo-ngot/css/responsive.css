@@ -77,9 +77,17 @@
     border-radius: 16px;
   }
   .stage-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
   }
+  .stage-btn {
+    padding: 4px 2px 3px;
+    border-radius: 10px;
+    border-width: 2px;
+  }
+  .stage-num { font-size: 11.5px; }
+  .stage-meta { font-size: 8.5px; }
+  .stage-stars { font-size: 9px; }
 }
 
 @media (max-width: 420px) {

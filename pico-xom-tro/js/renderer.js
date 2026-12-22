@@ -620,6 +620,9 @@ function drawGates(c, t) {
     c.lineWidth = 2.8;
     drawRoundRect(c, g.x, g.y, Math.max(6, w), Math.max(6, h), 5);
     c.stroke();
+    if (g.invert && h > 36) {
+      fillSoftText(c, '⇄', g.x + w * 0.5, g.y + h * 0.5, '800 13px Coiny, "Baloo 2", sans-serif', '#fef08a');
+    }
     c.restore();
   }
 }
@@ -628,7 +631,7 @@ function drawButtons(c) {
   for (let i = 0; i < state.buttons.length; i++) {
     const b = state.buttons[i];
     const col = LINK_COLORS[b.color] || LINK_COLORS.red;
-    const active = b.pressed || b.latched;
+    const active = b.pressed || b.latched || b.timer > 0;
     c.save();
     c.fillStyle = '#1e293b';
     c.strokeStyle = '#1b2234';
@@ -643,7 +646,23 @@ function drawButtons(c) {
     c.fill(); c.stroke();
 
     const cx = b.x + b.w * 0.5;
-    if (b.mode === 'seq') {
+    if (b.mode === 'timed') {
+      if (b.timer > 0) {
+        const pct = Math.max(0, Math.min(1, b.timer / (b.duration || 6)));
+        const bw = 58;
+        c.fillStyle = '#0f172a';
+        c.strokeStyle = '#1b2234';
+        c.lineWidth = 2;
+        drawRoundRect(c, cx - bw * 0.5, b.y - 24, bw, 15, 6);
+        c.fill(); c.stroke();
+        c.fillStyle = pct < 0.3 ? '#ef4444' : '#facc15';
+        drawRoundRect(c, cx - bw * 0.5 + 2, b.y - 22, Math.max(3, (bw - 4) * pct), 11, 4);
+        c.fill();
+        fillSoftText(c, `${b.timer.toFixed(1)}s`, cx, b.y - 34, '800 12px Coiny, "Baloo 2", sans-serif', pct < 0.3 ? '#fb7185' : '#fef08a');
+      } else {
+        fillSoftText(c, '⏱', cx, b.y - 13, '800 13px "Baloo 2", sans-serif', '#fde047');
+      }
+    } else if (b.mode === 'seq') {
       // Bold numbered sequence badge (① ② ③ ④)!
       c.fillStyle = b.latched ? '#22c55e' : '#0f172a';
       c.strokeStyle = b.latched ? '#fef08a' : '#38bdf8';
@@ -665,7 +684,9 @@ function drawElevators(c) {
     const x = el.rx;
     const y = el.ry;
     const col = LINK_COLORS[el.color] || LINK_COLORS.gold;
-    const ready = el.weight >= el.required && (!el.gateLink || isLinkActive(el.gateLink));
+    const ready = el.auto
+      ? (!el.gateLink || isLinkActive(el.gateLink))
+      : (el.weight >= el.required && (!el.gateLink || isLinkActive(el.gateLink)));
 
     c.save();
     // Guide rail (vertical OR horizontal cable car track!)
@@ -709,9 +730,10 @@ function drawElevators(c) {
     c.lineWidth = 2.2;
     c.stroke();
     const arrowIcon = el.axis === 'x' ? (el.endX > el.startX ? '▶ ' : '◀ ') : '▲ ';
+    const counterTxt = el.auto ? (ready ? '◀ ▶' : '🔒') : `${ready ? arrowIcon : ''}${el.weight}/${el.required}`;
     fillSoftText(
       c,
-      `${ready ? arrowIcon : ''}${el.weight}/${el.required}`,
+      counterTxt,
       x + el.w * 0.5,
       py + pillH * 0.5 + 1,
       '800 13px Coiny, "Baloo 2", sans-serif',

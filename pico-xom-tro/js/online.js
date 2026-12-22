@@ -592,7 +592,7 @@ function sendHostSnapshot(forceNow) {
     snap.cr = state.crates.map((c) => [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.pushingCount, c.strainTimer > 0.05 ? 1 : 0, c.carriedBy]);
     snap.el = state.elevators.map((e) => [Math.round(e.x * 10) / 10, Math.round(e.y * 10) / 10, e.weight]);
     snap.cv = state.conveyors.map((c) => (c.reversed ? 1 : 0));
-    snap.bt = state.buttons.map((b) => (b.pressed ? 1 : 0) + (b.latched ? 2 : 0));
+    snap.bt = state.buttons.map((b) => [(b.pressed ? 1 : 0) + (b.latched ? 2 : 0), Math.round((b.timer || 0) * 10)]);
     snap.gt = state.gates.map((g) => Math.round(g.openProgress * 100));
     snap.br = state.bridges.map((b) => (b.active ? 1 : 0));
     snap.sp = state.springs.map((s) => (s.active ? 1 : 0) + (s.bounceTimer > 0.05 ? 2 : 0));
@@ -682,8 +682,11 @@ function applyHostSnapshot(s) {
       for (let i = 0; i < s.bt.length; i++) {
         const b = state.buttons[i];
         if (!b) continue;
-        b.pressed = !!(s.bt[i] & 1);
-        b.latched = !!(s.bt[i] & 2);
+        const entry = s.bt[i];
+        const fl = Array.isArray(entry) ? entry[0] : entry;
+        b.pressed = !!(fl & 1);
+        b.latched = !!(fl & 2);
+        if (Array.isArray(entry)) b.timer = (entry[1] || 0) / 10;
       }
     }
     if (Array.isArray(s.gt)) {

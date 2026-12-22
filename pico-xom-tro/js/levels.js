@@ -86,42 +86,42 @@ const LEVELS_META = [
     hint: 'Cả đội bị trói dây chung leo bậc lên cao! Bật công tắc Xanh, hỗ trợ nhau sang gác trái lấy Khóa rồi về đích tầng trên!'
   },
 
-  // ===================== KHU 3: ĐẠI CAO THỦ (3-1 -> 3-6) =====================
+  // ===================== KHU 3: ĐẠI CAO THỦ (3-1 -> 3-6 — NÂNG ĐỘ KHÓ!) =====================
   {
     id: 13, code: '3-1', world: 2,
-    name: 'Hai Cánh Đòn Bẩy', subtitle: 'Chia 2 cánh trái phải mở đường cho nhau!',
-    icon: '⚖️', theme: 'arcade', parTime: 70,
-    hint: 'Tách 2 cánh Trái & Phải bật lò xo mở cầu cho nhau, sau đó đồng thanh đạp nút Hồng mở khóa Chìa Khóa và hội quân ở cửa giữa!'
+    name: 'Công Tắc Đảo Pha', subtitle: 'Điều khiển cổng đảo ngược & Đua 7.5 giây!',
+    icon: '⚖️', theme: 'arcade', parTime: 85,
+    hint: 'Vượt gạch vỡ sang 2 lò xo: P1 bật/tắt nút Xanh mở luân phiên 2 cổng cho P2 qua sàn trượt, P2 đạp nút Cam 7.5s cho P1 leo lên mở lò xo rồi cùng đạp Hồng!'
   },
   {
     id: 14, code: '3-2', world: 2,
-    name: 'Cầu Khỉ Gạch Vỡ', subtitle: 'Chạy nhịp gạch vỡ & Mở cầu tốc hành!',
-    icon: '🧱', theme: 'morning', parTime: 65,
-    hint: 'Vượt cầu gạch vỡ tới đảo giữa giữ nút Đỏ cho bạn qua bờ phải bật nút Xanh — cầu tốc hành trên cao dẫn thẳng tới Chìa Khóa!'
+    name: 'Cầu Khỉ Đội Hòm', subtitle: 'Đội hòm chạy gạch vỡ & Đua cầu trời 7 giây!',
+    icon: '🧱', theme: 'morning', parTime: 85,
+    hint: 'Đứng đầu lấy hòm trên gác, ĐỘI HÒM LÊN ĐẦU chạy qua cầu gạch vỡ đặt vào nút Đỏ! Sau đó bạn qua bờ phải bấm nút Xanh 7s để người ở giữa bật lò xo lấy Khóa!'
   },
   {
     id: 15, code: '3-3', world: 2,
-    name: 'Trạm Biến Áp 2000', subtitle: 'Đẩy Két qua hành lang tia điện!',
-    icon: '⚡', theme: 'night', parTime: 70,
-    hint: 'Né tia điện lên thang máy cả đội, phối hợp đẩy Két Sắt qua tia điện đè nút Đỏ rồi đứng đầu lấy Chìa Khóa trên nóc!'
+    name: 'Trạm Biến Áp Tử Thần', subtitle: 'Băng chuyền điện + Đẩy Két trên băng + Mật mã 1-2-3!',
+    icon: '⚡', theme: 'night', parTime: 90,
+    hint: 'Chạy ngược băng chuyền né tia điện bấm ①→② mở thang cả đội! Tầng trên đẩy Két trên sàn băng qua tia điện vào nút Đỏ, rồi xếp đầu bấm ③ mở Khóa!'
   },
   {
     id: 16, code: '3-4', world: 2,
-    name: 'Kho Lạnh Két Đôi', subtitle: '2 thùng trên sàn băng — Mở khóa liên hoàn!',
-    icon: '❄️', theme: 'canal', parTime: 70,
-    hint: 'Lên gác băng đẩy Thùng Gỗ vào nút Xanh mở cổng, rồi cùng đẩy Két Sắt trên sàn băng vào nút Đỏ mở cầu sang lấy Khóa!'
+    name: 'Kho Lạnh Tử Thần', subtitle: 'Hòm đôi sàn băng, sàn trượt nước & 2 Gà Điện!',
+    icon: '❄️', theme: 'canal', parTime: 90,
+    hint: 'Đẩy thùng gỗ vào Xanh mở cổng, đẩy Két trên băng né điện vào Đỏ chạy sàn trượt qua nước! 1 người giữ nút Xanh Ngọc ở gác trái cho bạn bật lò xo né 2 Gà Điện lấy Khóa!'
   },
   {
     id: 17, code: '3-5', world: 2,
-    name: 'Cáp Treo Dây Thừng', subtitle: 'Vừa trói dây vừa đi cáp treo bấm mật mã!',
-    icon: '🔌', theme: 'night', parTime: 75,
-    hint: 'Đạp nút ① rồi cả đội trói dây đi Cáp Treo sang trụ giữa, đứng đầu đạp nút ② mở cầu Xanh sang trụ đích lấy Khóa!'
+    name: 'Vực Thẳm Cao Thế', subtitle: 'Trói dây + Cáp treo + Đu vực lấy Khóa + Mật mã ①②③!',
+    icon: '🔌', theme: 'night', parTime: 95,
+    hint: 'Đạp ① đi cáp treo sang trụ giữa, xếp đầu né điện bấm ②! Dùng dây thừng neo bờ cho bạn đu xuống vực gạch vỡ lấy Khóa rồi bấm ③ phá khiên về đích!'
   },
   {
     id: 18, code: '3-6', world: 2,
-    name: 'Đại Tháp Chung Kết', subtitle: 'Màn cuối hội tụ toàn bộ 18 thử thách!',
-    icon: '👑', theme: 'sunset', parTime: 90,
-    hint: 'Vượt băng chuyền bấm ①→②, đẩy Két mở Cáp Treo, lên Thang Cả Đội, băng cầu gạch vỡ & xây Tháp Người cuối cùng phá đảo!'
+    name: 'Đại Tháp Tử Thần', subtitle: 'Chung kết hội tụ toàn bộ 18 thử thách cực gắt!',
+    icon: '👑', theme: 'sunset', parTime: 110,
+    hint: 'Vượt băng chuyền tia điện bấm ①→②, đẩy Két trên băng mở Cáp Treo né Gà Điện, bấm ③ lên Thang Cả Đội, băng 3 gạch vỡ né Boss Gà & xây Tháp Người cuối cùng!'
   }
 ];
 
@@ -389,7 +389,7 @@ function buildLevelData(levelIndex, playerCount) {
       { x: 40, y: 540, w: 600, h: 100, style: 'neon' },
       { x: 830, y: 540, w: 240, h: 100, style: 'neon' },
       { x: 220, y: 340, w: 240, h: 24, style: 'neon' },
-      { x: 580, y: 340, w: 470, h: 24, style: 'neon' },
+      { x: 580, y: 340, w: 420, h: 24, style: 'neon' },
       { x: 880, y: 180, w: 170, h: 22, style: 'neon' },
       { x: 1080, y: 420, w: 160, h: 220, style: 'neon' }
     );
@@ -399,7 +399,7 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'cr2', x: 744, y: 540, w: 66, h: 20 }
     );
     data.springs.push(
-      { id: 'sp1', x: 184, y: 524, w: 44, h: 16 },
+      { id: 'sp1', x: 172, y: 524, w: 44, h: 16 },
       { id: 'sp2', x: 820, y: 324, w: 44, h: 16 },
       { id: 'sp3', x: 1012, y: 524, w: 44, h: 16 }
     );
@@ -445,7 +445,7 @@ function buildLevelData(levelIndex, playerCount) {
       { x: 636, y: 400, w: 14, h: 40, style: 'steel' },
       { x: 650, y: 560, w: 104, h: 80, style: 'concrete' },
       { x: 760, y: 380, w: 330, h: 26, style: 'steel' },
-      { x: 660, y: 240, w: 432, h: 24, style: 'gold' },
+      { x: 660, y: 240, w: 364, h: 24, style: 'gold' },
       { x: 140, y: 240, w: 330, h: 24, style: 'gold' },
       { x: 140, y: N === 3 ? 88 : 120, w: 132, h: 22, style: 'gold' }
     );
@@ -460,7 +460,7 @@ function buildLevelData(levelIndex, playerCount) {
     data.crates.push({ id: 'safe6', x: 396, y: 388, w: 66, h: 52, required: N, kind: 'safe' });
     data.springs.push(
       { id: 'sp6', x: 696, y: 544, w: 44, h: 16 },
-      { id: 'spRet', x: 1020, y: 364, w: 44, h: 16, link: 'returnSpring' }
+      { id: 'spRet', x: 1038, y: 364, w: 44, h: 16, link: 'returnSpring' }
     );
     data.elevators.push({ id: 'el6', x: 1100, y: 380, w: 132, h: 24, bottomY: 380, topY: 240, required: N, speed: 108, color: 'gold' });
     data.crumbles.push(
@@ -472,7 +472,7 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'zap6', x: 772, y: 170, w: 22, h: 70, kind: 'pulseZap', period: 2.9, onDur: 0.95, phase: 0.4 }
     );
     data.key = { x: 192, y: N === 3 ? 48 : 80 };
-    data.door = { x: 1004, y: 240 };
+    data.door = { x: 948, y: 240 };
     data.signs.push(
       { x: 430, y: 344, text: `Đẩy Két (${N} người)!` },
       { x: 1166, y: 318, text: `Thang ${N} người!` },
@@ -612,7 +612,7 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'r1', x: 792, y: 538, w: 76, h: 12, color: 'red', mode: 'hold', link: 'spring9' }
     );
     data.springs.push(
-      { id: 'sp9', x: 924, y: 534, w: 44, h: 16, link: 'spring9' }
+      { id: 'sp9', x: 1126, y: 534, w: 44, h: 16, link: 'spring9' }
     );
     data.gates.push(
       { id: 'gtKey9', x: 470, y: 240, w: 22, h: 110, color: 'red', link: 'spring9' }
@@ -760,341 +760,393 @@ function buildLevelData(levelIndex, playerCount) {
   }
 
   /* =====================================================================
-     MÀN 13 (3-1): HAI CÁNH ĐÒN BẨY — Symmetrical Left/Right Wing Co-op!
+     MÀN 13 (3-1): CÔNG TẮC ĐẢO PHA — Alternating Gates + 7.5s Timed Relay + Trenches!
      ===================================================================== */
   else if (idx === 12) {
     data.spawns = N === 3
-      ? [{ x: 556, y: 508 }, { x: 625, y: 508 }, { x: 694, y: 508 }]
+      ? [{ x: 562, y: 508 }, { x: 625, y: 508 }, { x: 688, y: 508 }]
       : [{ x: 576, y: 508 }, { x: 672, y: 508 }];
 
     data.solids.push(
-      // Continuous Ground Floor (open archway under central divider so zero trap!)
-      { x: 40, y: 550, w: 1200, h: 90, style: 'neon' },
-      // Central Upper Divider Wall anchored cleanly to ceiling (leaves 110px archway y=440..550!)
+      // 3 Bottom Islands separated by High-Voltage Electric Trenches!
+      { x: 40, y: 550, w: 190, h: 90, style: 'neon' },
+      { x: 545, y: 550, w: 190, h: 90, style: 'neon' },
+      { x: 1050, y: 550, w: 190, h: 90, style: 'neon' },
+      // Central Upper Divider Wall anchored cleanly to ceiling
       { x: 626, y: 24, w: 28, h: 416, style: 'steel' },
-      // Left Wing Mid (reached via Left Ground Spring spL!)
+      // Left Wing Mid & Top
       { x: 150, y: 390, w: 270, h: 24, style: 'neon' },
-      // Left Wing Top (Key + Sync p1 + Green Toggle g1, reached via Orange Step brL2!)
       { x: 110, y: 238, w: 340, h: 24, style: 'gold' },
-      // Right Wing Outer Mid (reached via Right Ground Spring spR!)
-      { x: 1010, y: 390, w: 230, h: 24, style: 'neon' },
-      // Right Wing Inner Mid (holds Orange Button o1 + Green-unlocked Spring spR2 -> Right Top!)
+      // Right Wing Outer Mid (open sky 1128..1240 above spR!), Inner Mid & Top (open sky 654..850 above spR2!)
+      { x: 1010, y: 390, w: 118, h: 24, style: 'neon' },
       { x: 654, y: 390, w: 176, h: 24, style: 'neon' },
-      // Right Wing Top (holds Sync p2, reached cleanly via spR2 right from Right Inner Mid!)
-      { x: 750, y: 238, w: 340, h: 24, style: 'neon' }
+      { x: 850, y: 238, w: 260, h: 24, style: 'neon' }
+    );
+    data.hazards.push(
+      { x: 230, y: 590, w: 315, h: 50, kind: 'electric' },
+      { x: 735, y: 590, w: 315, h: 50, kind: 'electric' }
+    );
+    // Crumbly bridges crossing both lower electric trenches!
+    data.crumbles.push(
+      { id: 'c13_1', x: 252, y: 550, w: 70, h: 20 },
+      { id: 'c13_2', x: 350, y: 550, w: 70, h: 20 },
+      { id: 'c13_3', x: 448, y: 550, w: 70, h: 20 },
+      { id: 'c13_4', x: 760, y: 550, w: 70, h: 20 },
+      { id: 'c13_5', x: 858, y: 550, w: 70, h: 20 },
+      { id: 'c13_6', x: 956, y: 550, w: 70, h: 20 }
+    );
+    // Auto-moving platform gliding across the Right Wing chasm!
+    data.elevators.push(
+      { id: 'auto13', axis: 'x', auto: true, x: 836, y: 390, w: 96, h: 22, startX: 836, endX: 908, speed: 78, color: 'cyan' }
     );
     data.springs.push(
       { id: 'spL', x: 74, y: 534, w: 44, h: 16 },
       { id: 'spR', x: 1162, y: 534, w: 44, h: 16 },
-      { id: 'spR2', x: 778, y: 374, w: 44, h: 16, link: 'wingGreen' }
+      { id: 'spR2', x: 774, y: 374, w: 44, h: 16, link: 'wingGreen' }
     );
     data.buttons.push(
-      { id: 'b1', x: 256, y: 378, w: 50, h: 12, color: 'blue', mode: 'hold', link: 'wingBlue' },
-      { id: 'o1', x: 696, y: 378, w: 50, h: 12, color: 'orange', mode: 'hold', link: 'wingOrange' },
-      // Green Toggle on Left Top unlocks Right Inner Spring spR2 so Right player jumps straight up!
-      { id: 'g1', x: 392, y: 226, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'wingGreen' },
+      // Blue Phase Button toggles Gate A (normal) & Gate B (INVERTED!) on Right Wing!
+      { id: 'b1', x: 256, y: 378, w: 50, h: 12, color: 'blue', mode: 'hold', link: 'phaseBlue' },
+      // 7.5-second TIMED Orange Switch for intense escalator dash on Left Wing!
+      { id: 'o1', x: 676, y: 378, w: 50, h: 12, color: 'orange', mode: 'timed', duration: 7.5, link: 'wingOrange' },
+      // Green Toggle on Left Top unlocks Right Inner Spring spR2
+      { id: 'g1', x: 396, y: 226, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'wingGreen' },
+      // Simultaneous Pink Sync Lock
       { id: 'p1', x: 306, y: 226, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' },
-      { id: 'p2', x: 900, y: 226, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' }
+      { id: 'p2', x: 958, y: 226, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' }
     );
     if (N === 3) {
       data.buttons.push(
-        { id: 'p3', x: 480, y: 538, w: 50, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' }
+        { id: 'p3', x: 676, y: 538, w: 48, h: 12, color: 'pink', mode: 'sync', syncGroup: 'sync13', link: 'vault13' }
       );
     }
     data.syncGroups.push({ id: 'sync13', link: 'vault13', color: 'pink', required: N });
     data.bridges.push(
-      { id: 'brR1', x: 830, y: 390, w: 180, h: 20, color: 'blue', link: 'wingBlue' },
       { id: 'brL2', x: 436, y: 314, w: 144, h: 18, color: 'orange', link: 'wingOrange' }
     );
     data.gates.push(
-      { id: 'gtKey13', x: 244, y: 126, w: 22, h: 112, color: 'pink', link: 'vault13' }
+      // Alternating Phase Gates: Press Blue to open A (closes B), Release Blue to open B!
+      { id: 'gtR_A', x: 1012, y: 278, w: 22, h: 112, color: 'blue', link: 'phaseBlue', invert: false },
+      { id: 'gtR_B', x: 742, y: 278, w: 22, h: 112, color: 'blue', link: 'phaseBlue', invert: true },
+      { id: 'gtKey13', x: 238, y: 126, w: 22, h: 112, color: 'pink', link: 'vault13' }
     );
-    data.key = { x: 168, y: 196 };
+    data.movers.push(
+      { id: 'orb13', x: 912, y: 275, w: 26, h: 26, kind: 'patrolZap', x1: 912, y1: 268, x2: 912, y2: 360, speed: 78, phase: 0 },
+      { id: 'chick13', x: 268, y: 196, w: 36, h: 30, kind: 'chickenDrone', x1: 268, y1: 196, x2: 406, y2: 196, speed: 82, phase: 0 }
+    );
+    data.key = { x: 162, y: 196 };
     data.door = { x: 611, y: 550 };
     data.signs.push(
-      { x: 280, y: 318, text: '1. Giữ Xanh mở cầu Phải!' },
-      { x: 745, y: 318, text: '2. Giữ Cam mở bậc Trái!' },
-      { x: 920, y: 158, text: `3. Đạp Hồng CÙNG LÚC (${N})!` }
+      { x: 280, y: 318, text: '1. Bật/Tắt Xanh đảo 2 cổng!' },
+      { x: 752, y: 318, text: '2. Đạp Cam 7.5s!' },
+      { x: 980, y: 158, text: `3. Đạp Hồng CÙNG LÚC (${N})!` }
     );
   }
 
   /* =====================================================================
-     MÀN 14 (3-2): CẦU KHỈ GẠCH VỠ — Crumbly Relay + Express Sky Bridge!
+     MÀN 14 (3-2): CẦU KHỈ ĐỘI HÒM — Head-Carry Crate Over Crumbly Tiles + 7s Sky Dash!
      ===================================================================== */
   else if (idx === 13) {
     data.spawns = N === 3
-      ? [{ x: 58, y: 418 }, { x: 108, y: 418 }, { x: 158, y: 418 }]
-      : [{ x: 76, y: 418 }, { x: 144, y: 418 }];
+      ? [{ x: 54, y: 428 }, { x: 104, y: 428 }, { x: 154, y: 428 }]
+      : [{ x: 70, y: 428 }, { x: 146, y: 428 }];
 
     data.solids.push(
-      { x: 40, y: 460, w: 185, h: 180, style: 'grass' },
-      // Mid Island
-      { x: 510, y: 460, w: 150, h: 180, style: 'grass' },
-      // Right Exit Bank
-      { x: 945, y: 460, w: 295, h: 180, style: 'grass' }
+      { x: 40, y: 470, w: 195, h: 170, style: 'grass' },
+      // High Crate Shelf (120px above Start -> 2P head-stack at x=162..235; 58px room behind box14 to push right!)
+      { x: 40, y: 350, w: 122, h: 22, style: 'brick' },
+      // Mid Island (drop box14 onto Red Plate r1!)
+      { x: 505, y: 470, w: 175, h: 170, style: 'grass' },
+      // Right Bank
+      { x: 970, y: 470, w: 270, h: 170, style: 'grass' }
     );
     data.hazards.push(
-      { x: 225, y: 586, w: 285, h: 54, kind: 'water' },
-      { x: 660, y: 586, w: 285, h: 54, kind: 'water' }
+      { x: 235, y: 586, w: 270, h: 54, kind: 'water' },
+      { x: 680, y: 586, w: 290, h: 54, kind: 'water' }
     );
-    // Two chains of 3 respawning crumbly tiles!
+    data.crates.push(
+      { id: 'box14', x: 98, y: 306, w: 46, h: 44, required: 1, kind: 'wood' }
+    );
     data.crumbles.push(
-      { id: 'c14_1', x: 242, y: 460, w: 70, h: 20 },
-      { id: 'c14_2', x: 332, y: 460, w: 70, h: 20 },
-      { id: 'c14_3', x: 422, y: 460, w: 70, h: 20 },
-      { id: 'c14_4', x: 678, y: 460, w: 70, h: 20 },
-      { id: 'c14_5', x: 768, y: 460, w: 70, h: 20 },
-      { id: 'c14_6', x: 858, y: 460, w: 70, h: 20 }
+      { id: 'c14_1', x: 252, y: 470, w: 68, h: 20 },
+      { id: 'c14_2', x: 337, y: 470, w: 68, h: 20 },
+      { id: 'c14_3', x: 422, y: 470, w: 68, h: 20 },
+      { id: 'c14_4', x: 700, y: 470, w: 70, h: 20 },
+      { id: 'c14_5', x: 790, y: 470, w: 70, h: 20 },
+      { id: 'c14_6', x: 880, y: 470, w: 70, h: 20 }
     );
-    // Red Button on Mid Island opens Red Gate on Right Bank!
-    // Green Toggle on Right Bank permanently opens Red Gate + activates Express Sky Bridge & Spring on Mid Island!
     data.buttons.push(
-      { id: 'r1', x: 526, y: 448, w: 50, h: 12, color: 'red', mode: 'hold', link: 'gate14' },
-      { id: 'g1', x: 1020, y: 448, w: 50, h: 12, color: 'green', mode: 'toggle', link: 'express14' },
-      { id: 'g1b', x: 1020, y: 448, w: 50, h: 12, color: 'green', mode: 'toggle', link: 'gate14' }
+      { id: 'r1', x: 522, y: 458, w: 64, h: 12, color: 'red', mode: 'hold', link: 'midCrate14' },
+      // 7-second TIMED Green Switch opens High Sky Bridge for Key Dash!
+      { id: 'g14', x: 1022, y: 458, w: 50, h: 12, color: 'green', mode: 'timed', duration: 7.0, link: 'skyBridge14' }
     );
     data.gates.push(
-      { id: 'gt14', x: 960, y: 348, w: 22, h: 112, color: 'red', link: 'gate14' }
+      { id: 'gt14', x: 978, y: 358, w: 22, h: 112, color: 'red', link: 'midCrate14' }
     );
     data.springs.push(
-      { id: 'sp14', x: 598, y: 444, w: 44, h: 16, link: 'express14' }
+      { id: 'sp14', x: 616, y: 454, w: 44, h: 16, link: 'midCrate14' }
     );
     data.bridges.push(
-      { id: 'brExp14', x: 660, y: 330, w: 285, h: 20, color: 'green', link: 'express14' }
+      { id: 'brSky14', x: 685, y: 295, w: 280, h: 20, color: 'green', link: 'skyBridge14' }
     );
     data.movers.push(
-      { id: 'chick14', x: 780, y: 392, w: 36, h: 30, kind: 'chickenDrone', x1: 690, y1: 392, x2: 880, y2: 392, speed: 85, phase: 0 }
+      { id: 'orb14', x: 358, y: 335, w: 26, h: 26, kind: 'patrolZap', x1: 358, y1: 315, x2: 358, y2: 430, speed: 88, phase: 0 },
+      { id: 'zap14', x: 814, y: 400, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.9, phase: 0.3 },
+      { id: 'chick14', x: 715, y: 250, w: 36, h: 30, kind: 'chickenDrone', x1: 710, y1: 250, x2: 915, y2: 250, speed: 102, phase: 0 }
     );
-    data.key = { x: 802, y: 286 };
-    data.door = { x: 1144, y: 460 };
+    data.key = { x: 825, y: 254 };
+    data.door = { x: 1146, y: 470 };
     data.signs.push(
-      { x: 365, y: 404, text: 'Gạch vỡ 0.9s — Chạy nhanh!' },
-      { x: 585, y: 388, text: 'Giữ Đỏ cho bạn qua!' },
-      { x: 802, y: 240, text: 'Bật Xanh mở cầu Khóa!' }
+      { x: 138, y: 292, text: 'Đội hòm chạy qua gạch vỡ!' },
+      { x: 575, y: 382, text: 'Thả hòm (↓) đè Đỏ!' },
+      { x: 825, y: 178, text: 'Bật Xanh 7s đua lấy Khóa!' }
     );
   }
 
   /* =====================================================================
-     MÀN 15 (3-3): TRẠM BIẾN ÁP 2000 — Push Safe Through Zapper Hallway!
+     MÀN 15 (3-3): TRẠM BIẾN ÁP TỬ THẦN — Reverse Conveyor + Ice Safe + ①②③!
      ===================================================================== */
   else if (idx === 14) {
     data.spawns = N === 3
-      ? [{ x: 64, y: 508 }, { x: 116, y: 508 }, { x: 168, y: 508 }]
-      : [{ x: 80, y: 508 }, { x: 152, y: 508 }];
+      ? [{ x: 56, y: 508 }, { x: 106, y: 508 }, { x: 156, y: 508 }]
+      : [{ x: 74, y: 508 }, { x: 144, y: 508 }];
 
     data.solids.push(
-      { x: 40, y: 550, w: 1200, h: 90, style: 'concrete' },
-      // Upper Substation Deck (reached via Far-Right Team Elevator!)
-      { x: 180, y: 360, w: 900, h: 24, style: 'steel' },
-      // Left stopper lip on Upper Deck so Heavy Safe rests on Red Plate r1!
-      { x: 184, y: 320, w: 14, h: 40, style: 'steel' },
-      // Top Transformer Key Deck (120px above y=360 -> 2P stack at x=540!)
-      { x: 220, y: 240, w: 290, h: 24, style: 'brick' }
+      { x: 40, y: 550, w: 180, h: 90, style: 'concrete' },
+      { x: 220, y: 576, w: 660, h: 64, style: 'concrete' },
+      { x: 880, y: 550, w: 210, h: 90, style: 'concrete' },
+      // Recessed flush shaft floor under el15
+      { x: 1090, y: 574, w: 150, h: 66, style: 'concrete' },
+      // Upper Substation: Steel ends + SLIPPERY ICE MIDDLE for Safe Push!
+      { x: 160, y: 360, w: 140, h: 24, style: 'steel' },
+      { x: 164, y: 320, w: 14, h: 40, style: 'steel' },
+      { x: 300, y: 360, w: 640, h: 24, style: 'ice' },
+      { x: 940, y: 360, w: 146, h: 24, style: 'steel' },
+      // Top Transformer Key Deck (120px up -> 2P stack at x=575!)
+      { x: 210, y: 240, w: 340, h: 24, style: 'brick' }
+    );
+    data.conveyors.push(
+      { id: 'cv15', x: 220, y: 550, w: 660, h: 26, speed: -130 }
     );
     data.elevators.push(
-      { id: 'el15', x: 1094, y: 526, w: 136, h: 24, bottomY: 526, topY: 360, required: N, speed: 120, color: 'gold' }
+      { id: 'el15', x: 1094, y: 550, w: 140, h: 24, bottomY: 550, topY: 360, required: N, speed: 120, color: 'gold', gateLink: 'el15Open' }
     );
     data.crates.push(
       { id: 'safe15', x: 840, y: 308, w: 66, h: 52, required: N, kind: 'safe' }
     );
+    // Two sequences: ①→② opens Lower Elevator, then ③ on Top Roof opens Key Shield!
+    data.seqGroups.push({ id: 'seq15a', link: 'el15Open', color: 'cyan', total: 2 });
     data.buttons.push(
-      { id: 'r1', x: 204, y: 348, w: 86, h: 12, color: 'red', mode: 'hold', link: 'vault15' }
+      { id: 's15_1', x: 430, y: 538, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq15a', seqOrder: 1, link: 'el15Open' },
+      { id: 's15_2', x: 970, y: 538, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq15a', seqOrder: 2, link: 'el15Open' },
+      { id: 'r1', x: 186, y: 348, w: 86, h: 12, color: 'red', mode: 'hold', link: 'vault15' },
+      { id: 'g15', x: 446, y: 228, w: 46, h: 12, color: 'green', mode: 'toggle', link: 'keyShield15' }
     );
     data.gates.push(
-      { id: 'gt15', x: 472, y: 128, w: 22, h: 112, color: 'red', link: 'vault15' }
+      { id: 'gt15a', x: 516, y: 128, w: 22, h: 112, color: 'red', link: 'vault15' },
+      { id: 'gt15b', x: 340, y: 128, w: 22, h: 112, color: 'green', link: 'keyShield15' }
     );
-    // Rhythmic pulsing zappers (lower hall + upper safe push hall!)
     data.movers.push(
-      { id: 'z15_1', x: 350, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 3.0, onDur: 0.9, phase: 0.0 },
-      { id: 'z15_2', x: 600, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 3.0, onDur: 0.9, phase: 1.0 },
-      { id: 'z15_3', x: 850, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 3.0, onDur: 0.9, phase: 2.0 },
-      { id: 'z15_4', x: 660, y: 290, w: 22, h: 70, kind: 'pulseZap', period: 3.2, onDur: 0.85, phase: 0.5 },
-      { id: 'z15_5', x: 440, y: 290, w: 22, h: 70, kind: 'pulseZap', period: 3.2, onDur: 0.85, phase: 2.1 }
+      { id: 'z15_1', x: 325, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.95, phase: 0.0 },
+      { id: 'z15_2', x: 540, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.95, phase: 0.9 },
+      { id: 'z15_3', x: 750, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.95, phase: 1.8 },
+      { id: 'z15_4', x: 690, y: 290, w: 22, h: 70, kind: 'pulseZap', period: 2.9, onDur: 0.9, phase: 0.4 },
+      { id: 'z15_5', x: 470, y: 290, w: 22, h: 70, kind: 'pulseZap', period: 2.9, onDur: 0.9, phase: 1.8 },
+      { id: 'orb15', x: 372, y: 200, w: 26, h: 26, kind: 'patrolZap', x1: 368, y1: 200, x2: 486, y2: 200, speed: 82, phase: 0 }
     );
-    data.key = { x: 280, y: 198 };
-    data.door = { x: 980, y: 360 };
+    data.key = { x: 260, y: 198 };
+    data.door = { x: 985, y: 360 };
     data.signs.push(
-      { x: 475, y: 444, text: 'Canh nhịp tia điện!' },
-      { x: 760, y: 266, text: `Đẩy Két TRÁI (${N} người)!` },
-      { x: 360, y: 174, text: 'Xếp đầu lấy khóa!' }
+      { x: 455, y: 450, text: 'Ngược băng chuyền bấm ①→②!' },
+      { x: 615, y: 266, text: `Đẩy Két trên BĂNG (${N} người)!` },
+      { x: 360, y: 120, text: 'Xếp đầu bật Xanh lấy Khóa!' }
     );
   }
 
   /* =====================================================================
-     MÀN 16 (3-4): KHO LẠNH KÉT ĐÔI — Double Crates on Soapy Ice!
+     MÀN 16 (3-4): KHO LẠNH TỬ THẦN — Double Ice Crates + Auto Shuttle + Split Key!
      ===================================================================== */
   else if (idx === 15) {
     data.spawns = N === 3
-      ? [{ x: 64, y: 508 }, { x: 118, y: 508 }, { x: 172, y: 508 }]
-      : [{ x: 82, y: 508 }, { x: 158, y: 508 }];
+      ? [{ x: 60, y: 508 }, { x: 112, y: 508 }, { x: 164, y: 508 }]
+      : [{ x: 78, y: 508 }, { x: 152, y: 508 }];
 
     data.solids.push(
-      // Main Ice Floor
-      { x: 40, y: 550, w: 740, h: 90, style: 'ice' },
-      // Right stopper lip on Main Ice Floor for Heavy Safe -> Red Plate r1!
-      { x: 766, y: 510, w: 14, h: 40, style: 'steel' },
-      // Upper Ice Loft (120px high -> 2P stack at x=575!)
+      { x: 40, y: 550, w: 680, h: 90, style: 'ice' },
+      { x: 706, y: 510, w: 14, h: 40, style: 'steel' },
+      // Upper Ice Loft (open stacking space on left x=40..110!)
       { x: 110, y: 430, w: 450, h: 24, style: 'ice' },
-      // Left stopper lip on Upper Ice Loft for Wooden Box -> Blue Plate b1!
       { x: 114, y: 396, w: 14, h: 34, style: 'steel' },
-      // Right Exit Ice Island
-      { x: 920, y: 550, w: 320, h: 90, style: 'ice' },
-      // Upper Key Ice Shelf (reached via Spring sp16 on Right Island!)
-      { x: 1020, y: 350, w: 200, h: 24, style: 'ice' }
+      // Right Ice Island
+      { x: 990, y: 550, w: 250, h: 90, style: 'ice' },
+      // Upper Key Ice Shelf (stops at x=1140 leaving 100px open sky above sp16 at x=1176!)
+      { x: 950, y: 350, w: 190, h: 24, style: 'ice' }
     );
-    data.hazards.push({ x: 780, y: 590, w: 140, h: 50, kind: 'water' });
+    data.hazards.push({ x: 720, y: 590, w: 270, h: 50, kind: 'water' });
     data.crates.push(
-      { id: 'box16', x: 310, y: 386, w: 46, h: 44, required: 1, kind: 'wood' },
-      { id: 'safe16', x: 400, y: 498, w: 66, h: 52, required: N, kind: 'safe' }
+      { id: 'box16', x: 330, y: 386, w: 46, h: 44, required: 1, kind: 'wood' },
+      { id: 'safe16', x: 350, y: 498, w: 66, h: 52, required: N, kind: 'safe' }
+    );
+    // Auto-moving Ice Shuttle gliding flush at y=550 across water once Red Plate r1 is held by Safe!
+    data.elevators.push(
+      { id: 'auto16', axis: 'x', auto: true, x: 726, y: 550, w: 112, h: 22, startX: 726, endX: 874, speed: 95, color: 'red', gateLink: 'shuttle16' }
     );
     data.buttons.push(
-      { id: 'b1', x: 134, y: 418, w: 64, h: 12, color: 'blue', mode: 'hold', link: 'gateIce16' },
-      { id: 'r1', x: 676, y: 538, w: 84, h: 12, color: 'red', mode: 'hold', link: 'bridgeIce16' }
+      { id: 'b1', x: 134, y: 418, w: 62, h: 12, color: 'blue', mode: 'hold', link: 'gateIce16' },
+      { id: 'r1', x: 622, y: 538, w: 80, h: 12, color: 'red', mode: 'hold', link: 'shuttle16' },
+      // Cyan Hold on Left Loft opens Cyan Key Gate on Right Shelf (split-team coop!)
+      { id: 'c1', x: 492, y: 418, w: 48, h: 12, color: 'cyan', mode: 'hold', link: 'keyGate16' },
+      // Green Toggle on Right Island permanently locks Express Bridge over water!
+      { id: 'g16', x: 1006, y: 538, w: 48, h: 12, color: 'green', mode: 'toggle', link: 'expBr16' }
     );
     data.gates.push(
-      { id: 'gt16', x: 564, y: 454, w: 22, h: 96, color: 'blue', link: 'gateIce16' }
+      { id: 'gt16', x: 564, y: 454, w: 22, h: 96, color: 'blue', link: 'gateIce16' },
+      { id: 'gtKey16', x: 1076, y: 238, w: 22, h: 112, color: 'cyan', link: 'keyGate16' }
     );
     data.bridges.push(
-      { id: 'br16', x: 780, y: 550, w: 140, h: 20, color: 'red', link: 'bridgeIce16' }
+      { id: 'brExp16', x: 720, y: 550, w: 270, h: 20, color: 'green', link: 'expBr16' }
     );
     data.springs.push(
-      { id: 'sp16', x: 952, y: 534, w: 44, h: 16 }
+      { id: 'sp16', x: 1176, y: 534, w: 44, h: 16 }
     );
     data.movers.push(
-      { id: 'chick16', x: 1050, y: 432, w: 36, h: 30, kind: 'chickenDrone', x1: 1020, y1: 432, x2: 1175, y2: 432, speed: 92, phase: 0 }
+      { id: 'orb16', x: 260, y: 382, w: 26, h: 26, kind: 'patrolZap', x1: 210, y1: 382, x2: 455, y2: 382, speed: 88, phase: 0 },
+      { id: 'zap16', x: 505, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.8, onDur: 0.9, phase: 0.5 },
+      { id: 'chick16a', x: 1015, y: 504, w: 36, h: 30, kind: 'chickenDrone', x1: 1005, y1: 504, x2: 1118, y2: 504, speed: 86, phase: 0 },
+      { id: 'chick16b', x: 970, y: 302, w: 36, h: 30, kind: 'chickenDrone', x1: 960, y1: 302, x2: 1034, y2: 302, speed: 82, phase: 1.8 }
     );
-    data.key = { x: 1136, y: 308 };
-    data.door = { x: 1152, y: 550 };
+    data.key = { x: 998, y: 308 };
+    data.door = { x: 1086, y: 550 };
     data.signs.push(
-      { x: 96, y: 486, text: 'Xếp đầu lên gác!' },
-      { x: 290, y: 352, text: 'Đẩy thùng TRÁI vào Xanh!' },
-      { x: 440, y: 472, text: `Đẩy Két PHẢI (${N} người)!` },
-      { x: 1120, y: 266, text: 'Bật lò xo lấy Khóa!' }
+      { x: 280, y: 342, text: '1. Thùng → Xanh • Giữ Ngọc cho bạn!' },
+      { x: 430, y: 472, text: `2. Két né điện → Đỏ (${N} người)!` },
+      { x: 1045, y: 214, text: '3. Né 2 Gà Điện lấy Khóa!' }
     );
   }
 
   /* =====================================================================
-     MÀN 17 (3-5): CÁP TREO DÂY THỪNG — Elastic Rope + Shuttle + Sequence!
+     MÀN 17 (3-5): VỰC THẲM CAO THẾ — Rope + Shuttle + Crumbly Canyon Key + ①②③!
      ===================================================================== */
   else if (idx === 16) {
     data.ropeEnabled = true;
     data.spawns = N === 3
-      ? [{ x: 54, y: 368 }, { x: 104, y: 368 }, { x: 154, y: 368 }]
-      : [{ x: 70, y: 368 }, { x: 140, y: 368 }];
+      ? [{ x: 50, y: 362 }, { x: 98, y: 362 }, { x: 146, y: 362 }]
+      : [{ x: 66, y: 362 }, { x: 132, y: 362 }];
 
     data.solids.push(
-      { x: 40, y: 410, w: 210, h: 180, style: 'concrete' },
-      // Tower 2 (open stacking space on left x=530..595!)
-      { x: 530, y: 410, w: 215, h: 180, style: 'concrete' },
-      // Balcony ② above Tower 2 (120px high -> 2P stack while chained!)
-      { x: 598, y: 290, w: 142, h: 22, style: 'brick' },
-      // Tower 3 (Exit + Key Shelf)
-      { x: 875, y: 410, w: 365, h: 180, style: 'brick' },
-      // Key Shelf 120px above Tower 3 (open stacking space x=930..1015!)
-      { x: 1015, y: 290, w: 180, h: 24, style: 'gold' }
+      { x: 40, y: 404, w: 180, h: 186, style: 'concrete' },
+      // Tower 2 (open stacking headroom x=494..554!)
+      { x: 494, y: 404, w: 192, h: 186, style: 'concrete' },
+      // Upper Balcony ② above Tower 2 (120px high -> chained head-stack!)
+      { x: 554, y: 284, w: 132, h: 22, style: 'brick' },
+      // Tower 3 (Exit + Sequence ③)
+      { x: 896, y: 380, w: 344, h: 210, style: 'brick' }
     );
     data.hazards.push({ x: 40, y: 590, w: 1200, h: 50, kind: 'electric' });
     data.elevators.push(
-      { id: 'sh17', axis: 'x', x: 254, y: 410, w: 136, h: 24, startX: 254, endX: 392, required: N, speed: 115, color: 'cyan' }
+      { id: 'sh17', axis: 'x', x: 224, y: 404, w: 136, h: 24, startX: 224, endX: 356, required: N, speed: 118, color: 'cyan' }
     );
-
-    const seqTotal = N === 3 ? 3 : 2;
-    data.seqGroups.push({ id: 'seq17', link: 'open17', color: 'cyan', total: seqTotal });
+    // Single crumbly stone over the Hanging Key Canyon!
+    data.crumbles.push(
+      { id: 'c17_1', x: 758, y: 404, w: 68, h: 20 }
+    );
+    // 3-step ordered sequence ① → ② → ③ drops the Exit Laser Shield!
+    data.seqGroups.push({ id: 'seq17', link: 'open17', color: 'cyan', total: 3 });
     data.buttons.push(
-      { id: 's17_1', x: 192, y: 398, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq17', seqOrder: 1, link: 'open17' },
-      { id: 's17_2', x: 644, y: 278, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq17', seqOrder: 2, link: 'open17' }
-    );
-    if (N === 3) {
-      data.buttons.push(
-        { id: 's17_3', x: 678, y: 398, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq17', seqOrder: 3, link: 'open17' }
-      );
-    }
-
-    data.bridges.push(
-      { id: 'br17', x: 745, y: 410, w: 130, h: 20, color: 'cyan', link: 'open17' }
+      { id: 's17_1', x: 164, y: 392, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq17', seqOrder: 1, link: 'open17' },
+      { id: 's17_2', x: 626, y: 272, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq17', seqOrder: 2, link: 'open17' },
+      { id: 's17_3', x: 924, y: 368, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq17', seqOrder: 3, link: 'open17' }
     );
     data.gates.push(
-      { id: 'gt17', x: 1020, y: 178, w: 22, h: 112, color: 'cyan', link: 'open17' }
+      { id: 'gt17', x: 1094, y: 268, w: 22, h: 112, color: 'cyan', link: 'open17' }
     );
     data.movers.push(
-      { id: 'orb17', x: 796, y: 295, w: 28, h: 28, kind: 'patrolZap', x1: 796, y1: 235, x2: 796, y2: 382, speed: 95, phase: 0 }
+      { id: 'orb17', x: 340, y: 270, w: 26, h: 26, kind: 'patrolZap', x1: 340, y1: 240, x2: 340, y2: 380, speed: 92, phase: 0 },
+      { id: 'zap17', x: 576, y: 214, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.85, phase: 0.3 },
+      { id: 'chick17', x: 970, y: 334, w: 36, h: 30, kind: 'chickenDrone', x1: 968, y1: 334, x2: 1054, y2: 334, speed: 84, phase: 0 }
     );
-    data.key = { x: 1128, y: 248 };
-    data.door = { x: 1148, y: 410 };
+    // Signature Hanging Canyon Key! Anchor on Tower 2/3 while friend dangles to grab it!
+    data.key = { x: 792, y: 468 };
+    data.door = { x: 1152, y: 380 };
     data.signs.push(
-      { x: 170, y: 344, text: '① → Cáp treo!' },
-      { x: 668, y: 234, text: N === 3 ? '② rồi ③!' : 'Đạp ② mở cầu!' },
-      { x: 1105, y: 204, text: 'Xếp đầu lấy khóa!' }
+      { x: 155, y: 334, text: '① → Cáp treo!' },
+      { x: 620, y: 190, text: 'Xếp đầu né điện bấm ②!' },
+      { x: 792, y: 336, text: 'Neo bờ đu vực lấy Khóa!' }
     );
   }
 
   /* =====================================================================
-     MÀN 18 (3-6): ĐẠI THÁP CHUNG KẾT — GRAND 18-LEVEL FINALE!
+     MÀN 18 (3-6): ĐẠI THÁP TỬ THẦN — LEGENDARY 4-PHASE FINALE!
      ===================================================================== */
   else {
     data.spawns = N === 3
-      ? [{ x: 54, y: 518 }, { x: 102, y: 518 }, { x: 150, y: 518 }]
-      : [{ x: 66, y: 518 }, { x: 130, y: 518 }];
+      ? [{ x: 48, y: 518 }, { x: 92, y: 518 }, { x: 136, y: 518 }]
+      : [{ x: 60, y: 518 }, { x: 118, y: 518 }];
 
     data.solids.push(
-      // Stage 1: Lower Start & Mid Yard
-      { x: 40, y: 560, w: 210, h: 80, style: 'brick' },
-      { x: 250, y: 584, w: 300, h: 56, style: 'concrete' },
-      { x: 550, y: 560, w: 290, h: 80, style: 'concrete' },
-      // Stage 2: Mid-Right Safe Deck (y = 390, reached via Spring sp18a!)
-      { x: 820, y: 390, w: 420, h: 26, style: 'steel' },
-      // Left stopper lip on Mid-Right Deck so Heavy Safe rests on Red Plate r1!
-      { x: 824, y: 350, w: 14, h: 40, style: 'steel' },
-      // Stage 2: Mid-Left Elevator Deck (reached via Horizontal Shuttle moving right->left!)
-      { x: 170, y: 390, w: 250, h: 26, style: 'steel' },
-      // Stage 4: Grand Sunset Rooftop Left & Right (y = 236)
-      { x: 170, y: 236, w: 316, h: 24, style: 'gold' },
-      { x: 660, y: 236, w: 580, h: 24, style: 'gold' },
-      // Final Victory Crown Pedestal! (2P: 120px high at y=116; 3P: 152px high at y=84!)
-      { x: 924, y: N === 3 ? 84 : 116, w: 124, h: 22, style: 'gold' }
+      // Phase 1: Lower Conveyor Yard
+      { x: 40, y: 560, w: 160, h: 80, style: 'brick' },
+      { x: 200, y: 584, w: 420, h: 56, style: 'concrete' },
+      { x: 620, y: 560, w: 220, h: 80, style: 'concrete' },
+      // Phase 2: Mid-Right Steel Launch Lip + SLIPPERY ICE Safe Deck! (leaves 92px open sky 760..852 above sp18a!)
+      { x: 852, y: 390, w: 68, h: 26, style: 'steel' },
+      { x: 920, y: 390, w: 320, h: 26, style: 'ice' },
+      { x: 854, y: 350, w: 14, h: 40, style: 'steel' },
+      // Phase 3: Mid-Left Elevator Deck
+      { x: 170, y: 390, w: 254, h: 26, style: 'steel' },
+      // Phase 4: Grand Sunset Rooftop (stops at x=1158 leaving 82px open sky above sp18ret!)
+      { x: 170, y: 236, w: 230, h: 24, style: 'gold' },
+      { x: 672, y: 236, w: 486, h: 24, style: 'gold' },
+      // Final Victory Crown Pedestal (2P: 120px high at y=116; 3P: 152px high at y=84!)
+      { x: 896, y: N === 3 ? 84 : 116, w: 120, h: 22, style: 'gold' }
     );
-    // Lower Reverse-Fighting Conveyor
     data.conveyors.push(
-      { id: 'cv18', x: 250, y: 560, w: 300, h: 24, speed: -115 }
+      { id: 'cv18', x: 200, y: 560, w: 420, h: 24, speed: -140 }
     );
-    // Sequence ① -> ② unlocks Lower Spring Gate!
+    // Ordered Sequence ① → ② (opens Spring Gate) + Orange Toggle unlocks Top Elevator!
     data.seqGroups.push({ id: 'seq18', link: 'openSp18', color: 'cyan', total: 2 });
     data.buttons.push(
-      { id: 's18_1', x: 188, y: 548, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq18', seqOrder: 1, link: 'openSp18' },
-      { id: 's18_2', x: 610, y: 548, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq18', seqOrder: 2, link: 'openSp18' },
-      { id: 'r18', x: 844, y: 378, w: 84, h: 12, color: 'red', mode: 'hold', link: 'shuttle18' },
-      // Green Toggle on Rooftop unlocks Solo Return Spring on Mid-Right so fallers bounce straight back up!
-      { id: 'g18', x: 210, y: 224, w: 46, h: 12, color: 'green', mode: 'toggle', link: 'retSp18' }
+      { id: 's18_1', x: 144, y: 548, w: 44, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq18', seqOrder: 1, link: 'openSp18' },
+      { id: 's18_2', x: 650, y: 548, w: 44, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq18', seqOrder: 2, link: 'openSp18' },
+      { id: 'r18', x: 870, y: 378, w: 80, h: 12, color: 'red', mode: 'hold', link: 'shuttle18' },
+      { id: 'o18', x: 256, y: 378, w: 48, h: 12, color: 'orange', mode: 'toggle', link: 'el18Unlock' },
+      { id: 'g18', x: 202, y: 224, w: 46, h: 12, color: 'green', mode: 'toggle', link: 'retSp18' }
     );
     data.gates.push(
-      { id: 'gtSp18', x: 744, y: 448, w: 22, h: 112, color: 'cyan', link: 'openSp18' }
+      { id: 'gtSp18', x: 740, y: 448, w: 22, h: 112, color: 'cyan', link: 'openSp18' },
+      { id: 'gtEl18', x: 44, y: 294, w: 122, h: 22, color: 'orange', link: 'el18Unlock', horizontal: true }
     );
     data.springs.push(
-      { id: 'sp18a', x: 782, y: 544, w: 44, h: 16 },
-      { id: 'sp18ret', x: 1172, y: 374, w: 44, h: 16, link: 'retSp18' }
+      { id: 'sp18a', x: 778, y: 544, w: 44, h: 16 },
+      { id: 'sp18ret', x: 1176, y: 374, w: 44, h: 16, link: 'retSp18' }
     );
     data.crates.push(
-      { id: 'safe18', x: 1020, y: 338, w: 66, h: 52, required: N, kind: 'safe' }
+      { id: 'safe18', x: 1052, y: 338, w: 66, h: 52, required: N, kind: 'safe' }
     );
-    // Right-to-Left Horizontal Shuttle (requires Red Plate r18 + ALL N players!)
-    // + Far-Left Vertical Team Elevator (y=390 -> y=236)!
     data.elevators.push(
-      { id: 'sh18', axis: 'x', x: 682, y: 390, w: 136, h: 24, startX: 682, endX: 422, required: N, speed: 125, color: 'red', gateLink: 'shuttle18' },
-      { id: 'el18', x: 44, y: 390, w: 122, h: 24, bottomY: 390, topY: 236, required: N, speed: 115, color: 'gold' }
+      { id: 'sh18', axis: 'x', x: 628, y: 390, w: 132, h: 24, startX: 628, endX: 426, required: N, speed: 125, color: 'red', gateLink: 'shuttle18' },
+      { id: 'el18', x: 44, y: 390, w: 122, h: 24, bottomY: 390, topY: 236, required: N, speed: 115, color: 'gold', gateLink: 'el18Unlock' }
     );
     data.crumbles.push(
-      { id: 'cr18a', x: 500, y: 236, w: 68, h: 20 },
-      { id: 'cr18b', x: 582, y: 236, w: 68, h: 20 }
+      { id: 'cr18a', x: 414, y: 236, w: 68, h: 20 },
+      { id: 'cr18b', x: 502, y: 236, w: 68, h: 20 },
+      { id: 'cr18c', x: 590, y: 236, w: 68, h: 20 }
     );
     data.movers.push(
-      { id: 'chick18', x: 740, y: 158, w: 36, h: 30, kind: 'chickenDrone', x1: 700, y1: 158, x2: 870, y2: 158, speed: 95, phase: 0 }
+      { id: 'z18_1', x: 320, y: 490, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.9, phase: 0.0 },
+      { id: 'z18_2', x: 492, y: 490, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.9, phase: 1.3 },
+      { id: 'orb18a', x: 710, y: 462, w: 26, h: 26, kind: 'patrolZap', x1: 705, y1: 462, x2: 850, y2: 462, speed: 78, phase: 0 },
+      { id: 'z18_3', x: 985, y: 320, w: 22, h: 70, kind: 'pulseZap', period: 2.9, onDur: 0.85, phase: 0.4 },
+      { id: 'chick18a', x: 556, y: 270, w: 36, h: 30, kind: 'chickenDrone', x1: 556, y1: 268, x2: 556, y2: 364, speed: 90, phase: 0 },
+      { id: 'chick18b', x: 430, y: 188, w: 36, h: 30, kind: 'chickenDrone', x1: 425, y1: 188, x2: 635, y2: 188, speed: 108, phase: 0.7 },
+      { id: 'z18_4', x: 758, y: 166, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.85, phase: 0.2 }
     );
-    data.key = { x: 986, y: N === 3 ? 46 : 78 };
-    data.door = { x: 1146, y: 236 };
+    data.key = { x: 956, y: N === 3 ? 46 : 78 };
+    data.door = { x: 1082, y: 236 };
     data.signs.push(
-      { x: 400, y: 514, text: '① → ② mở Lò Xo!' },
-      { x: 980, y: 302, text: `Đẩy Két TRÁI (${N}) → Cáp Treo!` },
-      { x: 986, y: 184, text: `THÁP ${N} NGƯỜI CHUNG KẾT!` }
+      { x: 408, y: 460, text: '①→② né tia điện!' },
+      { x: 1045, y: 294, text: `Đẩy Két BĂNG (${N}) → Cáp Treo!` },
+      { x: 956, y: 176, text: `THÁP ${N} NGƯỜI CHUNG KẾT!` }
     );
   }
 

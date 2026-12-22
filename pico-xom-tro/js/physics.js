@@ -49,6 +49,7 @@ function createRuntimePlayers(spawns, count) {
       facing: 1,
       onGround: false,
       onIce: false,
+      springLaunched: false,
       conveyorVel: 0,
       coyote: 0,
       jumpBuffer: 0,
@@ -163,6 +164,8 @@ function loadLevel(levelIndex, resetStats) {
   state.elevators = lv.elevators.map((e) => ({
     id: e.id,
     axis: e.axis || 'y',
+    auto: !!e.auto,
+    autoPhase: e.phase || 0,
     x: e.x, y: e.y,
     rx: e.x, ry: e.y,
     tx: e.x, ty: e.y,
@@ -171,7 +174,7 @@ function loadLevel(levelIndex, resetStats) {
     topY: e.topY !== undefined ? e.topY : e.y,
     startX: e.startX !== undefined ? e.startX : e.x,
     endX: e.endX !== undefined ? e.endX : e.x,
-    required: e.required,
+    required: e.required || 0,
     speed: e.speed || 110,
     color: e.color || 'gold',
     gateLink: e.gateLink || null,
@@ -195,6 +198,8 @@ function loadLevel(levelIndex, resetStats) {
     x: b.x, y: b.y, w: b.w, h: b.h,
     color: b.color || 'red',
     mode: b.mode || 'hold',
+    duration: b.duration || 6.0,
+    timer: 0,
     link: b.link,
     syncGroup: b.syncGroup || null,
     seqGroup: b.seqGroup || null,
@@ -220,8 +225,9 @@ function loadLevel(levelIndex, resetStats) {
     x: b.x, y: b.y, w: b.w, h: b.h,
     color: b.color || 'red',
     link: b.link,
-    active: false,
-    anim: 0
+    invert: !!b.invert,
+    active: !!b.invert,
+    anim: b.invert ? 1 : 0
   }));
 
   state.gates = lv.gates.map((g) => ({
@@ -229,9 +235,10 @@ function loadLevel(levelIndex, resetStats) {
     x: g.x, y: g.y, w: g.w, h: g.h,
     color: g.color || 'red',
     link: g.link,
+    invert: !!g.invert,
     horizontal: !!g.horizontal,
-    open: false,
-    openProgress: 0
+    open: !!g.invert,
+    openProgress: g.invert ? 1 : 0
   }));
 
   state.springs = lv.springs.map((s) => ({
@@ -404,7 +411,7 @@ function isLinkActive(linkName) {
   }
   for (let i = 0; i < state.buttons.length; i++) {
     const b = state.buttons[i];
-    if (b.link === linkName && b.mode !== 'sync' && b.mode !== 'seq' && (b.pressed || b.latched)) {
+    if (b.link === linkName && b.mode !== 'sync' && b.mode !== 'seq' && (b.pressed || b.latched || b.timer > 0)) {
       return true;
     }
   }
@@ -647,6 +654,7 @@ function stepPlayersBasic(dt, solids, inputDirs) {
     const res = resolveBoxY(p, PW, PH, solids, null);
     if (res.landed) {
       p.onGround = true;
+      p.springLaunched = false;
       const obj = res.landedObj;
       if (obj) {
         if (obj.style === 'ice') p.onIce = true;
@@ -707,6 +715,7 @@ function stepPlayersBasic(dt, solids, inputDirs) {
         p.y = sp.y - PH;
         p.vy = SPRING_VEL;
         p.onGround = false;
+        p.springLaunched = true;
         p.standingOnPlayer = -1;
         p.ridingElevator = null;
         sp.bounceTimer = 0.28;
@@ -761,7 +770,8 @@ function stepHubPhysics(dt) {
       pushGameEvent(['jump', p.id]);
     }
 
-    const gravMult = (!inp.jumpHeld && p.vy < -170) ? 2.05 : 1.0;
+    if (p.vy >= 0) p.springLaunched = false;
+    const gravMult = (!inp.jumpHeld && !p.springLaunched && p.vy < -170) ? 2.05 : 1.0;
     p.vy = Math.min(MAX_FALL, p.vy + GRAVITY * gravMult * dt);
   }
 
@@ -855,13 +865,15 @@ function stepPhysics(dt) {
   }
   for (let i = 0; i < state.bridges.length; i++) {
     const br = state.bridges[i];
-    br.active = isLinkActive(br.link);
+    const raw = isLinkActive(br.link);
+    br.active = br.invert ? !raw : raw;
     const tgt = br.active ? 1 : 0;
     br.anim += (tgt - br.anim) * Math.min(1, dt * 16);
   }
   for (let i = 0; i < state.gates.length; i++) {
     const g = state.gates[i];
-    g.open = isLinkActive(g.link);
+    const raw = isLinkActive(g.link);
+    g.open = g.invert ? !raw : raw;
     const tgt = g.open ? 1 : 0;
     if (g.openProgress < tgt) g.openProgress = Math.min(1, g.openProgress + dt * 4.5);
     else if (g.openProgress > tgt) g.openProgress = Math.max(0, g.openProgress - dt * 4.5);
@@ -953,7 +965,20 @@ function stepPhysics(dt) {
     const prevX = el.x;
     const prevY = el.y;
 
-    if (el.axis === 'x') {
+    if (el.auto) {
+      if (gateClear) {
+        el.autoPhase += dt;
+        if (el.axis === 'x') {
+          const dist = Math.abs(el.endX - el.startX) || 1;
+          const u = 0.5 - 0.5 * Math.cos((el.autoPhase * el.speed * Math.PI) / dist);
+          el.x = el.startX + (el.endX - el.startX) * u;
+        } else {
+          const dist = Math.abs(el.bottomY - el.topY) || 1;
+          const u = 0.5 - 0.5 * Math.cos((el.autoPhase * el.speed * Math.PI) / dist);
+          el.y = el.bottomY + (el.topY - el.bottomY) * u;
+        }
+      }
+    } else if (el.axis === 'x') {
       if (shouldGo) {
         if (el.x < el.endX) el.x = Math.min(el.endX, el.x + el.speed * dt);
         else if (el.x > el.endX) el.x = Math.max(el.endX, el.x - el.speed * dt);
@@ -1072,7 +1097,8 @@ function stepPhysics(dt) {
       pushGameEvent(['jump', p.id]);
     }
 
-    const gravMult = (!inp.jumpHeld && p.vy < -170) ? 2.05 : 1.0;
+    if (p.vy >= 0) p.springLaunched = false;
+    const gravMult = (!inp.jumpHeld && !p.springLaunched && p.vy < -170) ? 2.05 : 1.0;
     p.vy = Math.min(MAX_FALL, p.vy + GRAVITY * gravMult * dt);
     p.pushing = 0;
   }
@@ -1307,8 +1333,15 @@ function stepPhysics(dt) {
     }
 
     b.pressed = nowPressed;
+    if (b.mode === 'timed' && b.timer > 0) {
+      b.timer = Math.max(0, b.timer - dt);
+    }
 
-    if (b.mode === 'toggle' && nowPressed && !b.latched) {
+    if (b.mode === 'timed' && nowPressed) {
+      const wasOff = b.timer <= 0.05;
+      b.timer = b.duration;
+      if (wasOff || !wasPressed) pushGameEvent(['btn', 1]);
+    } else if (b.mode === 'toggle' && nowPressed && !b.latched) {
       b.latched = true;
       pushGameEvent(['latch', b.x + b.w * 0.5, b.y, 'ĐÃ BẬT!']);
     } else if (b.mode === 'seq' && nowPressed && !wasPressed && b.seqGroup) {
@@ -1403,6 +1436,23 @@ function stepPhysics(dt) {
         p.alive = false;
         p.deathKind = 'electric';
         triggerTeamReset('electric', p.x + PW * 0.5, p.y + PH * 0.5);
+        return;
+      }
+    }
+  }
+
+  // Prevent softlocks if a required Crate drops into water/electric hazard or void!
+  for (let i = 0; i < state.crates.length; i++) {
+    const cr = state.crates[i];
+    if (cr.carriedBy >= 0) continue;
+    if (cr.y > WORLD_H + 10) {
+      triggerTeamReset('water', cr.x + cr.w * 0.5, WORLD_H - 40);
+      return;
+    }
+    for (let j = 0; j < state.level.hazards.length; j++) {
+      const hz = state.level.hazards[j];
+      if (rectsOverlap(cr.x + 4, cr.y + 6, cr.w - 8, cr.h - 6, hz.x + 4, hz.y + 10, hz.w - 8, hz.h - 10)) {
+        triggerTeamReset(hz.kind, cr.x + cr.w * 0.5, cr.y + cr.h * 0.5);
         return;
       }
     }

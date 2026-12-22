@@ -858,7 +858,7 @@ const GAMES = [
     url: './keo-ngot/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Kéo thả / Click / H-B',
     description: 'Ghép kẹo Match-3 chuẩn Candy Crush 6 màn! Kẹo Sọc, Bom 3×3, Bom Cầu Vồng, phá Thạch Dừa, Bánh Quy & Siêu Combo nổ cực đã!',
     ctaClass: 'cta-orange',
@@ -934,6 +934,94 @@ const GAMES = [
         <g transform="translate(262, 62)">
           <polygon points="0,-32 9,-13 28,-17 15,-2 30,11 11,12 13,30 0,16 -13,30 -11,12 -30,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
           <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.5" font-weight="800" fill="#dc2626">NGỌT LỊM!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'pico-xom-tro',
+    title: 'Pico Xóm Trọ (Co-op)',
+    url: './pico-xom-tro/',
+    category: 'hanh-dong',
+    categoryLabel: '💣 Hành động',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'WASD / ↑←↓→ • Online 2–3P',
+    description: 'Game đồng đội chuẩn Pico Park 6 màn cực cuốn! Online P2P 2–3 người, đứng đầu xây tháp, đẩy két sắt, cầu rút, thang máy & đu dây trói chung!',
+    ctaClass: 'cta-green',
+    // Custom 16:10 inline SVG cover art: 3-player Xóm Trọ tower grabbing golden key, heavy safe [3], red button, exit door & starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="pkSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2ea8ff"/>
+            <stop offset="68%" stop-color="#9be4ff"/>
+            <stop offset="100%" stop-color="#fff2b8"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#pkSky)"/>
+        <g fill="rgba(255,255,255,0.88)">
+          <circle cx="44" cy="36" r="14"/><circle cx="62" cy="30" r="18"/><circle cx="80" cy="36" r="13"/>
+          <circle cx="242" cy="30" r="13"/><circle cx="258" cy="24" r="17"/><circle cx="276" cy="30" r="12"/>
+        </g>
+        <!-- Ground yard with grass & caution curb -->
+        <rect x="0" y="166" width="320" height="34" fill="#c47a37" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="0" y="166" width="320" height="10" fill="#3ad63c" stroke="#1b2234" stroke-width="2.4"/>
+        <rect x="0" y="176" width="320" height="6" fill="#facc15"/>
+        <!-- High Brick Ledge for Golden Key -->
+        <rect x="174" y="68" width="124" height="18" rx="4" fill="#d97706" stroke="#1b2234" stroke-width="2.6"/>
+        <!-- Glowing Golden Key on high ledge -->
+        <g transform="translate(226, 48) rotate(-10)">
+          <circle cx="0" cy="0" r="16" fill="rgba(253,224,71,0.45)"/>
+          <rect x="-2" y="-3" width="18" height="6" rx="2" fill="#facc15" stroke="#1b2234" stroke-width="2.2"/>
+          <rect x="9" y="3" width="4" height="6" fill="#facc15" stroke="#1b2234" stroke-width="1.8"/>
+          <circle cx="-8" cy="0" r="8" fill="#facc15" stroke="#1b2234" stroke-width="2.2"/>
+          <circle cx="-8" cy="0" r="3" fill="#78350f"/>
+        </g>
+        <!-- Heavy Safe [3] & Red Floor Button -->
+        <g transform="translate(184, 124)">
+          <rect x="0" y="0" width="46" height="42" rx="6" fill="#475569" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="5" y="5" width="36" height="32" rx="3" fill="none" stroke="#facc15" stroke-width="1.8"/>
+          <circle cx="23" cy="21" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+          <text x="23" y="26" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#fde047">3</text>
+        </g>
+        <!-- Exit Door (Right) -->
+        <g transform="translate(254, 108)">
+          <rect x="0" y="0" width="44" height="58" rx="9" fill="#f59e0b" stroke="#1b2234" stroke-width="2.8"/>
+          <rect x="5" y="6" width="34" height="50" rx="6" fill="#38bdf8" stroke="#1b2234" stroke-width="2.2"/>
+          <rect x="10" y="-16" width="24" height="14" rx="5" fill="#16a34a" stroke="#1b2234" stroke-width="2"/>
+          <text x="22" y="-6" text-anchor="middle" font-family="Coiny, sans-serif" font-size="9" font-weight="800" fill="#fef08a">3/3</text>
+        </g>
+        <!-- 3-PLAYER HUMAN TOWER (P1 Orange -> P2 Sky -> P3 Pink)! -->
+        <!-- P1 Orange (Bottom) -->
+        <g transform="translate(124, 166)">
+          <rect x="-10" y="-22" width="20" height="15" rx="5" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.4"/>
+          <rect x="-9" y="-16" width="18" height="3.5" fill="#fde047"/>
+          <circle cx="0" cy="-31" r="9.5" fill="#ffdbac" stroke="#1b2234" stroke-width="2.4"/>
+          <path d="M-9,-33 L-11,-41 L-3,-38 L0,-44 L4,-38 L10,-41 L9,-33 Z" fill="#1e293b" stroke="#1b2234" stroke-width="1.8"/>
+          <circle cx="3" cy="-31" r="2" fill="#1b2234"/>
+        </g>
+        <!-- P2 Sky Blue (Middle, standing on P1!) -->
+        <g transform="translate(124, 125)">
+          <rect x="-10" y="-22" width="20" height="15" rx="5" fill="#0ea5e9" stroke="#1b2234" stroke-width="2.4"/>
+          <rect x="-9" y="-16" width="18" height="3.5" fill="#ffffff"/>
+          <circle cx="0" cy="-31" r="9.5" fill="#ffe0bd" stroke="#1b2234" stroke-width="2.4"/>
+          <path d="M-9.5,-33 A9.5 9.5 0 0 1 9.5,-33 Z" fill="#0f172a" stroke="#1b2234" stroke-width="1.8"/>
+          <rect x="-9.5" y="-36" width="19" height="4" fill="#ef4444" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="3" cy="-31" r="2" fill="#1b2234"/>
+        </g>
+        <!-- P3 Pink (Top, leaping toward Golden Key!) -->
+        <g transform="translate(148, 82) rotate(12)">
+          <rect x="-10" y="-22" width="20" height="15" rx="5" fill="#ec4899" stroke="#1b2234" stroke-width="2.4"/>
+          <rect x="-9" y="-16" width="18" height="3.5" fill="#fef08a"/>
+          <circle cx="0" cy="-31" r="9.5" fill="#ffe4c4" stroke="#1b2234" stroke-width="2.4"/>
+          <circle cx="-8" cy="-40" r="4.2" fill="#1e1b4b" stroke="#1b2234" stroke-width="1.8"/>
+          <circle cx="8" cy="-40" r="4.2" fill="#1e1b4b" stroke="#1b2234" stroke-width="1.8"/>
+          <circle cx="3" cy="-31" r="2" fill="#1b2234"/>
+        </g>
+        <!-- Comic "2–3P!" Starburst -->
+        <g transform="translate(56, 86)">
+          <polygon points="0,-30 8,-12 27,-16 14,-2 29,11 11,12 13,29 0,15 -13,29 -11,12 -29,11 -14,-2 -27,-16 -8,-12" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">2–3P!</text>
         </g>
       </svg>
     `

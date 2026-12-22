@@ -1,0 +1,146 @@
+/* =========================================================================
+   RESPONSIVE UI FOR PICO XÓM TRỌ
+   - Desktop (>= 1024px): Expanded cabinet beside left portal sidebar
+   - Tablet & Mobile (<= 768px): Compact HUD, scrollable lobby, touch arcade pad
+   ========================================================================= */
+
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1220px;
+    max-height: min(920px, calc(100dvh - 16px));
+  }
+}
+
+@media (max-width: 920px) {
+  .rooms-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lobby-stage-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .offline-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+  }
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-width: 2px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+  }
+  .room-pill {
+    display: none;
+  }
+  .glossy-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-width: 2px;
+  }
+  .glossy-btn .btn-txt {
+    display: none;
+  }
+
+  .game-body {
+    padding: 5px;
+  }
+  .lobby-view {
+    padding: 9px 10px;
+    gap: 8px;
+    border-width: 2.5px;
+  }
+  .lobby-hero {
+    padding: 9px 10px;
+  }
+  .lobby-stage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hud-bar {
+    padding: 4px 6px;
+    gap: 4px;
+    border-width: 2px;
+  }
+  .hud-pill {
+    padding: 2px 6px;
+    border-width: 1.8px;
+  }
+  .hud-pill.pill-wide {
+    display: none;
+  }
+  .hud-label {
+    font-size: 9.5px;
+  }
+  .hud-val {
+    font-size: 11px;
+  }
+
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .touch-pad {
+    display: flex;
+  }
+  .footer-controls {
+    display: none;
+  }
+  .emote-lbl {
+    display: none;
+  }
+  .emote-btn {
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+
+  .modal-card {
+    padding: 13px 12px;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+  .cta-big {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 440px) {
+  .rooms-grid {
+    grid-template-columns: 1fr;
+  }
+  .touch-btn {
+    min-width: 50px;
+    height: 42px;
+    font-size: 16px;
+  }
+  .touch-btn.btn-jump {
+    min-width: 82px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .hud-bar {
+    padding: 2px 5px;
+  }
+  .play-footer {
+    display: none;
+  }
+  .touch-btn {
+    height: 36px;
+    font-size: 14px;
+  }
+}

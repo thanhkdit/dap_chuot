@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PICO XÓM TRỌ - Game Đồng Đội Online 2–3 Người • Kho Game 2000</title>
+  <!-- Fat rounded fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <!-- Zero-setup WebRTC P2P library for GitHub Pages (2-3 Players, no backend required) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY XP TITLEBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔑</div>
+        <h1 class="brand-title soft-shadow">PICO XÓM TRỌ</h1>
+        <span class="room-pill" id="roomPill">SẢNH 6 MÀN • 2–3 NGƯỜI</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-lobby soft-shadow" id="btnLobby" type="button" style="display:none;" title="Quay về Sảnh chọn phòng / màn">
+          🚪 <span class="btn-txt">Sảnh</span>
+        </button>
+        <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào cùng phòng này">
+          🔗 <span class="btn-txt">Mời bạn</span>
+        </button>
+        <button class="glossy-btn btn-restart" id="btnRestart" type="button" style="display:none;" title="Chơi lại màn hiện tại (R)">
+          🔄 <span class="btn-txt">Lại</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME BODY -->
+    <div class="game-body">
+
+      <!-- ================================================================
+           VIEW 1: ONLINE 2-3P ROOMS & MODE LOBBY
+           ================================================================ -->
+      <section class="lobby-view" id="lobbyView">
+        <!-- Hero & Profile Setup -->
+        <div class="lobby-hero">
+          <div class="lobby-hero-txt">
+            <h2 class="soft-shadow">GAME ĐỒNG ĐỘI PICO PARK • 2 HOẶC 3 NGƯỜI!</h2>
+            <p>
+              Đứng lên đầu nhau, cùng đẩy <b>Két Sắt</b>, giữ nút mở cầu, cân <b>Thang Máy</b> &amp; <b>Đu Dây Thừng</b> vượt trọn <b>6 màn cực cuốn</b>!
+              Chỉ cần vào cùng 1 phòng hoặc gửi <b>Link Mời</b> là chơi Online P2P ngay!
+            </p>
+          </div>
+          <div class="profile-box">
+            <div class="profile-row">
+              <label for="playerNameInput">Tên bạn:</label>
+              <input type="text" id="playerNameInput" class="retro-input" maxlength="14" placeholder="Thanh Niên">
+            </div>
+            <div class="profile-row">
+              <span>Áo đấu:</span>
+              <div class="skin-picker" id="skinPicker"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Online Rooms Section -->
+        <div class="section-heading">
+          <span>🌐 CHƠI ONLINE 2 HOẶC 3 NGƯỜI (TỰ ĐỘNG GHÉP PHÒNG WEBRTC P2P)</span>
+          <span class="p2p-badge" id="p2pBadge">🟢 WebRTC P2P sẵn sàng</span>
+        </div>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+
+        <!-- Custom Room Code Join -->
+        <div class="custom-room-bar">
+          <span class="custom-lbl">🔐 Phòng riêng:</span>
+          <input type="text" id="customRoomInput" class="retro-input code-input" maxlength="10" placeholder="VD: XOM99">
+          <button class="candy-mini candy-blue soft-shadow" id="btnJoinCustom" type="button">🚀 Tạo / Vào Mã Này</button>
+          <button class="candy-mini candy-orange soft-shadow" id="btnRandomCode" type="button">🎲 Tạo Mã Ngẫu Nhiên</button>
+        </div>
+
+        <!-- 6 Levels Selector -->
+        <div class="section-heading">
+          <span>🗺️ CHỌN MÀN BẮT ĐẦU (6 MÀN CHƠI THIẾT KẾ RIÊNG CHO 2P &amp; 3P)</span>
+        </div>
+        <div class="lobby-stage-grid" id="lobbyStageGrid"></div>
+
+        <!-- Local / Solo Test Modes -->
+        <div class="section-heading">
+          <span>🎮 CHƠI OFFLINE / TẬP LUYỆN CÙNG MÁY</span>
+        </div>
+        <div class="offline-row">
+          <button class="mode-card-btn mode-local soft-shadow" id="btnLocal2P" type="button">
+            👥 2 Người Chung 1 Máy (WASD + Mũi Tên)
+          </button>
+          <button class="mode-card-btn mode-solo2 soft-shadow" id="btnSolo2P" type="button">
+            🧠 Tự Điều Khiển 2 Người (Đổi bằng Tab)
+          </button>
+          <button class="mode-card-btn mode-solo3 soft-shadow" id="btnSolo3P" type="button">
+            👑 Tự Điều Khiển 3 Người (Đổi bằng Tab)
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: ACTIVE GAMEPLAY STAGE
+           ================================================================ -->
+      <section class="play-view hidden" id="playView">
+        <!-- HUD Strip -->
+        <div class="hud-bar">
+          <div class="hud-group">
+            <div class="hud-pill">
+              <span class="hud-label">MÀN</span>
+              <span class="hud-val val-gold" id="hudStage">1/6</span>
+            </div>
+            <div class="hud-pill pill-wide">
+              <span class="hud-val val-white" id="hudStageName">🏠 Sân Xóm Trọ</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-val val-sky" id="hudTeam">🌐 2P</span>
+            </div>
+          </div>
+
+          <div class="hud-group">
+            <div class="hud-pill">
+              <span class="hud-label">KHÓA</span>
+              <span class="hud-val val-sky" id="hudKey">Chưa lấy</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">VÀO CỬA</span>
+              <span class="hud-val val-lime" id="hudDoor">0/2</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">OẶC</span>
+              <span class="hud-val val-pink" id="hudDeaths">0</span>
+            </div>
+            <div class="hud-pill">
+              <span class="hud-label">GIỜ</span>
+              <span class="hud-val val-gold" id="hudTime">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solo Character Switch Strip (Visible only in Solo Practice Mode) -->
+        <div class="solo-switch-bar hidden" id="soloSwitchBar"></div>
+
+        <!-- Canvas Stage -->
+        <div class="stage-wrap" id="stageWrap">
+          <canvas id="gameCanvas" aria-label="Sân chơi Pico Xóm Trọ"></canvas>
+
+          <div class="hint-toast" id="hintToast"></div>
+
+          <!-- OVERLAY 1: ONLINE ROOM WAITING LOBBY (2 OR 3 PLAYERS) -->
+          <div class="stage-overlay hidden" id="overlayRoom">
+            <div class="modal-card modal-room">
+              <div class="modal-banner soft-shadow" id="roomBanner">🌐 PHÒNG 1 • 1/2 NGƯỜI</div>
+              <h2 class="modal-title soft-shadow" id="roomTitle">ĐANG CHỜ ĐỒNG ĐỘI</h2>
+              <p class="modal-sub" id="roomSub"></p>
+
+              <div class="room-slots-grid" id="roomSlotsGrid"></div>
+
+              <!-- Host Configuration Controls -->
+              <div class="host-controls hidden" id="hostControls">
+                <div class="hc-group">
+                  <span class="hc-lbl">Số người:</span>
+                  <button class="hc-toggle active" id="btnCount2" type="button">👥 2 Người</button>
+                  <button class="hc-toggle" id="btnCount3" type="button">👥👥 3 Người</button>
+                </div>
+                <div class="hc-group">
+                  <label class="hc-lbl" for="roomLevelSelect">Màn:</label>
+                  <select id="roomLevelSelect" class="retro-select"></select>
+                </div>
+              </div>
+
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnStartOnline" type="button" disabled>⏳ CHỜ ĐỦ NGƯỜI</button>
+                <button class="cta-big cta-blue soft-shadow" id="btnRoomCopy" type="button">🔗 COPY LINK MỜI</button>
+                <button class="cta-big cta-purple soft-shadow" id="btnRoomSkin" type="button">🎨 ĐỔI ÁO</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnRoomLeave" type="button">🚪 RỜI PHÒNG</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERLAY 2: LEVEL CLEAR / ALL 6 LEVELS VICTORY -->
+          <div class="stage-overlay hidden" id="overlayClear">
+            <div class="modal-card">
+              <div class="modal-banner soft-shadow" id="clearBanner">🎉 QUA MÀN THÀNH CÔNG!</div>
+              <h2 class="modal-title soft-shadow" id="clearTitle">SÂN XÓM TRỌ!</h2>
+              <div class="big-stars" id="clearStars">★★★</div>
+              <p class="modal-sub" id="clearSub"></p>
+
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-lbl">THỜI GIAN</div>
+                  <div class="stat-num" id="statTime">00:32</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-lbl">SỐ LẦN OẶC</div>
+                  <div class="stat-num" id="statDeaths">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-lbl">CHẾ ĐỘ</div>
+                  <div class="stat-num" id="statMode">Online 2P</div>
+                </div>
+              </div>
+
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnNextLevel" type="button">➡️ MÀN TIẾP THEO</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnReplayLevel" type="button">🔄 CHƠI LẠI MÀN</button>
+                <button class="cta-big cta-blue soft-shadow" id="btnClearLobby" type="button">🏠 VỀ SẢNH</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERLAY 3: DISCONNECT / ERROR ALERT -->
+          <div class="stage-overlay hidden" id="overlayAlert">
+            <div class="modal-card" style="max-width:440px;">
+              <div class="modal-banner soft-shadow" id="alertBanner">⚠️ THÔNG BÁO</div>
+              <h2 class="modal-title soft-shadow" id="alertTitle">MẤT KẾT NỐI</h2>
+              <p class="modal-sub" id="alertSub"></p>
+              <div class="cta-row">
+                <button class="cta-big cta-blue soft-shadow" id="btnAlertLobby" type="button">🏠 QUAY VỀ SẢNH</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile / Tablet Touch Arcade Pad -->
+        <div class="touch-pad" id="touchPad">
+          <div class="touch-group">
+            <button class="touch-btn soft-shadow" id="touchLeft" type="button" aria-label="Trái">◀</button>
+            <button class="touch-btn soft-shadow" id="touchRight" type="button" aria-label="Phải">▶</button>
+            <button class="touch-btn touch-mini soft-shadow" id="touchDown" type="button" title="Ra khỏi cửa">⬇</button>
+          </div>
+          <div class="touch-group">
+            <button class="touch-btn touch-mini btn-solo soft-shadow" id="touchLock" type="button" style="display:none;">📌</button>
+            <button class="touch-btn touch-mini btn-solo soft-shadow" id="touchSwitch" type="button" style="display:none;">🔄 P</button>
+            <button class="touch-btn btn-jump soft-shadow" id="touchJump" type="button">⬆ NHẢY</button>
+          </div>
+        </div>
+
+        <!-- Desktop Footer: Quick Emotes (1..5) + Controls -->
+        <div class="play-footer">
+          <div class="emote-row" id="emoteRow">
+            <span class="emote-lbl">Gọi team:</span>
+            <button class="emote-btn" data-emote="0" type="button">1 👆 Lên đầu!</button>
+            <button class="emote-btn" data-emote="1" type="button">2 💪 Đẩy phụ!</button>
+            <button class="emote-btn" data-emote="2" type="button">3 🔴 Giữ nút!</button>
+            <button class="emote-btn" data-emote="3" type="button">4 🏃 Qua đi!</button>
+            <button class="emote-btn" data-emote="4" type="button">5 😂 Á đù!</button>
+          </div>
+          <div class="footer-controls" id="footerControls"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Sequential non-module scripts (runs on both http:// and file://) -->
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/levels.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/physics.js"></script>
+  <script src="./js/online.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

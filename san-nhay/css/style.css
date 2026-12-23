@@ -471,11 +471,29 @@ html, body {
   color: #0284c7;
 }
 
-/* Song Selection List */
+/* Song Selection List (smooth scrollable list for all 9 tracks) */
 .song-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 4px 4px 1px;
+  scrollbar-width: thin;
+  scrollbar-color: #f59e0b rgba(27, 34, 52, 0.12);
+}
+.song-list::-webkit-scrollbar {
+  width: 7px;
+}
+.song-list::-webkit-scrollbar-track {
+  background: rgba(27, 34, 52, 0.09);
+  border-radius: 999px;
+}
+.song-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
 }
 
 .song-item {
@@ -569,6 +587,7 @@ html, body {
   font-size: 10.5px;
   white-space: nowrap;
 }
+.bpm-chip.chill { color: #76ff03; }
 .bpm-chip.fast { color: #fb923c; }
 .bpm-chip.insane { color: #ff5e78; }
 

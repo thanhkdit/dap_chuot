@@ -120,6 +120,9 @@
   .lobby-title {
     font-size: 16.5px;
   }
+  .song-list {
+    max-height: 224px;
+  }
   .song-item {
     padding: 6px 8px;
     gap: 6px;

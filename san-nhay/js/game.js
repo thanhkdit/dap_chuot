@@ -111,7 +111,8 @@ function generateTurnArrows(level, isFinish, use8K, chanceOn) {
   // Arrow count scales crisply like authentic Audition: Lv.1 = 3 keys ... Lv.9 = 9-10 keys
   let count = Math.min(10, Math.max(3, level + 2));
   if (isFinish) {
-    count = Math.min(10, Math.max(6, level + 2));
+    // Smooth Finish Move curve: 5 keys (Siêu Dễ) -> 6-7 keys (Dễ) -> 8-10 keys (Vừa đến Boss)
+    count = Math.min(10, Math.max(5, level + 1));
   }
 
   // How many Red Reverse (Chance) arrows?
@@ -175,7 +176,8 @@ function buildSongChart(song) {
     level = Math.max(1, Math.min(9, level));
     if (isFinish) {
       finishCount++;
-      level = Math.min(9, Math.max(level, 6));
+      const finishMinLv = Math.min(6, song.maxLevel + 1);
+      level = Math.min(9, Math.max(level, finishMinLv));
     }
 
     // Sweet spot lands squarely on Beat 4 of Measure `m` -> songBeat = m * 4 + 3
@@ -423,6 +425,16 @@ function handleDirectionInput(dir) {
   }
 }
 
+function getActiveTimingWindows() {
+  const pad = (game.song && game.song.timingPadMs) ? game.song.timingPadMs : 0;
+  return {
+    PERFECT: TIMING_WINDOWS.PERFECT + pad,
+    GREAT:   TIMING_WINDOWS.GREAT + Math.round(pad * 1.4),
+    COOL:    TIMING_WINDOWS.COOL + Math.round(pad * 1.8),
+    BAD:     TIMING_WINDOWS.BAD + Math.round(pad * 2.1)
+  };
+}
+
 function handleSpaceInput() {
   if (game.phase !== 'playing') return;
   const turn = game.activeTurnIdx >= 0 ? game.turns[game.activeTurnIdx] : null;
@@ -433,6 +445,7 @@ function handleSpaceInput() {
   const effectiveTime = game.songTime - game.calibrationMs / 1000;
   const deltaMs = (effectiveTime - targetSec) * 1000;
   const absMs = Math.abs(deltaMs);
+  const win = getActiveTimingWindows();
 
   // If arrows aren't finished yet:
   if (turn.cursor < turn.arrows.length) {
@@ -456,16 +469,16 @@ function handleSpaceInput() {
 
   let kind = 'MISS';
   let hint = '';
-  if (absMs <= TIMING_WINDOWS.PERFECT) {
+  if (absMs <= win.PERFECT) {
     kind = 'PERFECT';
     hint = Math.abs(deltaMs) <= 22 ? 'CHUẨN KHÔNG CẦN CHỈNH!' : '';
-  } else if (absMs <= TIMING_WINDOWS.GREAT) {
+  } else if (absMs <= win.GREAT) {
     kind = 'GREAT';
     hint = deltaMs < 0 ? 'Sớm nhẹ' : 'Trễ nhẹ';
-  } else if (absMs <= TIMING_WINDOWS.COOL) {
+  } else if (absMs <= win.COOL) {
     kind = 'COOL';
     hint = deltaMs < 0 ? 'Hơi sớm' : 'Hơi trễ';
-  } else if (absMs <= TIMING_WINDOWS.BAD) {
+  } else if (absMs <= win.BAD) {
     kind = 'BAD';
     hint = deltaMs < 0 ? 'Quá sớm!' : 'Quá trễ!';
   } else {
@@ -932,7 +945,8 @@ function updateGame(dt) {
       resolveRivalsForTurn(curTurn);
     }
 
-    if (!curTurn.resolved && effectiveTime > targetSec + (TIMING_WINDOWS.BAD + 18) / 1000) {
+    const win = getActiveTimingWindows();
+    if (!curTurn.resolved && effectiveTime > targetSec + (win.BAD + 18) / 1000) {
       resolvePlayerTurn(curTurn, 'MISS', curTurn.cursor < curTurn.arrows.length ? 'CHƯA BẤM XONG!' : 'QUÊN BẤM SPACE!');
     }
   }

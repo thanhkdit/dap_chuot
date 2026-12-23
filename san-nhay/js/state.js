@@ -76,7 +76,7 @@ const ctx = DOM.canvas.getContext('2d');
    ------------------------------------------------------------------------- */
 function loadSaveData() {
   const defaults = {
-    selectedSongId: 'tra-da',
+    selectedSongId: 'ca-phe-sua',
     selectedCharId: 'ty',
     mode: '4k',           // '4k' | '8k' | 'chance'
     battleMode: 'battle', // 'battle' | 'solo'

@@ -98,8 +98,65 @@ const JUDGE_META = {
   }
 };
 
-// 6 Original Synthesized 2000s Songs
+// 9 Original Synthesized 2000s Songs (from Super Easy 76 BPM to Boss 158 BPM!)
 const SONGS = [
+  {
+    id: 'ca-phe-sua',
+    title: 'Cà Phê Sữa Sáng Sớm',
+    subtitle: 'Lo-fi Nhẹ Nhàng • Thong Thả Bấm Phím Chuẩn Xác',
+    icon: '☕',
+    iconBg: 'linear-gradient(180deg, #bbf7d0, #22c55e)',
+    bpm: 76,
+    stars: '🌱 Siêu Dễ',
+    diffLabel: 'Siêu Dễ',
+    bpmClass: 'chill',
+    stageTheme: 'rooftop',
+    stageName: 'Sân Thượng Bình Minh',
+    totalMeasures: 17, // Intro (0) + 16 gentle turns (~53s)
+    startLevel: 1,
+    maxLevel: 3,
+    finishMeasures: [8, 16],
+    timingPadMs: 14,
+    aiSkill: 0.56
+  },
+  {
+    id: 'banh-mi',
+    title: 'Bánh Mì Sài Gòn 5K',
+    subtitle: 'Pop Vui Tươi • Nhịp Chậm Rất Dễ Chơi',
+    icon: '🥖',
+    iconBg: 'linear-gradient(180deg, #a7f3d0, #10b981)',
+    bpm: 84,
+    stars: '🌱 Siêu Dễ',
+    diffLabel: 'Siêu Dễ',
+    bpmClass: 'chill',
+    stageTheme: 'disco',
+    stageName: 'Sàn Disco Tập Sự',
+    totalMeasures: 19, // Intro (0) + 18 gentle turns (~54s)
+    startLevel: 1,
+    maxLevel: 4,
+    finishMeasures: [9, 18],
+    timingPadMs: 14,
+    aiSkill: 0.62
+  },
+  {
+    id: 'xe-dap',
+    title: 'Xe Đạp Đón Hoàng Hôn',
+    subtitle: 'V-Pop Acoustic 2006 • Du Dương Dễ Quẩy',
+    icon: '🚲',
+    iconBg: 'linear-gradient(180deg, #bae6fd, #38bdf8)',
+    bpm: 92,
+    stars: '★☆☆☆☆',
+    diffLabel: 'Dễ',
+    bpmClass: '',
+    stageTheme: 'arena',
+    stageName: 'Sân Khấu Hoàng Hôn',
+    totalMeasures: 20, // Intro (0) + 19 easy turns (~52s)
+    startLevel: 1,
+    maxLevel: 5,
+    finishMeasures: [10, 19],
+    timingPadMs: 6,
+    aiSkill: 0.68
+  },
   {
     id: 'tra-da',
     title: 'Trà Đá Chiều Thu',
@@ -116,6 +173,7 @@ const SONGS = [
     startLevel: 1,
     maxLevel: 6,
     finishMeasures: [10, 20],
+    timingPadMs: 6,
     aiSkill: 0.72
   },
   {

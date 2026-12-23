@@ -1034,7 +1034,7 @@ const GAMES = [
     categoryLabel: '⚡ Phản xạ',
     badge: { text: 'MỚI!', className: 'ribbon-new' },
     controls: '▲▼◀▶ / WASD / Space',
-    description: 'Nhảy vũ đạo chuẩn Audition 2000 với 6 bài nhạc synth (98–158 BPM), 4 vũ công xóm trọ, chế độ 4K/8K/Phím Đỏ ngược chiều, Finish Move, Fever x2 & Đấu Sàn 3P!',
+    description: 'Nhảy vũ đạo chuẩn Audition 2000 với 9 bài nhạc synth (76–158 BPM, có 2 bài Siêu Dễ & 2 bài Dễ), 4 vũ công xóm trọ, 4K/8K/Phím Đỏ, Finish Move, Fever x2 & Đấu Sàn 3P!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Disco stage, mirror ball, dancing spiky hero with headphones, Audition beat bar & arrow strip + PERFECT! starburst
     thumbnailSVG: `

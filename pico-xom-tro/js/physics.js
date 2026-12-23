@@ -115,7 +115,6 @@ function loadHub(worldIndex) {
   hideAllOverlays();
   updateHUD(true);
   renderSoloSwitchBar();
-  showToast(`${hub.worldMeta.icon} ${hub.worldMeta.code}: ${hub.worldMeta.name} — Cả đội đứng chung trước CỬA MÀN rồi bấm ENTER (hoặc Click vào cửa) để vào!`, 4.2);
 }
 
 /* =========================================================================
@@ -187,7 +186,7 @@ function loadLevel(levelIndex, resetStats) {
   state.conveyors = lv.conveyors.map((cv) => ({
     id: cv.id,
     x: cv.x, y: cv.y, w: cv.w, h: cv.h,
-    speed: cv.speed || 120,
+    speed: Math.round((cv.speed || 120) * CONVEYOR_MULT),
     reverseLink: cv.reverseLink || null,
     reversed: false,
     scroll: 0
@@ -261,12 +260,12 @@ function loadLevel(levelIndex, resetStats) {
     x: m.x, y: m.y, rx: m.x, ry: m.y, tx: m.x, ty: m.y,
     w: m.w, h: m.h,
     kind: m.kind,
-    period: m.period || 2.8,
-    onDur: m.onDur || 1.0,
+    period: +(Math.max(1.5, (m.period || 2.8) * ZAP_CYCLE_MULT)).toFixed(2),
+    onDur: +(Math.min(((m.period || 2.8) * ZAP_CYCLE_MULT) * 0.56, (m.onDur || 1.0) * ZAP_ON_MULT)).toFixed(2),
     phase: m.phase || 0,
     x1: m.x1 || m.x, y1: m.y1 || m.y,
     x2: m.x2 || m.x, y2: m.y2 || m.y,
-    speed: m.speed || 100,
+    speed: Math.round((m.speed || 100) * MOVER_SPEED_MULT),
     active: true,
     telegraph: 0,
     t: m.phase || 0
@@ -291,7 +290,6 @@ function loadLevel(levelIndex, resetStats) {
   hideAllOverlays();
   updateHUD(true);
   renderSoloSwitchBar();
-  showToast(`${lv.meta.icon} Màn ${lv.meta.code}: ${lv.meta.name} — ${lv.meta.hint}`, 4.5);
 }
 
 function pushGameEvent(ev) {
@@ -315,7 +313,6 @@ function applyGameEvent(ev) {
   } else if (kind === 'crateCatch') {
     audio.playHeadBonk();
     spawnParticles(ev[1], ev[2], '#fde047', 10, 45, 130);
-    spawnPopup(ev[1], ev[2] - 46, '📦 ĐỘI HÒM!', '#fef08a');
   } else if (kind === 'crateDrop') {
     audio.playButton(true);
     spawnParticles(ev[1], ev[2], '#fed7aa', 8, 40, 120);
@@ -673,12 +670,12 @@ function stepPlayersBasic(dt, solids, inputDirs) {
             break;
           }
         }
-        // Crumbly tile?
+        // Crumbly tile? (Hardcore fast crumble!)
         for (let k = 0; k < state.crumbles.length; k++) {
           const cm = state.crumbles[k];
           if (cm === obj && cm.state === 'solid') {
             cm.state = 'shaking';
-            cm.timer = 0.92;
+            cm.timer = CRUMBLE_BREAK_SEC;
           }
         }
       }
@@ -889,7 +886,7 @@ function stepPhysics(dt) {
       cm.timer -= dt;
       if (cm.timer <= 0) {
         cm.state = 'gone';
-        cm.timer = 2.05;
+        cm.timer = CRUMBLE_RESPAWN_SEC;
         pushGameEvent(['crumble', cm.x + cm.w * 0.5, cm.y + 10]);
       }
     } else if (cm.state === 'gone') {
@@ -982,22 +979,22 @@ function stepPhysics(dt) {
       if (shouldGo) {
         if (el.x < el.endX) el.x = Math.min(el.endX, el.x + el.speed * dt);
         else if (el.x > el.endX) el.x = Math.max(el.endX, el.x - el.speed * dt);
-        if (Math.abs(el.x - el.endX) < 0.5) el.dockTimer = 1.6;
+        if (Math.abs(el.x - el.endX) < 0.5) el.dockTimer = ELEVATOR_DOCK_SEC;
       } else if (el.dockTimer > 0) {
         el.dockTimer = Math.max(0, el.dockTimer - dt);
       } else {
-        const retSpd = el.speed * 0.78;
+        const retSpd = el.speed * 0.95;
         if (el.x < el.startX) el.x = Math.min(el.startX, el.x + retSpd * dt);
         else if (el.x > el.startX) el.x = Math.max(el.startX, el.x - retSpd * dt);
       }
     } else {
       if (shouldGo) {
         el.y = Math.max(el.topY, el.y - el.speed * dt);
-        if (Math.abs(el.y - el.topY) < 0.5) el.dockTimer = 2.2;
+        if (Math.abs(el.y - el.topY) < 0.5) el.dockTimer = ELEVATOR_DOCK_SEC;
       } else if (el.dockTimer > 0) {
         el.dockTimer = Math.max(0, el.dockTimer - dt);
       } else {
-        el.y = Math.min(el.bottomY, el.y + el.speed * 0.85 * dt);
+        el.y = Math.min(el.bottomY, el.y + el.speed * 1.05 * dt);
       }
     }
 
@@ -1398,7 +1395,7 @@ function stepPhysics(dt) {
       const cyc = m.t % m.period;
       m.active = cyc < m.onDur;
       const timeUntilOn = m.period - cyc;
-      m.telegraph = (!m.active && timeUntilOn < 0.55) ? (1 - timeUntilOn / 0.55) : 0;
+      m.telegraph = (!m.active && timeUntilOn < ZAP_TELEGRAPH_SEC) ? (1 - timeUntilOn / ZAP_TELEGRAPH_SEC) : 0;
     } else if (m.kind === 'patrolZap' || m.kind === 'chickenDrone') {
       const dist = Math.hypot(m.x2 - m.x1, m.y2 - m.y1) || 1;
       const pingPong = 0.5 - 0.5 * Math.cos((m.t * m.speed * Math.PI) / dist);
@@ -1519,8 +1516,9 @@ function stepPhysics(dt) {
     if (entered >= state.players.length) {
       const par = state.level.meta.parTime;
       let stars = 3;
-      if (state.deaths >= 4 || state.levelTime > par * 2.1) stars = 1;
-      else if (state.deaths >= 2 || state.levelTime > par * 1.45) stars = 2;
+      // Hardcore 3-star standard: 0 deaths AND within parTime!
+      if (state.deaths >= 2 || state.levelTime > par * 1.45) stars = 1;
+      else if (state.deaths >= 1 || state.levelTime > par) stars = 2;
 
       saveLevelRecord(state.levelIndex, Math.round(state.levelTime), stars);
       state.phase = state.levelIndex >= LEVELS_META.length - 1 ? 'allclear' : 'clear';

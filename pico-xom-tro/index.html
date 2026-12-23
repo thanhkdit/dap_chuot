@@ -58,10 +58,9 @@
         <!-- Hero & Profile Setup -->
         <div class="lobby-hero">
           <div class="lobby-hero-txt">
-            <h2 class="soft-shadow">PICO PARK XÓM TRỌ • 18 MÀN • 2–3 NGƯỜI!</h2>
+            <h2 class="soft-shadow">PICO XÓM TRỌ • 18 MÀN SIÊU KHÓ • 2–3 NGƯỜI!</h2>
             <p>
-              Vào <b>Sảnh Cửa Chọn Màn chuẩn Pico Park</b>: cùng nhau chạy tới cửa <b>1-1 → 3-6</b> để chơi!
-              Đứng đầu xây tháp, đẩy Két Sắt, sàn xà bông, mật mã 1-2-3, băng chuyền, cáp treo &amp; đu dây thừng!
+              <b>CHẾ ĐỘ KHẮC NGHIỆT (KHÔNG HƯỚNG DẪN):</b> Không biển chỉ dẫn, không gợi ý — tự phối hợp sống sót qua toàn bộ 18 màn!
             </p>
             <div class="hero-prog-row">
               <span class="progress-pill" id="lobbyProgressBadge">⭐ 0/54 • Đã qua 0/18 màn</span>
@@ -81,7 +80,7 @@
 
         <!-- Online Rooms Section -->
         <div class="section-heading">
-          <span>🌐 CHƠI ONLINE 2 HOẶC 3 NGƯỜI (GHÉP PHÒNG WEBRTC P2P — VÀO SẢNH CHỌN 18 MÀN CÙNG NHAU)</span>
+          <span>🌐 CHƠI ONLINE 2 HOẶC 3 NGƯỜI (WEBRTC P2P)</span>
           <span class="p2p-badge" id="p2pBadge">🟢 WebRTC P2P sẵn sàng</span>
         </div>
 
@@ -97,17 +96,17 @@
 
         <!-- Offline / Practice Modes -->
         <div class="section-heading">
-          <span>🎮 CHƠI NGAY KHÔNG CẦN MẠNG (VÀO THẲNG SẢNH CỬA CHỌN 18 MÀN)</span>
+          <span>🎮 CHƠI OFFLINE</span>
         </div>
         <div class="offline-row">
           <button class="mode-card-btn mode-local soft-shadow" id="btnLocal2P" type="button">
-            👥 2 Người Chung 1 Máy (WASD + Mũi Tên)
+            👥 2 Người Chung Máy
           </button>
           <button class="mode-card-btn mode-solo2 soft-shadow" id="btnSolo2P" type="button">
-            🧠 Tự Điều Khiển 2 Người (Đổi bằng Tab)
+            🧠 Tự Chơi 2 Người
           </button>
           <button class="mode-card-btn mode-solo3 soft-shadow" id="btnSolo3P" type="button">
-            👑 Tự Điều Khiển 3 Người (Đổi bằng Tab)
+            👑 Tự Chơi 3 Người
           </button>
         </div>
       </section>
@@ -254,10 +253,10 @@
             </div>
             <div class="chat-messages" id="chatMessages"></div>
             <div class="chat-quick-bar" id="chatQuickBar">
-              <button class="cq-btn" data-text="Lên đầu tui nè! 👆" type="button">👆 Lên đầu!</button>
-              <button class="cq-btn" data-text="Đẩy phụ tui với! 💪" type="button">💪 Đẩy phụ!</button>
-              <button class="cq-btn" data-text="Giữ nút nha! 🔴" type="button">🔴 Giữ nút!</button>
-              <button class="cq-btn" data-text="Haha xém tạch 😂" type="button">😂 Haha</button>
+              <button class="cq-btn" data-text="Nhanh lên! ⚡" type="button">⚡ Nhanh!</button>
+              <button class="cq-btn" data-text="Cẩn thận bẫy! 💀" type="button">💀 Coi chừng!</button>
+              <button class="cq-btn" data-text="Đợi tui với! 🏃" type="button">🏃 Đợi với!</button>
+              <button class="cq-btn" data-text="Haha oẳng rồi 😂" type="button">😂 Oẳng</button>
             </div>
             <form class="chat-form" id="chatForm" autocomplete="off">
               <input type="text" id="chatInput" class="chat-input" maxlength="140" placeholder="Nhập tin nhắn... (Enter gửi)">
@@ -292,16 +291,15 @@
           </div>
         </div>
 
-        <!-- Desktop Footer: Quick Emotes (1..5) + Controls -->
+        <!-- Desktop Footer: Quick Emotes & Chat -->
         <div class="play-footer">
           <div class="emote-row" id="emoteRow">
-            <span class="emote-lbl">Gọi team:</span>
-            <button class="emote-btn" data-emote="0" type="button">1 👆 Lên đầu!</button>
-            <button class="emote-btn" data-emote="1" type="button">2 💪 Đẩy phụ!</button>
-            <button class="emote-btn" data-emote="2" type="button">3 🔴 Giữ nút!</button>
-            <button class="emote-btn" data-emote="3" type="button">4 🏃 Qua đi!</button>
-            <button class="emote-btn" data-emote="4" type="button">5 😂 Á đù!</button>
-            <button class="emote-btn emote-chat-open" id="btnFooterChat" type="button">💬 Mở Chat (T)</button>
+            <button class="emote-btn" data-emote="0" type="button">1 ⚡</button>
+            <button class="emote-btn" data-emote="1" type="button">2 💀</button>
+            <button class="emote-btn" data-emote="2" type="button">3 🏃</button>
+            <button class="emote-btn" data-emote="3" type="button">4 🔥</button>
+            <button class="emote-btn" data-emote="4" type="button">5 😂</button>
+            <button class="emote-btn emote-chat-open" id="btnFooterChat" type="button">💬 Chat (T)</button>
           </div>
           <div class="footer-controls" id="footerControls"></div>
         </div>

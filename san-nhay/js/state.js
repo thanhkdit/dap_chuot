@@ -10,10 +10,13 @@ const DOM = {
   stageWrap:       document.getElementById('stageWrap'),
   canvas:          document.getElementById('gameCanvas'),
   topSongBadge:    document.getElementById('topSongBadge'),
+  topRoomPill:     document.getElementById('topRoomPill'),
+  btnTopCopy:      document.getElementById('btnTopCopy'),
   btnLobby:        document.getElementById('btnLobby'),
   btnRestart:      document.getElementById('btnRestart'),
   btnPause:        document.getElementById('btnPause'),
   btnSound:        document.getElementById('btnSound'),
+  stageToast:      document.getElementById('stageToast'),
 
   hudScore:        document.getElementById('hudScore'),
   hudCombo:        document.getElementById('hudCombo'),
@@ -27,6 +30,9 @@ const DOM = {
   hudTime:         document.getElementById('hudTime'),
 
   lobbyOverlay:    document.getElementById('lobbyOverlay'),
+  lobbyTabs:       document.getElementById('lobbyTabs'),
+  offlineTabView:  document.getElementById('offlineTabView'),
+  onlineTabView:   document.getElementById('onlineTabView'),
   songList:        document.getElementById('songList'),
   lobbyBpmHint:    document.getElementById('lobbyBpmHint'),
   charGrid:        document.getElementById('charGrid'),
@@ -38,6 +44,41 @@ const DOM = {
   calibVal:        document.getElementById('calibVal'),
   btnStartDance:   document.getElementById('btnStartDance'),
   btnToggleTouchLobby: document.getElementById('btnToggleTouchLobby'),
+
+  // Online Lobby & Waiting Room DOM
+  playerNameInput:   document.getElementById('playerNameInput'),
+  onlineCharStrip:   document.getElementById('onlineCharStrip'),
+  p2pStatusPill:     document.getElementById('p2pStatusPill'),
+  onlineRoomsGrid:   document.getElementById('onlineRoomsGrid'),
+  customRoomInput:   document.getElementById('customRoomInput'),
+  btnJoinCustomRoom: document.getElementById('btnJoinCustomRoom'),
+  btnRandomRoomCode: document.getElementById('btnRandomRoomCode'),
+
+  roomOverlay:       document.getElementById('roomOverlay'),
+  roomTagPill:       document.getElementById('roomTagPill'),
+  roomTitle:         document.getElementById('roomTitle'),
+  btnRoomCopy:       document.getElementById('btnRoomCopy'),
+  btnRoomLeave:      document.getElementById('btnRoomLeave'),
+  roomSlotsGrid:     document.getElementById('roomSlotsGrid'),
+  roomRoleHint:      document.getElementById('roomRoleHint'),
+  btnRoomSongPrev:   document.getElementById('btnRoomSongPrev'),
+  btnRoomSongNext:   document.getElementById('btnRoomSongNext'),
+  roomSongTitle:     document.getElementById('roomSongTitle'),
+  roomSongMeta:      document.getElementById('roomSongMeta'),
+  roomModeRow:       document.getElementById('roomModeRow'),
+  roomCharGrid:      document.getElementById('roomCharGrid'),
+  roomChatMessages:  document.getElementById('roomChatMessages'),
+  roomQuickEmotes:   document.getElementById('roomQuickEmotes'),
+  roomChatForm:      document.getElementById('roomChatForm'),
+  roomChatInput:     document.getElementById('roomChatInput'),
+  btnRoomStart:      document.getElementById('btnRoomStart'),
+  btnRoomReady:      document.getElementById('btnRoomReady'),
+
+  alertOverlay:      document.getElementById('alertOverlay'),
+  alertTag:          document.getElementById('alertTag'),
+  alertTitle:        document.getElementById('alertTitle'),
+  alertMsg:          document.getElementById('alertMsg'),
+  btnAlertBack:      document.getElementById('btnAlertBack'),
 
   pauseOverlay:    document.getElementById('pauseOverlay'),
   pauseSongInfo:   document.getElementById('pauseSongInfo'),
@@ -60,6 +101,7 @@ const DOM = {
   resMiss:         document.getElementById('resMiss'),
   resFinish:       document.getElementById('resFinish'),
   resStandings:    document.getElementById('resStandings'),
+  btnBackToRoom:   document.getElementById('btnBackToRoom'),
   btnReplay:       document.getElementById('btnReplay'),
   btnNextSong:     document.getElementById('btnNextSong'),
   btnResultLobby:  document.getElementById('btnResultLobby'),
@@ -78,6 +120,7 @@ function loadSaveData() {
   const defaults = {
     selectedSongId: 'ca-phe-sua',
     selectedCharId: 'ty',
+    playerName: 'Vũ Công ' + (10 + Math.floor(Math.random() * 89)),
     mode: '4k',           // '4k' | '8k' | 'chance'
     battleMode: 'battle', // 'battle' | 'solo'
     calibrationMs: 0,
@@ -110,8 +153,12 @@ const saveData = loadSaveData();
    MASTER GAME STATE
    ------------------------------------------------------------------------- */
 const game = {
-  phase: 'lobby', // 'lobby' | 'playing' | 'paused' | 'result'
+  phase: 'lobby', // 'lobby' | 'room' | 'playing' | 'paused' | 'result'
   worldTime: 0,
+  lobbyTab: 'offline', // 'offline' | 'online'
+  isOnline: false,
+  onlineResults: {},   // slot -> { score, grade, accuracy, maxCombo, finished }
+  toastTimer: null,
 
   // Active selection
   song: SONGS[0],
@@ -231,6 +278,17 @@ function formatMMSS(sec) {
   const m = Math.floor(s / 60);
   const r = s % 60;
   return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+}
+
+function showStageToast(text, durMs) {
+  if (!DOM.stageToast) return;
+  DOM.stageToast.textContent = text;
+  DOM.stageToast.classList.remove('hidden');
+  if (game.toastTimer) clearTimeout(game.toastTimer);
+  game.toastTimer = setTimeout(function () {
+    DOM.stageToast.classList.add('hidden');
+    game.toastTimer = null;
+  }, durMs || 2800);
 }
 
 /* -------------------------------------------------------------------------

@@ -860,7 +860,7 @@ const GAMES = [
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Kéo thả / Click / H-B',
-    description: 'Ghép kẹo Match-3 chuẩn Candy Crush 16 màn tăng độ khó! Kẹo Sọc, Bom 3×3, Bom Cầu Vồng, Lồng Đường, Bánh Quy Sô-cô-la 2 lớp & Thạch Hoàng Kim 3 lớp!',
+    description: 'Ghép kẹo Match-3 chuẩn Candy Crush 24 màn tăng độ khó cực gắt! Sô-cô-la Lan Rộng, Bánh Quy Băng 3 lớp, Lồng Đường, Thạch Hoàng Kim 3 lớp & Siêu Combo!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Candy Crush board, glossy candies, chocolate rainbow bomb, laser blast & NGỌT LỊM! starburst
     thumbnailSVG: `
@@ -944,9 +944,9 @@ const GAMES = [
     url: './pico-xom-tro/',
     category: 'hanh-dong',
     categoryLabel: '💣 Hành động',
-    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
+    badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: 'WASD / ↑←↓→ • Online 2–3P',
-    description: 'Game đồng đội chuẩn Pico Park 18 màn (3 Khu • Sảnh Cửa Chọn Màn)! Online P2P 2–3 người, đứng đầu xây tháp, đẩy két, sàn xà bông, mật mã 1-2-3, băng chuyền, cáp treo & đu dây!',
+    description: 'Game đồng đội chuẩn Pico Park 18 màn SIÊU KHÓ (Không gợi ý — Không hướng dẫn)! Online P2P 2–3 người, tự tìm đường vượt bẫy điện, gạch vỡ, sàn băng & đại tháp!',
     ctaClass: 'cta-green',
     // Custom 16:10 inline SVG cover art: 3-player Xóm Trọ tower grabbing golden key, heavy safe [3], red button, exit door & starburst
     thumbnailSVG: `
@@ -1033,8 +1033,8 @@ const GAMES = [
     category: 'phan-xa',
     categoryLabel: '⚡ Phản xạ',
     badge: { text: 'MỚI!', className: 'ribbon-new' },
-    controls: '▲▼◀▶ / WASD / Space',
-    description: 'Nhảy vũ đạo chuẩn Audition 2000 với 9 bài nhạc synth (76–158 BPM, có 2 bài Siêu Dễ & 2 bài Dễ), 4 vũ công xóm trọ, 4K/8K/Phím Đỏ, Finish Move, Fever x2 & Đấu Sàn 3P!',
+    controls: '▲▼◀▶ / Space • Online 3P',
+    description: 'Nhảy vũ đạo chuẩn Audition 2000 hỗ trợ Solo Online tối đa 3 người/phòng P2P! 9 bài nhạc synth (76–158 BPM, có 2 bài Siêu Dễ & 2 bài Dễ), 4 vũ công, 4K/8K/Phím Đỏ, Finish Move & Fever x2!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Disco stage, mirror ball, dancing spiky hero with headphones, Audition beat bar & arrow strip + PERFECT! starburst
     thumbnailSVG: `

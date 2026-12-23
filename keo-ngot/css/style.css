@@ -367,14 +367,14 @@ html, body {
 
 .flash-card {
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   max-height: 100%;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: linear-gradient(180deg, #fffef2 0%, #ffeba8 100%);
   border: 4px solid var(--ink);
   border-radius: 22px;
-  padding: 14px 16px 13px;
+  padding: 13px 15px 12px;
   text-align: center;
   box-shadow:
     0 10px 0 rgba(15, 23, 42, 0.42),
@@ -409,12 +409,12 @@ html, body {
   margin-bottom: 11px;
 }
 
-/* 16-Stage Select Grid (4 Tiers x 4 Stages) */
+/* 24-Stage Select Grid (6 cols x 4 rows on desktop, 6 difficulty tiers!) */
 .stage-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 10px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin-bottom: 9px;
 }
 
 .stage-btn {
@@ -423,9 +423,9 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 0;
-  padding: 5px 4px 4px;
-  border-radius: 12px;
-  border: 2.5px solid var(--ink);
+  padding: 4px 2px 3px;
+  border-radius: 11px;
+  border: 2.3px solid var(--ink);
   background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
   color: var(--ink);
   font-family: var(--font-fat);
@@ -445,25 +445,45 @@ html, body {
   background: linear-gradient(180deg, #fdf2f8 0%, #f9a8d4 100%);
   box-shadow: 0 3px 0 #be185d;
 }
+.stage-btn.tier-5 {
+  background: linear-gradient(180deg, #fee2e2 0%, #f87171 100%);
+  color: #450a0a;
+  box-shadow: 0 3px 0 #991b1b;
+}
+.stage-btn.tier-5 .stage-meta { color: #7f1d1d; }
+.stage-btn.tier-6 {
+  background: linear-gradient(180deg, #581c87 0%, #3b0764 100%);
+  color: #fef08a;
+  border-color: #facc15;
+  box-shadow: 0 3px 0 #1e1b4b;
+}
+.stage-btn.tier-6 .stage-meta { color: #f9a8d4; }
+.stage-btn.tier-6 .stage-stars { color: #fde047; }
 .stage-btn:hover { transform: translateY(-2px); }
 .stage-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #94a3b8; }
 .stage-btn.selected {
   background: linear-gradient(180deg, #fef08a 0%, #facc15 65%, #eab308 100%);
+  color: var(--ink);
   border-color: #c2410c;
   box-shadow: 0 3px 0 #9a3412;
 }
+.stage-btn.selected .stage-meta { color: #7c2d12; }
+.stage-btn.selected .stage-stars { color: #b45309; }
 .stage-btn.cleared {
   background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  color: var(--ink);
+  border-color: var(--ink);
   box-shadow: 0 3px 0 #15803d;
 }
+.stage-btn.cleared .stage-meta { color: #166534; }
 .stage-btn.cleared.selected {
   background: linear-gradient(180deg, #fef08a 0%, #4ade80 100%);
   border-color: #15803d;
   box-shadow: 0 3px 0 #14532d;
 }
-.stage-num { font-size: 13px; line-height: 1.05; }
-.stage-meta { font-family: var(--font-body); font-weight: 800; font-size: 9.5px; color: #475569; line-height: 1.1; }
-.stage-stars { font-size: 10px; letter-spacing: -1px; color: #d97706; min-height: 12px; line-height: 1.05; }
+.stage-num { font-size: 12px; line-height: 1.05; }
+.stage-meta { font-family: var(--font-body); font-weight: 800; font-size: 8.8px; color: #475569; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.stage-stars { font-size: 9.5px; letter-spacing: -1px; color: #d97706; min-height: 11px; line-height: 1.05; }
 
 .stage-preview-box {
   background: rgba(255, 255, 255, 0.8);

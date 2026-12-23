@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/portal-header.css">
+  <!-- Zero-setup WebRTC P2P library for GitHub Pages (up to 3 players/room) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/responsive.css">
 </head>
@@ -28,6 +30,10 @@
       </div>
 
       <div class="topbar-actions">
+        <span id="topRoomPill" class="top-room-pill hidden" title="Phòng Online hiện tại">🌐 P.1 (1/3)</span>
+        <button id="btnTopCopy" class="glossy-mini-btn btn-green soft-shadow hidden" type="button" title="Copy link mời bạn bè vào phòng">
+          🔗 <span class="btn-txt">Mời</span>
+        </button>
         <button id="btnLobby" class="glossy-mini-btn btn-pink soft-shadow" type="button" title="Mở sảnh chọn bài & vũ công">
           🎵 <span class="btn-txt">Chọn Bài</span>
         </button>
@@ -91,20 +97,30 @@
       <div class="stage-wrap" id="stageWrap">
         <canvas id="gameCanvas"></canvas>
 
-        <!-- LOBBY / SONG & CHARACTER SELECT OVERLAY -->
+        <!-- NON-INTRUSIVE STAGE TOAST -->
+        <div id="stageToast" class="stage-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- LOBBY / SONG, CHARACTER & ONLINE ROOMS OVERLAY -->
         <div id="lobbyOverlay" class="overlay">
           <div class="lobby-card">
             <div class="lobby-head">
               <div>
-                <span class="tag-pill">VŨ ĐẠO AUDITION 2000 • NHẠC SYNTH 60FPS</span>
+                <span class="tag-pill">VŨ ĐẠO AUDITION 2000 • NHẠC SYNTH 60FPS • ONLINE 2–3P</span>
                 <h2 class="lobby-title">SẢNH CHỜ SÀN NHẢY XÓM TRỌ</h2>
               </div>
-              <button id="btnToggleTouchLobby" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Hiện / Ẩn bàn phím cảm ứng dưới màn hình">
-                📱 Phím Cảm Ứng
-              </button>
+              <div class="lobby-head-right">
+                <div class="lobby-tabs" id="lobbyTabs" role="tablist">
+                  <button class="ltab-btn active" data-tab="offline" type="button" role="tab" aria-selected="true">🎮 Chơi Ngay</button>
+                  <button class="ltab-btn ltab-online" data-tab="online" type="button" role="tab" aria-selected="false">🌐 Solo Online (3P)</button>
+                </div>
+                <button id="btnToggleTouchLobby" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Hiện / Ẩn bàn phím cảm ứng dưới màn hình">
+                  📱 Phím Cảm Ứng
+                </button>
+              </div>
             </div>
 
-            <div class="lobby-grid">
+            <!-- TAB 1: OFFLINE / AI BATTLE -->
+            <div id="offlineTabView" class="lobby-grid">
               <!-- LEFT: SONG PICKER -->
               <section class="lobby-panel">
                 <div class="panel-header">
@@ -163,6 +179,139 @@
                   🚀 LÊN SÀN QUẨY NGAY!
                 </button>
               </section>
+            </div>
+
+            <!-- TAB 2: SOLO ONLINE (2-3 PLAYERS PER ROOM VIA PEERJS WEBRTC) -->
+            <div id="onlineTabView" class="online-tab-view hidden">
+              <div class="online-profile-bar">
+                <div class="op-name-group">
+                  <label class="op-label" for="playerNameInput">🎤 Tên vũ công:</label>
+                  <input id="playerNameInput" class="retro-input" type="text" maxlength="14" placeholder="VD: Bé Bông">
+                </div>
+                <div class="op-chars-group">
+                  <span class="op-label">🕺 Nhân vật:</span>
+                  <div id="onlineCharStrip" class="online-char-strip"></div>
+                </div>
+                <span id="p2pStatusPill" class="p2p-status-pill">🟢 WebRTC P2P sẵn sàng</span>
+              </div>
+
+              <div class="panel-header" style="margin-top: 8px;">
+                <span class="panel-title">🌐 CHỌN PHÒNG NHANH (TỐI ĐA 3 NGƯỜI / PHÒNG)</span>
+                <span class="panel-hint">Ai vào trước làm Chủ Phòng 👑</span>
+              </div>
+              <div id="onlineRoomsGrid" class="online-rooms-grid"></div>
+
+              <div class="custom-room-bar">
+                <span class="op-label">🔐 Phòng riêng:</span>
+                <input id="customRoomInput" class="retro-input code-input" type="text" maxlength="10" placeholder="VD: NHAY99">
+                <button id="btnJoinCustomRoom" class="candy-mini candy-blue soft-shadow" type="button">🚀 Tạo / Vào Mã Này</button>
+                <button id="btnRandomRoomCode" class="candy-mini candy-orange soft-shadow" type="button">🎲 Mã Ngẫu Nhiên</button>
+              </div>
+
+              <div class="how-to-strip" style="margin-top: 8px;">
+                <strong>Solo Online chuẩn Audition:</strong> Tối đa <strong>3 người / phòng</strong> cùng nhảy trên <strong>1 bảng mũi tên giống hệt nhau</strong>,
+                không trễ nhịp! Xem điểm, chuỗi <strong>PERFECT</strong> &amp; động tác nhảy của nhau trực tiếp trên sân khấu!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONLINE WAITING ROOM OVERLAY (UP TO 3 PLAYERS) -->
+        <div id="roomOverlay" class="overlay hidden">
+          <div class="lobby-card room-card">
+            <div class="lobby-head">
+              <div>
+                <span id="roomTagPill" class="tag-pill">🌐 PHÒNG ONLINE • 1/3 NGƯỜI</span>
+                <h2 id="roomTitle" class="lobby-title">ĐANG CHỜ ĐỐI THỦ VÀO SÀN...</h2>
+              </div>
+              <div class="room-head-btns">
+                <button id="btnRoomCopy" class="glossy-mini-btn btn-green soft-shadow" type="button">🔗 Copy Link Mời</button>
+                <button id="btnRoomLeave" class="glossy-mini-btn btn-pink soft-shadow" type="button">🚪 Rời Phòng</button>
+              </div>
+            </div>
+
+            <!-- 3 PLAYER SLOTS -->
+            <div id="roomSlotsGrid" class="room-slots-grid"></div>
+
+            <!-- ROOM SETTINGS + CHAT -->
+            <div class="room-body-grid">
+              <!-- LEFT: MATCH SETTINGS & DANCER -->
+              <div class="lobby-panel">
+                <div class="panel-header">
+                  <span class="panel-title">💿 BÀI NHẠC &amp; CHẾ ĐỘ</span>
+                  <span id="roomRoleHint" class="panel-hint">👑 Bạn là Chủ Phòng</span>
+                </div>
+
+                <div class="room-song-picker">
+                  <button id="btnRoomSongPrev" class="rs-nav-btn" type="button" aria-label="Bài trước">◀</button>
+                  <div class="rs-info">
+                    <div id="roomSongTitle" class="rs-title">☕ Cà Phê Sữa Sáng Sớm</div>
+                    <div id="roomSongMeta" class="rs-meta">76 BPM • 🌱 Siêu Dễ • Sân Thượng Bình Minh</div>
+                  </div>
+                  <button id="btnRoomSongNext" class="rs-nav-btn" type="button" aria-label="Bài tiếp">▶</button>
+                </div>
+
+                <div class="mode-row" id="roomModeRow" style="margin-top: 7px;">
+                  <button class="opt-btn active" data-mode="4k" type="button">
+                    <span class="opt-main">4 Phím</span>
+                    <span class="opt-sub">▲▼◀▶ / WASD</span>
+                  </button>
+                  <button class="opt-btn" data-mode="8k" type="button">
+                    <span class="opt-main">8 Phím Pro</span>
+                    <span class="opt-sub">+ Chéo x1.35</span>
+                  </button>
+                  <button class="opt-btn" data-mode="chance" type="button">
+                    <span class="opt-main">Cơ Hội Đỏ</span>
+                    <span class="opt-sub">Bấm ngược x1.5</span>
+                  </button>
+                </div>
+
+                <div class="panel-header" style="margin-top: 8px; margin-bottom: 5px;">
+                  <span class="panel-title">🕺 ĐỔI VŨ CÔNG CỦA BẠN</span>
+                </div>
+                <div id="roomCharGrid" class="char-grid"></div>
+              </div>
+
+              <!-- RIGHT: LIVE ROOM CHAT -->
+              <div class="lobby-panel room-chat-panel">
+                <div class="panel-header">
+                  <span class="panel-title">💬 CHAT PHÒNG ĐẤU</span>
+                  <span class="panel-hint">Gửi cho cả phòng</span>
+                </div>
+                <div id="roomChatMessages" class="room-chat-messages"></div>
+                <div id="roomQuickEmotes" class="room-quick-emotes">
+                  <button class="rq-btn" data-msg="Quẩy hết mình nha! 🔥" type="button">🔥 Quẩy!</button>
+                  <button class="rq-btn" data-msg="Solo kèo này coi ai #1! 😎" type="button">😎 Solo!</button>
+                  <button class="rq-btn" data-msg="Nhẹ tay thôi tui mới tập 😂" type="button">😂 Nhẹ tay</button>
+                  <button class="rq-btn" data-msg="Sẵn sàng rồi, bắt đầu đi! ⚡" type="button">⚡ Chiến!</button>
+                </div>
+                <form id="roomChatForm" class="room-chat-form" autocomplete="off">
+                  <input id="roomChatInput" class="retro-input" type="text" maxlength="120" placeholder="Nhắn tin cho phòng...">
+                  <button id="btnRoomChatSend" class="candy-mini candy-blue soft-shadow" type="submit">Gửi</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- ROOM ACTION BUTTONS -->
+            <div class="room-footer-cta">
+              <button id="btnRoomStart" class="candy-btn candy-green soft-shadow" type="button">
+                ⏳ CHỜ THÊM BẠN VÀO PHÒNG (1/3)
+              </button>
+              <button id="btnRoomReady" class="candy-btn candy-orange soft-shadow hidden" type="button">
+                ✅ SẴN SÀNG NHẢY!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONLINE ALERT / DISCONNECT OVERLAY -->
+        <div id="alertOverlay" class="overlay hidden">
+          <div class="flash-card">
+            <span id="alertTag" class="tag-pill">⚠️ THÔNG BÁO PHÒNG</span>
+            <h2 id="alertTitle" class="card-heading">KHÔNG VÀO ĐƯỢC PHÒNG</h2>
+            <p id="alertMsg" class="card-sub"></p>
+            <div class="btn-row">
+              <button id="btnAlertBack" class="candy-btn candy-blue soft-shadow" type="button">🏠 Về Sảnh Chọn Phòng</button>
             </div>
           </div>
         </div>
@@ -230,6 +379,7 @@
             <div id="resStandings" class="standings-list"></div>
 
             <div class="btn-row">
+              <button id="btnBackToRoom" class="candy-btn candy-green soft-shadow hidden" type="button">🏠 Về Phòng Chờ Đấu Tiếp</button>
               <button id="btnReplay" class="candy-btn candy-orange soft-shadow" type="button">🔄 Nhảy Lại</button>
               <button id="btnNextSong" class="candy-btn candy-green soft-shadow" type="button">⏭️ Bài Tiếp Theo</button>
               <button id="btnResultLobby" class="candy-btn candy-blue soft-shadow" type="button">🎵 Chọn Bài</button>
@@ -280,6 +430,7 @@
   <script src="./js/config.js"></script>
   <script src="./js/state.js"></script>
   <script src="./js/game.js"></script>
+  <script src="./js/online.js"></script>
   <script src="./js/renderer.js"></script>
   <script src="./js/main.js"></script>
 </body>

@@ -121,6 +121,48 @@ function renderLobbyUI() {
   DOM.touchPad.classList.toggle('visible', !!saveData.touchForced);
   DOM.touchArrows.classList.toggle('mode-4k', saveData.mode !== '8k');
 
+  // Lobby Tabs (Offline vs Online 3P)
+  const isOnlineTab = game.lobbyTab === 'online';
+  DOM.offlineTabView.classList.toggle('hidden', isOnlineTab);
+  DOM.onlineTabView.classList.toggle('hidden', !isOnlineTab);
+  const tabBtns = DOM.lobbyTabs.querySelectorAll('.ltab-btn');
+  for (let i = 0; i < tabBtns.length; i++) {
+    const active = tabBtns[i].dataset.tab === game.lobbyTab;
+    tabBtns[i].classList.toggle('active', active);
+    tabBtns[i].setAttribute('aria-selected', active ? 'true' : 'false');
+  }
+
+  // Online Tab Profile & 5 Quick Rooms
+  if (DOM.playerNameInput && document.activeElement !== DOM.playerNameInput) {
+    DOM.playerNameInput.value = saveData.playerName || '';
+  }
+  if (DOM.p2pStatusPill) {
+    const ready = typeof window.Peer === 'function';
+    DOM.p2pStatusPill.textContent = ready ? '🟢 WebRTC P2P sẵn sàng' : '🔴 Offline / Chưa tải PeerJS';
+    DOM.p2pStatusPill.classList.toggle('offline', !ready);
+  }
+  if (DOM.onlineCharStrip) {
+    DOM.onlineCharStrip.innerHTML = CHARACTERS.map(function (ch) {
+      return (
+        '<button type="button" class="mini-char-btn' + (ch.id === saveData.selectedCharId ? ' selected' : '') + '" data-char="' + ch.id + '" title="' + ch.name + '">' +
+          ch.avatarSVG +
+        '</button>'
+      );
+    }).join('');
+  }
+  if (DOM.onlineRoomsGrid && typeof PRESET_ONLINE_ROOMS !== 'undefined') {
+    DOM.onlineRoomsGrid.innerHTML = PRESET_ONLINE_ROOMS.map(function (rm) {
+      return (
+        '<button type="button" class="room-pick-card" data-room="' + rm.key + '">' +
+          '<span class="rpc-icon">' + rm.icon + '</span>' +
+          '<span class="rpc-title">' + rm.name + '</span>' +
+          '<span class="rpc-sub">' + rm.desc + '</span>' +
+          '<span class="rpc-cap">Tối đa 3P</span>' +
+        '</button>'
+      );
+    }).join('');
+  }
+
   // Update background stage preview & HUD pills immediately!
   game.song = activeSong;
   game.charId = activeChar.id;
@@ -224,6 +266,128 @@ function bindEvents() {
     requestAnimationFrame(resizeCanvas);
   });
 
+  // Lobby Tab Switcher (Offline vs Online 3P)
+  DOM.lobbyTabs.addEventListener('click', function (e) {
+    const btn = e.target.closest('.ltab-btn');
+    if (!btn) return;
+    SoundFX.unlock();
+    SoundFX.playUiClick();
+    game.lobbyTab = btn.dataset.tab === 'online' ? 'online' : 'offline';
+    renderLobbyUI();
+  });
+
+  // Online Tab: Player Name, Mini Character Picker, Preset Rooms & Custom Room
+  DOM.playerNameInput.addEventListener('change', function () {
+    saveData.playerName = String(DOM.playerNameInput.value || '').trim().slice(0, 14) || 'Vũ Công';
+    DOM.playerNameInput.value = saveData.playerName;
+    persistSaveData();
+  });
+
+  DOM.onlineCharStrip.addEventListener('click', function (e) {
+    const btn = e.target.closest('.mini-char-btn');
+    if (!btn) return;
+    SoundFX.unlock();
+    SoundFX.playUiClick();
+    saveData.selectedCharId = btn.dataset.char;
+    persistSaveData();
+    renderLobbyUI();
+  });
+
+  DOM.onlineRoomsGrid.addEventListener('click', function (e) {
+    const btn = e.target.closest('.room-pick-card');
+    if (!btn) return;
+    Online.joinRoom(btn.dataset.room);
+  });
+
+  DOM.btnJoinCustomRoom.addEventListener('click', function () {
+    const raw = (DOM.customRoomInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!raw) {
+      showStageToast('🔐 Hãy nhập mã phòng (VD: NHAY99) hoặc bấm Mã Ngẫu Nhiên!', 2600);
+      DOM.customRoomInput.focus();
+      return;
+    }
+    Online.joinRoom(raw);
+  });
+
+  DOM.btnRandomRoomCode.addEventListener('click', function () {
+    SoundFX.unlock();
+    SoundFX.playUiClick();
+    const code = 'AU' + (100 + Math.floor(Math.random() * 899));
+    DOM.customRoomInput.value = code;
+    Online.joinRoom(code);
+  });
+
+  DOM.customRoomInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      DOM.btnJoinCustomRoom.click();
+    }
+  });
+
+  // Waiting Room Controls
+  DOM.btnRoomCopy.addEventListener('click', function () {
+    DOM.btnRoomCopy.blur();
+    Online.copyInviteLink();
+  });
+  DOM.btnTopCopy.addEventListener('click', function () {
+    DOM.btnTopCopy.blur();
+    Online.copyInviteLink();
+  });
+  DOM.btnRoomLeave.addEventListener('click', function () {
+    DOM.btnRoomLeave.blur();
+    SoundFX.playUiClick();
+    Online.leaveRoom();
+  });
+  DOM.btnRoomSongPrev.addEventListener('click', function () { Online.hostCycleSong(-1); });
+  DOM.btnRoomSongNext.addEventListener('click', function () { Online.hostCycleSong(1); });
+
+  DOM.roomModeRow.addEventListener('click', function (e) {
+    const btn = e.target.closest('.opt-btn');
+    if (!btn || btn.disabled) return;
+    Online.hostSetMode(btn.dataset.mode);
+  });
+
+  DOM.roomCharGrid.addEventListener('click', function (e) {
+    const btn = e.target.closest('.char-btn');
+    if (!btn) return;
+    Online.selectMyChar(btn.dataset.char);
+  });
+
+  DOM.roomQuickEmotes.addEventListener('click', function (e) {
+    const btn = e.target.closest('.rq-btn');
+    if (!btn) return;
+    SoundFX.playUiClick();
+    Online.sendChat(btn.dataset.msg);
+  });
+
+  DOM.roomChatForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const txt = DOM.roomChatInput.value;
+    if (!txt.trim()) return;
+    Online.sendChat(txt);
+    DOM.roomChatInput.value = '';
+  });
+
+  DOM.btnRoomStart.addEventListener('click', function () {
+    DOM.btnRoomStart.blur();
+    Online.hostLaunchMatch();
+  });
+  DOM.btnRoomReady.addEventListener('click', function () {
+    DOM.btnRoomReady.blur();
+    Online.toggleGuestReady();
+  });
+
+  DOM.btnBackToRoom.addEventListener('click', function () {
+    DOM.btnBackToRoom.blur();
+    SoundFX.playUiClick();
+    Online.returnToWaitingRoom(true);
+  });
+
+  DOM.btnAlertBack.addEventListener('click', function () {
+    SoundFX.playUiClick();
+    openLobby('online');
+  });
+
   // Topbar & Overlay CTA buttons (blur after click so Enter/Space gameplay keys never re-trigger them!)
   DOM.btnStartDance.addEventListener('click', function () {
     DOM.btnStartDance.blur();
@@ -232,11 +396,21 @@ function bindEvents() {
   DOM.btnLobby.addEventListener('click', function () {
     DOM.btnLobby.blur();
     SoundFX.playUiClick();
-    openLobby();
+    if (game.isOnline && game.phase === 'playing') {
+      Online.leaveRoom();
+    } else if (game.isOnline) {
+      Online.leaveRoom();
+    } else {
+      openLobby();
+    }
   });
   DOM.btnRestart.addEventListener('click', function () {
     DOM.btnRestart.blur();
     SoundFX.playUiClick();
+    if (game.isOnline) {
+      showStageToast('🌐 Đang đấu Online! Kết thúc bài có thể Về Phòng Chờ đấu tiếp.', 2500);
+      return;
+    }
     startMatch();
   });
   DOM.btnPause.addEventListener('click', function () {
@@ -253,6 +427,10 @@ function bindEvents() {
   DOM.btnChanceToggle.addEventListener('click', function () {
     DOM.btnChanceToggle.blur();
     SoundFX.unlock();
+    if (game.isOnline) {
+      showStageToast('🌐 Trong trận Online, chế độ Phím Đỏ được đồng bộ theo Chủ Phòng!', 2400);
+      return;
+    }
     if (game.phase === 'playing' || game.phase === 'paused') {
       toggleChanceLive();
     } else {
@@ -319,13 +497,17 @@ function bindEvents() {
 
   // Keyboard Controls (Strictly e.code so Vietnamese IME / Unikey never breaks input!)
   window.addEventListener('keydown', function (e) {
+    // Never hijack typing inside text inputs (player name, room code, room chat)
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
     const code = e.code;
 
     // Prevent page scrolling or accidental focused-button clicks with rhythm keys
     if (
       code === 'Space' || code === 'ArrowUp' || code === 'ArrowDown' ||
       code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Tab' ||
-      (code === 'Enter' && (game.phase === 'playing' || game.phase === 'lobby'))
+      (code === 'Enter' && (game.phase === 'playing' || (game.phase === 'lobby' && game.lobbyTab === 'offline')))
     ) {
       e.preventDefault();
     }
@@ -342,17 +524,17 @@ function bindEvents() {
       else if (game.phase === 'paused') resumeMatch();
       return;
     }
-    if (code === 'KeyR' && (game.phase === 'playing' || game.phase === 'paused' || game.phase === 'result')) {
+    if (code === 'KeyR' && !game.isOnline && (game.phase === 'playing' || game.phase === 'paused' || game.phase === 'result')) {
       startMatch();
       return;
     }
-    if ((code === 'Tab' || code === 'Delete') && game.phase === 'playing') {
+    if ((code === 'Tab' || code === 'Delete') && game.phase === 'playing' && !game.isOnline) {
       toggleChanceLive();
       return;
     }
 
-    // Start match with Enter / Space from lobby
-    if (game.phase === 'lobby' && code === 'Enter') {
+    // Start offline match with Enter from lobby
+    if (game.phase === 'lobby' && game.lobbyTab === 'offline' && code === 'Enter') {
       startMatch();
       return;
     }
@@ -374,11 +556,15 @@ function bindEvents() {
     }
   }, { passive: false });
 
-  // Pause automatically if player switches browser tab mid-song
+  // Pause automatically if player switches browser tab mid-song (offline only — never freeze online match!)
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && game.phase === 'playing') {
+    if (document.hidden && game.phase === 'playing' && !game.isOnline) {
       pauseMatch();
     }
+  });
+
+  window.addEventListener('pagehide', function () {
+    if (typeof Online !== 'undefined') Online.cleanup();
   });
 
   window.addEventListener('resize', resizeCanvas);
@@ -414,4 +600,15 @@ function loop(now) {
   renderLobbyUI();
   resizeCanvas();
   requestAnimationFrame(loop);
+
+  // Auto-join invited Online room from URL ?room=CODE!
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = params.get('room');
+    if (roomParam && typeof Online !== 'undefined') {
+      game.lobbyTab = 'online';
+      renderLobbyUI();
+      setTimeout(function () { Online.joinRoom(roomParam); }, 180);
+    }
+  } catch (e) {}
 })();

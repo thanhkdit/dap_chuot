@@ -7,33 +7,43 @@ const WORLD_W = 1280;
 const WORLD_H = 640;
 const TILE = 40;
 
-// Physics constants (tuned & mathematically verified for all 18 levels)
+// Physics constants (HARDCORE TUNED — razor-sharp timing, zero hand-holding!)
 const FIXED_DT = 1 / 60;
 const PW = 30;               // Player hitbox width
 const PH = 42;               // Player hitbox height
 const MOVE_SPEED = 240;      // px/s horizontal walk
-const PUSH_SPEED = 112;      // px/s heavy crate push
+const PUSH_SPEED = 104;      // px/s heavy crate push (heavier & tensely paced!)
 const GRAVITY = 1480;        // px/s^2
 const JUMP_VEL = -558;       // Max solo jump = 100.6px (clears 80px, blocks 120px)
 const SPRING_VEL = -795;     // Max spring bounce = 213.5 px
 const MAX_FALL = 880;
-const COYOTE_TIME = 0.095;
-const JUMP_BUFFER = 0.115;
+const COYOTE_TIME = 0.055;   // Tight hardcore coyote window!
+const JUMP_BUFFER = 0.075;   // Tight hardcore jump buffer!
 
-// Soapy ice floor physics (low friction comedy!)
-const ICE_ACCEL = 620;
-const ICE_DECEL = 230;
+// Ultra-slippery soapy ice floor physics!
+const ICE_ACCEL = 430;
+const ICE_DECEL = 88;
+
+// Global Hardcore Hazard Multipliers
+const CRUMBLE_BREAK_SEC = 0.52;   // Crumbles fast — zero hesitation!
+const CRUMBLE_RESPAWN_SEC = 2.85;
+const ZAP_TELEGRAPH_SEC = 0.28;   // Split-second warning!
+const MOVER_SPEED_MULT = 1.38;    // Faster patrol orbs & electric chickens!
+const ZAP_CYCLE_MULT = 0.78;      // Faster pulse-zap cadence!
+const ZAP_ON_MULT = 1.12;         // Longer active electric arc!
+const CONVEYOR_MULT = 1.32;       // Stronger opposing conveyor belts!
+const ELEVATOR_DOCK_SEC = 0.75;   // Shorter wait before dropping/returning!
 
 // 3 Worlds (6 stages each = 18 total stages!)
 const WORLDS_META = [
-  { id: 0, code: 'KHU 1', name: 'Xóm Trọ Khởi Động', icon: '🏠', color: '#22c55e', accent: '#dcfce7', desc: 'Màn 1–6 • Làm quen đứng đầu, đẩy két, thang máy & dây thừng!' },
-  { id: 1, code: 'KHU 2', name: 'Phố Xá Rắc Rối',    icon: '⚡', color: '#0ea5e9', accent: '#e0f2fe', desc: 'Màn 7–12 • Sàn xà bông, mật mã 1-2-3, băng chuyền & cáp treo!' },
-  { id: 2, code: 'KHU 3', name: 'Đại Cao Thủ',       icon: '👑', color: '#f59e0b', accent: '#fef3c7', desc: 'Màn 13–18 • Phòng đôi, cầu gạch vỡ, kho lạnh & Chung Kết Đại Tháp!' }
+  { id: 0, code: 'KHU 1', name: 'Xóm Trọ Khắc Nghiệt', icon: '🏠', color: '#22c55e', accent: '#dcfce7', desc: 'Màn 1–6' },
+  { id: 1, code: 'KHU 2', name: 'Phố Xá Tử Thần',    icon: '⚡', color: '#0ea5e9', accent: '#e0f2fe', desc: 'Màn 7–12' },
+  { id: 2, code: 'KHU 3', name: 'Địa Ngục Cao Thủ',    icon: '👑', color: '#f59e0b', accent: '#fef3c7', desc: 'Màn 13–18' }
 ];
 
-// Elastic rope settings (Level 4)
-const ROPE_LEN_2P = 176;
-const ROPE_LEN_3P = 168;
+// Tighter elastic rope settings (Levels 4, 12, 17)
+const ROPE_LEN_2P = 164;
+const ROPE_LEN_3P = 156;
 
 // Character skins (distinct high-contrast silhouettes & Xóm Trọ vibe)
 const PLAYER_SKINS = [
@@ -119,13 +129,13 @@ const PLAYER_SKINS = [
   }
 ];
 
-// Quick co-op emotes (keys 1..5 + clickable buttons)
+// Quick co-op emotes (no puzzle spoilers!)
 const QUICK_EMOTES = [
-  { key: '1', icon: '👆', text: 'Lên đầu tui!' },
-  { key: '2', icon: '💪', text: 'Đẩy phụ với!' },
-  { key: '3', icon: '🔴', text: 'Giữ nút nha!' },
-  { key: '4', icon: '🏃', text: 'Chạy qua đi!' },
-  { key: '5', icon: '😂', text: 'Ối dồi ôi!' }
+  { key: '1', icon: '⚡', text: 'Nhanh lên!' },
+  { key: '2', icon: '💀', text: 'Coi chừng!' },
+  { key: '3', icon: '🏃', text: 'Đợi với!' },
+  { key: '4', icon: '🔥', text: 'Gắt quá!' },
+  { key: '5', icon: '😂', text: 'Oẳng rồi!' }
 ];
 
 // 6 Default zero-setup online rooms (PeerJS WebRTC)

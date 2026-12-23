@@ -10,119 +10,29 @@
      - Spring bounce = 213.5 px (clears 180-200px easily!)
    ========================================================================= */
 const LEVELS_META = [
-  // ===================== KHU 1: XÓM TRỌ KHỞI ĐỘNG (1-1 -> 1-6) =====================
-  {
-    id: 1, code: '1-1', world: 0,
-    name: 'Sân Xóm Trọ', subtitle: 'Đứng đầu nhau & Đồng lòng đẩy két!',
-    icon: '🏠', theme: 'morning', parTime: 45,
-    hint: 'Đứng lên đầu nhau trèo tường 3 ô, bật công tắc nâng bậc cho bạn, rồi cùng nhau đẩy Két Sắt vào nút đỏ!'
-  },
-  {
-    id: 2, code: '1-2', world: 0,
-    name: 'Cầu Rút Bà Tư', subtitle: 'Người giữ nút — Kẻ qua mương!',
-    icon: '🌊', theme: 'canal', parTime: 55,
-    hint: 'Giữ nút Đỏ cho bạn qua trước, rồi bạn giữ nút Đỏ bên kia đón mình! Lên ban công mở cầu tầng trên lấy chìa khóa!'
-  },
-  {
-    id: 3, code: '1-3', world: 0,
-    name: 'Thang Máy Chung Cư', subtitle: 'Đủ người thang mới chạy!',
-    icon: '🏗️', theme: 'tower', parTime: 60,
-    hint: 'Cùng lên thang máy, đứng đầu lấy thùng gỗ đè nút mở cửa thép, rồi cả đội đi thang lên nóc né tia điện!'
-  },
-  {
-    id: 4, code: '1-4', world: 0,
-    name: 'Dây Thừng Trói Chung', subtitle: 'Dây nối liền — Kéo nhau sống sót!',
-    icon: '🪢', theme: 'night', parTime: 60,
-    hint: 'Cả nhóm bị trói chung dây! Giữ chắc trên bờ để bạn đu dây xuống khe lấy Chìa Khóa rồi kéo lên qua cầu xanh!'
-  },
-  {
-    id: 5, code: '1-5', world: 0,
-    name: 'Tiệm Net 2000', subtitle: 'Chia 2 tầng & Đạp nút đồng thanh!',
-    icon: '🕹️', theme: 'arcade', parTime: 65,
-    hint: 'Bật nệm lò xo tách 2 tầng: Tầng trên mở cửa cho tầng dưới và ngược lại! Cuối cùng đồng thanh đạp nút Hồng cùng lúc!'
-  },
-  {
-    id: 6, code: '1-6', world: 0,
-    name: 'Đỉnh Nóc Hoàng Hôn', subtitle: 'Tổng hợp kỹ năng Khu 1!',
-    icon: '🌅', theme: 'sunset', parTime: 75,
-    hint: 'Đẩy Két mở lò xo, né Gà Điện lên thang máy cả đội, qua cầu gạch vỡ & xây Tháp Người lấy Chìa Khóa!'
-  },
+  // ===================== KHU 1: XÓM TRỌ KHẮC NGHIỆT (1-1 -> 1-6) =====================
+  { id: 1,  code: '1-1', world: 0, name: 'Sân Xóm Trọ',          subtitle: '', icon: '🏠', theme: 'morning', parTime: 36, hint: '' },
+  { id: 2,  code: '1-2', world: 0, name: 'Cầu Rút Bà Tư',        subtitle: '', icon: '🌊', theme: 'canal',   parTime: 44, hint: '' },
+  { id: 3,  code: '1-3', world: 0, name: 'Thang Máy Chung Cư',   subtitle: '', icon: '🏗️', theme: 'tower',   parTime: 50, hint: '' },
+  { id: 4,  code: '1-4', world: 0, name: 'Dây Thừng Trói Chung', subtitle: '', icon: '🪢', theme: 'night',   parTime: 48, hint: '' },
+  { id: 5,  code: '1-5', world: 0, name: 'Tiệm Net 2000',        subtitle: '', icon: '🕹️', theme: 'arcade',  parTime: 54, hint: '' },
+  { id: 6,  code: '1-6', world: 0, name: 'Đỉnh Nóc Hoàng Hôn',   subtitle: '', icon: '🌅', theme: 'sunset',  parTime: 62, hint: '' },
 
-  // ===================== KHU 2: PHỐ XÁ RẮC RỐI (2-1 -> 2-6) =====================
-  {
-    id: 7, code: '2-1', world: 1,
-    name: 'Sàn Xà Bông Trơn', subtitle: 'Trượt như trượt băng — Chặn lưng cho bạn!',
-    icon: '🧼', theme: 'canal', parTime: 50,
-    hint: 'Sàn xà bông siêu trơn! Cùng đẩy Két Sắt trượt vào nút Đỏ mở cầu, rồi đứng đầu nhau trên sàn trơn lấy Chìa Khóa!'
-  },
-  {
-    id: 8, code: '2-2', world: 1,
-    name: 'Mật Mã Số 1-2-3', subtitle: 'Đạp đúng thứ tự ① → ② → ③!',
-    icon: '🔢', theme: 'arcade', parTime: 60,
-    hint: 'Đạp các nút theo ĐÚNG THỨ TỰ ① → ② → ③ (sai thứ tự sẽ reset)! Mở khóa kho Chìa Khóa trên tầng cao!'
-  },
-  {
-    id: 9, code: '2-3', world: 1,
-    name: 'Băng Chuyền Ngược', subtitle: 'Đảo chiều băng chuyền đẩy thùng!',
-    icon: '🏭', theme: 'tower', parTime: 60,
-    hint: 'Đứng đầu lên gác giữ nút Cam để ĐẢO CHIỀU băng chuyền, đưa thùng gỗ qua đè nút Đỏ mở lò xo lên lấy Chìa Khóa!'
-  },
-  {
-    id: 10, code: '2-4', world: 1,
-    name: 'Cân Thùng Lên Thang', subtitle: 'Thang nặng hơn cả đội — Đẩy thùng lên chung!',
-    icon: '📦', theme: 'morning', parTime: 65,
-    hint: 'Thang máy cần nhiều trọng lượng hơn số người! Có thể ĐỘI THÙNG LÊN ĐẦU (nhấn ↓/S để thả) hoặc đẩy thẳng thùng lên thang đi cùng cả đội!'
-  },
-  {
-    id: 11, code: '2-5', world: 1,
-    name: 'Cáp Treo Qua Hẻm', subtitle: 'Cùng đứng mới chạy cáp treo né điện!',
-    icon: '🚡', theme: 'sunset', parTime: 65,
-    hint: 'Cả đội đứng chung trên Cáp Treo để trượt qua hẻm điện! Đứng đầu ở trụ giữa lấy Chìa Khóa rồi đi tiếp Cáp Treo 2!'
-  },
-  {
-    id: 12, code: '2-6', world: 1,
-    name: 'Thang Dây Đêm Khuya', subtitle: 'Trói dây leo tháp điện cao thế!',
-    icon: '🌙', theme: 'night', parTime: 65,
-    hint: 'Cả đội bị trói dây chung leo bậc lên cao! Bật công tắc Xanh, hỗ trợ nhau sang gác trái lấy Khóa rồi về đích tầng trên!'
-  },
+  // ===================== KHU 2: PHỐ XÁ TỬ THẦN (2-1 -> 2-6) =====================
+  { id: 7,  code: '2-1', world: 1, name: 'Sàn Xà Bông Trơn',     subtitle: '', icon: '🧼', theme: 'canal',   parTime: 42, hint: '' },
+  { id: 8,  code: '2-2', world: 1, name: 'Mật Mã Số 1-2-3',      subtitle: '', icon: '🔢', theme: 'arcade',  parTime: 50, hint: '' },
+  { id: 9,  code: '2-3', world: 1, name: 'Băng Chuyền Ngược',    subtitle: '', icon: '🏭', theme: 'tower',   parTime: 52, hint: '' },
+  { id: 10, code: '2-4', world: 1, name: 'Cân Thùng Lên Thang',  subtitle: '', icon: '📦', theme: 'morning', parTime: 55, hint: '' },
+  { id: 11, code: '2-5', world: 1, name: 'Cáp Treo Qua Hẻm',     subtitle: '', icon: '🚡', theme: 'sunset',  parTime: 55, hint: '' },
+  { id: 12, code: '2-6', world: 1, name: 'Thang Dây Đêm Khuya',  subtitle: '', icon: '🌙', theme: 'night',   parTime: 55, hint: '' },
 
-  // ===================== KHU 3: ĐẠI CAO THỦ (3-1 -> 3-6 — NÂNG ĐỘ KHÓ!) =====================
-  {
-    id: 13, code: '3-1', world: 2,
-    name: 'Công Tắc Đảo Pha', subtitle: 'Điều khiển cổng đảo ngược & Đua 7.5 giây!',
-    icon: '⚖️', theme: 'arcade', parTime: 85,
-    hint: 'Vượt gạch vỡ sang 2 lò xo: P1 bật/tắt nút Xanh mở luân phiên 2 cổng cho P2 qua sàn trượt, P2 đạp nút Cam 7.5s cho P1 leo lên mở lò xo rồi cùng đạp Hồng!'
-  },
-  {
-    id: 14, code: '3-2', world: 2,
-    name: 'Cầu Khỉ Đội Hòm', subtitle: 'Đội hòm chạy gạch vỡ & Đua cầu trời 7 giây!',
-    icon: '🧱', theme: 'morning', parTime: 85,
-    hint: 'Đứng đầu lấy hòm trên gác, ĐỘI HÒM LÊN ĐẦU chạy qua cầu gạch vỡ đặt vào nút Đỏ! Sau đó bạn qua bờ phải bấm nút Xanh 7s để người ở giữa bật lò xo lấy Khóa!'
-  },
-  {
-    id: 15, code: '3-3', world: 2,
-    name: 'Trạm Biến Áp Tử Thần', subtitle: 'Băng chuyền điện + Đẩy Két trên băng + Mật mã 1-2-3!',
-    icon: '⚡', theme: 'night', parTime: 90,
-    hint: 'Chạy ngược băng chuyền né tia điện bấm ①→② mở thang cả đội! Tầng trên đẩy Két trên sàn băng qua tia điện vào nút Đỏ, rồi xếp đầu bấm ③ mở Khóa!'
-  },
-  {
-    id: 16, code: '3-4', world: 2,
-    name: 'Kho Lạnh Tử Thần', subtitle: 'Hòm đôi sàn băng, sàn trượt nước & 2 Gà Điện!',
-    icon: '❄️', theme: 'canal', parTime: 90,
-    hint: 'Đẩy thùng gỗ vào Xanh mở cổng, đẩy Két trên băng né điện vào Đỏ chạy sàn trượt qua nước! 1 người giữ nút Xanh Ngọc ở gác trái cho bạn bật lò xo né 2 Gà Điện lấy Khóa!'
-  },
-  {
-    id: 17, code: '3-5', world: 2,
-    name: 'Vực Thẳm Cao Thế', subtitle: 'Trói dây + Cáp treo + Đu vực lấy Khóa + Mật mã ①②③!',
-    icon: '🔌', theme: 'night', parTime: 95,
-    hint: 'Đạp ① đi cáp treo sang trụ giữa, xếp đầu né điện bấm ②! Dùng dây thừng neo bờ cho bạn đu xuống vực gạch vỡ lấy Khóa rồi bấm ③ phá khiên về đích!'
-  },
-  {
-    id: 18, code: '3-6', world: 2,
-    name: 'Đại Tháp Tử Thần', subtitle: 'Chung kết hội tụ toàn bộ 18 thử thách cực gắt!',
-    icon: '👑', theme: 'sunset', parTime: 110,
-    hint: 'Vượt băng chuyền tia điện bấm ①→②, đẩy Két trên băng mở Cáp Treo né Gà Điện, bấm ③ lên Thang Cả Đội, băng 3 gạch vỡ né Boss Gà & xây Tháp Người cuối cùng!'
-  }
+  // ===================== KHU 3: ĐỊA NGỤC CAO THỦ (3-1 -> 3-6) =====================
+  { id: 13, code: '3-1', world: 2, name: 'Công Tắc Đảo Pha',     subtitle: '', icon: '⚖️', theme: 'arcade',  parTime: 68, hint: '' },
+  { id: 14, code: '3-2', world: 2, name: 'Cầu Khỉ Đội Hòm',      subtitle: '', icon: '🧱', theme: 'morning', parTime: 68, hint: '' },
+  { id: 15, code: '3-3', world: 2, name: 'Trạm Biến Áp Tử Thần', subtitle: '', icon: '⚡', theme: 'night',   parTime: 74, hint: '' },
+  { id: 16, code: '3-4', world: 2, name: 'Kho Lạnh Tử Thần',     subtitle: '', icon: '❄️', theme: 'canal',   parTime: 76, hint: '' },
+  { id: 17, code: '3-5', world: 2, name: 'Vực Thẳm Cao Thế',     subtitle: '', icon: '🔌', theme: 'night',   parTime: 78, hint: '' },
+  { id: 18, code: '3-6', world: 2, name: 'Đại Tháp Tử Thần',     subtitle: '', icon: '👑', theme: 'sunset',  parTime: 90, hint: '' }
 ];
 
 /* =========================================================================
@@ -241,7 +151,7 @@ function buildLevelData(levelIndex, playerCount) {
       { x: 870, y: 320, w: 200, h: 24, style: 'brick' }
     );
     data.buttons.push(
-      { id: 'g1', x: 374, y: 428, w: 46, h: 12, color: 'green', mode: 'toggle', link: 'stair1' },
+      { id: 'g1', x: 374, y: 428, w: 46, h: 12, color: 'green', mode: 'hold', link: 'stair1' },
       { id: 'r1', x: 702, y: 508, w: 102, h: 12, color: 'red', mode: 'hold', link: 'pitSafe' }
     );
     data.bridges.push(
@@ -254,13 +164,12 @@ function buildLevelData(levelIndex, playerCount) {
     data.crates.push(
       { id: 'safe1', x: 515, y: 388, w: 66, h: 52, required: N, kind: 'safe' }
     );
+    data.movers.push(
+      { id: 'z1_1', x: 456, y: 370, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.9, phase: 0.0 },
+      { id: 'orb1_1', x: 942, y: 230, w: 26, h: 26, kind: 'patrolZap', x1: 942, y1: 216, x2: 942, y2: 292, speed: 88, phase: 0.5 }
+    );
     data.key = { x: 1004, y: 278 };
     data.door = { x: 1142, y: 440 };
-    data.signs.push(
-      { x: 248, y: 462, text: 'Đứng đầu nhau!' },
-      { x: 548, y: 342, text: `Cùng đẩy (${N} người)` },
-      { x: 966, y: 196, text: 'Lên đầu lấy khóa!' }
-    );
   }
 
   /* =====================================================================
@@ -299,13 +208,12 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'br2Low', x: 690, y: 480, w: 200, h: 20, color: 'green', link: 'bridge2Low' },
       { id: 'br2High', x: 690, y: 360, w: 200, h: 20, color: 'blue', link: 'bridge2High' }
     );
+    data.movers.push(
+      { id: 'orb2_1', x: 355, y: 380, w: 26, h: 26, kind: 'patrolZap', x1: 355, y1: 360, x2: 355, y2: 452, speed: 92, phase: 0.0 },
+      { id: 'chick2_1', x: 740, y: 312, w: 36, h: 30, kind: 'chickenDrone', x1: 720, y1: 312, x2: 910, y2: 312, speed: 90, phase: 0.7 }
+    );
     data.key = { x: 1048, y: 318 };
     data.door = { x: 1150, y: 480 };
-    data.signs.push(
-      { x: 165, y: 405, text: '1 người giữ Đỏ!' },
-      { x: 604, y: 294, text: 'Đứng đầu lên đây!' },
-      { x: 992, y: 405, text: N === 3 ? 'Giữ Xanh + Cam!' : 'Giữ Xanh mở cầu trên!' }
-    );
   }
 
   /* =====================================================================
@@ -336,16 +244,14 @@ function buildLevelData(levelIndex, playerCount) {
     data.buttons.push({ id: 'r1', x: 540, y: 368, w: 58, h: 12, color: 'red', mode: 'hold', link: 'shutter' });
     data.gates.push({ id: 'gtShaft', x: 630, y: 274, w: 140, h: 24, color: 'red', link: 'shutter', horizontal: true });
     data.movers.push(
-      { id: 'zap1', x: 876, y: 120, w: 22, h: 70, kind: 'pulseZap', period: 2.8, onDur: 1.0, phase: 0.0 },
-      { id: 'zap2', x: 996, y: 120, w: 22, h: 70, kind: 'pulseZap', period: 2.8, onDur: 1.0, phase: 1.4 }
+      { id: 'zap1', x: 876, y: 120, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.95, phase: 0.0 },
+      { id: 'zap3', x: 936, y: 120, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.95, phase: 0.85 },
+      { id: 'zap2', x: 996, y: 120, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.95, phase: 1.7 },
+      { id: 'orb3_1', x: 450, y: 508, w: 26, h: 26, kind: 'patrolZap', x1: 425, y1: 508, x2: 645, y2: 508, speed: 98, phase: 0.2 },
+      { id: 'chick3_1', x: 1164, y: 245, w: 36, h: 30, kind: 'chickenDrone', x1: 1164, y1: 235, x2: 1164, y2: 445, speed: 90, phase: 0.4 }
     );
     data.key = { x: 1082, y: 148 };
     data.door = { x: 900, y: 560 };
-    data.signs.push(
-      { x: 280, y: 472, text: 'Lên chung thang!' },
-      { x: 430, y: 194, text: 'Đẩy thùng đè nút Đỏ!' },
-      { x: 700, y: 238, text: `Đủ ${N} người mới lên!` }
-    );
   }
 
   /* =====================================================================
@@ -360,21 +266,21 @@ function buildLevelData(levelIndex, playerCount) {
     data.solids.push(
       { x: 40, y: 410, w: 210, h: 180, style: 'concrete' },
       { x: 350, y: 380, w: 205, h: 210, style: 'concrete' },
-      { x: 604, y: 446, w: 62, h: 18, style: 'wood' },
       { x: 715, y: 360, w: 200, h: 230, style: 'concrete' },
       { x: 1025, y: 320, w: 215, h: 270, style: 'brick' }
+    );
+    data.crumbles.push(
+      { id: 'cr4k', x: 604, y: 446, w: 64, h: 18 }
     );
     data.hazards.push({ x: 40, y: 590, w: 1200, h: 50, kind: 'electric' });
     data.buttons.push({ id: 'b1', x: 854, y: 348, w: 52, h: 12, color: 'blue', mode: 'hold', link: 'gap3' });
     data.bridges.push({ id: 'brGap3', x: 915, y: 342, w: 110, h: 18, color: 'blue', link: 'gap3' });
-    data.movers.push({ id: 'drone1', x: 956, y: 220, w: 30, h: 30, kind: 'patrolZap', x1: 956, y1: 165, x2: 956, y2: 430, speed: 100, phase: 0 });
+    data.movers.push(
+      { id: 'drone4a', x: 288, y: 270, w: 28, h: 28, kind: 'patrolZap', x1: 288, y1: 255, x2: 288, y2: 420, speed: 95, phase: 0.6 },
+      { id: 'drone1', x: 956, y: 220, w: 30, h: 30, kind: 'patrolZap', x1: 956, y1: 165, x2: 956, y2: 430, speed: 102, phase: 0 }
+    );
     data.key = { x: 635, y: 406 };
     data.door = { x: 1144, y: 320 };
-    data.signs.push(
-      { x: 145, y: 342, text: 'Bị trói dây chung!' },
-      { x: 635, y: 308, text: 'Giữ bờ cho bạn đu lấy khóa!' },
-      { x: 830, y: 292, text: 'Đạp Xanh bắc cầu!' }
-    );
   }
 
   /* =====================================================================
@@ -422,13 +328,12 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'gtVault', x: 890, y: 74, w: 22, h: 106, color: 'pink', link: 'pinkVault' },
       { id: 'gtExit', x: 1080, y: 300, w: 22, h: 120, color: 'pink', link: 'pinkVault' }
     );
+    data.movers.push(
+      { id: 'zap5_1', x: 612, y: 270, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.4 },
+      { id: 'orb5_1', x: 250, y: 492, w: 26, h: 26, kind: 'patrolZap', x1: 236, y1: 492, x2: 362, y2: 492, speed: 94, phase: 0.0 }
+    );
     data.key = { x: 990, y: 138 };
     data.door = { x: 1164, y: 420 };
-    data.signs.push(
-      { x: 194, y: 470, text: 'Lò xo lên tầng 2!' },
-      { x: 520, y: 280, text: 'Tầng dưới đạp Cam!' },
-      { x: 938, y: 274, text: `Đạp Hồng CÙNG LÚC (${N})!` }
-    );
   }
 
   /* =====================================================================
@@ -451,7 +356,7 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.hazards.push({ x: 754, y: 590, w: 486, h: 50, kind: 'electric' });
     data.buttons.push(
-      { id: 'g1', x: 306, y: 428, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'stair6' },
+      { id: 'g1', x: 306, y: 428, w: 44, h: 12, color: 'green', mode: 'timed', duration: 5.0, link: 'stair6' },
       { id: 'r1', x: 546, y: 428, w: 82, h: 12, color: 'red', mode: 'hold', link: 'springUnlock' },
       { id: 'c1', x: 904, y: 228, w: 44, h: 12, color: 'cyan', mode: 'toggle', link: 'returnSpring' }
     );
@@ -468,16 +373,13 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'cr6b', x: 576, y: 240, w: 68, h: 20 }
     );
     data.movers.push(
+      { id: 'zap6_low', x: 492, y: 370, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.9, phase: 0.2 },
       { id: 'chicken1', x: 810, y: 468, w: 36, h: 30, kind: 'chickenDrone', x1: 775, y1: 468, x2: 915, y2: 468, speed: 95, phase: 0 },
-      { id: 'zap6', x: 772, y: 170, w: 22, h: 70, kind: 'pulseZap', period: 2.9, onDur: 0.95, phase: 0.4 }
+      { id: 'chicken6b', x: 380, y: 190, w: 36, h: 30, kind: 'chickenDrone', x1: 350, y1: 190, x2: 635, y2: 190, speed: 94, phase: 1.0 },
+      { id: 'zap6', x: 772, y: 170, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.95, phase: 0.4 }
     );
     data.key = { x: 192, y: N === 3 ? 48 : 80 };
     data.door = { x: 948, y: 240 };
-    data.signs.push(
-      { x: 430, y: 344, text: `Đẩy Két (${N} người)!` },
-      { x: 1166, y: 318, text: `Thang ${N} người!` },
-      { x: 318, y: 184, text: `THÁP ${N} NGƯỜI!` }
-    );
   }
 
   /* =====================================================================
@@ -512,13 +414,12 @@ function buildLevelData(levelIndex, playerCount) {
     data.bridges.push(
       { id: 'brSoap', x: 760, y: 480, w: 150, h: 20, color: 'red', link: 'soapBr' }
     );
+    data.movers.push(
+      { id: 'zap7_1', x: 586, y: 410, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.5 },
+      { id: 'orb7_1', x: 1020, y: 306, w: 26, h: 26, kind: 'patrolZap', x1: 1012, y1: 306, x2: 1134, y2: 306, speed: 88, phase: 0.0 }
+    );
     data.key = { x: 1090, y: 318 };
     data.door = { x: 1152, y: 480 };
-    data.signs.push(
-      { x: 455, y: 374, text: 'Coi chừng sàn xà bông!' },
-      { x: 690, y: 404, text: `Đẩy Két (${N} người)!` },
-      { x: 1075, y: 274, text: 'Xếp đầu trên băng!' }
-    );
   }
 
   /* =====================================================================
@@ -564,15 +465,13 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'gtVault8', x: 1026, y: 158, w: 22, h: 112, color: 'cyan', link: 'vault8' }
     );
     data.movers.push(
-      { id: 'orb8', x: 760, y: 495, w: 28, h: 28, kind: 'patrolZap', x1: 735, y1: 495, x2: 830, y2: 495, speed: 75, phase: 0 }
+      { id: 'zap8_1', x: 462, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.3 },
+      { id: 'orb8', x: 760, y: 495, w: 28, h: 28, kind: 'patrolZap', x1: 735, y1: 495, x2: 830, y2: 495, speed: 84, phase: 0 },
+      { id: 'orb8_2', x: 520, y: 366, w: 26, h: 26, kind: 'patrolZap', x1: 505, y1: 366, x2: 695, y2: 366, speed: 92, phase: 0.9 },
+      { id: 'chick8_1', x: 1070, y: 218, w: 36, h: 30, kind: 'chickenDrone', x1: 1058, y1: 218, x2: 1190, y2: 218, speed: 82, phase: 0.4 }
     );
     data.key = { x: 1130, y: 228 };
     data.door = { x: 1142, y: 550 };
-    data.signs.push(
-      { x: 234, y: 494, text: 'Bước 1: Đạp ①!' },
-      { x: 604, y: 374, text: 'Bước 2: Đạp ②!' },
-      { x: 156, y: 224, text: N === 3 ? 'Bước 3 → ④!' : 'Bước 3: Mở khóa!' }
-    );
   }
 
   /* =====================================================================
@@ -617,13 +516,13 @@ function buildLevelData(levelIndex, playerCount) {
     data.gates.push(
       { id: 'gtKey9', x: 470, y: 240, w: 22, h: 110, color: 'red', link: 'spring9' }
     );
+    data.movers.push(
+      { id: 'zap9_1', x: 445, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.0 },
+      { id: 'zap9_2', x: 625, y: 480, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 1.25 },
+      { id: 'chick9_1', x: 560, y: 296, w: 36, h: 30, kind: 'chickenDrone', x1: 545, y1: 296, x2: 880, y2: 296, speed: 94, phase: 0.2 }
+    );
     data.key = { x: 400, y: 308 };
     data.door = { x: 1142, y: 550 };
-    data.signs.push(
-      { x: 160, y: 374, text: 'Giữ Cam đảo băng chuyền!' },
-      { x: 535, y: 498, text: 'Đẩy thùng qua nút Đỏ!' },
-      { x: 720, y: 306, text: 'Băng chuyền tầng 2!' }
-    );
   }
 
   /* =====================================================================
@@ -659,7 +558,7 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'el10b', x: 1094, y: 380, w: 140, h: 24, bottomY: 380, topY: 200, required: N, speed: 110, color: 'cyan', gateLink: 'atticGate' }
     );
     data.buttons.push(
-      { id: 'g1', x: 822, y: 368, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'rescueSp10' },
+      { id: 'g1', x: 822, y: 368, w: 44, h: 12, color: 'green', mode: 'timed', duration: 6.0, link: 'rescueSp10' },
       { id: 'r1', x: 900, y: 368, w: 60, h: 12, color: 'red', mode: 'hold', link: 'atticGate' }
     );
     data.springs.push(
@@ -669,15 +568,12 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'gt10', x: 1094, y: 268, w: 140, h: 22, color: 'red', link: 'atticGate', horizontal: true }
     );
     data.movers.push(
-      { id: 'zap10', x: 924, y: 130, w: 22, h: 70, kind: 'pulseZap', period: 2.7, onDur: 0.95, phase: 0 }
+      { id: 'orb10_1', x: 420, y: 508, w: 26, h: 26, kind: 'patrolZap', x1: 412, y1: 508, x2: 532, y2: 508, speed: 88, phase: 0.2 },
+      { id: 'zap10_a', x: 858, y: 130, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 1.25 },
+      { id: 'zap10', x: 940, y: 130, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0 }
     );
     data.key = { x: 812, y: 158 };
     data.door = { x: 1004, y: 380 };
-    data.signs.push(
-      { x: 140, y: 374, text: 'Đội thùng lên đầu / đẩy xuống!' },
-      { x: 698, y: 492, text: `Thùng + ${N} người lên thang!` },
-      { x: 930, y: 318, text: 'Nhấn ↓/S thả đè nút Đỏ!' }
-    );
   }
 
   /* =====================================================================
@@ -707,16 +603,13 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'sh11b', axis: 'x', x: 722, y: 460, w: 136, h: 24, startX: 722, endX: 882, required: N, speed: 120, color: 'gold' }
     );
     data.movers.push(
-      { id: 'orb11', x: 418, y: 330, w: 28, h: 28, kind: 'patrolZap', x1: 418, y1: 270, x2: 418, y2: 432, speed: 90, phase: 0 },
-      { id: 'chick11', x: 860, y: 350, w: 36, h: 30, kind: 'chickenDrone', x1: 860, y1: 260, x2: 860, y2: 425, speed: 95, phase: 1.5 }
+      { id: 'orb11', x: 418, y: 330, w: 28, h: 28, kind: 'patrolZap', x1: 418, y1: 270, x2: 418, y2: 432, speed: 94, phase: 0 },
+      { id: 'zap11_mid', x: 654, y: 390, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.4 },
+      { id: 'chick11', x: 860, y: 350, w: 36, h: 30, kind: 'chickenDrone', x1: 860, y1: 260, x2: 860, y2: 425, speed: 96, phase: 1.5 },
+      { id: 'orb11_2', x: 942, y: 300, w: 26, h: 26, kind: 'patrolZap', x1: 942, y1: 270, x2: 942, y2: 428, speed: 92, phase: 0.6 }
     );
     data.key = { x: 668, y: 298 };
     data.door = { x: 1138, y: 460 };
-    data.signs.push(
-      { x: 340, y: 410, text: `Cáp treo ${N} người!` },
-      { x: 664, y: 256, text: 'Xếp đầu lấy khóa!' },
-      { x: 790, y: 410, text: 'Né Gà Điện!' }
-    );
   }
 
   /* =====================================================================
@@ -742,21 +635,18 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.hazards.push({ x: 40, y: 590, w: 1200, h: 50, kind: 'electric' });
     data.buttons.push(
-      { id: 'g1', x: 740, y: 270, w: 50, h: 12, color: 'green', mode: 'toggle', link: 'key12' }
+      { id: 'g1', x: 740, y: 270, w: 50, h: 12, color: 'green', mode: 'timed', duration: 5.5, link: 'key12' }
     );
     data.gates.push(
       { id: 'gt12', x: 520, y: 106, w: 22, h: 110, color: 'green', link: 'key12' }
     );
     data.movers.push(
-      { id: 'zap12', x: 1020, y: 156, w: 22, h: 70, kind: 'pulseZap', period: 2.8, onDur: 0.9, phase: 0.4 }
+      { id: 'zap12_a', x: 418, y: 274, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.7 },
+      { id: 'orb12_1', x: 848, y: 175, w: 26, h: 26, kind: 'patrolZap', x1: 848, y1: 155, x2: 848, y2: 300, speed: 92, phase: 0.2 },
+      { id: 'zap12', x: 1020, y: 156, w: 22, h: 70, kind: 'pulseZap', period: 2.5, onDur: 0.9, phase: 0.4 }
     );
     data.key = { x: 452, y: 174 };
     data.door = { x: 1144, y: 226 };
-    data.signs.push(
-      { x: 145, y: 340, text: 'Leo bậc cùng dây!' },
-      { x: 470, y: 136, text: 'Bật Xanh rồi lên lấy!' },
-      { x: 960, y: 168, text: 'Nhảy qua tia điện!' }
-    );
   }
 
   /* =====================================================================
@@ -807,8 +697,8 @@ function buildLevelData(levelIndex, playerCount) {
     data.buttons.push(
       // Blue Phase Button toggles Gate A (normal) & Gate B (INVERTED!) on Right Wing!
       { id: 'b1', x: 256, y: 378, w: 50, h: 12, color: 'blue', mode: 'hold', link: 'phaseBlue' },
-      // 7.5-second TIMED Orange Switch for intense escalator dash on Left Wing!
-      { id: 'o1', x: 676, y: 378, w: 50, h: 12, color: 'orange', mode: 'timed', duration: 7.5, link: 'wingOrange' },
+      // 4.8-second HARDCORE TIMED Orange Switch!
+      { id: 'o1', x: 676, y: 378, w: 50, h: 12, color: 'orange', mode: 'timed', duration: 4.8, link: 'wingOrange' },
       // Green Toggle on Left Top unlocks Right Inner Spring spR2
       { id: 'g1', x: 396, y: 226, w: 44, h: 12, color: 'green', mode: 'toggle', link: 'wingGreen' },
       // Simultaneous Pink Sync Lock
@@ -836,11 +726,6 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.key = { x: 162, y: 196 };
     data.door = { x: 611, y: 550 };
-    data.signs.push(
-      { x: 280, y: 318, text: '1. Bật/Tắt Xanh đảo 2 cổng!' },
-      { x: 752, y: 318, text: '2. Đạp Cam 7.5s!' },
-      { x: 980, y: 158, text: `3. Đạp Hồng CÙNG LÚC (${N})!` }
-    );
   }
 
   /* =====================================================================
@@ -877,8 +762,8 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.buttons.push(
       { id: 'r1', x: 522, y: 458, w: 64, h: 12, color: 'red', mode: 'hold', link: 'midCrate14' },
-      // 7-second TIMED Green Switch opens High Sky Bridge for Key Dash!
-      { id: 'g14', x: 1022, y: 458, w: 50, h: 12, color: 'green', mode: 'timed', duration: 7.0, link: 'skyBridge14' }
+      // 4.6-second HARDCORE TIMED Green Switch!
+      { id: 'g14', x: 1022, y: 458, w: 50, h: 12, color: 'green', mode: 'timed', duration: 4.6, link: 'skyBridge14' }
     );
     data.gates.push(
       { id: 'gt14', x: 978, y: 358, w: 22, h: 112, color: 'red', link: 'midCrate14' }
@@ -896,11 +781,6 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.key = { x: 825, y: 254 };
     data.door = { x: 1146, y: 470 };
-    data.signs.push(
-      { x: 138, y: 292, text: 'Đội hòm chạy qua gạch vỡ!' },
-      { x: 575, y: 382, text: 'Thả hòm (↓) đè Đỏ!' },
-      { x: 825, y: 178, text: 'Bật Xanh 7s đua lấy Khóa!' }
-    );
   }
 
   /* =====================================================================
@@ -940,7 +820,7 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 's15_1', x: 430, y: 538, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq15a', seqOrder: 1, link: 'el15Open' },
       { id: 's15_2', x: 970, y: 538, w: 46, h: 12, color: 'cyan', mode: 'seq', seqGroup: 'seq15a', seqOrder: 2, link: 'el15Open' },
       { id: 'r1', x: 186, y: 348, w: 86, h: 12, color: 'red', mode: 'hold', link: 'vault15' },
-      { id: 'g15', x: 446, y: 228, w: 46, h: 12, color: 'green', mode: 'toggle', link: 'keyShield15' }
+      { id: 'g15', x: 446, y: 228, w: 46, h: 12, color: 'green', mode: 'timed', duration: 5.0, link: 'keyShield15' }
     );
     data.gates.push(
       { id: 'gt15a', x: 516, y: 128, w: 22, h: 112, color: 'red', link: 'vault15' },
@@ -956,11 +836,6 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.key = { x: 260, y: 198 };
     data.door = { x: 985, y: 360 };
-    data.signs.push(
-      { x: 455, y: 450, text: 'Ngược băng chuyền bấm ①→②!' },
-      { x: 615, y: 266, text: `Đẩy Két trên BĂNG (${N} người)!` },
-      { x: 360, y: 120, text: 'Xếp đầu bật Xanh lấy Khóa!' }
-    );
   }
 
   /* =====================================================================
@@ -996,8 +871,8 @@ function buildLevelData(levelIndex, playerCount) {
       { id: 'r1', x: 622, y: 538, w: 80, h: 12, color: 'red', mode: 'hold', link: 'shuttle16' },
       // Cyan Hold on Left Loft opens Cyan Key Gate on Right Shelf (split-team coop!)
       { id: 'c1', x: 492, y: 418, w: 48, h: 12, color: 'cyan', mode: 'hold', link: 'keyGate16' },
-      // Green Toggle on Right Island permanently locks Express Bridge over water!
-      { id: 'g16', x: 1006, y: 538, w: 48, h: 12, color: 'green', mode: 'toggle', link: 'expBr16' }
+      // Timed Green Switch opens Express Bridge over water!
+      { id: 'g16', x: 1006, y: 538, w: 48, h: 12, color: 'green', mode: 'timed', duration: 6.0, link: 'expBr16' }
     );
     data.gates.push(
       { id: 'gt16', x: 564, y: 454, w: 22, h: 96, color: 'blue', link: 'gateIce16' },
@@ -1017,11 +892,6 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.key = { x: 998, y: 308 };
     data.door = { x: 1086, y: 550 };
-    data.signs.push(
-      { x: 280, y: 342, text: '1. Thùng → Xanh • Giữ Ngọc cho bạn!' },
-      { x: 430, y: 472, text: `2. Két né điện → Đỏ (${N} người)!` },
-      { x: 1045, y: 214, text: '3. Né 2 Gà Điện lấy Khóa!' }
-    );
   }
 
   /* =====================================================================
@@ -1068,11 +938,6 @@ function buildLevelData(levelIndex, playerCount) {
     // Signature Hanging Canyon Key! Anchor on Tower 2/3 while friend dangles to grab it!
     data.key = { x: 792, y: 468 };
     data.door = { x: 1152, y: 380 };
-    data.signs.push(
-      { x: 155, y: 334, text: '① → Cáp treo!' },
-      { x: 620, y: 190, text: 'Xếp đầu né điện bấm ②!' },
-      { x: 792, y: 336, text: 'Neo bờ đu vực lấy Khóa!' }
-    );
   }
 
   /* =====================================================================
@@ -1143,11 +1008,6 @@ function buildLevelData(levelIndex, playerCount) {
     );
     data.key = { x: 956, y: N === 3 ? 46 : 78 };
     data.door = { x: 1082, y: 236 };
-    data.signs.push(
-      { x: 408, y: 460, text: '①→② né tia điện!' },
-      { x: 1045, y: 294, text: `Đẩy Két BĂNG (${N}) → Cáp Treo!` },
-      { x: 956, y: 176, text: `THÁP ${N} NGƯỜI CHUNG KẾT!` }
-    );
   }
 
   return data;

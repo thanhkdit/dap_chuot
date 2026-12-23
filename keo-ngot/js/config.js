@@ -1,7 +1,7 @@
 'use strict';
 
 /* =======================================================================
-   CANDY PALETTES, 16 PROGRESSIVE STAGES & CONSTANTS
+   CANDY PALETTES, 24 PROGRESSIVE STAGES & CONSTANTS
    ======================================================================= */
 const GRID_SIZE = 8;
 const BOARD_LOGICAL = 560; // 560x560 crisp logical board viewport
@@ -37,9 +37,9 @@ const COMBO_PRAISE = [
  * Stage Goal types:
  *  - score: reach targetScore
  *  - jelly: clear all jelly cells on board (jelly[r][c] = 1, 2 or 3 layers)
- *  - icing: break all icing cracker cells on board (icing[r][c] = 1 or 2 HP)
+ *  - icing: break all icing cracker cells on board (icing[r][c] = 1, 2 or 3 HP)
  *  - collect: collect specific candy counts (e.g. { 0: 20, 1: 20 })
- *  - mixed: clear all jelly (if any) AND/OR icing (if requireIcing) AND collect targets
+ *  - mixed: clear all jelly (if any), choco (if requireChoco), icing (if requireIcing) & collect targets
  * Layout cells:
  *  '.' = normal cell
  *  '1' = 1-layer jelly (Thạch Dừa xanh ngọc)
@@ -48,11 +48,18 @@ const COMBO_PRAISE = [
  *  'X' = blocked wall / cut corner
  *  'I' = icing cracker blocker (Bánh Quy Giòn 1 HP — vỡ khi nổ kế bên/tia/bom)
  *  'B' = double choco biscuit blocker (Bánh Quy Sô-cô-la 2 HP — cần nổ 2 lần!)
+ *  'T' = triple ice-wafer fortress (Bánh Quy Băng 3 HP — cần nổ 3 lần!)
  *  'J' = 1-HP Bánh Quy hiding 1-layer Thạch underneath
  *  'D' = 2-HP Bánh Quy Sô-cô-la hiding 2-layer Thạch underneath
+ *  'E' = 3-HP Bánh Quy Băng hiding 2-layer Thạch underneath
+ *  'F' = 2-HP Bánh Quy Sô-cô-la hiding 3-layer Thạch Hoàng Kim underneath
  *  'L' = Lồng Đường (khóa viên kẹo bên trong — ghép cùng màu hoặc nổ tia/bom để mở!)
  *  'K' = Lồng Đường trên Thạch Dừa 1 lớp
  *  'Q' = Lồng Đường trên Thạch Đôi 2 lớp
+ *  'W' = Lồng Đường trên Thạch Hoàng Kim 3 lớp
+ *  'C' = Sô-cô-la Lan Rộng (tự lan sang 1 ô kẹo kề nếu lượt đó không phá sô-cô-la!)
+ *  'H' = Sô-cô-la Lan Rộng phủ trên Thạch Dừa 1 lớp
+ *  'V' = Sô-cô-la Lan Rộng phủ trên Thạch Đôi 2 lớp
  */
 const STAGES = [
   {
@@ -417,7 +424,7 @@ const STAGES = [
     collectTargets: { 0: 28, 2: 28 },
     targetScore: 18000,
     starScores: [22000, 33000, 44000],
-    desc: 'Trận chiến cuối cùng cấp Huyền Thoại! Quét sạch 56 ô thạch (16 Thạch Hoàng Kim 3 lớp + Lồng Đường + Bánh Kép) VÀ gom 28 Dâu 🍓 + 28 Chanh 🍋!',
+    desc: 'Cửa ải trùm Khu 4! Quét sạch 56 ô thạch (16 Thạch Hoàng Kim 3 lớp + Lồng Đường + Bánh Kép) VÀ gom 28 Dâu 🍓 + 28 Chanh 🍋 để bước vào Chặng Địa Ngục!',
     layout: [
       '21322312',
       '1Q3DD3Q1',
@@ -427,6 +434,199 @@ const STAGES = [
       '332..233',
       '1Q3DD3Q1',
       '21322312'
+    ]
+  },
+  {
+    id: 17,
+    tier: 5,
+    diff: 'Địa Ngục I',
+    name: 'Sô-cô-la Nóng Chảy',
+    moves: 32,
+    colors: 6,
+    hammers: 2,
+    goalType: 'mixed',
+    requireChoco: true,
+    targetScore: 19000,
+    starScores: [21000, 30000, 40000],
+    desc: 'Ra mắt Sô-cô-la Lan Rộng 🍫! Lượt nào không phá được sô-cô-la, nó sẽ tự lan nuốt thêm 1 ô kẹo! Diệt sạch 12 ổ sô-cô-la VÀ 36 ô thạch!',
+    layout: [
+      'X.2332.X',
+      '.2Q11Q2.',
+      '2Q.CC.Q2',
+      '31CCCC13',
+      '31CCCC13',
+      '2Q.CC.Q2',
+      '.2Q11Q2.',
+      'X.2332.X'
+    ]
+  },
+  {
+    id: 18,
+    tier: 5,
+    diff: 'Địa Ngục II',
+    name: 'Tường Băng Bánh Quy 3 Lớp',
+    moves: 22,
+    colors: 6,
+    hammers: 2,
+    goalType: 'mixed',
+    requireIcing: true,
+    requireChoco: true,
+    targetScore: 17000,
+    starScores: [17000, 22500, 29000],
+    desc: 'Ra mắt Bánh Quy Băng 3 lớp ❄️ (cần nổ 3 lần mới vỡ)! Đập tan sạch 20 khối bánh VÀ diệt sạch 4 ổ Sô-cô-la ở 4 góc trước khi hết 22 lượt!',
+    layout: [
+      'C......C',
+      '.BT..TB.',
+      '.TI..IT.',
+      '..B..B..',
+      '..B..B..',
+      '.TI..IT.',
+      '.BT..TB.',
+      'C......C'
+    ]
+  },
+  {
+    id: 19,
+    tier: 5,
+    diff: 'Địa Ngục III',
+    name: 'Chảo Lửa Tam Sắc',
+    moves: 25,
+    colors: 6,
+    hammers: 2,
+    goalType: 'collect',
+    collectTargets: { 0: 30, 1: 30, 4: 30 },
+    targetScore: 18500,
+    starScores: [18500, 24000, 31000],
+    desc: 'Thu hoạch siêu nặng trong 25 lượt: 30 Dâu 🍓 + 30 Cam 🍊 + 30 Nho 🍇 giữa 8 ổ Sô-cô-la lan rộng, tường bánh 3 lớp & 8 Lồng Đường khóa cánh!',
+    layout: [
+      'C..LL..C',
+      '..BTTB..',
+      '.L....L.',
+      'X.C..C.X',
+      'X.C..C.X',
+      '.L....L.',
+      '..BTTB..',
+      'C..LL..C'
+    ]
+  },
+  {
+    id: 20,
+    tier: 5,
+    diff: 'Cực Hạn',
+    name: 'Lăng Mộ Thạch Hoàng Kim',
+    moves: 38,
+    colors: 6,
+    hammers: 2,
+    goalType: 'jelly',
+    targetScore: 22000,
+    starScores: [26000, 37000, 48000],
+    desc: 'Lồng Đường & Bánh Sô-cô-la Kép nay che phủ trực tiếp Thạch Hoàng Kim 3 lớp ✨! Quét sạch 40 ô thạch trước khi Sô-cô-la giữa sân bít lối!',
+    layout: [
+      'X.3FF3.X',
+      '.2W33W2.',
+      '3W.CC.W3',
+      'F3.22.3F',
+      'F3.22.3F',
+      '3W.CC.W3',
+      '.2W33W2.',
+      'X.3FF3.X'
+    ]
+  },
+  {
+    id: 21,
+    tier: 6,
+    diff: 'Tối Thượng I',
+    name: 'Siêu Bão Điểm Số',
+    moves: 24,
+    colors: 6,
+    hammers: 2,
+    goalType: 'score',
+    targetScore: 33000,
+    starScores: [33000, 35500, 39000],
+    desc: 'Chỉ 24 lượt bứt phá 33.000 điểm! Phải săn Bom Cầu Vồng & Siêu Combo Sọc + Bom phá lõi Bánh Băng 3 lớp trước khi Sô-cô-la 4 góc tràn vào!',
+    layout: [
+      'C......C',
+      '..W33W..',
+      '.W.EE.W.',
+      '..E33E..',
+      '..E33E..',
+      '.W.EE.W.',
+      '..W33W..',
+      'C......C'
+    ]
+  },
+  {
+    id: 22,
+    tier: 6,
+    diff: 'Tối Thượng II',
+    name: 'Ngục Tối Sô-cô-la Kép',
+    moves: 38,
+    colors: 6,
+    hammers: 2,
+    goalType: 'mixed',
+    requireChoco: true,
+    collectTargets: { 5: 28 },
+    targetScore: 25000,
+    starScores: [32000, 44000, 56000],
+    desc: 'Sô-cô-la phủ thẳng trên Thạch Đôi kèm 8 Bánh Băng 3 lớp & 8 Lồng Hoàng Kim! Diệt sạch Sô-cô-la, quét sạch 48 ô thạch VÀ gom 28 Kẹo Biển 🫐!',
+    layout: [
+      '.23WW32.',
+      '2H.EE.H2',
+      '3.V33V.3',
+      'WE3..3EW',
+      'WE3..3EW',
+      '3.V33V.3',
+      '2H.EE.H2',
+      '.23WW32.'
+    ]
+  },
+  {
+    id: 23,
+    tier: 6,
+    diff: 'Tối Thượng III',
+    name: 'Tứ Đại Thiên Vương',
+    moves: 44,
+    colors: 6,
+    hammers: 2,
+    goalType: 'mixed',
+    collectTargets: { 3: 30, 4: 30 },
+    targetScore: 27000,
+    starScores: [34000, 47000, 62000],
+    desc: '4 pháo đài góc bọc kín Thạch Hoàng Kim, Bánh Băng 3 lớp & Sô-cô-la lan rộng! Phá sạch 44 ô thạch VÀ gom 30 Bạc Hà 🍏 + 30 Nho 🍇!',
+    layout: [
+      '3F2XX2F3',
+      '2W3VV3W2',
+      '23E..E32',
+      'X.2..2.X',
+      'X.2..2.X',
+      '23E..E32',
+      '2W3VV3W2',
+      '3F2XX2F3'
+    ]
+  },
+  {
+    id: 24,
+    tier: 6,
+    diff: '💀 THẦN THOẠI',
+    name: 'Thần Kẹo Bất Bại',
+    moves: 44,
+    colors: 6,
+    hammers: 2,
+    goalType: 'mixed',
+    requireChoco: true,
+    collectTargets: { 0: 32, 2: 32 },
+    targetScore: 34000,
+    starScores: [42000, 56000, 72000],
+    desc: 'Đỉnh cao tối thượng Màn 24! Diệt sạch toàn bộ Sô-cô-la Lan Rộng, phá sạch 60 ô thạch đầy Bánh 3 lớp + Lồng Hoàng Kim VÀ gom 32 Dâu 🍓 + 32 Chanh 🍋!',
+    layout: [
+      '3F2WW2F3',
+      '2W3VV3W2',
+      '23E22E32',
+      'WV2..2VW',
+      'WV2..2VW',
+      '23E22E32',
+      '2W3VV3W2',
+      '3F2WW2F3'
     ]
   }
 ];

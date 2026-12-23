@@ -292,11 +292,11 @@ function drawHubScene(c, t) {
   c.fill(); c.stroke();
 
   fillSoftText(c, `${wm.icon}  ${wm.code}: ${wm.name.toUpperCase()}  ${wm.icon}`, 640, 86, '800 28px Coiny, "Baloo 2", sans-serif', '#ffffff');
-  c.fillStyle = '#334155';
+  c.fillStyle = '#dc2626';
   c.font = '800 15px "Baloo 2", sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('Cả đội đứng chung trước CỬA MÀN rồi bấm phím ENTER (hoặc Click vào cửa) để vào chơi!', 640, 132);
+  c.fillText('CHẾ ĐỘ KHẮC NGHIỆT • 18 MÀN KHÔNG GỢI Ý', 640, 132);
   c.restore();
 
   // Left & Right World Switch Portals
@@ -372,24 +372,24 @@ function drawHubScene(c, t) {
 
     const allReady = d.readyCount >= state.players.length;
     const subTxt = allReady
-      ? '⏎ BẤM ENTER ĐỂ VÀO!'
+      ? `★ ${d.readyCount}/${state.players.length} (ENTER)`
       : (d.readyCount > 0
-        ? `👥 ${d.readyCount}/${state.players.length} đang đứng cửa`
-        : (hovered ? '👆 Click để vào!' : `Màn ${d.levelIndex + 1}/18`));
+        ? `👥 ${d.readyCount}/${state.players.length}`
+        : `Màn ${d.levelIndex + 1}/18`);
     c.fillStyle = allReady ? '#4ade80' : (d.readyCount > 0 ? '#38bdf8' : '#64748b');
     c.font = '800 11px "Baloo 2", sans-serif';
     c.fillText(subTxt, cx, y - 28);
 
-    // Bouncing "⏎ ENTER" callout badge right above the Door when ALL players gather!
+    // Subtle ready indicator when all players stand at the door
     if (allReady) {
       const bob = Math.sin(t * 7) * 3.5;
-      const bw = 114;
+      const bw = 88;
       c.fillStyle = '#16a34a';
       c.strokeStyle = '#1b2234';
       c.lineWidth = 2.6;
       drawRoundRect(c, cx - bw * 0.5, y - 92 + bob, bw, 26, 11);
       c.fill(); c.stroke();
-      fillSoftText(c, '⏎ BẤM ENTER!', cx, y - 78 + bob, '800 12.5px Coiny, "Baloo 2", sans-serif', '#fef08a');
+      fillSoftText(c, '⏎ ENTER', cx, y - 78 + bob, '800 12.5px Coiny, "Baloo 2", sans-serif', '#fef08a');
     }
 
     c.restore();
@@ -797,15 +797,6 @@ function drawCrates(c, t) {
       '#fef08a'
     );
 
-    // Cute "↓ Thả hòm" helper badge when carried on a player's head!
-    if (cr.carriedBy >= 0) {
-      c.fillStyle = 'rgba(15, 23, 42, 0.86)';
-      c.strokeStyle = '#fde047';
-      c.lineWidth = 2;
-      drawRoundRect(c, cx - 32, y - 24, 64, 18, 7);
-      c.fill(); c.stroke();
-      fillSoftText(c, '↓ Thả hòm', cx, y - 14, '800 10.5px "Baloo 2", sans-serif', '#fef08a');
-    }
     c.restore();
   }
 }
@@ -1049,9 +1040,6 @@ function drawDoor(c, t) {
     drawRoundRect(c, cx - 34, y - 34 + bob, 68, 24, 10);
     c.fill(); c.stroke();
     fillSoftText(c, `${dr.inCount}/${state.players.length}`, cx, y - 21 + bob, '800 14px Coiny, sans-serif', '#fef08a');
-    if (dr.inCount > 0 && dr.inCount < state.players.length) {
-      fillSoftText(c, '↓ Để ra', cx, y - 46 + bob, '800 11px "Baloo 2", sans-serif', '#ffffff');
-    }
   }
   c.restore();
 }
@@ -1373,7 +1361,6 @@ function renderGame() {
     drawPlayers(ctx, t);
     drawFX(ctx);
   } else {
-    drawSigns(ctx);
     drawDoor(ctx, t);
     drawSolids(ctx, t);
     drawConveyors(ctx);

@@ -24,12 +24,15 @@ function pickRandom(arr) {
 /* -------------------------------------------------------------------------
    DANCER & CROWD INITIALIZATION
    ------------------------------------------------------------------------- */
-function createDancer(slotIndex, charDef, isPlayer, x, y, scale) {
+function createDancer(slotIndex, charDef, isPlayer, x, y, scale, customName, netSlot) {
+  const shortDisp = customName ? String(customName).trim().slice(0, 14) : charDef.shortName;
   return {
     slot: slotIndex,
+    netSlot: typeof netSlot === 'number' ? netSlot : slotIndex,
     charDef: charDef,
     isPlayer: isPlayer,
-    name: isPlayer ? (charDef.shortName + ' (Bạn)') : charDef.shortName,
+    displayName: shortDisp,
+    name: isPlayer ? (shortDisp + ' (Bạn)') : shortDisp,
     baseX: x,
     baseY: y,
     x: x,
@@ -63,6 +66,10 @@ function createDancer(slotIndex, charDef, isPlayer, x, y, scale) {
 }
 
 function buildDancersForStage() {
+  if (game.isOnline) {
+    buildOnlineDancers();
+    return;
+  }
   const playerChar = getCharById(game.charId);
   const others = CHARACTERS.filter(function (ch) { return ch.id !== playerChar.id; });
 
@@ -79,6 +86,34 @@ function buildDancersForStage() {
       createDancer(0, playerChar, true, VIEW_W * 0.50, 356, 1.18)
     ];
   }
+}
+
+function buildOnlineDancers() {
+  if (typeof Online === 'undefined' || !Online.net.active) return;
+  const slots = Online.net.slots;
+  const mySlot = Online.net.mySlot;
+  const me = slots[mySlot] || { slot: mySlot, name: saveData.playerName, charId: saveData.selectedCharId };
+  const opponents = [];
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i] && slots[i].connected && i !== mySlot) {
+      opponents.push(slots[i]);
+    }
+  }
+
+  const list = [];
+  // Always keep local player front-and-center for optimal rhythm focus!
+  list.push(createDancer(0, getCharById(me.charId), true, VIEW_W * 0.50, 354, 1.12, 'P' + (mySlot + 1) + '•' + me.name, mySlot));
+
+  if (opponents.length === 1) {
+    const op = opponents[0];
+    list.push(createDancer(1, getCharById(op.charId), false, VIEW_W * 0.26, 328, 0.94, 'P' + (op.slot + 1) + '•' + op.name, op.slot));
+  } else if (opponents.length >= 2) {
+    const opL = opponents[0];
+    const opR = opponents[1];
+    list.push(createDancer(1, getCharById(opL.charId), false, VIEW_W * 0.24, 326, 0.90, 'P' + (opL.slot + 1) + '•' + opL.name, opL.slot));
+    list.push(createDancer(2, getCharById(opR.charId), false, VIEW_W * 0.76, 326, 0.90, 'P' + (opR.slot + 1) + '•' + opR.name, opR.slot));
+  }
+  game.dancers = list;
 }
 
 function initCrowd() {
@@ -538,6 +573,7 @@ function resolvePlayerTurn(turn, kind, subHint) {
       game.fever = 100;
       game.feverEndBeat = game.songBeat + 12; // 3 full fiery measures of x2 Fever!
       SoundFX.playFeverStart();
+      if (game.isOnline && typeof Online !== 'undefined') Online.sendFeverOn();
       spawnConfettiBurst(34);
       game.screenFlash = 0.55;
       game.screenFlashColor = '#ff8ec4';
@@ -598,13 +634,20 @@ function resolvePlayerTurn(turn, kind, subHint) {
 
   showJudgeBanner(kind, subHint, kind === 'PERFECT' ? game.perfectChain : 0);
   if (player) assignDancerMove(player, kind, turn.level, turn.isFinish);
+  if (game.isOnline && typeof Online !== 'undefined') {
+    Online.sendTurnUpdate(turn, kind, game.score, game.combo, game.perfectChain);
+  }
   updateHUD(false);
 }
 
 /* -------------------------------------------------------------------------
-   AI RIVAL DANCER SIMULATION (In Battle 3P Mode)
+   AI RIVAL DANCER SIMULATION (In Offline Battle 3P Mode Only)
    ------------------------------------------------------------------------- */
 function resolveRivalsForTurn(turn) {
+  if (game.isOnline) {
+    turn.aiResolved = true;
+    return;
+  }
   if (turn.aiResolved || game.dancers.length <= 1) return;
   turn.aiResolved = true;
 
@@ -674,6 +717,11 @@ function getArrowScreenPos(turn, idx) {
    ------------------------------------------------------------------------- */
 function startMatch() {
   SoundFX.unlock();
+  if (game.isOnline && typeof Online !== 'undefined') {
+    Online.cleanup();
+  }
+  game.isOnline = false;
+  game.onlineResults = {};
   game.song = getSongById(saveData.selectedSongId);
   game.charId = saveData.selectedCharId;
   game.mode = saveData.mode;
@@ -681,6 +729,31 @@ function startMatch() {
   game.battleMode = saveData.battleMode;
   game.calibrationMs = saveData.calibrationMs;
 
+  resetMatchRuntimeState();
+  buildDancersForStage();
+  initCrowd();
+  buildSongChart(game.song);
+
+  DOM.topSongBadge.textContent =
+    game.song.title + ' • ' + game.song.bpm + ' BPM • ' +
+    (game.mode === '8k' ? '8 Phím' : (game.mode === 'chance' ? 'Phím Đỏ' : '4 Phím'));
+  if (DOM.touchArrows) {
+    DOM.touchArrows.classList.toggle('mode-4k', game.mode !== '8k');
+  }
+
+  DOM.lobbyOverlay.classList.add('hidden');
+  DOM.roomOverlay.classList.add('hidden');
+  DOM.alertOverlay.classList.add('hidden');
+  DOM.pauseOverlay.classList.add('hidden');
+  DOM.resultOverlay.classList.add('hidden');
+  document.body.classList.remove('overlay-open');
+  if (typeof resizeCanvas === 'function') requestAnimationFrame(resizeCanvas);
+
+  SoundFX.startSong(game.song);
+  updateHUD(true);
+}
+
+function resetMatchRuntimeState() {
   game.phase = 'playing';
   game.songTime = 0;
   game.songBeat = 0;
@@ -716,20 +789,68 @@ function startMatch() {
   game.starbursts = [];
   game.popups = [];
   game.confetti = [];
+}
 
-  buildDancersForStage();
+function startOnlineMatch(payload) {
+  SoundFX.unlock();
+  game.isOnline = true;
+  game.onlineResults = {};
+  game.song = getSongById(payload.songId);
+  game.mode = payload.mode || '4k';
+  game.chanceOn = !!payload.chanceOn;
+  game.calibrationMs = saveData.calibrationMs;
+
+  resetMatchRuntimeState();
+  buildOnlineDancers();
   initCrowd();
-  buildSongChart(game.song);
 
-  // Sync topbar badge & touch pad mode
+  // Reconstruct the exact Host-broadcast shared arrow chart!
+  const chart = Array.isArray(payload.chart) ? payload.chart : [];
+  const turns = [];
+  let finTotal = 0;
+  for (let i = 0; i < chart.length; i++) {
+    const item = chart[i];
+    const m = item.m;
+    const isFin = !!item.fin;
+    if (isFin) finTotal++;
+    const arrows = (item.a || []).map(function (pair) {
+      const dir = pair[0];
+      const isRev = !!pair[1];
+      return {
+        dir: dir,
+        expectedDir: isRev ? OPPOSITE_DIR[dir] : dir,
+        isReverse: isRev,
+        done: false,
+        popAnim: 0
+      };
+    });
+    turns.push({
+      measure: m,
+      level: item.lv || 1,
+      isFinish: isFin,
+      targetBeat: m * 4 + 3,
+      activateBeat: (m - 1) * 4 + 3.52,
+      arrows: arrows,
+      cursor: 0,
+      resolved: false,
+      resultKind: '',
+      aiResolved: true
+    });
+  }
+  game.turns = turns;
+  game.turnsTotal = turns.length;
+  game.finishTotal = finTotal;
+  game.activeTurnIdx = -1;
+
   DOM.topSongBadge.textContent =
-    game.song.title + ' • ' + game.song.bpm + ' BPM • ' +
-    (game.mode === '8k' ? '8 Phím' : (game.mode === 'chance' ? 'Phím Đỏ' : '4 Phím'));
+    '🌐 PHÒNG ' + Online.net.roomKey + ' • ' + game.song.title + ' (' + game.song.bpm + ' BPM)';
   if (DOM.touchArrows) {
     DOM.touchArrows.classList.toggle('mode-4k', game.mode !== '8k');
   }
 
   DOM.lobbyOverlay.classList.add('hidden');
+  DOM.roomOverlay.classList.add('hidden');
+  DOM.alertOverlay.classList.add('hidden');
   DOM.pauseOverlay.classList.add('hidden');
   DOM.resultOverlay.classList.add('hidden');
   document.body.classList.remove('overlay-open');
@@ -741,6 +862,10 @@ function startMatch() {
 
 function pauseMatch() {
   if (game.phase !== 'playing') return;
+  if (game.isOnline) {
+    showStageToast('🌐 Đang đấu Online — nhạc tiếp tục chạy để giữ đồng bộ!', 2400);
+    return;
+  }
   game.phase = 'paused';
   SoundFX.pauseSong();
   DOM.pauseSongInfo.textContent =
@@ -758,9 +883,16 @@ function resumeMatch() {
   SoundFX.resumeSong();
 }
 
-function openLobby() {
+function openLobby(preferredTab) {
   SoundFX.stopSong();
+  if (game.isOnline && typeof Online !== 'undefined') {
+    Online.cleanup();
+  }
+  game.isOnline = false;
   game.phase = 'lobby';
+  if (preferredTab === 'offline' || preferredTab === 'online') {
+    game.lobbyTab = preferredTab;
+  }
   game.song = getSongById(saveData.selectedSongId);
   game.charId = saveData.selectedCharId;
   game.battleMode = saveData.battleMode;
@@ -768,6 +900,8 @@ function openLobby() {
   initCrowd();
   DOM.pauseOverlay.classList.add('hidden');
   DOM.resultOverlay.classList.add('hidden');
+  DOM.roomOverlay.classList.add('hidden');
+  DOM.alertOverlay.classList.add('hidden');
   DOM.lobbyOverlay.classList.remove('hidden');
   document.body.classList.add('overlay-open');
   if (typeof renderLobbyUI === 'function') renderLobbyUI();
@@ -818,9 +952,15 @@ function finishMatch() {
   // Populate Result Screen
   DOM.resRankStamp.textContent = rank;
   DOM.resRankStamp.className = 'rank-stamp rank-' + rank.toLowerCase();
-  DOM.resPlacePill.textContent = game.battleMode === 'battle'
-    ? (myPlace === 1 ? '👑 HẠNG #1 SÀN ĐẤU!' : ('🏅 HẠNG #' + myPlace + ' / 3'))
-    : '🌟 CHẾ ĐỘ SOLO';
+  if (game.isOnline) {
+    DOM.resPlacePill.textContent = myPlace === 1
+      ? ('👑 HẠNG #1 PHÒNG ' + Online.net.roomKey + '!')
+      : ('🌐 HẠNG #' + myPlace + ' / ' + sorted.length);
+  } else {
+    DOM.resPlacePill.textContent = game.battleMode === 'battle'
+      ? (myPlace === 1 ? '👑 HẠNG #1 SÀN ĐẤU!' : ('🏅 HẠNG #' + myPlace + ' / 3'))
+      : '🌟 CHẾ ĐỘ SOLO';
+  }
 
   DOM.resTag.textContent = rank === 'SSS' || rank === 'SS' || rank === 'S'
     ? 'QUẨY CHÁY SÀN XÓM TRỌ!!'
@@ -838,8 +978,21 @@ function finishMatch() {
   DOM.resMiss.textContent = String(game.counts.MISS);
   DOM.resFinish.textContent = game.finishHit + '/' + game.finishTotal;
 
-  // Render Battle standings
-  if (game.battleMode === 'battle') {
+  // Toggle Online Rematch vs Offline Replay buttons
+  if (DOM.btnBackToRoom) DOM.btnBackToRoom.classList.toggle('hidden', !game.isOnline);
+  if (DOM.btnReplay) DOM.btnReplay.classList.toggle('hidden', game.isOnline);
+  if (DOM.btnNextSong) DOM.btnNextSong.classList.toggle('hidden', game.isOnline);
+
+  if (game.isOnline && typeof Online !== 'undefined') {
+    Online.sendMatchFinish({
+      score: game.score,
+      grade: rank,
+      accuracy: accPct,
+      maxCombo: game.maxCombo,
+      finished: true
+    });
+    renderOnlineResultStandings();
+  } else if (game.battleMode === 'battle') {
     const medals = ['🥇', '🥈', '🥉'];
     DOM.resStandings.innerHTML = sorted.map(function (d, idx) {
       return (
@@ -861,14 +1014,41 @@ function finishMatch() {
   updateHUD(true);
 }
 
+function renderOnlineResultStandings() {
+  if (!game.isOnline) return;
+  const sorted = game.dancers.slice().sort(function (a, b) { return b.score - a.score; });
+  const medals = ['🥇', '🥈', '🥉'];
+  let myPlace = 1;
+  for (let i = 0; i < sorted.length; i++) {
+    if (sorted[i].isPlayer) { myPlace = i + 1; break; }
+  }
+  DOM.resPlacePill.textContent = myPlace === 1
+    ? ('👑 HẠNG #1 PHÒNG ' + Online.net.roomKey + '!')
+    : ('🌐 HẠNG #' + myPlace + ' / ' + sorted.length);
+
+  DOM.resStandings.innerHTML = sorted.map(function (d, idx) {
+    const r = game.onlineResults[d.netSlot];
+    const tag = r && r.finished
+      ? ('Hạng ' + r.grade + ' • ' + r.accuracy + '%')
+      : '⏳ Đang về đích...';
+    return (
+      '<div class="standing-row' + (d.isPlayer ? ' is-me' : '') + '">' +
+        '<span>' + (medals[idx] || '🏅') + ' ' + d.name + '</span>' +
+        '<span class="standing-score">' + d.score.toLocaleString('vi-VN') + 'đ (' + tag + ')</span>' +
+      '</div>'
+    );
+  }).join('');
+  DOM.resStandings.style.display = 'flex';
+}
+
 /* -------------------------------------------------------------------------
    MAIN 60FPS UPDATE LOOP
    ------------------------------------------------------------------------- */
 function updateGame(dt) {
   game.worldTime += dt;
 
-  // Lobby idle groove preview!
-  if (game.phase === 'lobby' || game.phase === 'result') {
+  // Lobby / Waiting Room / Result idle groove preview!
+  if (game.phase === 'lobby' || game.phase === 'room' || game.phase === 'result') {
     const previewBpm = (game.song && game.song.bpm) ? game.song.bpm : 114;
     game.songBeat = (game.worldTime * previewBpm) / 60;
     const wb = Math.floor(game.songBeat);

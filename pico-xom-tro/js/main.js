@@ -74,7 +74,6 @@ function renderStageModal() {
           <span class="sm-stars">${stars}</span>
         </div>
         <div class="sm-name">${lv.name}</div>
-        <div class="sm-sub">${lv.subtitle}</div>
       </button>
     `;
   }
@@ -161,20 +160,14 @@ function enterPlayView(pillLabel) {
   }
   clearRoomChat(
     state.mode === 'online'
-      ? `💬 Đã mở phòng chat cho Phòng ${state.net.roomKey}! Nhấn phím T để mở/đóng nhanh.`
-      : '💬 Chat thử hoặc nhắn ghi chú trên đầu nhân vật (Online P2P sẽ gửi trực tiếp tới bạn bè)!'
+      ? `💬 Phòng ${state.net.roomKey}`
+      : '💬 Chat nội bộ'
   );
 
   dom.touchSwitch.style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
   dom.touchLock.style.display = state.mode === 'solo' ? 'inline-flex' : 'none';
 
-  if (state.mode === 'local2p') {
-    dom.footerControls.innerHTML = '<span><b>P1:</b> W A S D</span> • <span><b>P2:</b> ↑ ← ↓ →</span> • <span><b>R:</b> Lại</span>';
-  } else if (state.mode === 'solo') {
-    dom.footerControls.innerHTML = '<span><b>WASD/↑←↓→:</b> Đi & Nhảy</span> • <span><b>Tab:</b> Đổi người</span> • <span><b>F:</b> Khóa đẩy</span> • <span><b>R:</b> Lại</span>';
-  } else {
-    dom.footerControls.innerHTML = '<span><b>WASD/↑←↓→/Space:</b> Đi & Nhảy</span> • <span><b>1–5:</b> Gọi team</span> • <span><b>R:</b> Lại</span>';
-  }
+  dom.footerControls.innerHTML = '';
 
   requestAnimationFrame(() => resizeCanvas());
 }

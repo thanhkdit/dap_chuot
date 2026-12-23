@@ -26,7 +26,7 @@ function makeCandy(r, c, color, special) {
 
 function isPlayableCell(r, c) {
   if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return false;
-  return !game.blocked[r][c] && game.icing[r][c] === 0;
+  return !game.blocked[r][c] && game.icing[r][c] === 0 && game.choco[r][c] === 0;
 }
 
 function canSwapCell(r, c) {
@@ -146,10 +146,14 @@ function startStage(idx) {
   game.icing = [];
   game.jelly = [];
   game.locked = [];
+  game.choco = [];
   game.initialJellyCount = 0;
   game.totalJellyLeft = 0;
   game.totalIcingLeft = 0;
   game.totalLockLeft = 0;
+  game.totalChocoLeft = 0;
+  game.chocoBrokenThisTurn = false;
+  game.turnActionTaken = false;
 
   for (let r = 0; r < GRID_SIZE; r++) {
     game.grid[r] = [];
@@ -157,24 +161,30 @@ function startStage(idx) {
     game.icing[r] = [];
     game.jelly[r] = [];
     game.locked[r] = [];
+    game.choco[r] = [];
     const rowStr = stage.layout[r];
     for (let c = 0; c < GRID_SIZE; c++) {
       const ch = rowStr[c];
       game.blocked[r][c] = (ch === 'X');
-      const ic = (ch === 'I' || ch === 'J') ? 1 : ((ch === 'B' || ch === 'D') ? 2 : 0);
-      const j = (ch === '1' || ch === 'J' || ch === 'K') ? 1
-        : ((ch === '2' || ch === 'D' || ch === 'Q') ? 2
-        : (ch === '3' ? 3 : 0));
-      const lk = (ch === 'L' || ch === 'K' || ch === 'Q') ? 1 : 0;
+      const ic = (ch === 'I' || ch === 'J') ? 1
+        : ((ch === 'B' || ch === 'D' || ch === 'F') ? 2
+        : ((ch === 'T' || ch === 'E') ? 3 : 0));
+      const j = (ch === '1' || ch === 'J' || ch === 'K' || ch === 'H') ? 1
+        : ((ch === '2' || ch === 'D' || ch === 'E' || ch === 'Q' || ch === 'V') ? 2
+        : ((ch === '3' || ch === 'F' || ch === 'W') ? 3 : 0));
+      const lk = (ch === 'L' || ch === 'K' || ch === 'Q' || ch === 'W') ? 1 : 0;
+      const cho = (ch === 'C' || ch === 'H' || ch === 'V') ? 1 : 0;
       game.icing[r][c] = ic;
       game.jelly[r][c] = j;
       game.locked[r][c] = lk;
+      game.choco[r][c] = cho;
       if (j > 0) {
         game.totalJellyLeft++;
         game.initialJellyCount++;
       }
       if (ic > 0) game.totalIcingLeft++;
       if (lk > 0) game.totalLockLeft++;
+      if (cho > 0) game.totalChocoLeft++;
       game.grid[r][c] = null;
     }
   }
@@ -381,6 +391,8 @@ function finalizeSwap() {
   // Case 1: Special + Special (or Color Bomb + Any!)
   if (isSpecialComboPair(a, b)) {
     game.movesLeft = Math.max(0, game.movesLeft - 1);
+    game.turnActionTaken = true;
+    game.chocoBrokenThisTurn = false;
     game.combo = 1;
     executeSpecialCombo(r1, c1, r2, c2);
     updateHUD(false);
@@ -391,6 +403,8 @@ function finalizeSwap() {
   const clusters = findMatchClusters();
   if (clusters.length > 0) {
     game.movesLeft = Math.max(0, game.movesLeft - 1);
+    game.turnActionTaken = true;
+    game.chocoBrokenThisTurn = false;
     game.combo = 0;
     resolveClusters(clusters);
     updateHUD(false);
@@ -546,6 +560,7 @@ function detonateCellSet(initialKeys, spawnsMap) {
   const queue = Array.from(initialKeys);
   const key = (r, c) => r + ',' + c;
   const icingHit = new Set();
+  const chocoHit = new Set();
   const lockHit = new Set();
 
   while (queue.length > 0) {
@@ -562,12 +577,19 @@ function detonateCellSet(initialKeys, spawnsMap) {
       continue;
     }
 
-    // Check adjacent icing crackers to crack them!
+    // Direct hit on spreading chocolate
+    if (game.choco[r][c] > 0) {
+      chocoHit.add(k);
+      continue;
+    }
+
+    // Check adjacent icing crackers & spreading chocolate to crack/melt them!
     const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     for (let d = 0; d < 4; d++) {
       const nr = r + dirs[d][0], nc = c + dirs[d][1];
-      if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && game.icing[nr][nc] > 0) {
-        icingHit.add(key(nr, nc));
+      if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+        if (game.icing[nr][nc] > 0) icingHit.add(key(nr, nc));
+        if (game.choco[nr][nc] > 0) chocoHit.add(key(nr, nc));
       }
     }
 
@@ -636,7 +658,7 @@ function detonateCellSet(initialKeys, spawnsMap) {
 
   visited.forEach(k => {
     const [r, c] = k.split(',').map(Number);
-    if (game.blocked[r][c] || game.icing[r][c] > 0 || game.locked[r][c] > 0) return;
+    if (game.blocked[r][c] || game.icing[r][c] > 0 || game.choco[r][c] > 0 || game.locked[r][c] > 0) return;
 
     // Strip 1 layer of jelly if present!
     if (game.jelly[r][c] > 0) {
@@ -691,18 +713,36 @@ function detonateCellSet(initialKeys, spawnsMap) {
     }
   });
 
-  // Smash hit icing crackers (1-HP Bánh Quy & 2-HP Bánh Quy Sô-cô-la)
+  // Melt hit spreading chocolate (Sô-cô-la Lan Rộng)
+  chocoHit.forEach(k => {
+    const [r, c] = k.split(',').map(Number);
+    if (game.choco[r][c] > 0) {
+      game.choco[r][c] = 0;
+      game.totalChocoLeft = Math.max(0, game.totalChocoLeft - 1);
+      game.chocoBrokenThisTurn = true;
+      pointsEarned += Math.round(180 * comboMul);
+      poppedCount++;
+      spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#7c2d12', 11);
+      spawnPopup(cellCenterX(c), cellCenterY(r), 'TAN CHOCO!', '#f0abfc');
+    }
+  });
+
+  // Smash hit icing crackers (1-HP Bánh Quy, 2-HP Sô-cô-la, 3-HP Bánh Băng!)
   icingHit.forEach(k => {
     const [r, c] = k.split(',').map(Number);
     if (game.icing[r][c] > 0) {
       game.icing[r][c]--;
       if (game.icing[r][c] === 0) {
         game.totalIcingLeft = Math.max(0, game.totalIcingLeft - 1);
-        pointsEarned += 150;
+        pointsEarned += 160;
         spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#fde68a', 11);
         spawnPopup(cellCenterX(c), cellCenterY(r), 'VỠ BÁNH!', '#fde047');
+      } else if (game.icing[r][c] === 2) {
+        pointsEarned += 120;
+        spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#38bdf8', 10);
+        spawnPopup(cellCenterX(c), cellCenterY(r), 'RẠN BĂNG!', '#bae6fd');
       } else {
-        pointsEarned += 100;
+        pointsEarned += 110;
         spawnCandyBurst(cellCenterX(c), cellCenterY(r), '#78350f', 9);
         spawnPopup(cellCenterX(c), cellCenterY(r), 'NỨT BÁNH!', '#fdba74');
       }
@@ -745,11 +785,13 @@ function syncHammerUI() {
 function useHammerAt(r, c) {
   if (!game.hammerMode || game.hammersLeft <= 0 || game.phase !== 'idle') return;
   if (game.blocked[r][c]) return;
-  if (!game.grid[r][c] && game.icing[r][c] === 0) return;
+  if (!game.grid[r][c] && game.icing[r][c] === 0 && game.choco[r][c] === 0) return;
 
   game.hammersLeft--;
   game.hammerMode = false;
   syncHammerUI();
+  game.turnActionTaken = true;
+  game.chocoBrokenThisTurn = false;
   game.combo = 1;
   audio.playBombBoom();
   triggerShake(5, 0.2);
@@ -949,6 +991,9 @@ function isStageGoalMet() {
   if (stage.goalType === 'icing') {
     return game.totalIcingLeft === 0;
   }
+  if (stage.goalType === 'choco') {
+    return game.totalChocoLeft === 0;
+  }
   if (stage.goalType === 'collect') {
     for (const k in stage.collectTargets) {
       if ((game.collected[Number(k)] || 0) < stage.collectTargets[k]) return false;
@@ -958,6 +1003,7 @@ function isStageGoalMet() {
   if (stage.goalType === 'mixed') {
     if (game.initialJellyCount > 0 && game.totalJellyLeft > 0) return false;
     if (stage.requireIcing && game.totalIcingLeft > 0) return false;
+    if (stage.requireChoco && game.totalChocoLeft > 0) return false;
     if (stage.collectTargets) {
       for (const k in stage.collectTargets) {
         if ((game.collected[Number(k)] || 0) < stage.collectTargets[k]) return false;
@@ -966,6 +1012,54 @@ function isStageGoalMet() {
     return true;
   }
   return false;
+}
+
+// Spreading Chocolate: grows onto 1 adjacent candy if none was broken this turn!
+function spreadChocolateOnce() {
+  // Safety: never choke the board below 10 unlocked candies (prevents unplayable soft-locks)
+  let unlockedCount = 0;
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (canSwapCell(r, c)) unlockedCount++;
+    }
+  }
+  if (unlockedCount <= 10) return false;
+
+  const normalCandidates = [];
+  const specialCandidates = [];
+  const seen = new Set();
+  const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (game.choco[r][c] === 0) continue;
+      for (let d = 0; d < 4; d++) {
+        const nr = r + dirs[d][0], nc = c + dirs[d][1];
+        const key = nr + ',' + nc;
+        if (seen.has(key)) continue;
+        if (!isPlayableCell(nr, nc) || game.locked[nr][nc] > 0) continue;
+        const target = game.grid[nr][nc];
+        if (!target) continue;
+        seen.add(key);
+        if (target.special === 'none') normalCandidates.push({ r: nr, c: nc });
+        else specialCandidates.push({ r: nr, c: nc });
+      }
+    }
+  }
+
+  const pool = normalCandidates.length > 0 ? normalCandidates : specialCandidates;
+  if (pool.length === 0) return false;
+
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  game.grid[pick.r][pick.c] = null;
+  game.choco[pick.r][pick.c] = 1;
+  game.totalChocoLeft++;
+  audio.playChocoSpread();
+  triggerShake(3.2, 0.14);
+  spawnCandyBurst(cellCenterX(pick.c), cellCenterY(pick.r), '#4c1d95', 9);
+  spawnPopup(cellCenterX(pick.c), cellCenterY(pick.r), 'CHOCO LAN!', '#f472b6');
+  updateHUD(false);
+  return true;
 }
 
 function afterBoardSettled() {
@@ -982,6 +1076,7 @@ function afterBoardSettled() {
 
   // Check Win Condition!
   if (game.mode === 'playing' && isStageGoalMet()) {
+    game.turnActionTaken = false;
     game.mode = 'sugar_crush';
     game.hammerMode = false;
     syncHammerUI();
@@ -993,8 +1088,18 @@ function afterBoardSettled() {
 
   // Check Out of Moves!
   if (game.mode === 'playing' && game.movesLeft <= 0) {
+    game.turnActionTaken = false;
     showResultModal(false);
     return;
+  }
+
+  // Chocolate spreads if player finished a turn without breaking any chocolate!
+  if (game.mode === 'playing' && game.turnActionTaken) {
+    game.turnActionTaken = false;
+    if (game.totalChocoLeft > 0 && !game.chocoBrokenThisTurn) {
+      spreadChocolateOnce();
+    }
+    game.chocoBrokenThisTurn = false;
   }
 
   // Ensure at least 1 valid move exists
@@ -1026,7 +1131,7 @@ function showResultModal(won) {
   const isFinal = game.stageIdx === STAGES.length - 1;
   if (won) {
     resultTag.textContent = isFinal ? `PHÁ ĐẢO TOÀN BỘ ${STAGES.length} MÀN!!` : `QUA MÀN ${stage.id} / ${STAGES.length} THÀNH CÔNG!`;
-    resultHeading.textContent = isFinal ? '👑 LÊN NGÔI HOÀNG ĐẾ KẸO 2000!' : `🎉 NGỌT LỊM ${stage.name.toUpperCase()}!`;
+    resultHeading.textContent = isFinal ? '👑 DANH HIỆU THẦN KẸO BẤT BẠI!' : `🎉 NGỌT LỊM ${stage.name.toUpperCase()}!`;
     resultStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
     resultSub.textContent = isFinal
       ? `Tuyệt đỉnh Match-3! Bạn đã chinh phục trọn vẹn ${STAGES.length} màn Kẹo Ngọt Xóm Trọ!`

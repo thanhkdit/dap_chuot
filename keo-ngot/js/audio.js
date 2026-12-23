@@ -184,6 +184,24 @@ class CandyAudio {
     } catch (e) {}
   }
 
+  playChocoSpread() {
+    if (!this.enabled) return;
+    try {
+      if (!this.ctx || this.ctx.state !== 'running') return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, t);
+      osc.frequency.exponentialRampToValueAtTime(115, t + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(240, t + 0.15);
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.17);
+    } catch (e) {}
+  }
+
   playWin() {
     if (!this.enabled) return;
     this.unlock();

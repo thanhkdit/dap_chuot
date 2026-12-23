@@ -107,8 +107,8 @@ function syncRoomOverlayUI() {
     : (net.connected ? 'ĐÃ VÀO PHÒNG — CHỜ CHỦ PHÒNG BẮT ĐẦU!' : 'ĐANG KẾT NỐI P2P...');
 
   dom.roomSub.innerHTML = net.isHost
-    ? `Gửi link mời hoặc bảo bạn bè vào đúng <b>Phòng ${net.roomKey}</b>. Khi đủ người bấm Bắt đầu để cùng nhau vào <b>Sảnh Cửa Chọn 18 Màn</b> chuẩn Pico Park!`
-    : `Bạn là <b>Người chơi P${net.mySlot + 1}</b>! Trong lúc chờ, bấm <b>Đổi áo</b> để chọn trang phục xóm trọ ưa thích nhé!`;
+    ? `Phòng <b>${escapeHtml(net.roomKey)}</b> • Chế độ khắc nghiệt (không gợi ý).`
+    : `Bạn là <b>P${net.mySlot + 1}</b> — Chờ Chủ phòng bắt đầu.`;
 
   let cardsHtml = '';
   for (let i = 0; i < N; i++) {

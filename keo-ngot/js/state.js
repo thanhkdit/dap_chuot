@@ -89,13 +89,17 @@ const game = {
   // Board matrices (8x8)
   grid: [],            // Candy object or null
   blocked: [],         // boolean (cut wall 'X')
-  icing: [],           // number 0..2 (cracker blocker 'I'/'J' = 1, choco 'B'/'D' = 2)
+  icing: [],           // number 0..3 (cracker 'I'/'J'=1, choco 'B'/'D'/'F'=2, ice-wafer 'T'/'E'=3)
   jelly: [],           // number 0..3 (jelly layers 1..3)
-  locked: [],          // number 0..1 (sugar cage lock 'L'/'K'/'Q')
+  locked: [],          // number 0..1 (sugar cage lock 'L'/'K'/'Q'/'W')
+  choco: [],           // number 0..1 (spreading chocolate 'C'/'H'/'V')
   initialJellyCount: 0,
   totalJellyLeft: 0,
   totalIcingLeft: 0,
   totalLockLeft: 0,
+  totalChocoLeft: 0,
+  chocoBrokenThisTurn: false,
+  turnActionTaken: false,
   collected: {},       // colorId -> count
   // Interaction & animation refs
   selected: null,      // { r, c } or null
@@ -163,11 +167,20 @@ function getGoalSummaryText(stage) {
   if (stage.goalType === 'score') {
     parts.push(`🎯 ${game.score.toLocaleString('vi-VN')} / ${stage.targetScore.toLocaleString('vi-VN')}đ`);
   }
+  const compact = stage.goalType === 'mixed' && (
+    (stage.requireChoco ? 1 : 0) +
+    (game.initialJellyCount > 0 ? 1 : 0) +
+    (stage.collectTargets ? Object.keys(stage.collectTargets).length : 0)
+  ) >= 3;
+
+  if (stage.goalType === 'choco' || (stage.goalType === 'mixed' && stage.requireChoco)) {
+    parts.push(compact ? `🍫 ${game.totalChocoLeft}` : `🍫 Choco: ${game.totalChocoLeft}`);
+  }
   if (stage.goalType === 'jelly' || (stage.goalType === 'mixed' && game.initialJellyCount > 0)) {
-    parts.push(`🧊 Thạch: ${game.totalJellyLeft}`);
+    parts.push(compact ? `🧊 ${game.totalJellyLeft}` : `🧊 Thạch: ${game.totalJellyLeft}`);
   }
   if (stage.goalType === 'icing' || (stage.goalType === 'mixed' && stage.requireIcing)) {
-    parts.push(`🍪 Bánh: ${game.totalIcingLeft}`);
+    parts.push(compact ? `🍪 ${game.totalIcingLeft}` : `🍪 Bánh: ${game.totalIcingLeft}`);
   }
   if ((stage.goalType === 'collect' || stage.goalType === 'mixed') && stage.collectTargets) {
     for (const k in stage.collectTargets) {

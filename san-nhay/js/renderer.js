@@ -1413,7 +1413,8 @@ function drawDancerHead(hx, hy, tilt, dancer, pose) {
 function drawDancerBadge(dancer, x, y) {
   // Compact Name Pill below feet
   ctx.save();
-  const label = dancer.isPlayer ? ('★ ' + dancer.charDef.shortName) : dancer.charDef.shortName;
+  const baseName = dancer.displayName || dancer.charDef.shortName;
+  const label = dancer.isPlayer ? ('★ ' + baseName) : baseName;
   ctx.font = "700 11.5px 'Coiny', 'Baloo 2', sans-serif";
   const tw = ctx.measureText(label).width;
   const pw = tw + 18;
@@ -1450,12 +1451,13 @@ function drawDancerBadge(dancer, x, y) {
    3. LIVE BATTLE MINI-LEADERBOARD (TOP-LEFT OF STAGE)
    ------------------------------------------------------------------------- */
 function drawBattleLeaderboard() {
-  if (game.battleMode !== 'battle' || game.dancers.length <= 1 || game.phase === 'lobby') return;
+  if (game.phase === 'lobby' || game.phase === 'room' || game.dancers.length <= 1) return;
+  if (!game.isOnline && game.battleMode !== 'battle') return;
 
   const sorted = game.dancers.slice().sort(function (a, b) { return b.score - a.score; });
   const x = (typeof visibleLeftX === 'number' ? visibleLeftX : 0) + 14;
   const y = 14;
-  const w = 196;
+  const w = 204;
   const rowH = 26;
   const h = 24 + sorted.length * rowH;
 
@@ -1464,10 +1466,13 @@ function drawBattleLeaderboard() {
   ctx.fillStyle = 'rgba(11, 20, 44, 0.78)';
   ctx.fill();
   ctx.lineWidth = 2.6;
-  ctx.strokeStyle = '#38bdf8';
+  ctx.strokeStyle = game.isOnline ? '#76ff03' : '#38bdf8';
   ctx.stroke();
 
-  drawSoftText('🏆 BẢNG ĐẤU SÀN', x + w * 0.5, y + 13, "700 11.5px 'Coiny', 'Baloo 2', sans-serif", '#fde047', 'center');
+  const boardTitle = game.isOnline
+    ? ('🌐 SOLO ONLINE (' + sorted.length + '/3)')
+    : '🏆 BẢNG ĐẤU SÀN';
+  drawSoftText(boardTitle, x + w * 0.5, y + 13, "700 11.5px 'Coiny', 'Baloo 2', sans-serif", '#fde047', 'center');
 
   const rankColors = ['#fde047', '#e2e8f0', '#fdba74'];
   for (let i = 0; i < sorted.length; i++) {
@@ -1485,7 +1490,8 @@ function drawBattleLeaderboard() {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = d.isPlayer ? '#fffbeb' : (rankColors[i] || '#ffffff');
-    ctx.fillText((i === 0 ? '👑' : ('#' + (i + 1))) + ' ' + d.charDef.shortName, x + 12, ry + 11);
+    const nm = (d.displayName || d.charDef.shortName).slice(0, 11);
+    ctx.fillText((i === 0 ? '👑' : ('#' + (i + 1))) + ' ' + nm, x + 12, ry + 11);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = d.isPlayer ? '#76ff03' : '#bae6fd';
@@ -1498,7 +1504,7 @@ function drawBattleLeaderboard() {
    4. ICONIC AUDITION BEAT BAR & GLOSSY 3D ARROW TRAY (BOTTOM CENTER)
    ------------------------------------------------------------------------- */
 function drawAuditionControlsHUD() {
-  if (game.phase === 'lobby') return;
+  if (game.phase === 'lobby' || game.phase === 'room') return;
 
   const turn = game.activeTurnIdx >= 0 ? game.turns[game.activeTurnIdx] : null;
   const isFinish = !!(turn && turn.isFinish);

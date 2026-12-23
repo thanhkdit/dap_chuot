@@ -93,13 +93,17 @@ function drawBoardTiles() {
         }
       }
 
-      // Icing Cracker Blocker (1-HP Bánh Quy Giòn / 2-HP Bánh Quy Sô-cô-la Kép!)
+      // Icing Cracker Blocker (1-HP Bánh Quy / 2-HP Sô-cô-la / 3-HP Bánh Quy Băng!)
       const ic = game.icing[r][c];
       if (ic > 0) {
         const pad = j > 0 ? 7 : 5; // Slightly inset when hiding jelly so jelly rim peeks out!
         roundRectPath(ctx, x + pad, y + pad, CELL_SIZE - pad * 2, CELL_SIZE - pad * 2, 11);
         const ig = ctx.createLinearGradient(x, y + pad, x, y + CELL_SIZE - pad);
-        if (ic >= 2) {
+        if (ic >= 3) {
+          ig.addColorStop(0, '#e0f2fe');
+          ig.addColorStop(0.45, '#38bdf8');
+          ig.addColorStop(1, '#1e3a8a');
+        } else if (ic === 2) {
           ig.addColorStop(0, '#92400e');
           ig.addColorStop(0.52, '#5c2408');
           ig.addColorStop(1, '#2d1103');
@@ -114,7 +118,26 @@ function drawBoardTiles() {
         ctx.strokeStyle = '#1b2234';
         ctx.stroke();
 
-        if (ic >= 2) {
+        if (ic >= 3) {
+          // Icy crystal facets + frost gleam + "3" HP pill
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          roundRectPath(ctx, x + 11, y + 11, CELL_SIZE - 22, 12, 6);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x + 17, y + 32); ctx.lineTo(x + 31, y + 25); ctx.lineTo(x + 27, y + 43); ctx.closePath();
+          ctx.stroke();
+          // Crisp "3" HP pill in bottom-right corner
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.arc(x + CELL_SIZE - 15, y + CELL_SIZE - 15, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#1b2234';
+          ctx.stroke();
+          drawSoftText('3', x + CELL_SIZE - 15, y + CELL_SIZE - 14.5, '800 11px "Coiny", "Baloo 2", sans-serif', '#1e3a8a', 'center');
+        } else if (ic === 2) {
           // Thick choco glaze + colorful sprinkles + x2 badge
           ctx.fillStyle = '#fde68a';
           roundRectPath(ctx, x + 11, y + 11, CELL_SIZE - 22, 13, 6);
@@ -149,6 +172,39 @@ function drawBoardTiles() {
             ctx.beginPath(); ctx.arc(x + pts[k][0], y + pts[k][1], 2.5, 0, Math.PI * 2); ctx.fill();
           }
         }
+      }
+
+      // Spreading Chocolate Hazard (Sô-cô-la Lan Rộng — dark glossy living chocolate!)
+      if (game.choco[r][c] > 0) {
+        const pad = j > 0 ? 7 : 4.5;
+        const pulse = Math.sin(game.worldTime * 4.2 + r * 0.9 + c * 0.7) * 1.1;
+        roundRectPath(ctx, x + pad - pulse * 0.4, y + pad - pulse * 0.4, CELL_SIZE - pad * 2 + pulse * 0.8, CELL_SIZE - pad * 2 + pulse * 0.8, 13);
+        const chg = ctx.createRadialGradient(x + CELL_SIZE * 0.36, y + CELL_SIZE * 0.34, 4, x + CELL_SIZE * 0.5, y + CELL_SIZE * 0.5, CELL_SIZE * 0.52);
+        chg.addColorStop(0, '#7c2d12');
+        chg.addColorStop(0.55, '#3b1506');
+        chg.addColorStop(1, '#1a0702');
+        ctx.fillStyle = chg;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#f472b6';
+        ctx.stroke();
+
+        // Chocolate bar bevel + glossy melted swirl
+        roundRectPath(ctx, x + 14, y + 14, CELL_SIZE - 28, CELL_SIZE - 28, 7);
+        ctx.fillStyle = 'rgba(124, 45, 18, 0.72)';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#1b2234';
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 237, 213, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(x + 24, y + 22, 8, 3.6, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(x + CELL_SIZE - 18, y + CELL_SIZE - 18, 3.2, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }

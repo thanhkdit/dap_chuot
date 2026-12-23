@@ -1,0 +1,203 @@
+/* =========================================================================
+   RESPONSIVE UI FOR SÀN NHẢY XÓM TRỌ
+   - Desktop (>= 1024px): Wide glossy arcade cabinet beside left portal sidebar
+   - Tablet & Mobile (<= 768px): Compact HUD, scrollable lobby, ergonomic touch pad
+   ========================================================================= */
+
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1240px;
+    max-height: min(920px, calc(100dvh - 16px));
+  }
+}
+
+@media (max-width: 900px) {
+  .lobby-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 5px 8px;
+    gap: 5px;
+    border-bottom-width: 2.5px;
+  }
+  .brand-icon {
+    width: 27px;
+    height: 27px;
+    font-size: 14px;
+    border-width: 2px;
+  }
+  .brand-title {
+    font-size: 13.5px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .glossy-mini-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .glossy-mini-btn .btn-txt {
+    display: none;
+  }
+
+  .hud-bar {
+    padding: 4px 6px;
+    gap: 4px;
+    border-bottom-width: 2.5px;
+  }
+  .hud-group {
+    gap: 4px;
+  }
+  .hud-pill {
+    padding: 2px 7px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .hud-label {
+    font-size: 9.5px;
+  }
+  .hud-val {
+    font-size: 11.5px;
+  }
+  .fever-box {
+    padding: 2px 6px;
+    border-width: 2px;
+  }
+  .fever-track {
+    width: 52px;
+    height: 8px;
+  }
+  .fever-label, .fever-pct {
+    font-size: 9.5px;
+  }
+  .chance-pill {
+    padding: 2px 7px;
+    font-size: 9.5px;
+    border-width: 2px;
+  }
+  .song-prog-track {
+    display: none;
+  }
+
+  .stage-shell {
+    padding: 5px;
+    gap: 5px;
+  }
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .controls-footer {
+    display: none;
+  }
+  .touch-pad {
+    display: flex;
+  }
+  body.overlay-open .touch-pad {
+    display: none !important;
+  }
+  #btnToggleTouchLobby {
+    display: none;
+  }
+
+  .overlay {
+    padding: 6px;
+  }
+  .lobby-card, .flash-card {
+    padding: 10px 9px;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+  .lobby-panel {
+    padding: 8px;
+  }
+  .lobby-title {
+    font-size: 16.5px;
+  }
+  .song-item {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .song-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .song-name {
+    font-size: 12.5px;
+  }
+  .song-meta {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .bpm-chip {
+    padding: 1.5px 6px;
+    font-size: 9.5px;
+  }
+  .grade-chip {
+    min-width: 24px;
+    height: 22px;
+    font-size: 10.5px;
+  }
+  .judge-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .result-top {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+  .result-score-line {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .touch-arrows {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 36px);
+    gap: 4px;
+  }
+  .t-key {
+    font-size: 15px;
+  }
+  .t-space {
+    height: 98px;
+    font-size: 17px;
+  }
+  .char-avatar {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar {
+    padding: 3px 7px;
+  }
+  .hud-bar {
+    padding: 3px 6px;
+  }
+  .stage-shell {
+    padding: 3px;
+    gap: 3px;
+  }
+  .touch-arrows {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 30px);
+    gap: 3px;
+  }
+  .t-space {
+    height: 78px;
+    font-size: 15px;
+  }
+  .controls-footer {
+    display: none;
+  }
+}

@@ -944,7 +944,7 @@ const GAMES = [
     url: './pico-xom-tro/',
     category: 'hanh-dong',
     categoryLabel: '💣 Hành động',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'WASD / ↑←↓→ • Online 2–3P',
     description: 'Game đồng đội chuẩn Pico Park 18 màn (3 Khu • Sảnh Cửa Chọn Màn)! Online P2P 2–3 người, đứng đầu xây tháp, đẩy két, sàn xà bông, mật mã 1-2-3, băng chuyền, cáp treo & đu dây!',
     ctaClass: 'cta-green',
@@ -1022,6 +1022,106 @@ const GAMES = [
         <g transform="translate(56, 86)">
           <polygon points="0,-30 8,-12 27,-16 14,-2 29,11 11,12 13,29 0,15 -13,29 -11,12 -29,11 -14,-2 -27,-16 -8,-12" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
           <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">2–3P!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'san-nhay',
+    title: 'Sàn Nhảy Xóm Trọ (Audition)',
+    url: './san-nhay/',
+    category: 'phan-xa',
+    categoryLabel: '⚡ Phản xạ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: '▲▼◀▶ / WASD / Space',
+    description: 'Nhảy vũ đạo chuẩn Audition 2000 với 6 bài nhạc synth (98–158 BPM), 4 vũ công xóm trọ, chế độ 4K/8K/Phím Đỏ ngược chiều, Finish Move, Fever x2 & Đấu Sàn 3P!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: Disco stage, mirror ball, dancing spiky hero with headphones, Audition beat bar & arrow strip + PERFECT! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="auSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#14052e"/>
+            <stop offset="55%" stop-color="#4c1d95"/>
+            <stop offset="100%" stop-color="#be185d"/>
+          </linearGradient>
+          <linearGradient id="auFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e1b4b"/>
+            <stop offset="100%" stop-color="#070b1a"/>
+          </linearGradient>
+        </defs>
+        <!-- Club backdrop -->
+        <rect width="320" height="122" fill="url(#auSky)"/>
+        <rect x="0" y="120" width="320" height="80" fill="url(#auFloor)"/>
+        <!-- Sweeping spotlights -->
+        <polygon points="48,0 12,132 108,132" fill="#38e8ff" opacity="0.18"/>
+        <polygon points="272,0 212,132 308,132" fill="#ffe600" opacity="0.18"/>
+        <!-- Neon equalizer bars -->
+        <g opacity="0.58">
+          <rect x="34" y="84" width="12" height="36" rx="3" fill="#ff3d8b"/>
+          <rect x="50" y="68" width="12" height="52" rx="3" fill="#ffe600"/>
+          <rect x="66" y="78" width="12" height="42" rx="3" fill="#38e8ff"/>
+          <rect x="242" y="74" width="12" height="46" rx="3" fill="#38e8ff"/>
+          <rect x="258" y="64" width="12" height="56" rx="3" fill="#ffe600"/>
+          <rect x="274" y="82" width="12" height="38" rx="3" fill="#ff3d8b"/>
+        </g>
+        <!-- Mirror Disco Ball -->
+        <line x1="160" y1="0" x2="160" y2="18" stroke="#cbd5e1" stroke-width="2.5"/>
+        <circle cx="160" cy="30" r="14" fill="#e2e8f0" stroke="#1b2234" stroke-width="2.4"/>
+        <rect x="153" y="23" width="5" height="5" fill="#ffffff"/>
+        <rect x="162" y="26" width="5" height="5" fill="#38e8ff"/>
+        <rect x="155" y="32" width="5" height="5" fill="#fde047"/>
+        <!-- Stage horizon neon stripe & perspective grid -->
+        <line x1="0" y1="120" x2="320" y2="120" stroke="#38e8ff" stroke-width="3"/>
+        <ellipse cx="160" cy="144" rx="54" ry="12" fill="rgba(255,230,0,0.34)" stroke="#ffe600" stroke-width="2"/>
+        <!-- Dancing Spiky-Haired Hero (Tý Tóc Dựng with Cyan Headphones doing Disco Point!) -->
+        <g transform="translate(160, 140)">
+          <!-- Legs -->
+          <line x1="-8" y1="-22" x2="-18" y2="2" stroke="#1b2234" stroke-width="11" stroke-linecap="round"/>
+          <line x1="-8" y1="-22" x2="-18" y2="2" stroke="#2563eb" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="8" y1="-22" x2="18" y2="0" stroke="#1b2234" stroke-width="11" stroke-linecap="round"/>
+          <line x1="8" y1="-22" x2="18" y2="0" stroke="#2563eb" stroke-width="6.5" stroke-linecap="round"/>
+          <ellipse cx="-19" cy="4" rx="8" ry="4.5" fill="#ef4444" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="19" cy="2" rx="8" ry="4.5" fill="#ef4444" stroke="#1b2234" stroke-width="2.2"/>
+          <!-- Left arm on hip & Right arm pointing to sky! -->
+          <line x1="-12" y1="-44" x2="-26" y2="-30" stroke="#1b2234" stroke-width="10" stroke-linecap="round"/>
+          <line x1="-12" y1="-44" x2="-26" y2="-30" stroke="#ff6b2b" stroke-width="5.8" stroke-linecap="round"/>
+          <line x1="12" y1="-44" x2="32" y2="-70" stroke="#1b2234" stroke-width="10" stroke-linecap="round"/>
+          <line x1="12" y1="-44" x2="32" y2="-70" stroke="#ff6b2b" stroke-width="5.8" stroke-linecap="round"/>
+          <circle cx="33" cy="-72" r="4.5" fill="#ffdbac" stroke="#1b2234" stroke-width="2"/>
+          <!-- Hoodie Torso -->
+          <rect x="-13" y="-50" width="26" height="29" rx="8" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="-12" y="-39" width="24" height="6" fill="#fde047"/>
+          <!-- Head + Headphones + Spiky Hair -->
+          <path d="M-16,-64 C-16,-82 16,-82 16,-64" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="-19" y="-68" width="6" height="12" rx="3" fill="#0ea5e9" stroke="#1b2234" stroke-width="2"/>
+          <rect x="13" y="-68" width="6" height="12" rx="3" fill="#0ea5e9" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="0" cy="-64" r="14" fill="#ffdbac" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-14,-68 L-16,-78 L-7,-74 L0,-85 L7,-74 L16,-78 L14,-68 Q0,-73 -14,-68 Z" fill="#1e293b" stroke="#1b2234" stroke-width="2.2"/>
+          <circle cx="-5" cy="-64" r="2.6" fill="#1b2234"/><circle cx="5" cy="-64" r="2.6" fill="#1b2234"/>
+          <path d="M-5,-57 Q0,-53 5,-57" fill="none" stroke="#1b2234" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <!-- Audition Beat Bar + Glowing Sweet Spot -->
+        <rect x="44" y="150" width="232" height="14" rx="7" fill="#091229" stroke="#38e8ff" stroke-width="2.4"/>
+        <circle cx="226" cy="157" r="7" fill="rgba(255,230,0,0.45)" stroke="#ffe600" stroke-width="2"/>
+        <circle cx="222" cy="157" r="5" fill="#ffffff" stroke="#f59e0b" stroke-width="1.8"/>
+        <!-- Audition Glossy Arrow Key Strip (3 Green Done, 1 Blue, 1 Red Reverse!) -->
+        <g transform="translate(76, 168)">
+          <rect x="0" y="0" width="26" height="24" rx="6" fill="#22c55e" stroke="#1b2234" stroke-width="2.2"/>
+          <text x="13" y="16" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#ffffff">◀</text>
+          <rect x="34" y="0" width="26" height="24" rx="6" fill="#22c55e" stroke="#1b2234" stroke-width="2.2"/>
+          <text x="47" y="16" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#ffffff">▲</text>
+          <rect x="68" y="0" width="26" height="24" rx="6" fill="#0ea5e9" stroke="#fef08a" stroke-width="2.4"/>
+          <text x="81" y="16" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#ffffff">▶</text>
+          <rect x="102" y="0" width="26" height="24" rx="6" fill="#f43f5e" stroke="#1b2234" stroke-width="2.2"/>
+          <text x="115" y="16" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#ffffff">▼</text>
+          <rect x="136" y="0" width="26" height="24" rx="6" fill="#0ea5e9" stroke="#1b2234" stroke-width="2.2"/>
+          <text x="149" y="16" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#ffffff">▲</text>
+        </g>
+        <!-- Comic "PERFECT!" Starburst -->
+        <g transform="translate(254, 68)">
+          <polygon points="0,-31 9,-13 28,-16 15,-2 30,11 11,12 13,30 0,16 -13,30 -11,12 -30,11 -15,-2 -28,-16 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <text x="0" y="4" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.2" font-weight="800" fill="#dc2626">PERFECT!</text>
         </g>
       </svg>
     `

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SÀN NHẢY XÓM TRỌ - Vũ Đạo Audition 2000</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ec4899' stroke='%231b2234' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34'%3E%F0%9F%92%83%3C/text%3E%3C/svg%3E">
+  <!-- Fat rounded fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY XP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">💃</div>
+        <div class="brand-titles">
+          <h1 class="brand-title soft-shadow">SÀN NHẢY XÓM TRỌ</h1>
+          <span class="brand-sub" id="topSongBadge">Audition 2000 • 4K / 8K / Phím Đỏ</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnLobby" class="glossy-mini-btn btn-pink soft-shadow" type="button" title="Mở sảnh chọn bài & vũ công">
+          🎵 <span class="btn-txt">Chọn Bài</span>
+        </button>
+        <button id="btnRestart" class="glossy-mini-btn" type="button" title="Nhảy lại bài hiện tại (R)">
+          🔄 <span class="btn-txt">Lại</span>
+        </button>
+        <button id="btnPause" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Tạm dừng (P / Esc)">
+          ⏸️
+        </button>
+        <button id="btnSound" class="glossy-mini-btn" type="button" title="Bật / Tắt âm thanh (M)">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD STRIP -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">ĐIỂM</span>
+          <span id="hudScore" class="hud-val">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">COMBO</span>
+          <span id="hudCombo" class="hud-val val-sky">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">CẤP</span>
+          <span id="hudLevel" class="hud-val val-gold">LV.1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center-group">
+        <div class="fever-box" title="Chuỗi Perfect/Great đầy 100% sẽ bật Siêu Quẩy x2 Điểm!">
+          <span class="fever-label">🔥 QUẨY</span>
+          <div class="fever-track">
+            <div id="hudFeverFill" class="fever-fill"></div>
+          </div>
+          <span id="hudFeverText" class="fever-pct">0%</span>
+        </div>
+
+        <button id="btnChanceToggle" class="chance-pill" type="button" title="Bật / Tắt Chế Độ Cơ Hội Phím Đỏ ngược chiều (Tab / Delete)">
+          <span class="chance-dot" aria-hidden="true"></span>
+          <span id="chanceLabel">PHÍM ĐỎ: TẮT</span>
+        </button>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill pill-time">
+          <span class="hud-label">NHẠC</span>
+          <div class="song-prog-track">
+            <div id="hudSongProg" class="song-prog-fill"></div>
+          </div>
+          <span id="hudTime" class="hud-val val-gold">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN STAGE SHELL -->
+    <div class="stage-shell">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- LOBBY / SONG & CHARACTER SELECT OVERLAY -->
+        <div id="lobbyOverlay" class="overlay">
+          <div class="lobby-card">
+            <div class="lobby-head">
+              <div>
+                <span class="tag-pill">VŨ ĐẠO AUDITION 2000 • NHẠC SYNTH 60FPS</span>
+                <h2 class="lobby-title">SẢNH CHỜ SÀN NHẢY XÓM TRỌ</h2>
+              </div>
+              <button id="btnToggleTouchLobby" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Hiện / Ẩn bàn phím cảm ứng dưới màn hình">
+                📱 Phím Cảm Ứng
+              </button>
+            </div>
+
+            <div class="lobby-grid">
+              <!-- LEFT: SONG PICKER -->
+              <section class="lobby-panel">
+                <div class="panel-header">
+                  <span class="panel-title">💿 CHỌN BÀI NHẠC (6 BÀI)</span>
+                  <span class="panel-hint" id="lobbyBpmHint">98 BPM • Dễ</span>
+                </div>
+                <div class="song-list" id="songList" role="listbox" aria-label="Danh sách bài nhạc"></div>
+              </section>
+
+              <!-- RIGHT: DANCER, MODE & ROOM SETUP -->
+              <section class="lobby-panel lobby-right-panel">
+                <div class="panel-header">
+                  <span class="panel-title">🕺 CHỌN VŨ CÔNG</span>
+                  <span class="panel-hint" id="charNameHint">Tý Tóc Dựng</span>
+                </div>
+                <div class="char-grid" id="charGrid"></div>
+
+                <div class="panel-header" style="margin-top: 8px;">
+                  <span class="panel-title">🎮 CHẾ ĐỘ &amp; SÀN ĐẤU</span>
+                </div>
+                <div class="mode-row" id="modeRow">
+                  <button class="opt-btn active" data-mode="4k" type="button">
+                    <span class="opt-main">4 Phím</span>
+                    <span class="opt-sub">▲▼◀▶ / WASD</span>
+                  </button>
+                  <button class="opt-btn" data-mode="8k" type="button">
+                    <span class="opt-main">8 Phím Pro</span>
+                    <span class="opt-sub">+ Chéo x1.35</span>
+                  </button>
+                  <button class="opt-btn" data-mode="chance" type="button">
+                    <span class="opt-main">Cơ Hội Đỏ</span>
+                    <span class="opt-sub">Bấm ngược x1.5</span>
+                  </button>
+                </div>
+
+                <div class="sub-opts-row">
+                  <div class="room-toggle-group" id="battleRow">
+                    <button class="sub-opt-btn active" data-battle="battle" type="button">🏆 Đấu Sàn 3P</button>
+                    <button class="sub-opt-btn" data-battle="solo" type="button">🌟 Nhảy Solo</button>
+                  </div>
+                  <div class="calib-box" title="Chỉnh độ trễ nhịp nếu loa Bluetooth bị chậm (ms)">
+                    <span class="calib-lbl">Nhịp:</span>
+                    <button id="btnCalibMinus" class="calib-step" type="button">−</button>
+                    <span id="calibVal" class="calib-val">0ms</span>
+                    <button id="btnCalibPlus" class="calib-step" type="button">+</button>
+                  </div>
+                </div>
+
+                <div class="how-to-strip">
+                  <strong>Cách nhảy:</strong> Bấm đủ hàng mũi tên trong 3 phách đầu, rồi bấm
+                  <span class="inline-key">SPACE</span> đúng lúc <strong>quả cầu sáng</strong> chạm
+                  <strong>vùng ★</strong>! <span class="red-hint">Mũi tên ĐỎ bấm ngược chiều!</span>
+                </div>
+
+                <button id="btnStartDance" class="candy-btn candy-green soft-shadow start-cta" type="button">
+                  🚀 LÊN SÀN QUẨY NGAY!
+                </button>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="flash-card">
+            <span class="tag-pill">TẠM DỪNG NHẠC</span>
+            <h2 class="card-heading">NGHỈ XÍU UỐNG NGỤM TRÀ ĐÁ!</h2>
+            <p class="card-sub" id="pauseSongInfo">Đang nhảy: Trà Đá Chiều Thu • 98 BPM</p>
+            <div class="btn-row">
+              <button id="btnResume" class="candy-btn candy-green soft-shadow" type="button">▶ Tiếp Tục</button>
+              <button id="btnPauseRestart" class="candy-btn candy-orange soft-shadow" type="button">🔄 Nhảy Lại</button>
+              <button id="btnPauseLobby" class="candy-btn candy-blue soft-shadow" type="button">🎵 Đổi Bài</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULT OVERLAY (AUDITION SCOREBOARD) -->
+        <div id="resultOverlay" class="overlay hidden">
+          <div class="flash-card result-card">
+            <div class="result-top">
+              <div class="rank-badge-wrap">
+                <div id="resRankStamp" class="rank-stamp rank-s">S</div>
+                <div id="resPlacePill" class="place-pill">👑 HẠNG #1 SÀN ĐẤU</div>
+              </div>
+              <div class="result-headline">
+                <span id="resTag" class="tag-pill">HOÀN THÀNH BÀI NHẠC!</span>
+                <h2 id="resSongTitle" class="card-heading">TRÀ ĐÁ CHIỀU THU</h2>
+                <div class="result-score-line">
+                  <span id="resScore" class="res-big-score">128,500</span>
+                  <span id="resNewBest" class="new-best-pill hidden">★ KỶ LỤC MỚI!</span>
+                </div>
+                <div id="resSubLine" class="res-sub-line">Độ chính xác: 96% • Max Combo: 24 • Perfect x6</div>
+              </div>
+            </div>
+
+            <div class="judge-grid">
+              <div class="judge-cell jc-perf">
+                <span class="jc-lbl">PERFECT</span>
+                <span id="resPerfect" class="jc-num">0</span>
+              </div>
+              <div class="judge-cell jc-great">
+                <span class="jc-lbl">GREAT</span>
+                <span id="resGreat" class="jc-num">0</span>
+              </div>
+              <div class="judge-cell jc-cool">
+                <span class="jc-lbl">COOL</span>
+                <span id="resCool" class="jc-num">0</span>
+              </div>
+              <div class="judge-cell jc-bad">
+                <span class="jc-lbl">BAD</span>
+                <span id="resBad" class="jc-num">0</span>
+              </div>
+              <div class="judge-cell jc-miss">
+                <span class="jc-lbl">MISS</span>
+                <span id="resMiss" class="jc-num">0</span>
+              </div>
+              <div class="judge-cell jc-finish">
+                <span class="jc-lbl">FINISH ★</span>
+                <span id="resFinish" class="jc-num">0/0</span>
+              </div>
+            </div>
+
+            <div id="resStandings" class="standings-list"></div>
+
+            <div class="btn-row">
+              <button id="btnReplay" class="candy-btn candy-orange soft-shadow" type="button">🔄 Nhảy Lại</button>
+              <button id="btnNextSong" class="candy-btn candy-green soft-shadow" type="button">⏭️ Bài Tiếp Theo</button>
+              <button id="btnResultLobby" class="candy-btn candy-blue soft-shadow" type="button">🎵 Chọn Bài</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERGONOMIC MOBILE / TOUCH AUDITION PAD -->
+      <div id="touchPad" class="touch-pad">
+        <div id="touchArrows" class="touch-arrows mode-4k">
+          <button class="t-key t-diag" data-dir="UL" type="button" aria-label="Chéo lên trái">↖</button>
+          <button class="t-key" data-dir="U" type="button" aria-label="Lên">▲</button>
+          <button class="t-key t-diag" data-dir="UR" type="button" aria-label="Chéo lên phải">↗</button>
+          <button class="t-key" data-dir="L" type="button" aria-label="Trái">◀</button>
+          <div class="t-center-badge" aria-hidden="true">♪</div>
+          <button class="t-key" data-dir="R" type="button" aria-label="Phải">▶</button>
+          <button class="t-key t-diag" data-dir="DL" type="button" aria-label="Chéo xuống trái">↙</button>
+          <button class="t-key" data-dir="D" type="button" aria-label="Xuống">▼</button>
+          <button class="t-key t-diag" data-dir="DR" type="button" aria-label="Chéo xuống phải">↘</button>
+        </div>
+
+        <button id="touchSpace" class="t-space soft-shadow" type="button">
+          <span class="t-space-star">★</span>
+          <span>SPACE</span>
+          <span class="t-space-sub">CHỐT NHỊP</span>
+        </button>
+      </div>
+
+      <!-- DESKTOP CONTROLS FOOTER -->
+      <div class="controls-footer">
+        <div id="footerKeyHint">
+          <span class="key-cap">▲</span><span class="key-cap">▼</span><span class="key-cap">◀</span><span class="key-cap">▶</span>
+          hoặc <span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span> (8K: <span class="key-cap">Q</span><span class="key-cap">E</span><span class="key-cap">Z</span><span class="key-cap">C</span> / Numpad 1–9) •
+          <span class="key-cap">Space</span> Chốt nhịp
+        </div>
+        <div>
+          <span class="key-cap">Tab</span> Phím Đỏ •
+          <span class="key-cap">P</span> Dừng •
+          <span class="key-cap">R</span> Lại •
+          <span class="key-cap">M</span> Âm
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

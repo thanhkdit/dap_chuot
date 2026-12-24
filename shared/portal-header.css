@@ -242,8 +242,8 @@ body.has-portal-header > .arcade-window {
     align-items: stretch;
     overflow-y: auto;
     overflow-x: hidden;
-    gap: 4.5px;
-    padding: 2px 3px 6px 1px;
+    gap: 6px;
+    padding: 2px 3px 8px 1px;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.58) rgba(10, 34, 72, 0.18);
   }
@@ -269,11 +269,12 @@ body.has-portal-header > .arcade-window {
 
   .psh-pill {
     width: 100%;
+    min-height: 36px;
     justify-content: flex-start;
-    gap: 6px;
-    padding: 5px 9px;
-    border-radius: 10px;
-    font-size: 12px;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    font-size: 12.8px;
   }
 
   .psh-pill:hover {

@@ -1242,7 +1242,7 @@ const GAMES = [
     url: './khu-vuon-tren-may/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Giữ tưới chuẩn • Xếp lai tạo • F',
     description: 'Giữ-thả tưới đúng Vùng Xanh, xếp cặp hoa lai tạo 8 Hoa Đột Biến x4, đuổi Quạ Đen trộm hoa, canh vạch cường hóa chậu ★+5 & hứng mưa xu Giờ Nắng Vàng x3!',
     ctaClass: 'cta-green',
@@ -1343,6 +1343,168 @@ const GAMES = [
         <g transform="translate(156, 118)">
           <polygon points="0,-24 7,-10 22,-13 12,-2 24,9 9,10 11,24 0,13 -11,24 -9,10 -24,9 -12,-2 -22,-13 -7,-10" fill="#ffe600" stroke="#1b2234" stroke-width="2.4" stroke-linejoin="round"/>
           <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.2" font-weight="800" fill="#dc2626">NỞ RỘ!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'co-tuong',
+    title: 'Cờ Tướng Xóm Trọ',
+    url: './co-tuong/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Chuột / Chạm • 5 Phòng Online',
+    description: 'Đấu Cờ Tướng quân phá cách 3 phong cách (Chiến Tướng Bát Giác, Xóm Trọ 2000 & Sơn Mài), đủ luật chuẩn, 5 phòng Online P2P, Chat, 2P chung máy & AI 3 cấp!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: Carved Xiangqi board, glowing Sở Hà river, octagonal Ruby-Gold vs Obsidian-Cyan tokens & CHIẾU! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ctWood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fdf2d6"/>
+            <stop offset="100%" stop-color="#e5bd78"/>
+          </linearGradient>
+          <linearGradient id="ctRiver" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="ctRedGem" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6b6b"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+          <linearGradient id="ctBlkGem" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#334155"/>
+            <stop offset="100%" stop-color="#091124"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="#27153b"/>
+        <rect x="14" y="10" width="292" height="180" rx="12" fill="url(#ctWood)" stroke="#1b2234" stroke-width="3.2"/>
+        <!-- Glowing Sở Hà - Hán Giới River -->
+        <rect x="16" y="84" width="288" height="32" fill="url(#ctRiver)"/>
+        <path d="M22 96 Q40 91 58 96 T94 96 T130 96 T166 96 T202 96 T238 96 T274 96" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2"/>
+        <text x="90" y="105" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#fef08a">SỞ HÀ</text>
+        <text x="230" y="105" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="14" font-weight="800" fill="#fef08a">HÁN GIỚI</text>
+        <!-- Xiangqi Grid & Palace -->
+        <g stroke="#5c2d16" stroke-width="2">
+          <line x1="36" y1="22" x2="284" y2="22"/><line x1="36" y1="53" x2="284" y2="53"/><line x1="36" y1="84" x2="284" y2="84"/>
+          <line x1="36" y1="116" x2="284" y2="116"/><line x1="36" y1="147" x2="284" y2="147"/><line x1="36" y1="178" x2="284" y2="178"/>
+          <line x1="36" y1="22" x2="36" y2="178"/><line x1="98" y1="22" x2="98" y2="84"/><line x1="98" y1="116" x2="98" y2="178"/>
+          <line x1="160" y1="22" x2="160" y2="84"/><line x1="160" y1="116" x2="160" y2="178"/>
+          <line x1="222" y1="22" x2="222" y2="84"/><line x1="222" y1="116" x2="222" y2="178"/>
+          <line x1="284" y1="22" x2="284" y2="178"/>
+          <line x1="98" y1="22" x2="222" y2="84" stroke="rgba(185,28,28,0.45)"/>
+          <line x1="222" y1="22" x2="98" y2="84" stroke="rgba(185,28,28,0.45)"/>
+        </g>
+        <!-- Octagonal Black General (Obsidian-Cyan) -->
+        <g transform="translate(104, 54)">
+          <polygon points="-14,-32 14,-32 32,-14 32,14 14,32 -14,32 -32,14 -32,-14" fill="url(#ctBlkGem)" stroke="#1b2234" stroke-width="3"/>
+          <polygon points="-11,-25 11,-25 25,-11 25,11 11,25 -11,25 -25,11 -25,-11" fill="#0f213d" stroke="#22d3ee" stroke-width="2.5"/>
+          <polygon points="-12,4 -14,-10 -6,-4 0,-16 6,-4 14,-10 12,4" fill="#67e8f9" stroke="#1b2234" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="-12" y="10" width="24" height="13" rx="6.5" fill="#083344" stroke="#67e8f9" stroke-width="1.6"/>
+          <text x="0" y="20" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="11" font-weight="800" fill="#ecfeff">將</text>
+        </g>
+        <!-- Octagonal Red Cannon Firing (Ruby-Gold) -->
+        <g transform="translate(178, 146)">
+          <polygon points="-14,-32 14,-32 32,-14 32,14 14,32 -14,32 -32,14 -32,-14" fill="url(#ctRedGem)" stroke="#1b2234" stroke-width="3"/>
+          <polygon points="-11,-25 11,-25 25,-11 25,11 11,25 -11,25 -25,11 -25,-11" fill="#fffbeb" stroke="#facc15" stroke-width="2.5"/>
+          <g transform="translate(-2, -4) rotate(-25)">
+            <rect x="-11" y="-5" width="22" height="10" rx="4" fill="#dc2626" stroke="#1b2234" stroke-width="2.2"/>
+            <rect x="-2" y="-5" width="4" height="10" fill="#facc15"/>
+          </g>
+          <circle cx="-5" cy="4" r="5" fill="#facc15" stroke="#1b2234" stroke-width="2"/>
+          <rect x="-12" y="10" width="24" height="13" rx="6.5" fill="#b91c1c" stroke="#fef08a" stroke-width="1.6"/>
+          <text x="0" y="20" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="11" font-weight="800" fill="#fffbeb">炮</text>
+        </g>
+        <!-- Octagonal Red Chariot (Left Bottom) -->
+        <g transform="translate(72, 148)">
+          <polygon points="-12,-27 12,-27 27,-12 27,12 12,27 -12,27 -27,12 -27,-12" fill="url(#ctRedGem)" stroke="#1b2234" stroke-width="2.8"/>
+          <polygon points="-9,-21 9,-21 21,-9 21,9 9,21 -9,21 -21,9 -21,-9" fill="#fffbeb" stroke="#facc15" stroke-width="2.2"/>
+          <circle cx="0" cy="-4" r="10" fill="#dc2626" stroke="#1b2234" stroke-width="2.2"/>
+          <circle cx="0" cy="-4" r="4.5" fill="#facc15" stroke="#1b2234" stroke-width="1.6"/>
+          <rect x="-11" y="8" width="22" height="12" rx="6" fill="#b91c1c" stroke="#fef08a" stroke-width="1.5"/>
+          <text x="0" y="17.5" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="10" font-weight="800" fill="#fffbeb">俥</text>
+        </g>
+        <!-- Comic "CHIẾU!" Starburst -->
+        <g transform="translate(256, 56)">
+          <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">CHIẾU!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'co-vua',
+    title: 'Cờ Vua Xóm Trọ',
+    url: './co-vua/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Chuột / Chạm • 5 Phòng Online',
+    description: 'Cờ Vua chuẩn FIDE (Nhập thành, Bắt tốt qua đường, Phong cấp) với 3 bộ quân phá cách (Cyberpunk Hoàng Gia, Vương Quốc Xóm Trọ & Ngọc 3D), 5 phòng Online P2P & AI!',
+    ctaClass: 'cta-blue',
+    // Custom 16:10 inline SVG cover art: Cyber-Royal chess board with Pearl-Gold Sovereign King vs Obsidian-Neon Knight & CHIẾU BÍ! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cvBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e1b4b"/>
+            <stop offset="100%" stop-color="#090d1f"/>
+          </linearGradient>
+          <linearGradient id="cvWhite" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+          <linearGradient id="cvBlack" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4338ca"/>
+            <stop offset="100%" stop-color="#090b1a"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#cvBg)"/>
+        <!-- Stylized 6x4 Cyber Chess Board -->
+        <g transform="translate(20, 14)">
+          <rect x="-4" y="-4" width="288" height="176" rx="12" fill="#312e81" stroke="#1b2234" stroke-width="3.2"/>
+          <g>
+            <rect x="0" y="0" width="46.6" height="42" fill="#e2f1ff"/><rect x="46.6" y="0" width="46.6" height="42" fill="#3b6ea5"/>
+            <rect x="93.2" y="0" width="46.6" height="42" fill="#e2f1ff"/><rect x="139.8" y="0" width="46.6" height="42" fill="#3b6ea5"/>
+            <rect x="186.4" y="0" width="46.6" height="42" fill="#e2f1ff"/><rect x="233" y="0" width="47" height="42" fill="#3b6ea5"/>
+
+            <rect x="0" y="42" width="46.6" height="42" fill="#3b6ea5"/><rect x="46.6" y="42" width="46.6" height="42" fill="#e2f1ff"/>
+            <rect x="93.2" y="42" width="46.6" height="42" fill="#fde047"/><rect x="139.8" y="42" width="46.6" height="42" fill="#e2f1ff"/>
+            <rect x="186.4" y="42" width="46.6" height="42" fill="#3b6ea5"/><rect x="233" y="42" width="47" height="42" fill="#e2f1ff"/>
+
+            <rect x="0" y="84" width="46.6" height="42" fill="#e2f1ff"/><rect x="46.6" y="84" width="46.6" height="42" fill="#3b6ea5"/>
+            <rect x="93.2" y="84" width="46.6" height="42" fill="#e2f1ff"/><rect x="139.8" y="84" width="46.6" height="42" fill="#3b6ea5"/>
+            <rect x="186.4" y="84" width="46.6" height="42" fill="#fde047"/><rect x="233" y="84" width="47" height="42" fill="#3b6ea5"/>
+
+            <rect x="0" y="126" width="46.6" height="42" fill="#3b6ea5"/><rect x="46.6" y="126" width="46.6" height="42" fill="#e2f1ff"/>
+            <rect x="93.2" y="126" width="46.6" height="42" fill="#3b6ea5"/><rect x="139.8" y="126" width="46.6" height="42" fill="#e2f1ff"/>
+            <rect x="186.4" y="126" width="46.6" height="42" fill="#3b6ea5"/><rect x="233" y="126" width="47" height="42" fill="#e2f1ff"/>
+          </g>
+        </g>
+        <!-- Cyberpunk White Sovereign King (Left-Center) -->
+        <g transform="translate(106, 114)">
+          <ellipse cx="0" cy="40" rx="34" ry="7" fill="rgba(10,15,32,0.4)"/>
+          <polygon points="-32,36 -27,27 27,27 32,36 25,40 -25,40" fill="url(#cvWhite)" stroke="#1b2234" stroke-width="3"/>
+          <rect x="-22" y="30" width="44" height="5" rx="2.5" fill="#facc15" stroke="#1b2234" stroke-width="1.6"/>
+          <polygon points="-24,27 -17,2 -26,-15 -11,-24 0,-18 11,-24 26,-15 17,2 24,27" fill="url(#cvWhite)" stroke="#1b2234" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="-20" y="0" width="40" height="7" rx="3.5" fill="#facc15" stroke="#1b2234" stroke-width="2.2"/>
+          <polygon points="0,-13 8,-5 0,3 -8,-5" fill="#38bdf8" stroke="#1b2234" stroke-width="2.2"/>
+          <polygon points="-4,-44 4,-44 4,-36 11,-36 11,-28 4,-28 4,-21 -4,-21 -4,-28 -11,-28 -11,-36 -4,-36" fill="#facc15" stroke="#1b2234" stroke-width="2.4"/>
+        </g>
+        <!-- Cyberpunk Black Neon-Mane Knight (Right-Center) -->
+        <g transform="translate(206, 116)">
+          <ellipse cx="0" cy="38" rx="32" ry="7" fill="rgba(10,15,32,0.4)"/>
+          <polygon points="-30,34 -25,25 25,25 30,34 23,38 -23,38" fill="url(#cvBlack)" stroke="#1b2234" stroke-width="3"/>
+          <rect x="-20" y="28" width="40" height="5" rx="2.5" fill="#f43f5e" stroke="#1b2234" stroke-width="1.6"/>
+          <polygon points="4,-35 23,-26 15,-16 28,-7 18,3 25,13 15,25 3,22" fill="#f43f5e" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="-20,25 -13,6 -2,1 -13,3 -26,-3 -28,-12 -14,-24 -9,-37 2,-28 14,-22 16,-3 11,11 19,25" fill="url(#cvBlack)" stroke="#1b2234" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="-15,-15 -3,-18 -6,-11" fill="#e879f9" stroke="#1b2234" stroke-width="1.8"/>
+        </g>
+        <!-- Comic "CHIẾU BÍ!" Starburst -->
+        <g transform="translate(262, 50)">
+          <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="4" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">CHIẾU BÍ!</text>
         </g>
       </svg>
     `

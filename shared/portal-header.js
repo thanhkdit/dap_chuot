@@ -18,7 +18,9 @@
     { id: 'pico-xom-tro',     icon: '🔑', label: 'Pico Co-op', path: '../pico-xom-tro/index.html' },
     { id: 'san-nhay',          icon: '💃', label: 'Sàn Nhảy',   path: '../san-nhay/index.html' },
     { id: 'tiem-banh-tra-sua', icon: '🧋', label: 'Tiệm Bánh', path: '../tiem-banh-tra-sua/index.html' },
-    { id: 'khu-vuon-tren-may', icon: '☁️', label: 'Vườn Mây',  path: '../khu-vuon-tren-may/index.html' }
+    { id: 'khu-vuon-tren-may', icon: '☁️', label: 'Vườn Mây',  path: '../khu-vuon-tren-may/index.html' },
+    { id: 'co-tuong',          icon: '🏯', label: 'Cờ Tướng',  path: '../co-tuong/index.html' },
+    { id: 'co-vua',            icon: '♛',  label: 'Cờ Vua',    path: '../co-vua/index.html' }
   ];
 
   function detectCurrentGameId() {

@@ -1,0 +1,68 @@
+/* =========================================================================
+   RESPONSIVE UI FOR CỜ TƯỚNG XÓM TRỌ
+   ========================================================================= */
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1220px;
+    max-height: min(940px, calc(100dvh - 16px));
+  }
+}
+
+@media (max-width: 820px) {
+  .hud-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .turn-box {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .hud-controls {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+  .hud-controls .btn-hud-mini {
+    flex: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .arcade-window { border-radius: 14px; }
+  .topbar { padding: 5px 8px; gap: 5px; border-bottom-width: 2.5px; }
+  .brand-icon { width: 28px; height: 28px; font-size: 15px; border-width: 2px; border-radius: 8px; }
+  .brand-title { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  .room-pill { padding: 2px 7px; font-size: 10.5px; border-width: 2px; }
+  .glossy-btn { padding: 4px 8px; font-size: 12px; border-width: 2px; border-radius: 10px; }
+  .btn-txt { display: none; }
+
+  .game-body { padding: 5px; gap: 5px; }
+  .lobby-view { padding: 10px; gap: 8px; -webkit-overflow-scrolling: touch; }
+  .lobby-hero { padding: 9px 10px; flex-direction: column; align-items: stretch; }
+  .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .offline-row { grid-template-columns: 1fr; gap: 8px; }
+
+  .board-stage { border-width: 2.5px; border-radius: 12px; }
+  .modal-card { padding: 13px 12px; border-width: 3px; border-radius: 16px; max-height: calc(100% - 8px); overflow-y: auto; }
+  .modal-title { font-size: 19px; }
+  .play-footer { padding: 4px 6px; font-size: 10.5px; }
+  .chat-panel {
+    left: 6px;
+    bottom: 6px;
+    width: calc(100% - 12px);
+    height: min(300px, calc(100% - 12px));
+    border-width: 2.8px;
+  }
+}
+
+@media (max-width: 460px) {
+  .brand-title { font-size: 12.5px; }
+  .rooms-grid { grid-template-columns: 1fr; }
+  .p-cap { display: none; }
+  .play-footer { display: none; }
+}
+
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar { padding: 3px 7px; }
+  .game-body { padding: 3px; gap: 3px; }
+  .hud-bar { padding: 3px 4px; gap: 3px; }
+  .play-footer { display: none; }
+}

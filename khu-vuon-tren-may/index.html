@@ -31,6 +31,10 @@
         <button id="btnShopTop" class="glossy-mini-btn btn-green soft-shadow" type="button" title="Cửa hàng Hạt Giống, Chậu &amp; Trợ Thủ (E)">
           🏪 <span class="btn-txt">Cửa Hàng</span>
         </button>
+        <button id="btnHybridTop" class="glossy-mini-btn btn-teal soft-shadow" type="button" title="Sổ Lai Tạo 8 Hoa Đột Biến (L)">
+          🧬 <span class="btn-txt">Lai Tạo</span>
+          <span id="badgeHybridCount" class="btn-badge badge-teal">0/8</span>
+        </button>
         <button id="btnCraftTop" class="glossy-mini-btn btn-purple soft-shadow" type="button" title="Xưởng Chế Biến Trà &amp; Nước Hoa (C)">
           🏭 <span class="btn-txt">Xưởng Mây</span>
           <span id="badgeCraftReady" class="btn-badge hidden">0</span>
@@ -90,6 +94,14 @@
       </div>
 
       <div class="hud-group hud-right-group">
+        <button id="feverPill" class="fever-pill" type="button" title="Tưới chuẩn, đuổi Quạ &amp; hái hoa để nạp Nắng Vàng! Đầy 100% bấm (hoặc phím F) bật Giờ Vàng x3 tốc độ + Mưa Báu Vật!">
+          <span class="fv-ico">☀️</span>
+          <div class="fv-track">
+            <div id="hudFeverFill" class="fv-fill"></div>
+          </div>
+          <span id="hudFeverText" class="fv-text">0%</span>
+        </button>
+
         <div class="weather-pill" id="weatherPill" title="Thời tiết trên tầng mây tự động thay đổi theo chu kỳ">
           <span id="hudWeatherIcon" class="weather-icon">☀️</span>
           <span id="hudWeatherName" class="weather-name">Nắng Đẹp</span>
@@ -135,10 +147,10 @@
             </p>
 
             <div class="welcome-features">
-              <div class="wf-chip">🌱 <strong>Kéo quẹt liên hoàn</strong> để gieo, tưới &amp; gặt siêu đã</div>
-              <div class="wf-chip">🪴 <strong>6 loại chậu + Cường hóa ★+5</strong> phát sáng hào quang</div>
-              <div class="wf-chip">🦋 <strong>Bắt bọ vàng &amp; đập sâu</strong> nhặt Bụi Tiên nâng cấp</div>
-              <div class="wf-chip">💾 <strong>Tự động lưu vườn</strong> &amp; cây vẫn lớn khi rời trang</div>
+              <div class="wf-chip">💧 <strong>Giữ &amp; Thả tưới đúng Vùng Xanh</strong> để kích ★ Tưới Chuẩn (+65% tốc độ!)</div>
+              <div class="wf-chip">🧬 <strong>Xếp 2 loài hoa hợp cặp kề nhau</strong> tạo Dây Cộng Hưởng &amp; 8 Hoa Đột Biến x3–x4!</div>
+              <div class="wf-chip">🦅 <strong>Đuổi Quạ Đen trộm hoa</strong> bằng Dép Tông Lào &amp; lướt chuột hứng Báu Vật rơi!</div>
+              <div class="wf-chip">🔨 <strong>Canh Vạch Vàng Cường Hóa +5</strong> &amp; bật <strong>☀️ Giờ Vàng x3</strong> mưa xu ngập mây!</div>
             </div>
 
             <div id="welcomeOfflineBox" class="offline-box hidden"></div>
@@ -318,6 +330,34 @@
           </div>
         </div>
 
+        <!-- HYBRID CROSS-BREEDING BOOK OVERLAY -->
+        <div id="hybridOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">BÍ KÍP GHÉP CẶP HÀNG XÓM TRÊN MÂY</span>
+                <h2 class="card-heading compact-h">🧬 SỔ LAI TẠO HOA ĐỘT BIẾN</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">🌟 Khám phá: <strong id="hybridCountVal">0 / 8</strong></span>
+                <button class="modal-close-x" data-close-modal="hybridOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div class="hybrid-intro">
+                ✨ Đặt <strong>2 loài hoa hợp cặp nằm KỀ NHAU</strong> trên cùng tầng mây để kích hoạt <strong>Dây Cộng Hưởng (+25% tốc độ)</strong> và có cơ hội nở ra <strong>Hoa Đột Biến Hoàng Kim</strong> bán giá <strong>x3–x4.5</strong>, kèm mưa xu rơi trên mây! Ngoài ra, <strong>đổi loài hoa luân canh</strong> trên chậu sẽ kích <strong>🌿 Đất Tốt (+20%)</strong>!
+              </div>
+              <div id="hybridGrid" class="item-grid"></div>
+            </div>
+
+            <div class="modal-footer">
+              <span class="footer-tip">💡 Xếp xen kẽ các cặp hoa (vd: 🌼-🌹-🌻-🌷) để nối chuỗi cộng hưởng cả tầng!</span>
+              <button class="candy-btn candy-green candy-sm soft-shadow" data-close-modal="hybridOverlay" type="button">✅ Quay Lại Xếp Hoa</button>
+            </div>
+          </div>
+        </div>
+
         <!-- GUIDE OVERLAY -->
         <div id="guideOverlay" class="overlay hidden">
           <div class="flash-card modal-wide">
@@ -334,35 +374,36 @@
             <div class="modal-scroll-body">
               <div class="guide-grid">
                 <div class="guide-card">
-                  <h3>👆 Thao Tác Siêu Mượt</h3>
+                  <h3>💧 Tưới Chuẩn, Luân Canh &amp; Lai Tạo</h3>
                   <ul>
-                    <li><strong>Chế độ Đa Năng (👆)</strong>: Bấm vào chậu nào game tự làm đúng việc đó — <em>đập sâu → gặt hoa chín → tưới đất khô → gieo hạt</em>!</li>
-                    <li><strong>Giữ chuột &amp; kéo quẹt</strong> qua nhiều chậu liên tiếp để gieo hạt, tưới nước, bón phân hoặc thu hoạch hàng loạt cực đã tay!</li>
-                    <li><strong>Cuộn con lăn chuột</strong> hoặc bấm thanh <strong>☁️1–☁️5</strong> bên phải (hoặc phím <span class="inline-k">W/S</span>, <span class="inline-k">↑/↓</span>) để lên xuống giữa 5 Tầng Mây.</li>
+                    <li><strong>Giữ chuột trên chậu khô</strong> để vòng độ ẩm tăng dần — <strong>thả tay đúng Vùng Xanh Ngọc</strong> sẽ nổ <strong>★ Tưới Chuẩn (+65% tốc độ)</strong>! Đừng tưới tràn kẻo úng nước nhé!</li>
+                    <li><strong>Lai Tạo Hàng Xóm (🧬)</strong>: Xếp 2 loài hoa hợp cặp nằm cạnh nhau (vd: 🌼 Cúc + 🌹 Hồng) để bật <strong>Dây Cộng Hưởng</strong> &amp; nở <strong>Hoa Đột Biến x3–x4.5</strong>!</li>
+                    <li><strong>Luân Canh Đất Tốt</strong>: Đổi sang loài hoa khác vụ trước trên cùng chậu để nhận <strong>🌿 +20% tốc độ lớn</strong>.</li>
                   </ul>
                 </div>
                 <div class="guide-card">
-                  <h3>🪴 Chậu Xịn &amp; Cường Hóa ★+5</h3>
+                  <h3>🦅 Quạ Đen, Mưa Báu Vật &amp; Cường Hóa</h3>
                   <ul>
-                    <li>Mua chậu mới trong <strong>Cửa Hàng</strong> rồi chọn công cụ <strong>🪴 Sửa Chậu</strong> (hoặc bấm trực tiếp vào thân chậu) để lắp đặt.</li>
-                    <li>Dùng <strong>✨ Bụi Tiên</strong> nhặt được khi bắt bọ, thu hoạch &amp; giao đơn để <strong>Cường Hóa chậu lên +5</strong>: chậu phát hào quang lung linh, tăng mạnh tốc độ lớn &amp; sản lượng!</li>
-                  </ul>
-                </div>
-                <div class="guide-card">
-                  <h3>🐛 Sâu Bọ &amp; Thời Tiết Động</h3>
-                  <ul>
-                    <li><strong>🐛 Sâu Xanh</strong> bò lên làm chậm lớn — bấm vào để phóng <strong>Dép Tông Lào vàng</strong> vỗ "CHÁT!" lấy EXP!</li>
-                    <li><strong>🐞 Bọ Rùa / 🦋 Bướm Pha Lê</strong> bay lượn quanh hoa nở — chạm bắt để nhận <strong>Bụi Tiên ✨</strong> &amp; Vàng!</li>
-                    <li><strong>🌧️ Mưa Rào</strong> tự tưới đầy nước toàn bộ chậu; <strong>🌈 Cầu Vồng</strong> tăng +40% tốc độ lớn; <strong>✨ Đêm Sao Băng</strong> x2 bọ vàng!</li>
+                    <li><strong>🦅 Quạ Đen kính râm</strong> bất ngờ bay xuống trộm hoa — bấm ném <strong>3 phát Dép Tông Lào</strong> đuổi bay để nổ Túi Báu Vật!</li>
+                    <li><strong>Lướt chuột qua đồng xu / dù Bụi Tiên rơi</strong> trên màn hình để hút combo nhận 100% thưởng!</li>
+                    <li>Đầy 100% <strong>☀️ Nắng Vàng</strong> → bấm nút (hoặc <span class="inline-k">F</span>) bật <strong>Giờ Vàng x3 tốc độ + Mưa Báu Vật</strong>!</li>
+                    <li>Khi cường hóa chậu (<span class="inline-k">7</span>), <strong>canh kim trúng Vạch Vàng</strong> để cộng thêm tới <strong>+40% tỷ lệ thành công</strong>!</li>
                   </ul>
                 </div>
                 <div class="guide-card">
                   <h3>⌨️ Phím Tắt Nhanh</h3>
                   <ul>
-                    <li><span class="inline-k">1</span>–<span class="inline-k">7</span> Chọn nhanh 7 công cụ trên thanh Dock</li>
+                    <li><span class="inline-k">1</span>–<span class="inline-k">7</span> Chọn công cụ • <span class="inline-k">F</span> Bật Giờ Nắng Vàng x3</li>
                     <li><span class="inline-k">W</span>/<span class="inline-k">S</span> hoặc <span class="inline-k">↑</span>/<span class="inline-k">↓</span> Chuyển Tầng Mây</li>
-                    <li><span class="inline-k">E</span> Mở Cửa Hàng • <span class="inline-k">C</span> Xưởng Chế Biến • <span class="inline-k">O</span> Đơn Hàng • <span class="inline-k">K</span> Kho Mây • <span class="inline-k">Q</span> Nhiệm Vụ</li>
-                    <li><span class="inline-k">Space</span> Thu hoạch nhanh tất cả hoa chín ở tầng đang xem!</li>
+                    <li><span class="inline-k">E</span> Cửa Hàng • <span class="inline-k">L</span> Sổ Lai Tạo • <span class="inline-k">C</span> Xưởng • <span class="inline-k">O</span> Đơn Hàng • <span class="inline-k">K</span> Kho • <span class="inline-k">Q</span> Nhiệm Vụ</li>
+                    <li><span class="inline-k">Space</span> Thu hoạch nhanh tầng đang xem (hoặc đập vạch cường hóa!)</li>
+                  </ul>
+                </div>
+                <div class="guide-card">
+                  <h3>👆 Mẹo Chơi Pro Không Bị Mỏi Tay</h3>
+                  <ul>
+                    <li>Chế độ <strong>👆 Đa Năng</strong> thông minh: tap nhanh để gặt/đập sâu/gieo, hoặc <strong>giữ tay lên chậu khô</strong> để canh vòng Tưới Chuẩn!</li>
+                    <li>Khi hoa nở rộ, <strong>gặt đúng nhịp Vòng Sáng Vàng thu vào khít bông hoa</strong> sẽ nhận thưởng <strong>★ HÁI ĐỈNH (+35% Vàng)</strong>!</li>
                   </ul>
                 </div>
               </div>

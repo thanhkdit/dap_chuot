@@ -13,6 +13,7 @@ const GardenState = (function () {
     topFloorBadge: document.getElementById('topFloorBadge'),
     // Topbar buttons & badges
     btnShopTop: document.getElementById('btnShopTop'),
+    btnHybridTop: document.getElementById('btnHybridTop'),
     btnCraftTop: document.getElementById('btnCraftTop'),
     btnOrderTop: document.getElementById('btnOrderTop'),
     btnBarnTop: document.getElementById('btnBarnTop'),
@@ -21,6 +22,7 @@ const GardenState = (function () {
     btnBgm: document.getElementById('btnBgm'),
     btnSound: document.getElementById('btnSound'),
     btnResetTop: document.getElementById('btnResetTop'),
+    badgeHybridCount: document.getElementById('badgeHybridCount'),
     badgeCraftReady: document.getElementById('badgeCraftReady'),
     badgeOrderReady: document.getElementById('badgeOrderReady'),
     badgeQuestReady: document.getElementById('badgeQuestReady'),
@@ -35,6 +37,9 @@ const GardenState = (function () {
     hudDust: document.getElementById('hudDust'),
     hudFertPill: document.getElementById('hudFertPill'),
     hudFert: document.getElementById('hudFert'),
+    feverPill: document.getElementById('feverPill'),
+    hudFeverFill: document.getElementById('hudFeverFill'),
+    hudFeverText: document.getElementById('hudFeverText'),
     weatherPill: document.getElementById('weatherPill'),
     hudWeatherIcon: document.getElementById('hudWeatherIcon'),
     hudWeatherName: document.getElementById('hudWeatherName'),
@@ -86,6 +91,9 @@ const GardenState = (function () {
     questOverlay: document.getElementById('questOverlay'),
     questList: document.getElementById('questList'),
     questDoneCount: document.getElementById('questDoneCount'),
+    hybridOverlay: document.getElementById('hybridOverlay'),
+    hybridGrid: document.getElementById('hybridGrid'),
+    hybridCountVal: document.getElementById('hybridCountVal'),
     guideOverlay: document.getElementById('guideOverlay'),
     levelUpOverlay: document.getElementById('levelUpOverlay'),
     levelUpTitle: document.getElementById('levelUpTitle'),
@@ -101,11 +109,14 @@ const GardenState = (function () {
       potId: potId || 'clay',
       enchant: 0,
       pity: 0,
-      plant: null,       // { flowerId, progress (0..1), ready, bug, fertilized }
-      water: 0,          // 0..1 soil moisture
-      bounce: 0,         // squash/stretch visual offset
+      plant: null,          // { flowerId, progress (0..1), ready, bug, hybridId }
+      water: 0,             // 0..1 soil moisture
+      waterQuality: 'none', // 'none' | 'normal' | 'perfect' | 'over'
+      lastFlowerId: null,   // crop rotation memory
+      sameStreak: 0,        // consecutive same-species count
+      bounce: 0,            // squash/stretch visual offset
       bounceVel: 0,
-      glow: 0,           // highlight flash 0..1
+      glow: 0,              // highlight flash 0..1
       swayPhase: Math.random() * Math.PI * 2
     };
   }
@@ -123,25 +134,30 @@ const GardenState = (function () {
       };
     });
 
-    // Starter lively pots on Floor 1 so the player gets instant gratification!
-    floors[0].slots[0].plant = { flowerId: 'daisy', progress: 1, ready: true, bug: false };
-    floors[0].slots[0].water = 0.85;
-    floors[0].slots[1].plant = { flowerId: 'daisy', progress: 0.82, ready: false, bug: false };
-    floors[0].slots[1].water = 0.7;
-    floors[0].slots[2].plant = { flowerId: 'rose', progress: 0.45, ready: false, bug: false };
-    floors[0].slots[2].water = 0.0; // dry so player can water it!
+    // Starter lively pots on Floor 1: Daisy + Rose side-by-side so player immediately sees Synergy Beam!
+    floors[0].slots[0].plant = { flowerId: 'daisy', progress: 1, ready: true, bug: false, hybridId: null };
+    floors[0].slots[0].water = 0.78;
+    floors[0].slots[0].waterQuality = 'perfect';
+    floors[0].slots[1].plant = { flowerId: 'rose', progress: 0.58, ready: false, bug: false, hybridId: null };
+    floors[0].slots[1].water = 0.15; // dry so player can test Hold-to-Water Sweet Spot immediately!
+    floors[0].slots[1].waterQuality = 'none';
+    floors[0].slots[2].plant = { flowerId: 'daisy', progress: 0.85, ready: false, bug: false, hybridId: null };
+    floors[0].slots[2].water = 0.75;
+    floors[0].slots[2].waterQuality = 'perfect';
 
     return {
-      version: 1,
+      version: 2,
       level: 1,
       exp: 0,
       gold: 380,
       dust: 12,
       fertilizer: 6,
-      seeds: { daisy: 6, rose: 3 },
+      seeds: { daisy: 6, rose: 4 },
       flowers: { daisy: 2 },
       products: {},
       potStock: { porcelain: 1 },
+      hybridsFound: {},
+      fever: { energy: 35, activeTimer: 0 },
       helpers: { bees: 0, raincloud: 0, magnet: 0 },
       floors,
       machines: {
@@ -159,7 +175,11 @@ const GardenState = (function () {
         enchants: 0,
         crafted: 0,
         floorsOpen: 1,
-        totalGoldEarned: 0
+        totalGoldEarned: 0,
+        hybrids: 0,
+        crowsBeaten: 0,
+        feversUsed: 0,
+        perfectWaters: 0
       },
       weather: { index: 0, timer: CFG.WEATHERS[0].duration },
       selectedTool: 'smart',
@@ -195,7 +215,9 @@ const GardenState = (function () {
       questReady: -1,
       miniQuestKey: '',
       seedKey: '',
-      elevKey: ''
+      elevKey: '',
+      feverKey: '',
+      hybridCount: -1
     }
   };
 
@@ -213,6 +235,13 @@ const GardenState = (function () {
     merged.flowers = Object.assign({}, raw.flowers || {});
     merged.products = Object.assign({}, raw.products || {});
     merged.potStock = Object.assign({}, raw.potStock || {});
+    merged.hybridsFound = Object.assign({}, raw.hybridsFound || {});
+    merged.fever = raw.fever && typeof raw.fever === 'object'
+      ? {
+          energy: Math.max(0, Math.min(100, Number(raw.fever.energy) || 0)),
+          activeTimer: Math.max(0, Number(raw.fever.activeTimer) || 0)
+        }
+      : { energy: 0, activeTimer: 0 };
     merged.helpers = Object.assign({ bees: 0, raincloud: 0, magnet: 0 }, raw.helpers || {});
     merged.questsClaimed = Object.assign({}, raw.questsClaimed || {});
     merged.stats = Object.assign({}, def.stats, raw.stats || {});
@@ -229,13 +258,17 @@ const GardenState = (function () {
           slot.enchant = Math.max(0, Math.min(5, Math.floor(Number(rs.enchant) || 0)));
           slot.pity = Math.max(0, Math.floor(Number(rs.pity) || 0));
           slot.water = Math.max(0, Math.min(1, Number(rs.water) || 0));
+          slot.waterQuality = ['none', 'normal', 'perfect', 'over'].includes(rs.waterQuality) ? rs.waterQuality : (slot.water > 0.05 ? 'normal' : 'none');
+          slot.lastFlowerId = rs.lastFlowerId && CFG.FLOWER_MAP[rs.lastFlowerId] ? rs.lastFlowerId : null;
+          slot.sameStreak = Math.max(0, Math.floor(Number(rs.sameStreak) || 0));
           if (rs.plant && CFG.FLOWER_MAP[rs.plant.flowerId]) {
             const p = Math.max(0, Math.min(1, Number(rs.plant.progress) || 0));
             slot.plant = {
               flowerId: rs.plant.flowerId,
               progress: p,
               ready: p >= 1 || !!rs.plant.ready,
-              bug: !!rs.plant.bug
+              bug: !!rs.plant.bug,
+              hybridId: rs.plant.hybridId && CFG.HYBRID_MAP[rs.plant.hybridId] ? rs.plant.hybridId : null
             };
           }
         }
@@ -290,7 +323,7 @@ const GardenState = (function () {
         if (!slot.plant || slot.plant.ready) continue;
         const flower = CFG.FLOWER_MAP[slot.plant.flowerId];
         if (!flower) continue;
-        const speed = computeSlotSpeed(data, f, slot);
+        const speed = computeSlotSpeed(data, f, slot, s);
         const delta = (elapsedSec * speed) / flower.growTime;
         slot.plant.progress = Math.min(1, slot.plant.progress + delta);
         if (slot.plant.progress >= 1) {
@@ -328,7 +361,28 @@ const GardenState = (function () {
     return { elapsedSec: Math.round(elapsedSec), bloomed, craftedDone };
   }
 
-  function computeSlotSpeed(data, floorIdx, slot) {
+  function getSlotSynergy(data, floorIdx, slotIdx) {
+    const fl = data.floors[floorIdx];
+    if (!fl || !fl.unlocked) return null;
+    const slot = fl.slots[slotIdx];
+    if (!slot || !slot.plant) return null;
+    const fid = slot.plant.flowerId;
+    const neighbors = [slotIdx - 1, slotIdx + 1];
+    for (let i = 0; i < neighbors.length; i++) {
+      const ni = neighbors[i];
+      if (ni < 0 || ni >= fl.slots.length) continue;
+      // Do not connect across the central beanstalk gap (between slot 2 and slot 3)
+      if ((slotIdx === 2 && ni === 3) || (slotIdx === 3 && ni === 2)) continue;
+      const nb = fl.slots[ni];
+      if (nb && nb.plant) {
+        const hyb = CFG.findSynergy(fid, nb.plant.flowerId);
+        if (hyb) return hyb;
+      }
+    }
+    return null;
+  }
+
+  function computeSlotSpeed(data, floorIdx, slot, slotIdx) {
     const floorCfg = CFG.FLOORS[floorIdx];
     const potCfg = CFG.POT_MAP[slot.potId] || CFG.POT_MAP.clay;
     const enchCfg = slot.enchant > 0 ? CFG.ENCHANT_LEVELS[slot.enchant] : null;
@@ -342,10 +396,28 @@ const GardenState = (function () {
       + (enchCfg ? enchCfg.speedBonus : 0)
       + beeBonus;
 
-    if (slot.water > 0.02) mult *= 1.35;
+    // Neighbor Synergy bonus (+25%)
+    if (typeof slotIdx === 'number' && getSlotSynergy(data, floorIdx, slotIdx)) {
+      mult += 0.25;
+    }
+
+    // Soil crop rotation bonus/penalty
+    if (slot.plant) {
+      if (slot.sameStreak === 0 && slot.lastFlowerId) mult += 0.2;
+      else if (slot.sameStreak >= 3) mult -= 0.1;
+    }
+
+    // Water quality multiplier (Perfect Hold-Water = +65%!)
+    if (slot.water > 0.02) {
+      if (slot.waterQuality === 'perfect') mult *= 1.65;
+      else if (slot.waterQuality === 'over') mult *= 0.85;
+      else mult *= 1.3;
+    }
+
     mult *= weather.speedMult;
+    if (data.fever && data.fever.activeTimer > 0) mult *= CFG.FEVER.speedMult;
     if (slot.plant && slot.plant.bug) mult *= 0.45;
-    return mult;
+    return Math.max(0.25, mult);
   }
 
   function loadFromStorage() {
@@ -384,6 +456,11 @@ const GardenState = (function () {
         flowers: d.flowers,
         products: d.products,
         potStock: d.potStock,
+        hybridsFound: d.hybridsFound,
+        fever: {
+          energy: Math.round(d.fever.energy || 0),
+          activeTimer: Math.round(d.fever.activeTimer || 0)
+        },
         helpers: d.helpers,
         floors: d.floors.map(f => ({
           index: f.index,
@@ -393,11 +470,15 @@ const GardenState = (function () {
             enchant: s.enchant,
             pity: s.pity,
             water: Number(s.water.toFixed(2)),
+            waterQuality: s.waterQuality || 'none',
+            lastFlowerId: s.lastFlowerId || null,
+            sameStreak: s.sameStreak || 0,
             plant: s.plant ? {
               flowerId: s.plant.flowerId,
               progress: Number(s.plant.progress.toFixed(3)),
               ready: !!s.plant.ready,
-              bug: !!s.plant.bug
+              bug: !!s.plant.bug,
+              hybridId: s.plant.hybridId || null
             } : null
           }))
         })),
@@ -441,7 +522,7 @@ const GardenState = (function () {
     c.level = -1; c.exp = -1; c.gold = -1; c.dust = -1; c.fert = -1;
     c.weatherIdx = -1; c.weatherSec = -1; c.floorIdx = -1;
     c.craftReady = -1; c.orderReady = -1; c.questReady = -1;
-    c.miniQuestKey = ''; c.seedKey = ''; c.elevKey = '';
+    c.miniQuestKey = ''; c.seedKey = ''; c.elevKey = ''; c.feverKey = ''; c.hybridCount = -1;
   }
 
   function formatNum(n) {
@@ -613,6 +694,27 @@ const GardenState = (function () {
       setBadge(DOM.badgeQuestReady, qr);
     }
 
+    const hybCount = Object.keys(d.hybridsFound || {}).filter(k => d.hybridsFound[k] > 0).length;
+    if (force || c.hybridCount !== hybCount) {
+      c.hybridCount = hybCount;
+      if (DOM.badgeHybridCount) DOM.badgeHybridCount.textContent = `${hybCount}/${CFG.HYBRIDS.length}`;
+    }
+
+    const fvActive = d.fever.activeTimer > 0;
+    const fvPct = fvActive
+      ? Math.round((d.fever.activeTimer / CFG.FEVER.duration) * 100)
+      : Math.round(d.fever.energy || 0);
+    const fvKey = `${fvActive ? 'A' : (fvPct >= 100 ? 'R' : 'N')}:${fvPct}:${Math.ceil(d.fever.activeTimer)}`;
+    if (force || c.feverKey !== fvKey) {
+      c.feverKey = fvKey;
+      DOM.hudFeverFill.style.width = `${Math.max(0, Math.min(100, fvPct))}%`;
+      DOM.feverPill.classList.toggle('is-ready', !fvActive && fvPct >= 100);
+      DOM.feverPill.classList.toggle('is-active', fvActive);
+      DOM.hudFeverText.textContent = fvActive
+        ? `x3 ${Math.ceil(d.fever.activeTimer)}s!`
+        : (fvPct >= 100 ? 'BẬT x3!' : `${fvPct}%`);
+    }
+
     const mq = getActiveMiniQuest(d);
     const mqKey = mq ? `${mq.quest.id}:${mq.prog}:${mq.claimable ? 1 : 0}` : 'ALL_DONE';
     if (force || c.miniQuestKey !== mqKey) {
@@ -689,6 +791,7 @@ const GardenState = (function () {
     DOM,
     runtime,
     makeEmptySlot,
+    getSlotSynergy,
     computeSlotSpeed,
     loadFromStorage,
     saveNow,

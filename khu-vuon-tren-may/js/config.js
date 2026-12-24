@@ -652,8 +652,138 @@ const KVTM_CONFIG = (function () {
     { id: 'q_order5',     title: 'Giao thành công 5 đơn Khinh Khí Cầu',  stat: 'ordersDone', target: 5,   rewardGold: 780,  rewardExp: 190, rewardDust: 18 },
     { id: 'q_floor3',     title: 'Mở khóa Tầng Mây 3 (Mây Hoàng Kim)',   stat: 'floorsOpen', target: 3,   rewardGold: 1100, rewardExp: 260, rewardDust: 22 },
     { id: 'q_harvest40',  title: 'Thu hoạch 40 lượt hoa trên mây',       stat: 'harvested',  target: 40,  rewardGold: 1600, rewardExp: 340, rewardDust: 28 },
-    { id: 'q_floor5',     title: 'Chinh phục Đỉnh Tầng Mây 5 Thần Tiên', stat: 'floorsOpen', target: 5,   rewardGold: 3500, rewardExp: 650, rewardDust: 50 }
+    { id: 'q_floor5',     title: 'Chinh phục Đỉnh Tầng Mây 5 Thần Tiên', stat: 'floorsOpen', target: 5,   rewardGold: 3500, rewardExp: 650, rewardDust: 50 },
+    { id: 'q_hybrid1',    title: 'Lai tạo thành công 1 Hoa Đột Biến',     stat: 'hybrids',    target: 1,   rewardGold: 320,  rewardExp: 90,  rewardDust: 10 },
+    { id: 'q_crow1',      title: 'Dùng Dép Tông Lào đuổi 1 Quạ Đen',      stat: 'crowsBeaten',target: 1,   rewardGold: 260,  rewardExp: 75,  rewardDust: 8 },
+    { id: 'q_fever1',     title: 'Kích hoạt 1 lần Giờ Nắng Vàng x3',      stat: 'feversUsed', target: 1,   rewardGold: 380,  rewardExp: 100, rewardDust: 10 }
   ];
+
+  // 8 Cross-Breed Hybrid Flowers (created when compatible flowers grow side-by-side!)
+  const HYBRIDS = [
+    {
+      id: 'hyb_canary_rose',
+      name: 'Hồng Hoàng Yến',
+      icon: '🌺',
+      pair: ['daisy', 'rose'],
+      mult: 3.0,
+      discoveryGold: 240,
+      discoveryDust: 6,
+      beamColor: '#fb7185',
+      glowColor: '#fde047',
+      desc: 'Đặt Hoa Cúc Vàng cạnh Hoa Hồng Đỏ — cánh hồng viền vàng rực rỡ!'
+    },
+    {
+      id: 'hyb_solar_rose',
+      name: 'Hồng Nhật Quang',
+      icon: '🔥',
+      pair: ['rose', 'sunflower'],
+      mult: 3.2,
+      discoveryGold: 340,
+      discoveryDust: 8,
+      beamColor: '#f97316',
+      glowColor: '#facc15',
+      desc: 'Đặt Hoa Hồng Đỏ cạnh Hướng Dương — tỏa ánh nắng chói chang!'
+    },
+    {
+      id: 'hyb_royal_tulip',
+      name: 'Tulip Hoàng Gia',
+      icon: '👑',
+      pair: ['sunflower', 'tulip'],
+      mult: 3.3,
+      discoveryGold: 420,
+      discoveryDust: 9,
+      beamColor: '#c084fc',
+      glowColor: '#fde047',
+      desc: 'Đặt Hướng Dương cạnh Tulip Tím — vương miện vàng quý tộc!'
+    },
+    {
+      id: 'hyb_cream_berry',
+      name: 'Dâu Kem Mây',
+      icon: '🍰',
+      pair: ['strawberry', 'daisy'],
+      mult: 3.2,
+      discoveryGold: 480,
+      discoveryDust: 10,
+      beamColor: '#f472b6',
+      glowColor: '#fffbeb',
+      desc: 'Đặt Dâu Tây Mây cạnh Hoa Cúc Vàng — thơm béo như bánh kem!'
+    },
+    {
+      id: 'hyb_mystic_violet',
+      name: 'Oải Hương Huyền Bí',
+      icon: '🔮',
+      pair: ['lavender', 'tulip'],
+      mult: 3.5,
+      discoveryGold: 620,
+      discoveryDust: 12,
+      beamColor: '#818cf8',
+      glowColor: '#e879f9',
+      desc: 'Đặt Oải Hương cạnh Tulip Tím — phát sáng tím pha lê kỳ ảo!'
+    },
+    {
+      id: 'hyb_gold_lotus',
+      name: 'Sen Vàng Phú Quý',
+      icon: '🏮',
+      pair: ['lotus', 'orange'],
+      mult: 3.6,
+      discoveryGold: 860,
+      discoveryDust: 15,
+      beamColor: '#fb923c',
+      glowColor: '#fef08a',
+      desc: 'Đặt Hoa Sen Hồng cạnh Cam Mật — sen vàng lấp lánh xóm trọ!'
+    },
+    {
+      id: 'hyb_snow_sakura',
+      name: 'Anh Đào Tuyết Ngọc',
+      icon: '🎐',
+      pair: ['sakura', 'lotus'],
+      mult: 3.8,
+      discoveryGold: 1180,
+      discoveryDust: 18,
+      beamColor: '#f9a8d4',
+      glowColor: '#7dd3fc',
+      desc: 'Đặt Anh Đào Trên Mây cạnh Hoa Sen Hồng — cánh ngọc bồng bềnh!'
+    },
+    {
+      id: 'hyb_galaxy_bloom',
+      name: 'Ngân Hà Vĩnh Cửu',
+      icon: '🌌',
+      pair: ['moonflower', 'sakura'],
+      mult: 4.5,
+      discoveryGold: 2200,
+      discoveryDust: 30,
+      beamColor: '#38bdf8',
+      glowColor: '#e879f9',
+      desc: 'Đặt Tuyết Liên Trăng Vàng cạnh Anh Đào — tuyệt tác huyền thoại x4.5!'
+    }
+  ];
+
+  // Fast pair lookup for neighbor synergy
+  const SYNERGY_MAP = Object.create(null);
+  const HYBRID_MAP = Object.create(null);
+  HYBRIDS.forEach(h => {
+    HYBRID_MAP[h.id] = h;
+    SYNERGY_MAP[h.pair[0] + '|' + h.pair[1]] = h;
+    SYNERGY_MAP[h.pair[1] + '|' + h.pair[0]] = h;
+  });
+
+  function findSynergy(flowerA, flowerB) {
+    if (!flowerA || !flowerB || flowerA === flowerB) return null;
+    return SYNERGY_MAP[flowerA + '|' + flowerB] || null;
+  }
+
+  // Skill mechanic constants
+  const WATER_SWEET = {
+    min: 0.64,
+    max: 0.88,
+    over: 0.96,
+    fillRate: 0.78 // full 0->1 in ~1.28 seconds while holding pointer
+  };
+
+  const FEVER = {
+    duration: 16,
+    speedMult: 3.0
+  };
 
   // Fast lookup maps
   const FLOWER_MAP = Object.create(null);
@@ -695,6 +825,11 @@ const KVTM_CONFIG = (function () {
     WEATHER_MAP,
     CUSTOMERS,
     QUESTS,
+    HYBRIDS,
+    HYBRID_MAP,
+    findSynergy,
+    WATER_SWEET,
+    FEVER,
     expForLevel
   };
 })();

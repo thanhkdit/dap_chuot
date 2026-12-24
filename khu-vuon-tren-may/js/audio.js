@@ -284,6 +284,47 @@ const GardenAudio = (function () {
     playError() {
       if (!throttle('err', 120)) return;
       playTone(220, 0.11, 'square', 0.06, 0, 170);
+    },
+
+    playPerfectWater() {
+      if (!throttle('pwater', 70)) return;
+      [659.25, 880, 1318.5].forEach((n, i) => playTone(n, 0.14, 'sine', 0.11, i * 0.04));
+    },
+
+    playOverWater() {
+      if (!throttle('owater', 100)) return;
+      playTone(260, 0.12, 'sine', 0.11, 0, 160);
+      playTone(190, 0.12, 'sine', 0.1, 0.07, 130);
+    },
+
+    playCrowAlert() {
+      if (!throttle('crow', 180)) return;
+      playTone(520, 0.11, 'sawtooth', 0.09, 0, 340);
+      playTone(540, 0.13, 'sawtooth', 0.09, 0.14, 310);
+    },
+
+    playCrowHit() {
+      if (!throttle('crowHit', 60)) return;
+      playNoise(0.1, 0.22, 1900, 0);
+      playTone(300, 0.1, 'sawtooth', 0.12, 0, 140);
+      playTone(760, 0.08, 'triangle', 0.1, 0.04, 1040);
+    },
+
+    playLootPickup(combo) {
+      if (!throttle('loot', 40)) return;
+      const step = Math.min(combo || 0, 10);
+      const f = 740 * Math.pow(1.07, step);
+      playTone(f, 0.1, 'triangle', 0.11, 0, f * 1.18);
+    },
+
+    playHybridBloom() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+      notes.forEach((n, i) => playTone(n, 0.22, 'sine', 0.11, i * 0.045));
+    },
+
+    playFeverStart() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093];
+      notes.forEach((n, i) => playTone(n, 0.25, 'triangle', 0.13, i * 0.05));
     }
   };
 })();

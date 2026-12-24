@@ -19,6 +19,8 @@
   let dragVisited = new Set();
   let wheelLockUntil = 0;
   let craftRefreshTimer = 0;
+  let enchantMeterPhase = 0;
+  let enchantNeedlePos = 50; // 0..100%
 
   // =========================================================================
   // MODAL MANAGEMENT
@@ -26,6 +28,7 @@
   const ALL_MODALS = [
     'welcomeOverlay',
     'shopOverlay',
+    'hybridOverlay',
     'barnOverlay',
     'craftOverlay',
     'orderOverlay',
@@ -57,11 +60,48 @@
     const id = ST.runtime.activeModal;
     if (!id) return;
     if (id === 'shopOverlay') renderShopModal();
+    else if (id === 'hybridOverlay') renderHybridModal();
     else if (id === 'barnOverlay') renderBarnModal();
     else if (id === 'craftOverlay') renderCraftModal();
     else if (id === 'orderOverlay') renderOrderModal();
     else if (id === 'potOverlay') renderPotModal();
     else if (id === 'questOverlay') renderQuestModal();
+  }
+
+  function renderHybridModal() {
+    const d = ST.runtime.data;
+    let foundCnt = 0;
+    let html = '';
+
+    CFG.HYBRIDS.forEach(h => {
+      const fA = CFG.FLOWER_MAP[h.pair[0]];
+      const fB = CFG.FLOWER_MAP[h.pair[1]];
+      const count = (d.hybridsFound && d.hybridsFound[h.id]) || 0;
+      const discovered = count > 0;
+      if (discovered) foundCnt++;
+      const reqLv = Math.max(fA.unlockLevel, fB.unlockLevel);
+      const unlocked = d.level >= reqLv;
+
+      html += `
+        <div class="shop-item hybrid-card${discovered ? ' discovered' : ''}${!unlocked ? ' locked-item' : ''}">
+          <div class="si-top">
+            <div class="si-ico">${discovered ? h.icon : '❓'}</div>
+            <div class="si-info">
+              <div class="si-name">${discovered ? h.name : (unlocked ? 'Hoa Đột Biến Chưa Mở' : `🔒 Mở ở Cấp ${reqLv}`)}</div>
+              <div class="si-meta">💰 Giá bán x${h.mult} • Thưởng lần đầu: +${ST.formatNum(h.discoveryGold)}🪙 +${h.discoveryDust}✨</div>
+              <div class="si-desc">${h.desc}</div>
+            </div>
+          </div>
+          <div class="si-actions">
+            <span class="hybrid-pair-pill">${fA.icon} ${fA.name.replace('Hoa ', '')} + ${fB.icon} ${fB.name.replace('Hoa ', '')}</span>
+            <span class="si-owned">${discovered ? `🌟 Đã nở: x${count}` : '🔍 Chưa tìm thấy'}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    D.hybridCountVal.textContent = `${foundCnt} / ${CFG.HYBRIDS.length}`;
+    D.hybridGrid.innerHTML = html;
   }
 
   // =========================================================================
@@ -464,10 +504,23 @@
             <div style="font-family:var(--font-fat);font-size:15px;color:#581c87;">
               ⚡ CƯỜNG HÓA LÊN ★ +${nextEnch.level}
             </div>
-            <div class="enchant-rate">🎯 Tỷ lệ: ${rate}%${slot.pity > 0 ? ` (+${slot.pity * Math.round(nextEnch.pityStep * 100)}% May Mắn)` : ''}</div>
+            <div class="enchant-rate">🎯 Gốc: ${rate}%${slot.pity > 0 ? ` (+${slot.pity * Math.round(nextEnch.pityStep * 100)}% May Mắn)` : ''} • Canh Vạch +25%~40%!</div>
           </div>
-          <div style="font-size:12.5px;font-weight:700;color:#4c1d95;margin-bottom:9px;">
-            Hiệu quả khi đạt +${nextEnch.level}: <strong>+${Math.round(nextEnch.speedBonus * 100)}% Tốc Độ</strong>, <strong>+${Math.round(nextEnch.goldBonus * 100)}% Vàng</strong>, <strong>+${Math.round(nextEnch.expBonus * 100)}% EXP</strong> &amp; phát sao xoay quanh chậu!
+          <div style="font-size:12.5px;font-weight:700;color:#4c1d95;margin-bottom:6px;">
+            Hiệu quả khi đạt +${nextEnch.level}: <strong>+${Math.round(nextEnch.speedBonus * 100)}% Tốc Độ</strong>, <strong>+${Math.round(nextEnch.goldBonus * 100)}% Vàng</strong>, <strong>+${Math.round(nextEnch.expBonus * 100)}% EXP</strong> &amp; phát sao xoay!
+          </div>
+          <div class="enchant-meter-box">
+            <div class="em-label">🎯 CANH KIM TRÚNG VẠCH VÀNG GIỮA ĐỂ TĂNG TỶ LỆ &amp; TIẾT KIỆM BỤI TIÊN!</div>
+            <div class="em-track">
+              <div class="em-sweet"></div>
+              <div class="em-bullseye"></div>
+              <div id="enchantNeedle" class="em-needle" style="left:${enchantNeedlePos.toFixed(1)}%;"></div>
+            </div>
+            <div class="em-legend">
+              <span>Ngoài vạch: Gốc</span>
+              <span style="color:#86efac;">Vùng Xanh: +25%</span>
+              <span style="color:#fde047;">★ Hồng Tâm: +40% &amp; -20% ✨</span>
+            </div>
           </div>
           <div class="si-actions">
             <div class="oc-rewards">
@@ -475,7 +528,7 @@
               <span class="rew-tag dust">${nextEnch.dustCost} ✨ Bụi Tiên</span>
             </div>
             <button class="candy-btn candy-purple candy-sm soft-shadow" data-do-enchant="1" ${canAfford ? '' : 'disabled'} type="button">
-              ✨ ĐẬP CƯỜNG HÓA +${nextEnch.level}!
+              🔨 ĐẬP NGAY (Space)!
             </button>
           </div>
         </div>
@@ -591,7 +644,11 @@
   // CANVAS POINTER & WHEEL INTERACTIONS (CLICK + DRAG-SWIPE GARDENING)
   // =========================================================================
   function handlePointerAction(vx, vy, isDrag) {
-    // 1. Always allow catching glowing sky critters first
+    // 1. Always allow hitting Crow Thief & catching sky critters/falling loot first!
+    if (!isDrag && GM.tryHitCrow(vx, vy)) return true;
+    if (GM.collectLootNear(vx, vy, 56)) {
+      if (!isDrag) return true;
+    }
     if (!isDrag && GM.tryCatchCritter(vx, vy)) return true;
 
     const hit = GM.hitTest(vx, vy);
@@ -612,6 +669,12 @@
     }
 
     if (hit.kind === 'slot') {
+      // On initial press, trigger interactive Hold-to-Water Sweet Spot if applicable!
+      if (!isDrag && GM.canHoldWaterSlot(hit.floorIdx, hit.slotIdx)) {
+        dragVisited.add(`${hit.floorIdx}:${hit.slotIdx}`);
+        return GM.startHoldWater(hit.floorIdx, hit.slotIdx);
+      }
+
       const key = `${hit.floorIdx}:${hit.slotIdx}`;
       if (isDrag && dragVisited.has(key)) return false;
       dragVisited.add(key);
@@ -619,6 +682,20 @@
     }
 
     return false;
+  }
+
+  function executeSkillEnchant() {
+    const { floorIdx, slotIdx } = ST.runtime.potTarget;
+    let skillBonus = 0;
+    let saveDust = false;
+    if (enchantNeedlePos >= 46 && enchantNeedlePos <= 54) {
+      skillBonus = 0.40;
+      saveDust = true;
+    } else if (enchantNeedlePos >= 36 && enchantNeedlePos <= 64) {
+      skillBonus = 0.25;
+    }
+    const res = GM.enchantSlotPot(floorIdx, slotIdx, skillBonus, saveDust);
+    if (res.ok) renderPotModal(true);
   }
 
   function bindCanvasEvents() {
@@ -640,6 +717,9 @@
       if (ST.runtime.activeModal) return;
       const pt = RN.clientToVirtual(e.clientX, e.clientY);
 
+      // Sweeping cursor/finger effortlessly collects falling coins & fairy dust!
+      GM.collectLootNear(pt.x, pt.y, 54);
+
       // Update hover highlight
       const hit = GM.hitTest(pt.x, pt.y);
       GM.fx.hoverSlot = hit && hit.kind === 'slot' ? { floorIdx: hit.floorIdx, slotIdx: hit.slotIdx } : null;
@@ -648,6 +728,17 @@
         : (hit && hit.kind === 'unlockFloor' ? 'unlock_' + hit.floorIdx : null);
 
       if (!isDragging) return;
+
+      // If holding to water a specific pot, keep filling while staying on that pot; release if swiped off
+      if (GM.fx.wateringHold) {
+        const wh = GM.fx.wateringHold;
+        if (!hit || hit.kind !== 'slot' || hit.floorIdx !== wh.floorIdx || hit.slotIdx !== wh.slotIdx) {
+          GM.releaseHoldWater();
+        } else {
+          return;
+        }
+      }
+
       // Paint/swipe across multiple pots smoothly!
       const acted = handlePointerAction(pt.x, pt.y, true);
       if (acted) dragActed = true;
@@ -662,6 +753,7 @@
     });
 
     const endDrag = () => {
+      if (GM.fx.wateringHold) GM.releaseHoldWater();
       isDragging = false;
       dragVisited.clear();
     };
@@ -705,12 +797,14 @@
 
     // Topbar buttons
     D.btnShopTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('shopOverlay'); });
+    D.btnHybridTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('hybridOverlay'); });
     D.btnCraftTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('craftOverlay'); });
     D.btnOrderTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('orderOverlay'); });
     D.btnBarnTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('barnOverlay'); });
     D.btnQuestTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('questOverlay'); });
     D.btnGuideTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('guideOverlay'); });
     D.btnResetTop.addEventListener('click', () => { AU.unlock(); AU.playClick(); openModal('resetOverlay'); });
+    D.feverPill.addEventListener('click', () => { AU.unlock(); GM.activateFever(); });
 
     D.btnBgm.addEventListener('click', () => {
       AU.unlock();
@@ -883,9 +977,7 @@
     D.potDetailStage.addEventListener('click', (e) => {
       const ench = e.target.closest('[data-do-enchant]');
       if (ench) {
-        const { floorIdx, slotIdx } = ST.runtime.potTarget;
-        const res = GM.enchantSlotPot(floorIdx, slotIdx);
-        if (res.ok) renderPotModal(true);
+        executeSkillEnchant();
         return;
       }
       const eq = e.target.closest('[data-equip-pot]');
@@ -924,7 +1016,10 @@
 
       if (e.code === 'Space') {
         e.preventDefault();
-        if (!ST.runtime.activeModal) {
+        if (ST.runtime.activeModal === 'potOverlay') {
+          AU.unlock();
+          executeSkillEnchant();
+        } else if (!ST.runtime.activeModal) {
           AU.unlock();
           GM.harvestCurrentFloor();
         }
@@ -957,6 +1052,10 @@
         e.preventDefault();
         AU.unlock();
         GM.stepFloor(-1);
+      } else if (e.code === 'KeyF') {
+        AU.unlock(); GM.activateFever();
+      } else if (e.code === 'KeyL') {
+        AU.unlock(); AU.playClick(); openModal('hybridOverlay');
       } else if (e.code === 'KeyE') {
         AU.unlock(); AU.playClick(); openModal('shopOverlay');
       } else if (e.code === 'KeyC') {
@@ -1002,6 +1101,16 @@
         if (craftRefreshTimer >= 0.5) {
           craftRefreshTimer = 0;
           renderCraftModal();
+        }
+      }
+
+      // Smooth oscillating skill needle while Pot Enchantment modal is open
+      if (ST.runtime.activeModal === 'potOverlay') {
+        const needle = document.getElementById('enchantNeedle');
+        if (needle) {
+          enchantMeterPhase += dt * 3.1;
+          enchantNeedlePos = 50 + Math.sin(enchantMeterPhase) * 47;
+          needle.style.left = `${enchantNeedlePos.toFixed(1)}%`;
         }
       }
     } catch (err) {

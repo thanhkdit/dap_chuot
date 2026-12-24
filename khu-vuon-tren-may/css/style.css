@@ -107,9 +107,9 @@ html, body {
 
 .brand-title {
   font-family: var(--font-fat);
-  font-size: clamp(13.5px, 2.1vw, 18.5px);
+  font-size: clamp(13px, 1.55vw, 17px);
   color: #ffffff;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -129,7 +129,7 @@ html, body {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4.5px;
   flex-shrink: 0;
 }
 
@@ -138,14 +138,14 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 5px 9px;
-  border-radius: 12px;
-  border: 2.5px solid var(--ink);
+  gap: 3.5px;
+  padding: 5px 7.5px;
+  border-radius: 11px;
+  border: 2.4px solid var(--ink);
   background: linear-gradient(180deg, #ffe566 0%, #ff9900 60%, #e06d00 100%);
   color: #4a1d00;
   font-family: var(--font-fat);
-  font-size: 11.8px;
+  font-size: 11.2px;
   cursor: pointer;
   overflow: visible;
   box-shadow: 0 3px 0 #7c3200;
@@ -214,6 +214,18 @@ html, body {
 }
 .glossy-mini-btn.btn-red:active { box-shadow: 0 1px 0 #7f1d1d; }
 
+.glossy-mini-btn.btn-teal {
+  background: linear-gradient(180deg, #5eead4 0%, #14b8a6 58%, #0f766e 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #134e4a;
+}
+.glossy-mini-btn.btn-teal:active { box-shadow: 0 1px 0 #134e4a; }
+
+.btn-badge.badge-teal {
+  background: #0f766e;
+  animation: none;
+}
+
 .glossy-mini-btn.muted {
   opacity: 0.65;
   filter: grayscale(0.45);
@@ -221,18 +233,18 @@ html, body {
 
 .btn-badge {
   position: absolute;
-  top: -7px;
-  right: -6px;
-  min-width: 19px;
-  height: 19px;
+  top: -8px;
+  right: -7px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 4px;
   border-radius: 999px;
   background: #ef4444;
   border: 2px solid var(--ink);
   color: #ffffff;
   font-family: var(--font-fat);
-  font-size: 10.5px;
-  line-height: 15px;
+  font-size: 9.8px;
+  line-height: 14px;
   text-align: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
   animation: badgePop 1.2s ease-in-out infinite;
@@ -347,6 +359,50 @@ html, body {
   font-weight: 800;
   color: #0c4a6e;
   box-shadow: 0 2px 0 rgba(12, 74, 110, 0.25);
+}
+
+/* SUN FEVER BAR */
+.fever-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 2.2px solid var(--ink);
+  background: #17253d;
+  color: #fde047;
+  font-family: var(--font-fat);
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.3);
+  transition: transform 0.08s ease;
+  touch-action: manipulation;
+}
+.fever-pill:hover { transform: translateY(-1px); }
+.fv-track {
+  width: 56px;
+  height: 9px;
+  border-radius: 999px;
+  background: #0b1322;
+  border: 1.5px solid #475569;
+  overflow: hidden;
+}
+.fv-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 55%, #f472b6 100%);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.fever-pill.is-ready {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  color: #78350f;
+  animation: questPulse 0.85s ease-in-out infinite;
+}
+.fever-pill.is-active {
+  background: linear-gradient(180deg, #f472b6 0%, #f59e0b 55%, #fde047 100%);
+  color: #ffffff;
+  animation: questPulse 0.6s ease-in-out infinite;
 }
 .weather-pill.is-rain { background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%); color: #1e3a8a; }
 .weather-pill.is-rainbow { background: linear-gradient(180deg, #fef08a 0%, #fbcfe8 55%, #bae6fd 100%); color: #701a75; }
@@ -1494,4 +1550,102 @@ html, body {
   font-weight: 800;
   font-size: 13.5px;
   grid-column: 1 / -1;
+}
+
+/* HYBRID BOOK & SKILL ENCHANT TIMING BAR */
+.hybrid-intro {
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 2.2px solid #0f766e;
+  background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%);
+  color: #134e4a;
+  font-size: 12.6px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.hybrid-card {
+  border-color: #0f766e;
+  background: linear-gradient(180deg, #ffffff 0%, #ecfeff 100%);
+}
+.hybrid-card.discovered {
+  border-color: #d97706;
+  background: linear-gradient(180deg, #fffef0 0%, #fef08a 100%);
+}
+.hybrid-pair-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.8px solid var(--ink);
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.enchant-meter-box {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2.4px solid var(--ink);
+  background: #17253d;
+  color: #ffffff;
+}
+.em-label {
+  font-family: var(--font-fat);
+  font-size: 12.5px;
+  color: #fde047;
+  margin-bottom: 7px;
+  text-align: center;
+}
+.em-track {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  border: 2.2px solid #0f172a;
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 22%, #22c55e 36%, #fde047 46%, #fde047 54%, #22c55e 64%, #f97316 78%, #ef4444 100%);
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+.em-sweet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36%;
+  width: 28%;
+  border-left: 2px dashed rgba(255, 255, 255, 0.85);
+  border-right: 2px dashed rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.em-bullseye {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 46%;
+  width: 8%;
+  background: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+}
+.em-needle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 10px #ffffff;
+}
+.em-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #bae6fd;
 }

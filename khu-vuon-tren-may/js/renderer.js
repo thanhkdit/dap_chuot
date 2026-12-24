@@ -497,14 +497,76 @@ const GardenRenderer = (function () {
 
     ctx.restore();
 
-    // If unlocked -> draw all 6 pots + flowers!
+    // If unlocked -> draw neighbor synergy beams behind pots, then all 6 pots + flowers!
     if (fl.unlocked) {
+      drawSynergyBeams(floorIdx, t, bob);
       for (let s = 0; s < fl.slots.length; s++) {
         drawPotAndPlant(floorIdx, s, t, bob);
       }
     } else {
       // Locked floor interactive unlock banner
       drawLockedFloorBanner(floorIdx, cy - 48, t);
+    }
+  }
+
+  function drawSynergyBeams(floorIdx, t, cloudBob) {
+    const fl = ST.runtime.data.floors[floorIdx];
+    if (!fl || !fl.unlocked) return;
+
+    // Check adjacent pairs (0-1, 1-2 on left; 3-4, 4-5 on right)
+    const pairs = [[0, 1], [1, 2], [3, 4], [4, 5]];
+    for (let i = 0; i < pairs.length; i++) {
+      const aIdx = pairs[i][0];
+      const bIdx = pairs[i][1];
+      const sa = fl.slots[aIdx];
+      const sb = fl.slots[bIdx];
+      if (!sa.plant || !sb.plant) continue;
+      const hyb = CFG.findSynergy(sa.plant.flowerId, sb.plant.flowerId);
+      if (!hyb) continue;
+
+      const pa = GM.getSlotScreenPos(floorIdx, aIdx);
+      const pb = GM.getSlotScreenPos(floorIdx, bIdx);
+      const x1 = pa.x;
+      const y1 = pa.y + cloudBob - 58;
+      const x2 = pb.x;
+      const y2 = pb.y + cloudBob - 58;
+      const mx = (x1 + x2) * 0.5;
+      const my = (y1 + y2) * 0.5 - 24 + Math.sin(t * 3.5 + i) * 5;
+
+      ctx.save();
+      // Glowing outer beam
+      ctx.strokeStyle = hyb.beamColor;
+      ctx.globalAlpha = 0.35 + Math.sin(t * 5 + i) * 0.12;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(mx, my, x2, y2);
+      ctx.stroke();
+
+      // Inner crisp sparkle arc
+      ctx.strokeStyle = hyb.glowColor;
+      ctx.globalAlpha = 0.9;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -t * 28;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Orbiting synergy badge at midpoint
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#17253d';
+      ctx.strokeStyle = hyb.glowColor;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(mx, my + 8, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '13px "Baloo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(hyb.icon, mx, my + 8.5);
+      ctx.restore();
     }
   }
 
@@ -681,17 +743,34 @@ const GardenRenderer = (function () {
         drawSoftText('🐛 ĐẬP!', 0, -0.5, '800 11.5px "Coiny", sans-serif', '#fff9c4');
         ctx.restore();
       } else if (slot.plant.ready) {
-        // Bobbing harvest ready badge
-        const bobH = Math.sin(t * 4.5 + slotIdx) * 4;
+        // Golden Rhythm Harvest Pulse Ring around ready bloom!
+        const pulse = Math.abs(Math.sin(t * 2.8 + slot.swayPhase));
+        const isPeak = pulse < 0.34;
         ctx.save();
-        ctx.translate(0, -124 + bobH);
-        drawRoundedRect(-24, -12, 48, 22, 10);
-        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = isPeak ? '#4ade80' : 'rgba(253, 224, 71, 0.72)';
+        ctx.lineWidth = isPeak ? 3.4 : 2;
+        ctx.beginPath();
+        ctx.arc(0, -82, 18 + pulse * 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Bobbing harvest ready badge (special gold/purple badge for Hybrid Mutant!)
+        const bobH = Math.sin(t * 4.5 + slotIdx) * 4;
+        const hyb = slot.plant.hybridId ? CFG.HYBRID_MAP[slot.plant.hybridId] : null;
+        ctx.save();
+        ctx.translate(0, -126 + bobH);
+        drawRoundedRect(hyb ? -36 : -26, -12, hyb ? 72 : 52, 22, 10);
+        ctx.fillStyle = hyb ? '#a855f7' : (isPeak ? '#16a34a' : '#22c55e');
         ctx.fill();
-        ctx.strokeStyle = INK;
+        ctx.strokeStyle = hyb ? '#fde047' : INK;
         ctx.lineWidth = 2.2;
         ctx.stroke();
-        drawSoftText('🧺 GẶT', 0, -0.5, '800 11px "Coiny", sans-serif', '#ffffff');
+        drawSoftText(
+          hyb ? `${hyb.icon} ĐỘT BIẾN!` : (isPeak ? '★ HÁI ĐỈNH' : '🧺 GẶT'),
+          0, -0.5,
+          '800 10.5px "Coiny", sans-serif',
+          hyb ? '#fef08a' : '#ffffff'
+        );
         ctx.restore();
       } else {
         // Progress pill beneath pot
@@ -699,16 +778,31 @@ const GardenRenderer = (function () {
         drawRoundedRect(-28, 20, 56, 9, 4.5);
         ctx.fillStyle = '#17253d';
         ctx.fill();
-        ctx.strokeStyle = INK;
+        ctx.strokeStyle = slot.waterQuality === 'perfect' ? '#4ade80' : INK;
         ctx.lineWidth = 1.8;
         ctx.stroke();
 
         drawRoundedRect(-26, 22, 52 * pct, 5, 2.5);
-        ctx.fillStyle = slot.water > 0.05 ? '#38bdf8' : '#facc15';
+        ctx.fillStyle = slot.waterQuality === 'perfect'
+          ? '#4ade80'
+          : (slot.waterQuality === 'over' ? '#f87171' : (slot.water > 0.05 ? '#38bdf8' : '#facc15'));
         ctx.fill();
 
-        // Dry water droplet hint
-        if (slot.water < 0.25) {
+        // Over-watered cute bubbles on soil
+        if (slot.waterQuality === 'over') {
+          ctx.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 1.2;
+          const bOff = (t * 16) % 14;
+          ctx.beginPath();
+          ctx.arc(-10, -32 - bOff, 3.2, 0, Math.PI * 2);
+          ctx.arc(10, -28 - ((bOff + 7) % 14), 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Dry water droplet hint (prompts Hold-to-Water!)
+        if (slot.water < 0.28) {
           const dropBob = Math.sin(t * 5 + slotIdx) * 3;
           ctx.save();
           ctx.translate(34, -48 + dropBob);
@@ -981,16 +1075,31 @@ const GardenRenderer = (function () {
       ctx.rotate(wind * 0.9);
       ctx.scale(bobScale, bobScale);
 
-      // Soft ready-to-harvest shimmer aura behind bloom
-      const rg = ctx.createRadialGradient(0, -10, 4, 0, -10, 36);
-      rg.addColorStop(0, 'rgba(255, 252, 200, 0.8)');
-      rg.addColorStop(1, 'rgba(255, 252, 200, 0)');
+      // Soft ready-to-harvest shimmer aura behind bloom (rainbow aura if Hybrid Mutant!)
+      const hyb = pl.hybridId ? CFG.HYBRID_MAP[pl.hybridId] : null;
+      const rg = ctx.createRadialGradient(0, -10, 4, 0, -10, hyb ? 44 : 36);
+      if (hyb) {
+        rg.addColorStop(0, hyb.glowColor);
+        rg.addColorStop(0.55, hyb.beamColor);
+        rg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      } else {
+        rg.addColorStop(0, 'rgba(255, 252, 200, 0.8)');
+        rg.addColorStop(1, 'rgba(255, 252, 200, 0)');
+      }
       ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(0, -10, 36, 0, Math.PI * 2);
+      ctx.arc(0, -10, hyb ? 44 : 36, 0, Math.PI * 2);
       ctx.fill();
 
       drawBloomByStyle(f, t, slot.swayPhase);
+
+      // Orbiting sparkles around Hybrid Mutant Bloom
+      if (hyb) {
+        for (let k = 0; k < 3; k++) {
+          const a = t * 3.2 + (k * Math.PI * 2) / 3;
+          drawMiniStar(Math.cos(a) * 24, -12 + Math.sin(a) * 16, 5, '#fef08a', INK);
+        }
+      }
       ctx.restore();
     }
 
@@ -1573,36 +1682,260 @@ const GardenRenderer = (function () {
       const p = wc.t / wc.dur;
       const tilt = p < 0.2 ? (p / 0.2) * -0.62 : p > 0.8 ? ((1 - p) / 0.2) * -0.62 : -0.62;
       const alpha = p < 0.15 ? p / 0.15 : p > 0.82 ? (1 - p) / 0.18 : 1;
+      drawCanSprite(pos.x + 36, pos.y - 98, tilt, alpha);
+    }
 
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.translate(pos.x + 36, pos.y - 98);
-      ctx.rotate(tilt);
+    // Active Hold-to-Water Sweet Spot Gauge!
+    const wh = GM.fx.wateringHold;
+    if (!wh) return;
+    const fl = ST.runtime.data.floors[wh.floorIdx];
+    const slot = fl && fl.slots[wh.slotIdx];
+    if (!slot) return;
 
-      // Glossy cyan watering can
-      ctx.fillStyle = '#38bdf8';
+    const pos = GM.getSlotScreenPos(wh.floorIdx, wh.slotIdx);
+    const w = Math.max(0, Math.min(1, slot.water));
+    const inSweet = w >= CFG.WATER_SWEET.min && w <= CFG.WATER_SWEET.max;
+    const isOver = w >= CFG.WATER_SWEET.over;
+
+    drawCanSprite(pos.x + 38, pos.y - 102, -0.64, 1);
+
+    // Semicircle moisture arc gauge right around the pot
+    ctx.save();
+    ctx.translate(pos.x, pos.y - 34);
+    const R = 54;
+    const startA = Math.PI * 1.08;
+    const sweep = Math.PI * 0.84;
+
+    // Dark backing arc
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, startA, startA + sweep);
+    ctx.stroke();
+
+    // Sweet spot green band (0.64 .. 0.88)
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, startA + sweep * CFG.WATER_SWEET.min, startA + sweep * CFG.WATER_SWEET.max);
+    ctx.stroke();
+
+    // Over-water danger tip (0.94 .. 1.0)
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, startA + sweep * 0.93, startA + sweep);
+    ctx.stroke();
+
+    // Current fill arc
+    ctx.strokeStyle = isOver ? '#ef4444' : (inSweet ? '#4ade80' : '#38bdf8');
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, startA, startA + sweep * w);
+    ctx.stroke();
+
+    // Bright pointer dot at tip
+    const ang = startA + sweep * w;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(Math.cos(ang) * R, Math.sin(ang) * R, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Instant coaching label above arc
+    const lbl = isOver ? '💦 SẮP ÚNG!' : (inSweet ? '★ THẢ NGAY CHUẨN!' : '💧 GIỮ TỚI VÙNG XANH');
+    drawSoftText(lbl, 0, -R - 18, '800 12.5px "Coiny", "Baloo 2", sans-serif', inSweet ? '#86efac' : (isOver ? '#fca5a5' : '#fff9c4'));
+    ctx.restore();
+  }
+
+  function drawCanSprite(x, y, tilt, alpha) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, 4); ctx.lineTo(-38, -8); ctx.lineTo(-34, -15); ctx.lineTo(-14, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    drawRoundedRect(-16, -14, 34, 28, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(18, 0, 10, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+    drawRoundedRect(-11, -10, 22, 6, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCrowThief(t) {
+    const cr = GM.fx.crow;
+    if (!cr) return;
+
+    ctx.save();
+    ctx.translate(cr.x, cr.y);
+    const flap = Math.sin(t * 22) * 16;
+    if (cr.hitFlash > 0) ctx.rotate((Math.random() - 0.5) * 0.3);
+
+    // Flapping dark wings
+    ctx.fillStyle = cr.hitFlash > 0 ? '#fca5a5' : '#1e293b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(-10, -4); ctx.quadraticCurveTo(-36, -24 + flap, -44, 4 + flap * 0.5); ctx.quadraticCurveTo(-24, 10, -8, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(10, -4); ctx.quadraticCurveTo(36, -24 + flap, 44, 4 + flap * 0.5); ctx.quadraticCurveTo(24, 10, 8, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Chubby crow body & head
+    ctx.fillStyle = cr.hitFlash > 0 ? '#fecaca' : '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 21, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, -14, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cool neighborhood sunglasses!
+    ctx.fillStyle = '#020617';
+    drawRoundedRect(-13, -20, 11, 8, 2); ctx.fill();
+    drawRoundedRect(2, -20, 11, 8, 2); ctx.fill();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-11, -18, 5, 3);
+    ctx.fillRect(4, -18, 5, 3);
+
+    // Sharp yellow beak
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(-5, -10); ctx.lineTo(5, -10); ctx.lineTo(0, 1); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // HP bar + Tap prompt above crow
+    if (cr.state !== 'flee') {
+      drawRoundedRect(-38, -48, 76, 20, 9);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.6;
-      // Spout
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      drawSoftText(`🩴 ĐẬP! (${cr.hp}/${cr.maxHp})`, 0, -37.5, '800 10.5px "Coiny", sans-serif', '#fff9c4');
+
+      // Steal countdown bar
+      if (cr.state === 'stealing') {
+        drawRoundedRect(-28, 25, 56, 7, 3.5);
+        ctx.fillStyle = '#17253d';
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        drawRoundedRect(-26, 26.5, 52 * Math.min(1, cr.stealProg), 4, 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawFallingLoots(t) {
+    for (let i = 0; i < GM.fx.loots.length; i++) {
+      const l = GM.fx.loots[i];
+      const blink = l.age > l.maxAge - 1.4 && Math.floor(t * 12) % 2 === 0;
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      if (blink) ctx.globalAlpha = 0.45;
+
+      // Inviting magnetic glow halo
+      const g = ctx.createRadialGradient(0, 0, 3, 0, 0, 24);
+      g.addColorStop(0, l.kind === 'dust' ? 'rgba(249, 168, 212, 0.85)' : 'rgba(254, 240, 138, 0.85)');
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(-16, 4); ctx.lineTo(-38, -8); ctx.lineTo(-34, -15); ctx.lineTo(-14, -4);
-      ctx.closePath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      // Can body
-      drawRoundedRect(-16, -14, 34, 28, 7);
-      ctx.fill();
-      ctx.stroke();
-      // Handle
+
+      // Mini pink-white parachute for falling sky gifts!
+      if (l.parachute) {
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-12, -16); ctx.lineTo(-3, -2);
+        ctx.moveTo(12, -16); ctx.lineTo(3, -2);
+        ctx.stroke();
+
+        ctx.fillStyle = l.kind === 'dust' ? '#f472b6' : '#38bdf8';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, -16, 15, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -16, 7, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Glossy coin / fairy dust / fert badge
+      const spinX = l.kind === 'gold' ? (0.65 + Math.abs(Math.cos(t * 5 + l.phase)) * 0.35) : 1;
+      ctx.scale(spinX, 1);
+      ctx.fillStyle = l.kind === 'dust' ? '#f472b6' : (l.kind === 'fert' ? '#4ade80' : '#facc15');
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(18, 0, 10, -Math.PI * 0.5, Math.PI * 0.5);
-      ctx.stroke();
-      // Specular shine
-      drawRoundedRect(-11, -10, 22, 6, 3);
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '14px "Baloo 2", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(l.kind === 'dust' ? '✨' : (l.kind === 'fert' ? '🧪' : '🪙'), 0, 1);
       ctx.restore();
     }
+  }
+
+  function drawFeverAura(t) {
+    const fTimer = ST.runtime.data.fever.activeTimer;
+    if (fTimer <= 0) return;
+
+    // Warm golden screen border shimmer + floating fever banner
+    ctx.save();
+    const alpha = 0.25 + Math.sin(t * 8) * 0.1;
+    ctx.strokeStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+    ctx.lineWidth = 18;
+    ctx.strokeRect(9, 9, W - 18, H - 18);
+
+    drawRoundedRect(W * 0.5 - 210, 14, 420, 32, 16);
+    ctx.fillStyle = 'rgba(234, 88, 12, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    drawSoftText(
+      `☀️ GIỜ NẮNG VÀNG x3 TỐC ĐỘ (${Math.ceil(fTimer)}s) • LƯỚT HỨNG XU!`,
+      W * 0.5, 30.5,
+      '800 13px "Coiny", "Baloo 2", sans-serif',
+      '#fff9c4'
+    );
+    ctx.restore();
   }
 
   function drawFlipFlops() {
@@ -1838,14 +2171,17 @@ const GardenRenderer = (function () {
       drawRainOverlay();
     }
 
-    // 6. Interactive critters, animated watering cans, flying Dép Tông Lào, particles & popups
+    // 6. Interactive critters, Crow Thief, Falling Loots, animated watering cans & gauge, flying Dép Tông Lào, particles & popups
     drawCritters(t);
+    drawCrowThief(t);
+    drawFallingLoots(t);
     drawWaterCans();
     drawFlipFlops();
     drawParticles();
     drawFlyers();
     drawStarbursts();
     drawPopups();
+    drawFeverAura(t);
 
     ctx.restore();
   }

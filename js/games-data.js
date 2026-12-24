@@ -1243,8 +1243,8 @@ const GAMES = [
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'MỚI!', className: 'ribbon-new' },
-    controls: 'Chuột / Kéo quẹt • W-S • 1-7',
-    description: 'Trồng 10 loài hoa trên 5 tầng mây cây đậu thần, cường hóa 6 loại chậu ★+5, đập sâu bắt bọ vàng, chế trà & nước hoa giao Khinh Khí Cầu!',
+    controls: 'Giữ tưới chuẩn • Xếp lai tạo • F',
+    description: 'Giữ-thả tưới đúng Vùng Xanh, xếp cặp hoa lai tạo 8 Hoa Đột Biến x4, đuổi Quạ Đen trộm hoa, canh vạch cường hóa chậu ★+5 & hứng mưa xu Giờ Nắng Vàng x3!',
     ctaClass: 'cta-green',
     // Custom 16:10 inline SVG cover art: Sky rainbow, twisting giant beanstalk, fluffy cloud deck, pots, blooms & hot air balloon
     thumbnailSVG: `

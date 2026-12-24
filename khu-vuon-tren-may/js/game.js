@@ -43,6 +43,13 @@ const GardenGame = (function () {
     waterCans: [],       // max 8
     flipFlops: [],       // max 6
     critters: [],        // max 9 (interactive glowing bugs/butterflies)
+    loots: [],           // max 26 (falling coins, fairy dust parachutes & dew drops!)
+    lootCombo: 0,
+    lootComboTimer: 0,
+    wateringHold: null,  // { floorIdx, slotIdx, startWater, holdTime }
+    crow: null,          // active Crow Thief mini-boss event
+    crowSpawnTimer: 18,
+    feverLootTimer: 0,
     rainDrops: [],       // max 70
     shootingStars: [],   // max 5
     ambientClouds: [],   // 9 parallax background clouds
@@ -416,6 +423,283 @@ const GardenGame = (function () {
     if (onDataChangedHandler) onDataChangedHandler();
   }
 
+  function addFeverEnergy(amount) {
+    const d = ST.runtime.data;
+    if (d.fever.activeTimer > 0) return;
+    const prev = d.fever.energy;
+    d.fever.energy = Math.min(100, d.fever.energy + amount);
+    if (prev < 100 && d.fever.energy >= 100) {
+      AU.playCatchBug();
+      ST.showToast('☀️ Năng lượng Nắng Vàng đã đầy 100%! Bấm thanh ☀️ hoặc phím F bật Giờ Vàng x3!', 'good');
+      setMascotMood('cheer', 'Nắng Vàng 100% rồi! Bấm F quẩy Giờ Vàng x3 ngay!');
+    }
+  }
+
+  function activateFever() {
+    const d = ST.runtime.data;
+    if (d.fever.activeTimer > 0) {
+      ST.showToast(`☀️ Giờ Nắng Vàng đang cháy rực (${Math.ceil(d.fever.activeTimer)}s)!`);
+      return false;
+    }
+    if (d.fever.energy < 100) {
+      AU.playClick();
+      ST.showToast(`☀️ Cần đầy 100% Nắng Vàng (hiện ${Math.round(d.fever.energy)}%) — Tưới chuẩn & đuổi Quạ để nạp nhanh!`);
+      return false;
+    }
+    d.fever.energy = 0;
+    d.fever.activeTimer = CFG.FEVER.duration;
+    d.stats.feversUsed = (d.stats.feversUsed || 0) + 1;
+    fx.feverLootTimer = 0.25;
+
+    AU.playFeverStart();
+    triggerShake(7, 0.3);
+    spawnBurst(CFG.WORLD.W * 0.5, 220, ['#fde047', '#f59e0b', '#f472b6', '#38bdf8', '#ffffff'], 38, 250, 140, 'star');
+    spawnStarburst(CFG.WORLD.W * 0.5, 210, '☀️ GIỜ VÀNG x3!', '#ffe600', '#dc2626');
+    setMascotMood('cheer', 'GIỜ NẮNG VÀNG x3 TỐC ĐỘ! Lướt chuột hứng mưa báu vật!');
+    ST.showToast('☀️ GIỜ NẮNG VÀNG 16s: Cây lớn x3 Tốc Độ — Lướt chuột hứng Mưa Xu & Bụi Tiên!', 'good');
+    notifyDataChanged();
+    return true;
+  }
+
+  // ---- FALLING INTERACTIVE LOOT (SWEEP CURSOR TO CATCH!) ----
+  function spawnLoot(x, y, kind, value, parachute) {
+    if (fx.loots.length >= 26) fx.loots.shift();
+    fx.loots.push({
+      x, y,
+      vx: parachute ? (Math.random() - 0.5) * 32 : (Math.random() - 0.5) * 150,
+      vy: parachute ? 42 + Math.random() * 24 : -130 - Math.random() * 90,
+      kind: kind || 'gold', // 'gold' | 'dust' | 'fert'
+      value: value || 25,
+      parachute: !!parachute,
+      age: 0,
+      maxAge: parachute ? 8.5 : 6.2,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function collectLootNear(vx, vy, radius) {
+    const r = radius || 50;
+    const r2 = r * r;
+    let picked = 0;
+    const d = ST.runtime.data;
+
+    for (let i = fx.loots.length - 1; i >= 0; i--) {
+      const l = fx.loots[i];
+      if (l.age < 0.16 && !l.parachute) continue; // brief pop grace so loot spreads nicely
+      const dx = vx - l.x;
+      const dy = vy - l.y;
+      if (dx * dx + dy * dy <= r2) {
+        fx.lootCombo = Math.min(12, fx.lootCombo + 1);
+        fx.lootComboTimer = 2.0;
+        const comboBonus = 1 + Math.min(0.5, fx.lootCombo * 0.05);
+
+        if (l.kind === 'dust') {
+          d.dust += l.value;
+          spawnFlyer(l.x, l.y, 'dust', '✨');
+          spawnPopup(l.x, l.y - 16, `+${l.value} ✨`, '#f9a8d4', 16);
+        } else if (l.kind === 'fert') {
+          d.fertilizer += l.value;
+          spawnPopup(l.x, l.y - 16, `+${l.value} 🧪`, '#86efac', 16);
+        } else {
+          const val = Math.round(l.value * comboBonus);
+          d.gold += val;
+          d.stats.totalGoldEarned += val;
+          spawnFlyer(l.x, l.y, 'gold', '🪙');
+          spawnPopup(l.x, l.y - 16, `+${val} 🪙`, '#fde047', 16);
+        }
+
+        addFeverEnergy(2.5);
+        AU.playLootPickup(fx.lootCombo);
+        spawnBurst(l.x, l.y, ['#fde047', '#ffffff', '#f9a8d4'], 6, 85, 130, 'star');
+        fx.loots.splice(i, 1);
+        picked++;
+      }
+    }
+
+    if (picked > 0) notifyDataChanged();
+    return picked > 0;
+  }
+
+  // ---- CROW THIEF DYNAMIC SKY EVENT (MINI-BOSS!) ----
+  function spawnCrowEvent() {
+    if (fx.crow) return;
+    const d = ST.runtime.data;
+    const fl = d.floors[d.activeFloor];
+    if (!fl || !fl.unlocked) return;
+
+    const targets = [];
+    for (let s = 0; s < fl.slots.length; s++) {
+      if (fl.slots[s].plant) targets.push(s);
+    }
+    if (targets.length === 0) return;
+
+    const slotIdx = targets[Math.floor(Math.random() * targets.length)];
+    const pos = getSlotScreenPos(d.activeFloor, slotIdx);
+    const fromLeft = Math.random() < 0.5;
+
+    fx.crow = {
+      floorIdx: d.activeFloor,
+      slotIdx,
+      x: fromLeft ? -60 : CFG.WORLD.W + 60,
+      y: 70,
+      targetX: pos.x,
+      targetY: pos.y - 110,
+      hp: 3,
+      maxHp: 3,
+      stealProg: 0,
+      stealDur: 9.5,
+      hitFlash: 0,
+      state: 'approach', // 'approach' | 'stealing' | 'flee'
+      vx: 0,
+      vy: 0
+    };
+
+    AU.playCrowAlert();
+    setMascotMood('alert', 'BÁO ĐỘNG!! Quạ Đen kính râm xuống trộm hoa — bấm quất 3 phát dép!');
+    ST.showToast('🦅 QUẠ ĐEN KÍNH RÂM xuất hiện! Nhanh tay bấm 3 phát ném Dép Tông Lào đuổi nó!', 'warn');
+  }
+
+  function tryHitCrow(vx, vy) {
+    const cr = fx.crow;
+    if (!cr || cr.state === 'flee') return false;
+    const dx = vx - cr.x;
+    const dy = vy - cr.y;
+    if (dx * dx + dy * dy > 56 * 56) return false;
+
+    cr.hp -= 1;
+    cr.hitFlash = 0.28;
+    cr.y -= 22;
+    cr.x += (Math.random() - 0.5) * 32;
+
+    // Throw yellow Dép Tông Lào straight at the crow!
+    spawnFlipFlop(cr.floorIdx, cr.slotIdx);
+    AU.playCrowHit();
+    triggerShake(5.5, 0.16);
+    spawnBurst(cr.x, cr.y, ['#1e293b', '#facc15', '#ffffff'], 12, 160, 220, 'star');
+
+    if (cr.hp > 0) {
+      spawnStarburst(cr.x, cr.y - 34, `BỐP! (${cr.hp} HP)`, '#ffe600', '#dc2626');
+      return true;
+    }
+
+    // Crow defeated! Explode treasure loot bag!
+    const d = ST.runtime.data;
+    d.stats.crowsBeaten = (d.stats.crowsBeaten || 0) + 1;
+    cr.state = 'flee';
+    cr.vx = cr.x < CFG.WORLD.W * 0.5 ? -360 : 360;
+    cr.vy = -240;
+
+    AU.playOrderDeliver();
+    triggerShake(7, 0.25);
+    spawnStarburst(cr.x, cr.y - 25, 'CÚT NGAY!!', '#ffe600', '#dc2626');
+    spawnBurst(cr.x, cr.y, ['#fde047', '#f472b6', '#38bdf8', '#4ade80'], 24, 210, 180, 'star');
+
+    const baseCoin = 35 + d.level * 14;
+    for (let k = 0; k < 4; k++) spawnLoot(cr.x, cr.y, 'gold', baseCoin, false);
+    spawnLoot(cr.x - 20, cr.y - 10, 'dust', 3, true);
+    spawnLoot(cr.x + 20, cr.y - 10, 'fert', 1, true);
+
+    addFeverEnergy(24);
+    addExp(28 + d.level * 6, onLevelUpHandler);
+    setMascotMood('cheer', 'Đuổi bay Quạ Đen rồi! Lướt chuột hứng Túi Báu Vật mau!');
+    ST.showToast('🩴 Đuổi bay Quạ Đen! Lướt chuột hứng đồng xu & Bụi Tiên rơi!', 'good');
+    notifyDataChanged();
+    return true;
+  }
+
+  // ---- HOLD-TO-WATER SKILL SWEET SPOT ----
+  function canHoldWaterSlot(floorIdx, slotIdx) {
+    const d = ST.runtime.data;
+    const fl = d.floors[floorIdx];
+    if (!fl || !fl.unlocked) return false;
+    const slot = fl.slots[slotIdx];
+    if (!slot || slot.water >= 0.9) return false;
+    if (d.selectedTool === 'water') return true;
+    // In smart mode, hold-water activates on a growing dry plant without bug
+    if (d.selectedTool === 'smart' && slot.plant && !slot.plant.ready && !slot.plant.bug && slot.water < 0.65) {
+      return true;
+    }
+    return false;
+  }
+
+  function startHoldWater(floorIdx, slotIdx) {
+    const fl = ST.runtime.data.floors[floorIdx];
+    if (!fl || !fl.unlocked) return false;
+    const slot = fl.slots[slotIdx];
+    if (!slot) return false;
+    fx.wateringHold = {
+      floorIdx,
+      slotIdx,
+      startWater: slot.water,
+      holdTime: 0,
+      dropTick: 0
+    };
+    AU.playWater(1);
+    return true;
+  }
+
+  function releaseHoldWater() {
+    const wh = fx.wateringHold;
+    if (!wh) return false;
+    fx.wateringHold = null;
+
+    const d = ST.runtime.data;
+    const fl = d.floors[wh.floorIdx];
+    const slot = fl && fl.slots[wh.slotIdx];
+    if (!slot) return false;
+
+    const pos = getSlotScreenPos(wh.floorIdx, wh.slotIdx);
+    // Quick tap (< 0.16s): convenient quick-water to 0.50 (normal)
+    if (wh.holdTime < 0.16 && slot.water < 0.5) {
+      slot.water = 0.52;
+      slot.waterQuality = 'normal';
+      slot.bounceVel = -5;
+      slot.glow = 0.7;
+      d.stats.watered += 1;
+      spawnWaterCan(wh.floorIdx, wh.slotIdx);
+      spawnBurst(pos.x, pos.y - 38, ['#38bdf8', '#7dd3fc'], 8, 95, 290, 'drop');
+      spawnPopup(pos.x, pos.y - 74, '💧 Ẩm thường (Giữ lâu để canh Xanh!)', '#bae6fd', 13.5);
+      notifyDataChanged();
+      return true;
+    }
+
+    d.stats.watered += 1;
+    slot.bounceVel = -7.5;
+    slot.glow = 1.0;
+
+    const w = slot.water;
+    if (w >= CFG.WATER_SWEET.min && w <= CFG.WATER_SWEET.max) {
+      // PERFECT WATERING SWEET SPOT!
+      slot.waterQuality = 'perfect';
+      d.stats.perfectWaters = (d.stats.perfectWaters || 0) + 1;
+      if (slot.plant && !slot.plant.ready) {
+        slot.plant.progress = Math.min(0.99, slot.plant.progress + 0.11);
+      }
+      addFeverEnergy(14);
+      addExp(8, onLevelUpHandler);
+      AU.playPerfectWater();
+      spawnBurst(pos.x, pos.y - 45, ['#38bdf8', '#4ade80', '#fde047', '#ffffff'], 18, 155, 190, 'star');
+      spawnStarburst(pos.x, pos.y - 88, '★ TƯỚI CHUẨN!', '#38bdf8', '#fffef0');
+      spawnPopup(pos.x, pos.y - 114, '+65% Tốc Độ • +14% ☀️', '#86efac', 15);
+      setMascotMood('cheer', 'Canh độ ẩm chuẩn từng giọt luôn!');
+    } else if (w >= CFG.WATER_SWEET.over) {
+      // OVER-WATERED!
+      slot.waterQuality = 'over';
+      AU.playOverWater();
+      spawnBurst(pos.x, pos.y - 36, ['#60a5fa', '#93c5fd', '#dbeafe'], 12, 80, 120, 'circle');
+      spawnPopup(pos.x, pos.y - 78, '💦 Hơi úng nước (-15% xíu!)', '#fca5a5', 14.5);
+    } else {
+      slot.waterQuality = 'normal';
+      addFeverEnergy(4);
+      AU.playWater(2);
+      spawnBurst(pos.x, pos.y - 38, ['#38bdf8', '#7dd3fc'], 10, 105, 290, 'drop');
+      spawnPopup(pos.x, pos.y - 74, '💧 +30% Tốc Độ', '#7dd3fc', 15);
+    }
+
+    notifyDataChanged();
+    return true;
+  }
+
   // ---- SLOT ACTIONS (PLANT, WATER, FERTILIZE, SLAP BUG, HARVEST, POT) ----
   function pickAvailableSeed() {
     const d = ST.runtime.data;
@@ -459,11 +743,22 @@ const GardenGame = (function () {
 
     const flower = CFG.FLOWER_MAP[seedId];
     d.seeds[seedId] -= 1;
+
+    // Crop Rotation check! Changing species refreshes soil fertility (+20% speed)
+    if (slot.lastFlowerId && slot.lastFlowerId === seedId) {
+      slot.sameStreak = (slot.sameStreak || 0) + 1;
+    } else {
+      slot.sameStreak = 0;
+    }
+    const isFreshRotation = !!(slot.lastFlowerId && slot.lastFlowerId !== seedId);
+    slot.lastFlowerId = seedId;
+
     slot.plant = {
       flowerId: seedId,
       progress: 0.04,
       ready: false,
-      bug: false
+      bug: false,
+      hybridId: null
     };
     slot.bounceVel = -7.5;
     slot.glow = 0.85;
@@ -474,7 +769,20 @@ const GardenGame = (function () {
 
     const pos = getSlotScreenPos(floorIdx, slotIdx);
     spawnBurst(pos.x, pos.y - 34, ['#92400e', '#4ade80', '#fde047'], 8, 95, 290, 'circle');
-    spawnPopup(pos.x, pos.y - 68, `${flower.icon} Gieo hạt`, '#bef264', 15);
+
+    // Check immediate Neighbor Synergy!
+    const syn = ST.getSlotSynergy(d, floorIdx, slotIdx);
+    if (syn) {
+      spawnBurst(pos.x, pos.y - 54, [syn.beamColor, syn.glowColor, '#ffffff'], 14, 130, 160, 'star');
+      spawnPopup(pos.x, pos.y - 84, `🧬 CỘNG HƯỞNG ${syn.icon} (+25%!)`, '#fde047', 15.5);
+    } else if (isFreshRotation) {
+      spawnPopup(pos.x, pos.y - 74, `🌿 Luân canh +20%!`, '#86efac', 15);
+    } else if (slot.sameStreak >= 3) {
+      spawnPopup(pos.x, pos.y - 74, `⚠️ Đất hơi mệt! Đổi loài nhé`, '#fca5a5', 14);
+    } else {
+      spawnPopup(pos.x, pos.y - 68, `${flower.icon} Gieo hạt`, '#bef264', 15);
+    }
+
     notifyDataChanged();
     return true;
   }
@@ -484,17 +792,19 @@ const GardenGame = (function () {
     const fl = d.floors[floorIdx];
     if (!fl || !fl.unlocked) return false;
     const slot = fl.slots[slotIdx];
-    if (slot.water >= 0.92) {
+    if (slot.water >= 0.88) {
       if (!isDrag && d.selectedTool === 'water') {
-        ST.showToast('💧 Chậu này đất đang ẩm mướt rồi!');
+        ST.showToast('💧 Chậu này đất đang đủ ẩm rồi!');
       }
       return false;
     }
 
-    slot.water = 1.0;
+    slot.water = 0.72;
+    slot.waterQuality = 'normal';
     slot.bounceVel = -5.5;
     slot.glow = 0.9;
     d.stats.watered += 1;
+    addFeverEnergy(4);
 
     fx.waterCombo = Math.min(6, fx.waterCombo + 1);
     AU.playWater(fx.waterCombo);
@@ -502,7 +812,7 @@ const GardenGame = (function () {
 
     const pos = getSlotScreenPos(floorIdx, slotIdx);
     spawnBurst(pos.x, pos.y - 38, ['#38bdf8', '#7dd3fc', '#e0f2fe'], 11, 110, 310, 'drop');
-    spawnPopup(pos.x, pos.y - 72, '💧 +35% Tốc Độ!', '#7dd3fc', 15);
+    spawnPopup(pos.x, pos.y - 72, '💧 +30% Tốc Độ!', '#7dd3fc', 15);
     notifyDataChanged();
     return true;
   }
@@ -523,10 +833,10 @@ const GardenGame = (function () {
     }
 
     d.fertilizer -= 1;
+    slot.sameStreak = 0; // Fertilizer refreshes tired soil!
     slot.plant.progress = Math.min(1, slot.plant.progress + 0.42);
     if (slot.plant.progress >= 1) {
-      slot.plant.ready = true;
-      slot.plant.bug = false;
+      finishPlantBloom(floorIdx, slotIdx);
     }
     slot.bounceVel = -9.5;
     slot.glow = 1;
@@ -571,12 +881,52 @@ const GardenGame = (function () {
     spawnFlyer(pos.x, pos.y - 62, 'gold', '🪙');
     spawnFlyer(pos.x, pos.y - 62, 'dust', '✨');
 
+    addFeverEnergy(8);
     addExp(expGain, onLevelUpHandler);
     notifyDataChanged();
     return true;
   }
 
-  function harvestSlot(floorIdx, slotIdx) {
+  function finishPlantBloom(floorIdx, slotIdx) {
+    const d = ST.runtime.data;
+    const fl = d.floors[floorIdx];
+    const slot = fl && fl.slots[slotIdx];
+    if (!slot || !slot.plant) return;
+
+    slot.plant.progress = 1;
+    slot.plant.ready = true;
+    slot.plant.bug = false;
+    slot.bounceVel = -8.5;
+    slot.glow = 1;
+
+    // Check Neighbor Cross-Breed Hybrid Mutation!
+    const syn = ST.getSlotSynergy(d, floorIdx, slotIdx);
+    let hybridRollChance = 0;
+    if (syn) {
+      hybridRollChance = 0.42
+        + (slot.waterQuality === 'perfect' ? 0.16 : 0)
+        + slot.enchant * 0.04
+        + (d.fever.activeTimer > 0 ? 0.15 : 0);
+      if (Math.random() < Math.min(0.88, hybridRollChance)) {
+        slot.plant.hybridId = syn.id;
+      }
+    }
+
+    if (floorIdx === d.activeFloor) {
+      const pos = getSlotScreenPos(floorIdx, slotIdx);
+      const flower = CFG.FLOWER_MAP[slot.plant.flowerId];
+      if (slot.plant.hybridId) {
+        const hyb = CFG.HYBRID_MAP[slot.plant.hybridId];
+        AU.playHybridBloom();
+        spawnBurst(pos.x, pos.y - 68, [hyb.beamColor, hyb.glowColor, '#ffffff', '#fde047'], 20, 165, 130, 'star');
+        spawnStarburst(pos.x, pos.y - 102, '🧬 ĐỘT BIẾN!', '#ffe600', '#7e22ce');
+      } else if (flower) {
+        spawnBurst(pos.x, pos.y - 68, [flower.petal, '#fde047', '#ffffff'], 10, 110, 130, 'petal');
+      }
+    }
+  }
+
+  function harvestSlot(floorIdx, slotIdx, isAutoBatch) {
     const d = ST.runtime.data;
     const fl = d.floors[floorIdx];
     if (!fl || !fl.unlocked) return false;
@@ -589,18 +939,54 @@ const GardenGame = (function () {
     const floorCfg = CFG.FLOORS[floorIdx];
     const potCfg = CFG.POT_MAP[slot.potId] || CFG.POT_MAP.clay;
     const enchCfg = slot.enchant > 0 ? CFG.ENCHANT_LEVELS[slot.enchant] : null;
+    const hyb = slot.plant.hybridId ? CFG.HYBRID_MAP[slot.plant.hybridId] : null;
 
-    const doubleChance = Math.min(0.65, floorCfg.doubleChance + potCfg.doubleChance + slot.enchant * 0.03);
+    // Rhythm Harvest Sweet-Spot check (clicking when Golden Pulse Ring tightens onto the bloom!)
+    const pulseVal = Math.abs(Math.sin(fx.time * 2.8 + slot.swayPhase));
+    const isPeakHarvest = !isAutoBatch && pulseVal < 0.34;
+
+    const doubleChance = Math.min(0.68, floorCfg.doubleChance + potCfg.doubleChance + slot.enchant * 0.03);
     const isDouble = Math.random() < doubleChance;
     const qty = flower.yieldBase * (isDouble ? 2 : 1);
 
-    const goldBonusMult = 1 + floorCfg.goldBonus + potCfg.goldBonus + (enchCfg ? enchCfg.goldBonus : 0);
+    const goldBonusMult = 1
+      + floorCfg.goldBonus
+      + potCfg.goldBonus
+      + (enchCfg ? enchCfg.goldBonus : 0)
+      + (isPeakHarvest ? 0.35 : 0);
     const expBonusMult = 1 + floorCfg.expBonus + potCfg.expBonus + (enchCfg ? enchCfg.expBonus : 0);
 
-    // Direct harvest bonus coins + storing harvested flowers in barn!
-    const directGold = Math.round(flower.seedCost * 0.65 * goldBonusMult * (isDouble ? 1.5 : 1));
-    const expGain = Math.round(flower.exp * expBonusMult);
-    const dustDrop = Math.random() < (0.28 + (d.helpers.magnet || 0) * 0.12 + slot.enchant * 0.04) ? 1 : 0;
+    let directGold = Math.round(flower.seedCost * 0.68 * goldBonusMult * (isDouble ? 1.5 : 1));
+    let expGain = Math.round(flower.exp * expBonusMult * (hyb ? 1.8 : 1));
+    let dustDrop = Math.random() < (0.28 + (d.helpers.magnet || 0) * 0.12 + slot.enchant * 0.04) ? 1 : 0;
+
+    const pos = getSlotScreenPos(floorIdx, slotIdx);
+
+    // Hybrid Mutant Jackpot + First-Time Discovery Reward + Falling Loot!
+    if (hyb) {
+      directGold = Math.round(flower.sellPrice * hyb.mult * goldBonusMult);
+      dustDrop += 2;
+      d.stats.hybrids = (d.stats.hybrids || 0) + 1;
+      const prevFound = d.hybridsFound[hyb.id] || 0;
+      d.hybridsFound[hyb.id] = prevFound + 1;
+
+      // Drop interactive catchable coins & fairy dust!
+      for (let k = 0; k < 3; k++) {
+        spawnLoot(pos.x, pos.y - 72, 'gold', Math.max(25, Math.round(directGold * 0.25)), false);
+      }
+      spawnLoot(pos.x, pos.y - 84, 'dust', 2, true);
+      addFeverEnergy(18);
+
+      if (prevFound === 0) {
+        d.gold += hyb.discoveryGold;
+        d.dust += hyb.discoveryDust;
+        d.stats.totalGoldEarned += hyb.discoveryGold;
+        spawnStarburst(pos.x, pos.y - 108, '🧬 KHÁM PHÁ MỚI!', '#ffe600', '#be185d');
+        ST.showToast(`🧬 Khám phá Hoa Đột Biến mới: ${hyb.icon} ${hyb.name}! Thưởng +${ST.formatNum(hyb.discoveryGold)}🪙 +${hyb.discoveryDust}✨!`, 'good');
+      } else {
+        spawnStarburst(pos.x, pos.y - 96, `${hyb.icon} ĐỘT BIẾN x${hyb.mult}!`, '#ffe600', '#7e22ce');
+      }
+    }
 
     d.flowers[flower.id] = (d.flowers[flower.id] || 0) + qty;
     d.gold += directGold;
@@ -610,25 +996,29 @@ const GardenGame = (function () {
 
     // Clear plant & trigger spring bounce
     slot.plant = null;
-    slot.water = Math.max(0, slot.water - 0.35);
+    slot.water = Math.max(0, slot.water - 0.38);
+    if (slot.water < 0.05) slot.waterQuality = 'none';
     slot.bounceVel = -10.5;
     slot.glow = 1.0;
 
-    // Harvest combo chain
+    // Harvest combo chain & Sun Fever charge
     fx.harvestCombo = Math.min(12, fx.harvestCombo + 1);
     fx.comboTimer = 2.6;
-    AU.playHarvest(fx.harvestCombo);
+    addFeverEnergy(isPeakHarvest ? 11 : 5);
+    if (hyb) AU.playHybridBloom();
+    else AU.playHarvest(fx.harvestCombo);
 
-    const pos = getSlotScreenPos(floorIdx, slotIdx);
-    spawnBurst(pos.x, pos.y - 60, [flower.petal, flower.petal2, '#fde047', '#ffffff'], isDouble ? 22 : 14, isDouble ? 190 : 145, 210, 'petal');
-    spawnFlyer(pos.x, pos.y - 64, 'barn', flower.icon);
+    spawnBurst(pos.x, pos.y - 60, [hyb ? hyb.glowColor : flower.petal, flower.petal2, '#fde047', '#ffffff'], (isDouble || hyb) ? 24 : 14, (isDouble || hyb) ? 195 : 145, 210, 'petal');
+    spawnFlyer(pos.x, pos.y - 64, 'barn', hyb ? hyb.icon : flower.icon);
     spawnFlyer(pos.x, pos.y - 54, 'gold', '🪙');
     spawnFlyer(pos.x, pos.y - 54, 'exp', '⭐');
     if (dustDrop > 0) spawnFlyer(pos.x, pos.y - 68, 'dust', '✨');
 
-    if (isDouble) {
+    if (!hyb && isDouble) {
       spawnStarburst(pos.x, pos.y - 92, 'BỘI THU x2!', '#ffe600', '#dc2626');
       triggerShake(4, 0.14);
+    } else if (!hyb && isPeakHarvest) {
+      spawnPopup(pos.x, pos.y - 108, '★ HÁI ĐỈNH +35%!', '#38bdf8', 15.5);
     } else if (fx.harvestCombo >= 4) {
       spawnPopup(pos.x, pos.y - 110, `🔥 COMBO x${fx.harvestCombo}!`, '#fb7185', 16);
     }
@@ -636,7 +1026,7 @@ const GardenGame = (function () {
     spawnPopup(
       pos.x,
       pos.y - 78,
-      `+${qty}${flower.icon}  +${directGold}🪙${dustDrop ? ' +1✨' : ''}`,
+      `+${qty}${flower.icon}  +${directGold}🪙${dustDrop ? ` +${dustDrop}✨` : ''}`,
       '#fef08a',
       17
     );
@@ -658,7 +1048,7 @@ const GardenGame = (function () {
     let count = 0;
     for (let s = 0; s < fl.slots.length; s++) {
       if (fl.slots[s].plant && fl.slots[s].plant.ready) {
-        if (harvestSlot(d.activeFloor, s)) count++;
+        if (harvestSlot(d.activeFloor, s, true)) count++;
       }
     }
     if (count === 0) {
@@ -704,7 +1094,7 @@ const GardenGame = (function () {
     // If plant is growing & already watered, clicking (not dragging) opens pot info or shows progress
     if (!isDrag) {
       const flower = CFG.FLOWER_MAP[slot.plant.flowerId];
-      const remSec = Math.max(1, Math.ceil(((1 - slot.plant.progress) * flower.growTime) / ST.computeSlotSpeed(d, floorIdx, slot)));
+      const remSec = Math.max(1, Math.ceil(((1 - slot.plant.progress) * flower.growTime) / ST.computeSlotSpeed(d, floorIdx, slot, slotIdx)));
       AU.playClick();
       slot.bounceVel = -3.8;
       const pos = getSlotScreenPos(floorIdx, slotIdx);
@@ -770,6 +1160,7 @@ const GardenGame = (function () {
         setMascotMood('cheer', `Bắt được ${c.type.name}! Lụm ngay +${bonusDust} Bụi Tiên!`);
 
         fx.critters.splice(i, 1);
+        addFeverEnergy(12);
         addExp(bonusExp, onLevelUpHandler);
         notifyDataChanged();
         return true;
@@ -895,7 +1286,7 @@ const GardenGame = (function () {
     return true;
   }
 
-  function enchantSlotPot(floorIdx, slotIdx) {
+  function enchantSlotPot(floorIdx, slotIdx, skillBonus, saveDust) {
     const d = ST.runtime.data;
     const fl = d.floors[floorIdx];
     if (!fl || !fl.unlocked) return { ok: false };
@@ -904,21 +1295,24 @@ const GardenGame = (function () {
 
     const nextLv = slot.enchant + 1;
     const eCfg = CFG.ENCHANT_LEVELS[nextLv];
+    const dustNeeded = saveDust ? Math.max(1, Math.round(eCfg.dustCost * 0.8)) : eCfg.dustCost;
+
     if (d.gold < eCfg.goldCost) {
       AU.playError();
       ST.showToast(`🪙 Thiếu Vàng (cần ${ST.formatNum(eCfg.goldCost)} Vàng)!`, 'warn');
       return { ok: false };
     }
-    if (d.dust < eCfg.dustCost) {
+    if (d.dust < dustNeeded) {
       AU.playError();
-      ST.showToast(`✨ Thiếu Bụi Tiên (cần ${eCfg.dustCost} ✨)! Bắt bọ vàng & giao đơn để kiếm nhé.`, 'warn');
+      ST.showToast(`✨ Thiếu Bụi Tiên (cần ${dustNeeded} ✨)! Bắt bọ vàng & đuổi Quạ để kiếm nhé.`, 'warn');
       return { ok: false };
     }
 
     d.gold -= eCfg.goldCost;
-    d.dust -= eCfg.dustCost;
+    d.dust -= dustNeeded;
 
-    const chance = Math.min(1, eCfg.baseChance + slot.pity * eCfg.pityStep);
+    const bonus = Math.max(0, Number(skillBonus) || 0);
+    const chance = Math.min(1, eCfg.baseChance + slot.pity * eCfg.pityStep + bonus);
     const success = Math.random() < chance;
     const pos = getSlotScreenPos(floorIdx, slotIdx);
 
@@ -933,8 +1327,8 @@ const GardenGame = (function () {
       triggerShake(5, 0.2);
       spawnBurst(pos.x, pos.y - 30, ['#fde047', '#f472b6', '#38bdf8', '#ffffff'], 26, 200, 150, 'star');
       spawnStarburst(pos.x, pos.y - 80, `★ +${nextLv} THÀNH CÔNG!`, '#ffe600', '#7e22ce');
-      setMascotMood('cheer', `Chậu lên ★+${nextLv} phát sáng lấp lánh quá đẹp!`);
-      ST.showToast(`🌟 Cường hóa thành công! Chậu đạt cấp ★+${nextLv}!`, 'good');
+      setMascotMood('cheer', `Canh vạch siêu đỉnh! Chậu lên ★+${nextLv} phát sáng quá đẹp!`);
+      ST.showToast(`🌟 Cường hóa thành công! Chậu đạt cấp ★+${nextLv}${bonus > 0 ? ` (+${Math.round(bonus * 100)}% Kỹ Năng!)` : ''}!`, 'good');
       addExp(20 + nextLv * 15, onLevelUpHandler);
     } else {
       slot.pity += 1;
@@ -1231,6 +1625,142 @@ const GardenGame = (function () {
       }
     }
 
+    if (fx.lootComboTimer > 0) {
+      fx.lootComboTimer -= dt;
+      if (fx.lootComboTimer <= 0) fx.lootCombo = 0;
+    }
+
+    // 2b. Hold-to-Water Sweet Spot continuous filling
+    if (fx.wateringHold) {
+      const wh = fx.wateringHold;
+      const fl = d.floors[wh.floorIdx];
+      const sl = fl && fl.slots[wh.slotIdx];
+      if (!sl) {
+        fx.wateringHold = null;
+      } else {
+        wh.holdTime += dt;
+        sl.water = Math.min(1.0, sl.water + CFG.WATER_SWEET.fillRate * dt);
+        wh.dropTick -= dt;
+        if (wh.dropTick <= 0) {
+          wh.dropTick = 0.06;
+          const pos = getSlotScreenPos(wh.floorIdx, wh.slotIdx);
+          spawnParticle({
+            x: pos.x + (Math.random() - 0.5) * 18,
+            y: pos.y - 84,
+            vx: -14 + (Math.random() - 0.5) * 20,
+            vy: 135,
+            size: 3.8,
+            color: (sl.water >= CFG.WATER_SWEET.min && sl.water <= CFG.WATER_SWEET.max) ? '#4ade80' : '#38bdf8',
+            life: 0.42,
+            maxLife: 0.42,
+            gravity: 270,
+            shape: 'drop',
+            rot: 0,
+            vrot: 0
+          });
+        }
+        if (sl.water >= 1.0) releaseHoldWater();
+      }
+    }
+
+    // 2c. Sun Fever active countdown + Sky Treasure Rain!
+    if (d.fever.activeTimer > 0) {
+      d.fever.activeTimer = Math.max(0, d.fever.activeTimer - dt);
+      fx.feverLootTimer -= dt;
+      if (fx.feverLootTimer <= 0) {
+        fx.feverLootTimer = 0.68;
+        const rx = 140 + Math.random() * (CFG.WORLD.W - 280);
+        const isDust = Math.random() < 0.3;
+        spawnLoot(rx, 24, isDust ? 'dust' : 'gold', isDust ? 1 : (22 + d.level * 10), true);
+      }
+      if (d.fever.activeTimer === 0) {
+        ST.showToast('☀️ Giờ Nắng Vàng đã kết thúc — tiếp tục chăm vườn tích năng lượng nhé!');
+      }
+    }
+
+    // 2d. Crow Thief dynamic event update
+    if (!fx.crow) {
+      fx.crowSpawnTimer -= dt;
+      if (fx.crowSpawnTimer <= 0) {
+        fx.crowSpawnTimer = 28 + Math.random() * 16;
+        spawnCrowEvent();
+      }
+    } else {
+      const cr = fx.crow;
+      if (cr.hitFlash > 0) cr.hitFlash = Math.max(0, cr.hitFlash - dt);
+      const pos = getSlotScreenPos(cr.floorIdx, cr.slotIdx);
+      cr.targetX = pos.x;
+      cr.targetY = pos.y - 108;
+
+      if (cr.state === 'approach') {
+        cr.x += (cr.targetX - cr.x) * Math.min(1, dt * 4.2);
+        cr.y += (cr.targetY - cr.y) * Math.min(1, dt * 4.2);
+        if (Math.hypot(cr.targetX - cr.x, cr.targetY - cr.y) < 14) {
+          cr.state = 'stealing';
+        }
+      } else if (cr.state === 'stealing') {
+        cr.x = cr.targetX + Math.sin(fx.time * 7) * 5;
+        cr.y = cr.targetY + Math.cos(fx.time * 9) * 4;
+        cr.stealProg += dt / cr.stealDur;
+        const slot = d.floors[cr.floorIdx] && d.floors[cr.floorIdx].slots[cr.slotIdx];
+        if (!slot || !slot.plant) {
+          cr.state = 'flee';
+          cr.vx = 320;
+          cr.vy = -210;
+        } else if (cr.stealProg >= 1) {
+          // Crow nibbles 15% growth and flies away laughing
+          if (slot.plant && !slot.plant.ready) {
+            slot.plant.progress = Math.max(0.05, slot.plant.progress - 0.15);
+          }
+          cr.state = 'flee';
+          cr.vx = 340;
+          cr.vy = -230;
+          AU.playCrowAlert();
+          spawnPopup(cr.x, cr.y - 24, '🦅 QUẠ QUẠ! (-15%)', '#fca5a5', 15);
+        }
+      } else {
+        cr.x += cr.vx * dt;
+        cr.y += cr.vy * dt;
+        if (cr.x < -120 || cr.x > CFG.WORLD.W + 120 || cr.y < -140) {
+          fx.crow = null;
+        }
+      }
+    }
+
+    // 2e. Interactive falling loots physics & auto-collect fallback
+    const floorDeckY = FOCUS_FLOOR_SCREEN_Y + 6;
+    for (let i = fx.loots.length - 1; i >= 0; i--) {
+      const l = fx.loots[i];
+      l.age += dt;
+      if (l.parachute) {
+        l.x += Math.sin(fx.time * 2.6 + l.phase) * 28 * dt;
+        l.y += l.vy * dt;
+        if (l.y > floorDeckY - 12) l.y = floorDeckY - 12;
+      } else {
+        l.vy += 320 * dt;
+        l.x += l.vx * dt;
+        l.y += l.vy * dt;
+        if (l.y > floorDeckY) {
+          l.y = floorDeckY;
+          l.vy = -Math.abs(l.vy) * 0.42;
+          l.vx *= 0.72;
+        }
+      }
+      l.x = Math.max(60, Math.min(CFG.WORLD.W - 60, l.x));
+
+      if (l.age >= l.maxAge) {
+        // Auto-salvage 60% if player missed sweeping it
+        if (l.kind === 'dust') d.dust += Math.max(1, Math.floor(l.value * 0.6));
+        else if (l.kind === 'fert') d.fertilizer += l.value;
+        else {
+          const val = Math.max(5, Math.round(l.value * 0.6));
+          d.gold += val;
+          d.stats.totalGoldEarned += val;
+        }
+        fx.loots.splice(i, 1);
+      }
+    }
+
     // 3. Weather cycle
     d.weather.timer -= dt;
     if (d.weather.timer <= 0) {
@@ -1269,28 +1799,22 @@ const GardenGame = (function () {
 
         // Moisture
         if (curWeather.autoWater) {
-          slot.water = Math.min(1, slot.water + dt * 0.25);
-        } else if (slot.water > 0) {
-          slot.water = Math.max(0, slot.water - dt * 0.017);
+          slot.water = Math.min(0.82, slot.water + dt * 0.25);
+          if (slot.water >= 0.64) slot.waterQuality = 'perfect';
+        } else if (slot.water > 0 && !(fx.wateringHold && fx.wateringHold.floorIdx === f && fx.wateringHold.slotIdx === s)) {
+          slot.water = Math.max(0, slot.water - dt * 0.016);
+          if (slot.waterQuality === 'over' && slot.water <= 0.86) slot.waterQuality = 'perfect';
+          if (slot.water <= 0.02) slot.waterQuality = 'none';
         }
 
         // Plant growth
         if (slot.plant && !slot.plant.ready) {
           const flower = CFG.FLOWER_MAP[slot.plant.flowerId];
           if (flower) {
-            const speed = ST.computeSlotSpeed(d, f, slot);
+            const speed = ST.computeSlotSpeed(d, f, slot, s);
             slot.plant.progress += (dt * speed) / flower.growTime;
             if (slot.plant.progress >= 1) {
-              slot.plant.progress = 1;
-              slot.plant.ready = true;
-              slot.plant.bug = false;
-              slot.bounceVel = -7.5;
-              slot.glow = 1;
-              // Bloom burst if on active floor
-              if (f === d.activeFloor) {
-                const pos = getSlotScreenPos(f, s);
-                spawnBurst(pos.x, pos.y - 68, [flower.petal, '#fde047', '#ffffff'], 10, 110, 130, 'petal');
-              }
+              finishPlantBloom(f, s);
             }
           }
         }
@@ -1645,8 +2169,14 @@ const GardenGame = (function () {
     stepFloor,
     unlockFloor,
     interactSlot,
+    canHoldWaterSlot,
+    startHoldWater,
+    releaseHoldWater,
     harvestCurrentFloor,
     tryCatchCritter,
+    tryHitCrow,
+    collectLootNear,
+    activateFever,
     buySeed,
     buyPot,
     buyBooster,

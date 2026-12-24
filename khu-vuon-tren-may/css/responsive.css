@@ -1,0 +1,132 @@
+/* =========================================================================
+   RESPONSIVE UI FOR KHU VƯỜN TRÊN MÂY
+   - Desktop (>= 1024px): Wide glossy arcade cabinet beside left portal sidebar
+   - Mobile (<= 768px): Compact HUD, touch-friendly dock & scrollable modals
+   ========================================================================= */
+
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1300px;
+    max-height: min(940px, calc(100dvh - 16px));
+  }
+}
+
+@media (max-width: 960px) {
+  .glossy-mini-btn .btn-txt {
+    display: none;
+  }
+  .quest-mini-pill {
+    max-width: 170px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 4px 7px;
+    gap: 4px;
+    border-bottom-width: 2.5px;
+  }
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+    border-width: 2px;
+  }
+  .brand-title { font-size: 13px; }
+  .brand-sub { display: none; }
+
+  .glossy-mini-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+    border-width: 2px;
+    border-radius: 9px;
+  }
+
+  .hud-bar {
+    padding: 4px 6px;
+    gap: 4px;
+    border-bottom-width: 2.5px;
+  }
+  .hud-group { gap: 4px; }
+  .hud-level-box, .hud-pill {
+    padding: 2px 7px;
+    border-width: 2px;
+    border-radius: 8px;
+  }
+  .exp-track { width: 42px; height: 8px; }
+  .exp-text { display: none; }
+  .hud-label { font-size: 9.5px; }
+  .hud-val { font-size: 11.5px; }
+  .weather-pill { padding: 2px 7px; font-size: 10.5px; }
+  .quest-mini-pill { display: none; }
+
+  .stage-shell {
+    padding: 4px;
+    gap: 4px;
+  }
+  .stage-wrap {
+    border-width: 2.5px;
+    border-radius: 12px;
+  }
+
+  .floor-elevator {
+    right: 5px;
+    padding: 4px 3px;
+    border-width: 2px;
+    gap: 3px;
+  }
+  .elev-arrow { width: 26px; height: 19px; font-size: 10px; }
+  .elev-btn { width: 30px; height: 25px; font-size: 10.5px; border-width: 1.8px; }
+
+  .action-dock {
+    justify-content: flex-start;
+    padding: 4px 6px;
+    gap: 4px;
+    border-width: 2.5px;
+    border-radius: 11px;
+  }
+  .dock-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .dock-key { display: none; }
+  .dock-action-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-width: 2px;
+  }
+
+  .seed-quick-bar {
+    bottom: 6px;
+    padding: 4px 7px;
+    max-width: calc(100% - 52px);
+  }
+  .sqb-label { display: none; }
+
+  .overlay { padding: 6px; }
+  .flash-card {
+    padding: 11px 10px;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+  .modal-wide, .modal-pot { height: 96%; }
+  .welcome-features, .guide-grid { grid-template-columns: 1fr; }
+  .pot-hero-box { flex-direction: column; text-align: center; }
+  .modal-footer { flex-direction: column; align-items: stretch; gap: 6px; }
+  .footer-tip { text-align: center; font-size: 11.5px; }
+}
+
+@media (max-width: 420px) {
+  .brand-title { font-size: 11.5px; }
+  .topbar-actions { gap: 3px; }
+  .glossy-mini-btn { padding: 3.5px 5.5px; font-size: 10.5px; }
+}
+
+@media (max-height: 520px) and (pointer: coarse) {
+  .topbar, .hud-bar { padding: 2px 6px; }
+  .stage-shell { padding: 3px; gap: 3px; }
+  .dock-lbl { display: none; }
+}

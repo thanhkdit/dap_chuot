@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KHU VƯỜN TRÊN MÂY - Kho Game 2000</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2338bdf8' stroke='%231b2234' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34'%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <!-- Fat rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY XP TITLE BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">☁️</div>
+        <div class="brand-titles">
+          <h1 class="brand-title soft-shadow">KHU VƯỜN TRÊN MÂY</h1>
+          <span class="brand-sub" id="topFloorBadge">Tầng 1 • Mây Bông Gòn • Cây Đậu Thần</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnShopTop" class="glossy-mini-btn btn-green soft-shadow" type="button" title="Cửa hàng Hạt Giống, Chậu &amp; Trợ Thủ (E)">
+          🏪 <span class="btn-txt">Cửa Hàng</span>
+        </button>
+        <button id="btnCraftTop" class="glossy-mini-btn btn-purple soft-shadow" type="button" title="Xưởng Chế Biến Trà &amp; Nước Hoa (C)">
+          🏭 <span class="btn-txt">Xưởng Mây</span>
+          <span id="badgeCraftReady" class="btn-badge hidden">0</span>
+        </button>
+        <button id="btnOrderTop" class="glossy-mini-btn btn-pink soft-shadow" type="button" title="Đơn Hàng Khinh Khí Cầu (O)">
+          🎈 <span class="btn-txt">Đơn Hàng</span>
+          <span id="badgeOrderReady" class="btn-badge hidden">0</span>
+        </button>
+        <button id="btnBarnTop" class="glossy-mini-btn btn-orange soft-shadow" type="button" title="Kho Mây chứa hoa &amp; thành phẩm (K)">
+          🎒 <span class="btn-txt">Kho Mây</span>
+        </button>
+        <button id="btnQuestTop" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Nhiệm Vụ Trên Mây (Q)">
+          📜 <span class="btn-txt">Nhiệm Vụ</span>
+          <span id="badgeQuestReady" class="btn-badge hidden">0</span>
+        </button>
+        <button id="btnGuideTop" class="glossy-mini-btn" type="button" title="Hướng dẫn &amp; Phím tắt (H)">
+          📖
+        </button>
+        <button id="btnBgm" class="glossy-mini-btn" type="button" title="Bật / Tắt nhạc nền thư giãn (B)">
+          🎵
+        </button>
+        <button id="btnSound" class="glossy-mini-btn" type="button" title="Bật / Tắt âm thanh hiệu ứng (M)">
+          🔊
+        </button>
+        <button id="btnResetTop" class="glossy-mini-btn btn-red soft-shadow" type="button" title="Trồng lại khu vườn từ đầu">
+          🔄
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD STATUS BAR -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-level-box" id="hudLevelBox" title="Cấp độ nhà vườn trên mây">
+          <span class="lvl-star">⭐</span>
+          <span id="hudLevel" class="lvl-num">Lv.1</span>
+          <div class="exp-track">
+            <div id="hudExpFill" class="exp-fill"></div>
+          </div>
+          <span id="hudExpText" class="exp-text">0/80</span>
+        </div>
+
+        <div class="hud-pill" id="hudGoldPill" title="Vàng dùng mua hạt giống, chậu &amp; mở tầng mây">
+          <span class="hud-label">🪙 VÀNG</span>
+          <span id="hudGold" class="hud-val val-gold">350</span>
+        </div>
+
+        <div class="hud-pill" id="hudDustPill" title="Bụi Tiên dùng để Cường Hóa Chậu lên +5">
+          <span class="hud-label">✨ BỤI TIÊN</span>
+          <span id="hudDust" class="hud-val val-pink">12</span>
+        </div>
+
+        <div class="hud-pill" id="hudFertPill" title="Phân Bón Thần giúp cây lớn nhanh ngay 40%">
+          <span class="hud-label">🧪 PHÂN THẦN</span>
+          <span id="hudFert" class="hud-val val-lime">6</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right-group">
+        <div class="weather-pill" id="weatherPill" title="Thời tiết trên tầng mây tự động thay đổi theo chu kỳ">
+          <span id="hudWeatherIcon" class="weather-icon">☀️</span>
+          <span id="hudWeatherName" class="weather-name">Nắng Đẹp</span>
+          <span id="hudWeatherTimer" class="weather-timer">00:45</span>
+        </div>
+
+        <button id="questMiniPill" class="quest-mini-pill" type="button" title="Bấm xem hoặc nhận thưởng nhiệm vụ">
+          <span class="qmp-icon" id="questMiniIcon">🎯</span>
+          <span class="qmp-text" id="questMiniText">Gieo 3 hạt giống (0/3)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN CLOUD GARDEN STAGE SHELL -->
+    <div class="stage-shell">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- FLOATING RIGHT-SIDE CLOUD FLOOR ELEVATOR -->
+        <div class="floor-elevator" id="floorElevator" aria-label="Chuyển tầng mây">
+          <button id="btnFloorUp" class="elev-arrow" type="button" title="Lên tầng trên (W / ↑)">▲</button>
+          <div class="elev-list" id="elevList"></div>
+          <button id="btnFloorDown" class="elev-arrow" type="button" title="Xuống tầng dưới (S / ↓)">▼</button>
+        </div>
+
+        <!-- FLOATING SEED QUICK-PICKER BAR (visible when Plant tool is active) -->
+        <div id="seedQuickBar" class="seed-quick-bar hidden" aria-label="Chọn nhanh hạt giống">
+          <div class="sqb-label">🌱 Chọn hạt:</div>
+          <div id="seedQuickList" class="sqb-list"></div>
+        </div>
+
+        <!-- NON-INTRUSIVE GARDEN TOAST -->
+        <div id="stageToast" class="stage-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- WELCOME / START OVERLAY -->
+        <div id="welcomeOverlay" class="overlay">
+          <div class="flash-card welcome-card">
+            <span class="tag-pill">KHU VƯỜN TRÊN MÂY • PHIÊN BẢN XÓM TRỌ 2000</span>
+            <h2 class="card-heading">☁️ CHÀO MỪNG LÊN TẦNG MÂY! 🌻</h2>
+            <p class="card-sub" id="welcomeSub">
+              Trồng <strong>10 loài hoa thần kỳ</strong> trên <strong>5 tầng mây bồng bềnh</strong>, nâng cấp &amp; <strong>cường hóa chậu +5</strong>,
+              vung <strong>Dép Tông Lào đập sâu</strong>, chế biến trà hoa &amp; nước hoa giao <strong>Khinh Khí Cầu</strong>!
+            </p>
+
+            <div class="welcome-features">
+              <div class="wf-chip">🌱 <strong>Kéo quẹt liên hoàn</strong> để gieo, tưới &amp; gặt siêu đã</div>
+              <div class="wf-chip">🪴 <strong>6 loại chậu + Cường hóa ★+5</strong> phát sáng hào quang</div>
+              <div class="wf-chip">🦋 <strong>Bắt bọ vàng &amp; đập sâu</strong> nhặt Bụi Tiên nâng cấp</div>
+              <div class="wf-chip">💾 <strong>Tự động lưu vườn</strong> &amp; cây vẫn lớn khi rời trang</div>
+            </div>
+
+            <div id="welcomeOfflineBox" class="offline-box hidden"></div>
+
+            <div class="btn-row">
+              <button id="btnEnterGarden" class="candy-btn candy-green soft-shadow" type="button">
+                ☁️ VÀO VƯỜN NGAY!
+              </button>
+              <button id="btnWelcomeGuide" class="candy-btn candy-blue soft-shadow" type="button">
+                📖 Xem Cẩm Nang
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHOP OVERLAY -->
+        <div id="shopOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">TẠP HÓA TRÊN MÂY BÀ TƯ</span>
+                <h2 class="card-heading compact-h">🏪 CỬA HÀNG KHU VƯỜN</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">🪙 <strong id="shopGoldVal">0</strong></span>
+                <span class="mw-chip mw-pink">✨ <strong id="shopDustVal">0</strong></span>
+                <button class="modal-close-x" data-close-modal="shopOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-tabs" id="shopTabs">
+              <button class="mtab-btn active" data-shop-tab="seeds" type="button">🌱 Hạt Giống (10)</button>
+              <button class="mtab-btn" data-shop-tab="pots" type="button">🪴 Chậu Hoa (6)</button>
+              <button class="mtab-btn" data-shop-tab="boosters" type="button">⚡ Vật Tư &amp; Trợ Thủ</button>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div id="shopGrid" class="item-grid"></div>
+            </div>
+
+            <div class="modal-footer">
+              <span class="footer-tip">💡 Mẹo: Mua 5 hạt 1 lần để gieo nhanh cả tầng mây!</span>
+              <button class="candy-btn candy-green candy-sm soft-shadow" data-close-modal="shopOverlay" type="button">✅ Quay Lại Vườn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARN / INVENTORY OVERLAY -->
+        <div id="barnOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">NHÀ KHO BỒNG BỀNH</span>
+                <h2 class="card-heading compact-h">🎒 KHO MÂY CỦA BẠN</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">🪙 <strong id="barnGoldVal">0</strong></span>
+                <button class="modal-close-x" data-close-modal="barnOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-tabs" id="barnTabs">
+              <button class="mtab-btn active" data-barn-tab="flowers" type="button">💐 Hoa &amp; Quả</button>
+              <button class="mtab-btn" data-barn-tab="products" type="button">🧴 Thành Phẩm</button>
+              <button class="mtab-btn" data-barn-tab="pots" type="button">🪴 Chậu Dự Trữ</button>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div id="barnGrid" class="item-grid"></div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="btnSellAllExcess" class="candy-btn candy-orange candy-sm soft-shadow" type="button">💰 Bán Nhanh Toàn Bộ Hoa Dư</button>
+              <button class="candy-btn candy-blue candy-sm soft-shadow" data-close-modal="barnOverlay" type="button">✅ Đóng Kho</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRAFTING WORKSHOP OVERLAY -->
+        <div id="craftOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">XƯỞNG CHẾ BIẾN TRÊN MÂY</span>
+                <h2 class="card-heading compact-h">🏭 TRÀ HOA • MỨT • NƯỚC HOA</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">🪙 <strong id="craftGoldVal">0</strong></span>
+                <button class="modal-close-x" data-close-modal="craftOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div id="craftMachinesWrap" class="craft-machines-wrap"></div>
+            </div>
+
+            <div class="modal-footer">
+              <span class="footer-tip">💡 Sản phẩm chế biến bán giá cao hơn &amp; giao đơn Khinh Khí Cầu thưởng cực khủng!</span>
+              <button class="candy-btn candy-green candy-sm soft-shadow" data-close-modal="craftOverlay" type="button">✅ Quay Lại Vườn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BALLOON ORDERS OVERLAY -->
+        <div id="orderOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">KHINH KHÍ CẦU GIAO HÀNG XÓM TRỌ</span>
+                <h2 class="card-heading compact-h">🎈 BẢNG ĐƠN HÀNG TRÊN MÂY</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">📦 Đã giao: <strong id="orderDeliveredCount">0</strong></span>
+                <button class="modal-close-x" data-close-modal="orderOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div id="ordersList" class="orders-grid"></div>
+            </div>
+
+            <div class="modal-footer">
+              <span class="footer-tip">🎈 Giao đơn thưởng nhiều Vàng, EXP và Bụi Tiên ✨ để cường hóa chậu!</span>
+              <button class="candy-btn candy-blue candy-sm soft-shadow" data-close-modal="orderOverlay" type="button">✅ Đóng Bảng Đơn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- POT UPGRADE & ENCHANTMENT OVERLAY -->
+        <div id="potOverlay" class="overlay hidden">
+          <div class="flash-card modal-pot">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill" id="potModalTag">TẦNG 1 • Ô CHẬU #1</span>
+                <h2 class="card-heading compact-h">🪴 CHẬU HOA &amp; CƯỜNG HÓA ★</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">🪙 <strong id="potGoldVal">0</strong></span>
+                <span class="mw-chip mw-pink">✨ <strong id="potDustVal">0</strong></span>
+                <button class="modal-close-x" data-close-modal="potOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div id="potDetailStage" class="pot-detail-stage"></div>
+            </div>
+
+            <div class="modal-footer">
+              <span class="footer-tip">✨ Cường hóa thất bại sẽ cộng Điểm May Mắn — không bao giờ làm vỡ chậu!</span>
+              <button class="candy-btn candy-green candy-sm soft-shadow" data-close-modal="potOverlay" type="button">✅ Xong</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUESTS & MILESTONES OVERLAY -->
+        <div id="questOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">NHẬT KÝ NHÀ VƯỜN TRÊN MÂY</span>
+                <h2 class="card-heading compact-h">📜 NHIỆM VỤ &amp; THÀNH TỰU</h2>
+              </div>
+              <div class="modal-wallet">
+                <span class="mw-chip">🏆 Hoàn thành: <strong id="questDoneCount">0/0</strong></span>
+                <button class="modal-close-x" data-close-modal="questOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div id="questList" class="quest-list"></div>
+            </div>
+
+            <div class="modal-footer">
+              <span class="footer-tip">🏆 Hoàn thành các mốc nhiệm vụ để nhận Vàng, EXP và Bụi Tiên ✨!</span>
+              <button class="candy-btn candy-blue candy-sm soft-shadow" data-close-modal="questOverlay" type="button">✅ Tiếp Tục Làm Vườn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GUIDE OVERLAY -->
+        <div id="guideOverlay" class="overlay hidden">
+          <div class="flash-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <span class="tag-pill">CẨM NANG LÀM VƯỜN TRÊN MÂY</span>
+                <h2 class="card-heading compact-h">📖 BÍ KÍP LÀM GIÀU XÓM TRỌ</h2>
+              </div>
+              <div class="modal-wallet">
+                <button class="modal-close-x" data-close-modal="guideOverlay" type="button" aria-label="Đóng">✕</button>
+              </div>
+            </div>
+
+            <div class="modal-scroll-body">
+              <div class="guide-grid">
+                <div class="guide-card">
+                  <h3>👆 Thao Tác Siêu Mượt</h3>
+                  <ul>
+                    <li><strong>Chế độ Đa Năng (👆)</strong>: Bấm vào chậu nào game tự làm đúng việc đó — <em>đập sâu → gặt hoa chín → tưới đất khô → gieo hạt</em>!</li>
+                    <li><strong>Giữ chuột &amp; kéo quẹt</strong> qua nhiều chậu liên tiếp để gieo hạt, tưới nước, bón phân hoặc thu hoạch hàng loạt cực đã tay!</li>
+                    <li><strong>Cuộn con lăn chuột</strong> hoặc bấm thanh <strong>☁️1–☁️5</strong> bên phải (hoặc phím <span class="inline-k">W/S</span>, <span class="inline-k">↑/↓</span>) để lên xuống giữa 5 Tầng Mây.</li>
+                  </ul>
+                </div>
+                <div class="guide-card">
+                  <h3>🪴 Chậu Xịn &amp; Cường Hóa ★+5</h3>
+                  <ul>
+                    <li>Mua chậu mới trong <strong>Cửa Hàng</strong> rồi chọn công cụ <strong>🪴 Sửa Chậu</strong> (hoặc bấm trực tiếp vào thân chậu) để lắp đặt.</li>
+                    <li>Dùng <strong>✨ Bụi Tiên</strong> nhặt được khi bắt bọ, thu hoạch &amp; giao đơn để <strong>Cường Hóa chậu lên +5</strong>: chậu phát hào quang lung linh, tăng mạnh tốc độ lớn &amp; sản lượng!</li>
+                  </ul>
+                </div>
+                <div class="guide-card">
+                  <h3>🐛 Sâu Bọ &amp; Thời Tiết Động</h3>
+                  <ul>
+                    <li><strong>🐛 Sâu Xanh</strong> bò lên làm chậm lớn — bấm vào để phóng <strong>Dép Tông Lào vàng</strong> vỗ "CHÁT!" lấy EXP!</li>
+                    <li><strong>🐞 Bọ Rùa / 🦋 Bướm Pha Lê</strong> bay lượn quanh hoa nở — chạm bắt để nhận <strong>Bụi Tiên ✨</strong> &amp; Vàng!</li>
+                    <li><strong>🌧️ Mưa Rào</strong> tự tưới đầy nước toàn bộ chậu; <strong>🌈 Cầu Vồng</strong> tăng +40% tốc độ lớn; <strong>✨ Đêm Sao Băng</strong> x2 bọ vàng!</li>
+                  </ul>
+                </div>
+                <div class="guide-card">
+                  <h3>⌨️ Phím Tắt Nhanh</h3>
+                  <ul>
+                    <li><span class="inline-k">1</span>–<span class="inline-k">7</span> Chọn nhanh 7 công cụ trên thanh Dock</li>
+                    <li><span class="inline-k">W</span>/<span class="inline-k">S</span> hoặc <span class="inline-k">↑</span>/<span class="inline-k">↓</span> Chuyển Tầng Mây</li>
+                    <li><span class="inline-k">E</span> Mở Cửa Hàng • <span class="inline-k">C</span> Xưởng Chế Biến • <span class="inline-k">O</span> Đơn Hàng • <span class="inline-k">K</span> Kho Mây • <span class="inline-k">Q</span> Nhiệm Vụ</li>
+                    <li><span class="inline-k">Space</span> Thu hoạch nhanh tất cả hoa chín ở tầng đang xem!</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button class="candy-btn candy-green candy-sm soft-shadow" data-close-modal="guideOverlay" type="button">👌 Đã Rõ • Trồng Hoa Thôi!</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL UP CELEBRATION OVERLAY -->
+        <div id="levelUpOverlay" class="overlay hidden">
+          <div class="flash-card compact-card levelup-card">
+            <span class="tag-pill">CHÚC MỪNG THĂNG CẤP!</span>
+            <h2 id="levelUpTitle" class="card-heading">🌟 LÊN CẤP 2!</h2>
+            <div id="levelUpRewards" class="levelup-rewards"></div>
+            <div id="levelUpUnlocks" class="levelup-unlocks"></div>
+            <div class="btn-row">
+              <button id="btnLevelUpOk" class="candy-btn candy-green soft-shadow" type="button">🎉 TUYỆT VỜI!</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESET CONFIRM OVERLAY -->
+        <div id="resetOverlay" class="overlay hidden">
+          <div class="flash-card compact-card">
+            <span class="tag-pill">CẢNH BÁO LÀM MỚI</span>
+            <h2 class="card-heading">🔄 TRỒNG LẠI VƯỜN TỪ ĐẦU?</h2>
+            <p class="card-sub">
+              Toàn bộ tiến trình tầng mây, chậu cường hóa, kho hoa và vàng hiện tại sẽ được đặt lại về Cấp 1. Bạn có chắc muốn bắt đầu lại không?
+            </p>
+            <div class="btn-row">
+              <button id="btnConfirmReset" class="candy-btn candy-red soft-shadow" type="button">🗑️ Xóa &amp; Chơi Lại</button>
+              <button class="candy-btn candy-blue soft-shadow" data-close-modal="resetOverlay" type="button">❌ Giữ Lại Vườn</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM GLOSSY ACTION DOCK -->
+      <div class="action-dock" id="actionDock" role="toolbar" aria-label="Công cụ làm vườn">
+        <button class="dock-btn active" data-tool="smart" type="button" title="Đa Năng (1): Tự động đập sâu / thu hoạch / tưới / gieo">
+          <span class="dock-ico">👆</span>
+          <span class="dock-lbl">Đa Năng</span>
+          <span class="dock-key">1</span>
+        </button>
+
+        <button class="dock-btn" data-tool="plant" type="button" title="Gieo Hạt (2): Bấm hoặc quẹt qua chậu trống để gieo">
+          <span class="dock-ico" id="dockSeedIcon">🌼</span>
+          <span class="dock-lbl">Gieo Hạt</span>
+          <span id="dockSeedBadge" class="dock-count">x4</span>
+          <span class="dock-key">2</span>
+        </button>
+
+        <button class="dock-btn" data-tool="water" type="button" title="Tưới Nước (3): Tưới ẩm giúp cây lớn nhanh +35%">
+          <span class="dock-ico">💧</span>
+          <span class="dock-lbl">Tưới Nước</span>
+          <span class="dock-key">3</span>
+        </button>
+
+        <button class="dock-btn" data-tool="fertilize" type="button" title="Phân Thần (4): Rút ngắn ngay 40% thời gian sinh trưởng">
+          <span class="dock-ico">🧪</span>
+          <span class="dock-lbl">Phân Thần</span>
+          <span id="dockFertBadge" class="dock-count count-lime">6</span>
+          <span class="dock-key">4</span>
+        </button>
+
+        <button class="dock-btn" data-tool="bug" type="button" title="Đập Sâu / Bắt Bọ (5): Quất Dép Tông Lào diệt sâu &amp; vợt bọ vàng">
+          <span class="dock-ico">🩴</span>
+          <span class="dock-lbl">Đập Sâu</span>
+          <span class="dock-key">5</span>
+        </button>
+
+        <button class="dock-btn" data-tool="harvest" type="button" title="Thu Hoạch (6): Quẹt qua các hoa nở để gặt combo liên hoàn">
+          <span class="dock-ico">🧺</span>
+          <span class="dock-lbl">Thu Hoạch</span>
+          <span class="dock-key">6</span>
+        </button>
+
+        <button class="dock-btn" data-tool="pot" type="button" title="Chậu &amp; Cường Hóa (7): Bấm chậu bất kỳ để đổi chậu hoặc cường hóa +5">
+          <span class="dock-ico">🪴</span>
+          <span class="dock-lbl">Chậu ★</span>
+          <span class="dock-key">7</span>
+        </button>
+
+        <div class="dock-sep" aria-hidden="true"></div>
+
+        <button id="btnHarvestFloor" class="dock-action-btn btn-quick-harvest soft-shadow" type="button" title="Thu hoạch nhanh toàn bộ hoa chín ở tầng đang xem (Space)">
+          ✨ Gặt Tầng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

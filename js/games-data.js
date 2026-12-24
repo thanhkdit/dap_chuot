@@ -1132,7 +1132,7 @@ const GAMES = [
     url: './tiem-banh-tra-sua/',
     category: 'phan-xa',
     categoryLabel: '⚡ Phản xạ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Chuột / Kéo thả / 1-4 • A-G',
     description: 'Rót 4 vị Trà Sữa canh Vạch Vàng, rắc Trân Châu/Kem Cheese/Pudding rồi lắc nắp! Nướng 5 loại Bánh (Bông Lan Trứng Muối, Tart Trứng, Donut...) & nâng cấp tiệm!',
     ctaClass: 'cta-orange',
@@ -1232,6 +1232,117 @@ const GAMES = [
         <g transform="translate(254, 78)">
           <polygon points="0,-32 10,-14 30,-17 17,-2 33,11 12,13 14,31 0,17 -14,31 -12,13 -33,11 -17,-2 -30,-17 -10,-14" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
           <text x="0" y="3.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="8.2" font-weight="800" fill="#dc2626">NGON XỈU!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'khu-vuon-tren-may',
+    title: 'Khu Vườn Trên Mây',
+    url: './khu-vuon-tren-may/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Chuột / Kéo quẹt • W-S • 1-7',
+    description: 'Trồng 10 loài hoa trên 5 tầng mây cây đậu thần, cường hóa 6 loại chậu ★+5, đập sâu bắt bọ vàng, chế trà & nước hoa giao Khinh Khí Cầu!',
+    ctaClass: 'cta-green',
+    // Custom 16:10 inline SVG cover art: Sky rainbow, twisting giant beanstalk, fluffy cloud deck, pots, blooms & hot air balloon
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="kvSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2499ff"/>
+            <stop offset="60%" stop-color="#7cd8ff"/>
+            <stop offset="100%" stop-color="#fff3c4"/>
+          </linearGradient>
+          <linearGradient id="kvCloud" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="70%" stop-color="#e0f2fe"/>
+            <stop offset="100%" stop-color="#bae6fd"/>
+          </linearGradient>
+          <linearGradient id="kvGoldPot" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#kvSky)"/>
+        <!-- Soft Rainbow Arc -->
+        <g fill="none" stroke-width="5" opacity="0.55">
+          <path d="M18,175 A145,125 0 0 1 302,175" stroke="#ef4444"/>
+          <path d="M23,175 A140,120 0 0 1 297,175" stroke="#facc15"/>
+          <path d="M28,175 A135,115 0 0 1 292,175" stroke="#22c55e"/>
+          <path d="M33,175 A130,110 0 0 1 287,175" stroke="#38bdf8"/>
+        </g>
+        <!-- Sun -->
+        <circle cx="54" cy="40" r="20" fill="#fef08a" stroke="#f59e0b" stroke-width="2.2"/>
+        <!-- Giant Central Beanstalk -->
+        <path d="M156,200 Q144,150 162,102 Q176,55 154,0" fill="none" stroke="#1b2234" stroke-width="19" stroke-linecap="round"/>
+        <path d="M156,200 Q144,150 162,102 Q176,55 154,0" fill="none" stroke="#16a34a" stroke-width="13" stroke-linecap="round"/>
+        <path d="M164,200 Q176,150 156,102 Q144,55 166,0" fill="none" stroke="#1b2234" stroke-width="15" stroke-linecap="round"/>
+        <path d="M164,200 Q176,150 156,102 Q144,55 166,0" fill="none" stroke="#4ade80" stroke-width="9" stroke-linecap="round"/>
+        <!-- Beanstalk leaves -->
+        <path d="M148,74 Q124,58 112,72 Q128,88 148,74 Z" fill="#22c55e" stroke="#1b2234" stroke-width="2.2"/>
+        <path d="M170,46 Q194,30 206,44 Q190,60 170,46 Z" fill="#4ade80" stroke="#1b2234" stroke-width="2.2"/>
+        <!-- Floating Hot Air Balloon (Top Right) -->
+        <g transform="translate(268, 52)">
+          <line x1="-6" y1="8" x2="-5" y2="18" stroke="#1b2234" stroke-width="1.8"/>
+          <line x1="6" y1="8" x2="5" y2="18" stroke="#1b2234" stroke-width="1.8"/>
+          <rect x="-7" y="17" width="14" height="9" rx="2.5" fill="#d97706" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="0" cy="-7" r="18" fill="#ef4444" stroke="#1b2234" stroke-width="2.4"/>
+          <ellipse cx="0" cy="-7" rx="9" ry="17.5" fill="#fde047" stroke="#1b2234" stroke-width="2"/>
+          <ellipse cx="0" cy="-7" rx="3.2" ry="17.5" fill="#38bdf8"/>
+        </g>
+        <!-- Fluffy Cloud Deck -->
+        <g fill="#1b2234">
+          <circle cx="52" cy="166" r="24"/><circle cx="96" cy="162" r="27"/><circle cx="144" cy="164" r="28"/>
+          <circle cx="192" cy="164" r="28"/><circle cx="240" cy="162" r="27"/><circle cx="276" cy="166" r="23"/>
+        </g>
+        <g fill="url(#kvCloud)">
+          <circle cx="52" cy="164" r="22"/><circle cx="96" cy="160" r="25"/><circle cx="144" cy="162" r="26"/>
+          <circle cx="192" cy="162" r="26"/><circle cx="240" cy="160" r="25"/><circle cx="276" cy="164" r="21"/>
+          <rect x="46" y="143" width="234" height="24" rx="12" fill="#ffffff"/>
+        </g>
+        <!-- Left Pot (Porcelain) + Sunflower -->
+        <g transform="translate(82, 146)">
+          <path d="M0,-14 Q-4,-34 0,-48" fill="none" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+          <g transform="translate(0, -52)">
+            <circle cx="0" cy="-12" r="5" fill="#facc15" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="10" cy="-6" r="5" fill="#fbbf24" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="10" cy="6" r="5" fill="#facc15" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="0" cy="12" r="5" fill="#fbbf24" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="-10" cy="6" r="5" fill="#facc15" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="-10" cy="-6" r="5" fill="#fbbf24" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="0" cy="0" r="9" fill="#713f12" stroke="#1b2234" stroke-width="2.2"/>
+          </g>
+          <polygon points="-18,-14 18,-14 13,10 -13,10" fill="#bae6fd" stroke="#1b2234" stroke-width="2.4"/>
+          <rect x="-21" y="-19" width="42" height="7" rx="3.5" fill="#38bdf8" stroke="#1b2234" stroke-width="2.2"/>
+        </g>
+        <!-- Center-Right Golden Dragon Pot (+5 Stars) + Red Rose -->
+        <g transform="translate(212, 146)">
+          <path d="M0,-14 Q4,-34 0,-48" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+          <g transform="translate(0, -52)">
+            <circle cx="0" cy="0" r="14" fill="#be123c" stroke="#1b2234" stroke-width="2.2"/>
+            <circle cx="-5" cy="-4" r="7" fill="#ef4444" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="5" cy="-4" r="7" fill="#ef4444" stroke="#1b2234" stroke-width="1.8"/>
+            <circle cx="0" cy="3" r="7.5" fill="#fb7185" stroke="#1b2234" stroke-width="1.8"/>
+          </g>
+          <polygon points="-19,-14 19,-14 14,10 -14,10" fill="url(#kvGoldPot)" stroke="#1b2234" stroke-width="2.4"/>
+          <circle cx="0" cy="-2" r="4.5" fill="#ef4444" stroke="#1b2234" stroke-width="1.6"/>
+          <rect x="-22" y="-19" width="44" height="7" rx="3.5" fill="#fbbf24" stroke="#1b2234" stroke-width="2.2"/>
+          <text x="0" y="-24" text-anchor="middle" font-family="Coiny, sans-serif" font-size="10" fill="#fde047">★★★</text>
+        </g>
+        <!-- Pink Lotus Pot (Far Right) -->
+        <g transform="translate(270, 148)">
+          <path d="M0,-12 L0,-40" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-42" rx="14" ry="8" fill="#f472b6" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="0" cy="-45" rx="8" ry="10" fill="#fbcfe8" stroke="#1b2234" stroke-width="2"/>
+          <polygon points="-15,-12 15,-12 11,8 -11,8" fill="#e07a47" stroke="#1b2234" stroke-width="2.2"/>
+          <rect x="-18" y="-17" width="36" height="6" rx="3" fill="#f59e6c" stroke="#1b2234" stroke-width="2"/>
+        </g>
+        <!-- Comic "NỞ RỘ!" Starburst -->
+        <g transform="translate(156, 118)">
+          <polygon points="0,-24 7,-10 22,-13 12,-2 24,9 9,10 11,24 0,13 -11,24 -9,10 -24,9 -12,-2 -22,-13 -7,-10" fill="#ffe600" stroke="#1b2234" stroke-width="2.4" stroke-linejoin="round"/>
+          <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.2" font-weight="800" fill="#dc2626">NỞ RỘ!</text>
         </g>
       </svg>
     `

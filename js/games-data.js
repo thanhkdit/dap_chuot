@@ -1032,7 +1032,7 @@ const GAMES = [
     url: './san-nhay/',
     category: 'phan-xa',
     categoryLabel: '⚡ Phản xạ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: '▲▼◀▶ / Space • Online 3P',
     description: 'Nhảy vũ đạo chuẩn Audition 2000 hỗ trợ Solo Online tối đa 3 người/phòng P2P! 9 bài nhạc synth (76–158 BPM, có 2 bài Siêu Dễ & 2 bài Dễ), 4 vũ công, 4K/8K/Phím Đỏ, Finish Move & Fever x2!',
     ctaClass: 'cta-orange',
@@ -1122,6 +1122,116 @@ const GAMES = [
         <g transform="translate(254, 68)">
           <polygon points="0,-31 9,-13 28,-16 15,-2 30,11 11,12 13,30 0,16 -13,30 -11,12 -30,11 -15,-2 -28,-16 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
           <text x="0" y="4" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.2" font-weight="800" fill="#dc2626">PERFECT!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'tiem-banh-tra-sua',
+    title: 'Tiệm Bánh & Trà Sữa Xóm Trọ',
+    url: './tiem-banh-tra-sua/',
+    category: 'phan-xa',
+    categoryLabel: '⚡ Phản xạ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Chuột / Kéo thả / 1-4 • A-G',
+    description: 'Rót 4 vị Trà Sữa canh Vạch Vàng, rắc Trân Châu/Kem Cheese/Pudding rồi lắc nắp! Nướng 5 loại Bánh (Bông Lan Trứng Muối, Tart Trứng, Donut...) & nâng cấp tiệm!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: Striped red-cream bakery awning, boba milk tea, salted-egg cake, cupcake & NGON XỈU! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tbSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="65%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
+          <linearGradient id="tbTea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e7b57c"/>
+            <stop offset="100%" stop-color="#a8642b"/>
+          </linearGradient>
+          <linearGradient id="tbCounter" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fcd34d"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+        </defs>
+        <!-- Sunny café window sky -->
+        <rect width="320" height="156" fill="url(#tbSky)"/>
+        <g fill="rgba(255,255,255,0.9)">
+          <circle cx="48" cy="60" r="14"/><circle cx="66" cy="54" r="18"/><circle cx="84" cy="60" r="13"/>
+          <circle cx="246" cy="52" r="13"/><circle cx="264" cy="46" r="17"/><circle cx="282" cy="52" r="12"/>
+        </g>
+        <!-- Striped red & cream bakery awning -->
+        <g stroke="#1b2234" stroke-width="2.4">
+          <path d="M0,0 H40 V22 A20,14 0 0 1 0,22 Z" fill="#ef4444"/>
+          <path d="M40,0 H80 V22 A20,14 0 0 1 40,22 Z" fill="#fffbeb"/>
+          <path d="M80,0 H120 V22 A20,14 0 0 1 80,22 Z" fill="#ef4444"/>
+          <path d="M120,0 H160 V22 A20,14 0 0 1 120,22 Z" fill="#fffbeb"/>
+          <path d="M160,0 H200 V22 A20,14 0 0 1 160,22 Z" fill="#ef4444"/>
+          <path d="M200,0 H240 V22 A20,14 0 0 1 200,22 Z" fill="#fffbeb"/>
+          <path d="M240,0 H280 V22 A20,14 0 0 1 240,22 Z" fill="#ef4444"/>
+          <path d="M280,0 H320 V22 A20,14 0 0 1 280,22 Z" fill="#fffbeb"/>
+        </g>
+        <!-- Warm Oak Bakery Counter -->
+        <rect x="0" y="146" width="320" height="54" fill="url(#tbCounter)"/>
+        <line x1="0" y1="146" x2="320" y2="146" stroke="#1b2234" stroke-width="3.2"/>
+        <rect x="0" y="150" width="320" height="6" fill="rgba(255,255,255,0.35)"/>
+        <!-- Happy Tý Tóc Dựng peeking behind counter with chef energy -->
+        <g transform="translate(164, 146)">
+          <rect x="-24" y="-36" width="48" height="36" rx="12" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="-22" y="-18" width="44" height="7" fill="#fde047"/>
+          <circle cx="0" cy="-58" r="22" fill="#ffdbac" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-21,-64 L-25,-81 L-10,-75 L-2,-92 L7,-76 L20,-83 L21,-64 Q0,-72 -21,-64 Z" fill="#1e293b" stroke="#1b2234" stroke-width="2.2"/>
+          <path d="M-12,-58 Q-8,-64 -4,-58 M4,-58 Q8,-64 12,-58" fill="none" stroke="#1b2234" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M-7,-48 Q0,-40 7,-48 Z" fill="#ef4444" stroke="#1b2234" stroke-width="2"/>
+        </g>
+        <!-- Glossy Tiger-Stripe Brown Sugar Boba Milk Tea Cup (Left) -->
+        <g transform="translate(76, 128)">
+          <!-- Striped boba straw -->
+          <g transform="translate(10, -48) rotate(12)">
+            <rect x="-5" y="-22" width="10" height="44" rx="4" fill="#ffffff" stroke="#1b2234" stroke-width="2.4"/>
+            <line x1="-4" y1="-12" x2="4" y2="-16" stroke="#f43f5e" stroke-width="4"/>
+            <line x1="-4" y1="-2" x2="4" y2="-6" stroke="#f43f5e" stroke-width="4"/>
+            <line x1="-4" y1="8" x2="4" y2="4" stroke="#f43f5e" stroke-width="4"/>
+          </g>
+          <!-- Cup body -->
+          <path d="M-26,-34 L26,-34 L19,36 Q0,41 -19,36 Z" fill="url(#tbTea)" stroke="#1b2234" stroke-width="2.8"/>
+          <!-- Cheese foam crown -->
+          <path d="M-25,-34 H25 V-20 Q14,-12 5,-20 Q-4,-12 -14,-20 Q-20,-14 -25,-19 Z" fill="#fffdf0"/>
+          <!-- Tiger sugar stripes -->
+          <path d="M-18,-8 Q-8,5 -15,24 M17,-10 Q7,4 14,22" fill="none" stroke="#4e260c" stroke-width="3.6" stroke-linecap="round" opacity="0.65"/>
+          <!-- Glossy boba pearls -->
+          <g fill="#231815">
+            <circle cx="-11" cy="31" r="4.2"/><circle cx="-2" cy="33" r="4.2"/><circle cx="8" cy="32" r="4.2"/>
+            <circle cx="-7" cy="24" r="4"/><circle cx="3" cy="25" r="4"/><circle cx="12" cy="24" r="3.8"/>
+          </g>
+          <!-- Dome lid & rim -->
+          <path d="M-26,-34 A26,24 0 0 1 26,-34 Z" fill="rgba(255,255,255,0.48)" stroke="#1b2234" stroke-width="2.4"/>
+          <rect x="-29" y="-38" width="58" height="7" rx="3.5" fill="#fef08a" stroke="#1b2234" stroke-width="2.4"/>
+        </g>
+        <!-- Salted Egg Sponge Cake & Strawberry Cupcake on Plates (Right) -->
+        <g transform="translate(232, 148)">
+          <ellipse cx="0" cy="18" rx="44" ry="13" fill="#ffffff" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-28,-8 V12 Q0,22 28,12 V-8 Z" fill="#d97706" stroke="#1b2234" stroke-width="2.5"/>
+          <ellipse cx="0" cy="-8" rx="28" ry="12" fill="#fbbf24" stroke="#1b2234" stroke-width="2.5"/>
+          <!-- Molten cheese & chà bông + salted egg yolk -->
+          <path d="M-22,-9 Q0,-20 22,-9 Q16,2 8,-3 Q0,6 -8,-3 Q-16,2 -22,-9 Z" fill="#facc15" stroke="#1b2234" stroke-width="2"/>
+          <ellipse cx="0" cy="-12" rx="16" ry="6.5" fill="#b45309" stroke="#78350f" stroke-width="1.6"/>
+          <circle cx="0" cy="-16" r="8.5" fill="#f97316" stroke="#1b2234" stroke-width="2.2"/>
+          <circle cx="-2.5" cy="-18.5" r="2.5" fill="#fed7aa"/>
+        </g>
+        <!-- Mini Pink Strawberry Cupcake -->
+        <g transform="translate(154, 162)">
+          <ellipse cx="0" cy="14" rx="26" ry="8" fill="#ffffff" stroke="#1b2234" stroke-width="2.2"/>
+          <path d="M-15,-2 L15,-2 L11,14 Q0,17 -11,14 Z" fill="#f472b6" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="0" cy="-4" rx="16" ry="7" fill="#f9a8d4" stroke="#1b2234" stroke-width="2"/>
+          <ellipse cx="0" cy="-11" rx="10" ry="5.5" fill="#f9a8d4" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="0" cy="-19" r="6" fill="#ef4444" stroke="#1b2234" stroke-width="2"/>
+          <ellipse cx="0" cy="-24" rx="4.5" ry="2" fill="#22c55e"/>
+        </g>
+        <!-- Comic "NGON XỈU!" Starburst -->
+        <g transform="translate(254, 78)">
+          <polygon points="0,-32 10,-14 30,-17 17,-2 33,11 12,13 14,31 0,17 -14,31 -12,13 -33,11 -17,-2 -30,-17 -10,-14" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <text x="0" y="3.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="8.2" font-weight="800" fill="#dc2626">NGON XỈU!</text>
         </g>
       </svg>
     `

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TIỆM BÁNH &amp; TRÀ SỮA XÓM TRỌ - Kho Game 2000</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff9f43' stroke='%231b2234' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34'%3E%F0%9F%A7%8B%3C/text%3E%3C/svg%3E">
+  <!-- Fat rounded fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY XP TITLE BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧋</div>
+        <div class="brand-titles">
+          <h1 class="brand-title soft-shadow">TIỆM BÁNH &amp; TRÀ SỮA XÓM TRỌ</h1>
+          <span class="brand-sub" id="topDayBadge">Ngày 1 • Khai Trương Xe Trà Sữa</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnShopTop" class="glossy-mini-btn btn-pink soft-shadow" type="button" title="Nâng cấp thiết bị tiệm bánh">
+          🏪 <span class="btn-txt">Nâng Cấp</span>
+        </button>
+        <button id="btnRecipeTop" class="glossy-mini-btn btn-green soft-shadow" type="button" title="Xem thực đơn trà sữa &amp; bánh ngọt">
+          📖 <span class="btn-txt">Thực Đơn</span>
+        </button>
+        <button id="btnDaysTop" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Chọn ngày kinh doanh / Vô tận">
+          🗓️ <span class="btn-txt">7 Ngày</span>
+        </button>
+        <button id="btnRestart" class="glossy-mini-btn" type="button" title="Chơi lại ngày hiện tại (R)">
+          🔄
+        </button>
+        <button id="btnPause" class="glossy-mini-btn btn-blue soft-shadow" type="button" title="Tạm dừng (P / Esc)">
+          ⏸️
+        </button>
+        <button id="btnBgm" class="glossy-mini-btn" type="button" title="Bật / Tắt nhạc nền tiệm bánh (B)">
+          🎵
+        </button>
+        <button id="btnSound" class="glossy-mini-btn" type="button" title="Bật / Tắt âm thanh hiệu ứng (M)">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD & FEVER BAR -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">NGÀY</span>
+          <span id="hudDay" class="hud-val val-gold">1/7</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">DOANH THU</span>
+          <span id="hudMoney" class="hud-val">0k</span>
+          <span id="hudGoal" class="hud-goal">/ 180k</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">VÍ TIỆM</span>
+          <span id="hudBank" class="hud-val val-amber">0k</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">COMBO</span>
+          <span id="hudCombo" class="hud-val val-sky">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center-group">
+        <div class="fever-box" id="feverBox" title="Phục vụ chuẩn liên tiếp để bật Giờ Vàng x2 Doanh Thu!">
+          <span class="fever-label">🔥 GIỜ VÀNG</span>
+          <div class="fever-track">
+            <div id="hudFeverFill" class="fever-fill"></div>
+          </div>
+          <span id="hudFeverPct" class="fever-pct">0%</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill" title="Số khách phục vụ thành công / Mất khách">
+          <span class="hud-label">ĐƠN</span>
+          <span id="hudServed" class="hud-val val-pink">0</span>
+        </div>
+        <div class="hud-pill pill-time">
+          <span class="hud-label">GIỜ</span>
+          <span id="hudTime" class="hud-val val-gold">01:30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN STAGE SHELL -->
+    <div class="stage-shell">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- NON-INTRUSIVE KITCHEN TOAST -->
+        <div id="stageToast" class="stage-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- MENU / DAY SELECT OVERLAY -->
+        <div id="menuOverlay" class="overlay">
+          <div class="flash-card menu-card">
+            <span class="tag-pill">TIỆM BÁNH &amp; TRÀ SỮA XÓM TRỌ • 7 NGÀY + VÔ TẬN</span>
+            <h2 class="card-heading">🧋 KHAI TRƯƠNG QUÁN NGỌT! 🧁</h2>
+            <p class="card-sub">
+              <strong>Rót trà sữa canh vạch vàng</strong>, rắc trân châu/kem cheese rồi <strong>đập nắp lắc ly</strong>!
+              <strong>Nướng bánh vàng ruộm</strong> trong lò kính, phủ sốt sô-cô-la, kem dâu hay <strong>trứng muối chà bông</strong> — bấm hoặc kéo thẳng cho khách chốt đơn!
+            </p>
+
+            <div class="menu-wallet-bar">
+              <div class="wallet-chip">💰 Quỹ Tiệm: <strong id="menuBankVal">0k</strong></div>
+              <div class="wallet-chip">⭐ Tổng Sao: <strong id="menuStarsVal">0 / 21 ★</strong></div>
+              <div class="wallet-chip">♾️ Kỷ Lục Vô Tận: <strong id="menuEndlessVal">0k</strong></div>
+            </div>
+
+            <div class="day-grid" id="dayGrid"></div>
+
+            <div class="day-preview-box">
+              <div class="dp-head">
+                <span id="previewTitle" class="dp-title">Ngày 1: Khai Trương Xe Trà Sữa</span>
+                <span id="previewTarget" class="dp-target">Mục tiêu: 180k • 90 giây</span>
+              </div>
+              <div id="previewDesc" class="dp-desc"></div>
+              <div id="previewMenuChips" class="dp-chips"></div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnPlayDay" class="candy-btn candy-green soft-shadow" type="button">
+                🚀 MỞ CỬA BÁN HÀNG!
+              </button>
+              <button id="btnMenuShop" class="candy-btn candy-orange soft-shadow" type="button">
+                🏪 Nâng Cấp Tiệm
+              </button>
+              <button id="btnMenuRecipe" class="candy-btn candy-blue soft-shadow" type="button">
+                📖 Thực Đơn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPGRADE SHOP OVERLAY -->
+        <div id="shopOverlay" class="overlay hidden">
+          <div class="flash-card shop-card">
+            <div class="modal-top-bar">
+              <div>
+                <span class="tag-pill">CỬA HÀNG THIẾT BỊ BÀ TƯ</span>
+                <h2 class="card-heading" style="margin-bottom:0;">🏪 NÂNG CẤP TIỆM BÁNH</h2>
+              </div>
+              <div class="shop-bank-badge">
+                💰 Quỹ Tiệm: <strong id="shopBankVal">0k</strong>
+              </div>
+            </div>
+
+            <p class="card-sub" style="margin-bottom:8px;">
+              Dùng tiền lãi tích lũy từ các ngày bán hàng để nâng cấp lò nướng, máy lắc trà sữa và tăng tiền tip!
+            </p>
+
+            <div class="shop-grid" id="shopGrid"></div>
+
+            <div class="btn-row" style="margin-top:10px;">
+              <button id="btnShopClose" class="candy-btn candy-green soft-shadow" type="button">
+                ✅ Xong • Quay Lại
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECIPE BOOK OVERLAY -->
+        <div id="recipeOverlay" class="overlay hidden">
+          <div class="flash-card recipe-card">
+            <span class="tag-pill">SỔ TAY BẾP TRƯỞNG XÓM TRỌ</span>
+            <h2 class="card-heading">📖 THỰC ĐƠN &amp; BÍ KÍP 5 SAO</h2>
+
+            <div class="recipe-cols">
+              <div class="recipe-col">
+                <h3 class="recipe-subhead">🧋 QUẦY TRÀ SỮA (4 VỊ • 4 TOPPING)</h3>
+                <ul class="recipe-list">
+                  <li><strong>1. Bấm vòi trà</strong> (Đường Đen, Sữa Dâu, Matcha, Trà Đào) để rót vào ly.</li>
+                  <li><strong>2. Bấm đúng VẠCH VÀNG</strong> lúc nước dâng (hoặc phím <span class="inline-k">Space</span>) để đạt <strong>★ CHUẨN VỊ (+30% Tip)</strong>!</li>
+                  <li><strong>3. Thêm Topping</strong> theo đơn khách: Trân Châu ⚫, Kem Cheese 🧀, Thạch Đào 🍑, Pudding 🍮.</li>
+                  <li><strong>4. Bấm "LẮC &amp; DẬP NẮP"</strong> rồi bấm ly (hoặc kéo) giao cho khách!</li>
+                </ul>
+              </div>
+              <div class="recipe-col">
+                <h3 class="recipe-subhead">🧁 LÒ BÁNH NGỌT (5 BÁNH • 4 PHỦ)</h3>
+                <ul class="recipe-list">
+                  <li><strong>1. Chọn khay bột</strong>: Cupcake 🧁, Donut 🍩, Sừng Bò 🥐, Bông Lan 🍰, Tart Trứng 🥧.</li>
+                  <li><strong>2. Canh vòng VÀNG RUỘM</strong> trên lò nướng rồi bấm lấy ra đĩa để nhận <strong>★ VÀNG RUỘM (+30% Tip)</strong>!</li>
+                  <li><strong>3. Phủ sốt/kem</strong> nếu khách yêu cầu: Sô-cô-la Cốm 🍫, Kem Dâu 🍓, Phô Mai Chảy 🧀, Trứng Muối Chà Bông 🥚.</li>
+                  <li><strong>4. Đừng để cháy khét!</strong> Nếu bánh khét, bấm vào lò để vứt thùng rác.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="recipe-tips-strip">
+              💡 <strong>Mẹo hốt bạc:</strong> Bấm vào <strong>🍭 Hũ Kẹo Dỗ</strong> trên quầy thu ngân khi khách sắp cáu! Phục vụ chuẩn <strong>Thánh Review 5 Sao ⭐</strong> để kích nổ <strong>🔥 GIỜ VÀNG x2</strong> ngay lập tức!
+            </div>
+
+            <div class="btn-row">
+              <button id="btnRecipeClose" class="candy-btn candy-blue soft-shadow" type="button">
+                👌 Đã Hiểu • Vào Bếp Thôi!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="flash-card compact-card">
+            <span class="tag-pill">TẠM ĐÓNG QUẦY</span>
+            <h2 class="card-heading">NGHỈ XÍU UỐNG NGỤM TRÀ SỮA!</h2>
+            <p class="card-sub" id="pauseSubInfo">Lò nướng và hàng khách vẫn đang chờ bạn quay lại.</p>
+            <div class="btn-row">
+              <button id="btnResume" class="candy-btn candy-green soft-shadow" type="button">▶ Tiếp Tục</button>
+              <button id="btnPauseRestart" class="candy-btn candy-orange soft-shadow" type="button">🔄 Chơi Lại</button>
+              <button id="btnPauseMenu" class="candy-btn candy-blue soft-shadow" type="button">🗓️ Chọn Ngày</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAY RESULT OVERLAY -->
+        <div id="resultOverlay" class="overlay hidden">
+          <div class="flash-card result-card">
+            <span id="resultTag" class="tag-pill">TỔNG KẾT CA BÁN HÀNG!</span>
+            <h2 id="resultHeading" class="card-heading">🎉 BÁN ĐẮT NHƯ TÔM TƯƠI!</h2>
+            <div id="resultStars" class="big-stars">★★★</div>
+            <p id="resultSub" class="card-sub"></p>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-box-lbl">DOANH THU</div>
+                <div id="statRevenue" class="stat-box-num">0k</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">TIỀN TIP ★</div>
+                <div id="statTips" class="stat-box-num val-gold">0k</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">ĐƠN CHỐT</div>
+                <div id="statServed" class="stat-box-num val-sky">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-lbl">COMBO ĐỈNH</div>
+                <div id="statCombo" class="stat-box-num val-pink">x1</div>
+              </div>
+            </div>
+
+            <div id="resultUnlockBanner" class="unlock-banner hidden"></div>
+
+            <div class="btn-row">
+              <button id="btnNextDay" class="candy-btn candy-green soft-shadow" type="button">➡️ Ngày Tiếp Theo</button>
+              <button id="btnResultShop" class="candy-btn candy-orange soft-shadow" type="button">🏪 Nâng Cấp Tiệm</button>
+              <button id="btnReplayDay" class="candy-btn candy-blue soft-shadow" type="button">🔄 Bán Lại</button>
+              <button id="btnResultMenu" class="candy-btn candy-pink soft-shadow" type="button">🗓️ Chọn Ngày</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESKTOP CONTROLS FOOTER -->
+      <div class="controls-footer">
+        <div>
+          🖱️ <strong>Bấm chọn / Kéo thả</strong> trực tiếp trên quầy • <strong>Rót trà chạm Vạch Vàng</strong> &amp; <strong>Lấy bánh Vàng Ruộm</strong> để nhận ★ Tip khủng!
+        </div>
+        <div>
+          Phím tắt: <span class="key-cap">1–4</span> Trà • <span class="key-cap">QWER</span> Topping • <span class="key-cap">ASDFG</span> Bánh • <span class="key-cap">ZXCV</span> Phủ • <span class="key-cap">Space</span> Chốt/Giao • <span class="key-cap">P</span> Dừng
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

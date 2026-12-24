@@ -1353,7 +1353,7 @@ const GAMES = [
     url: './co-tuong/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: 'Chuột / Chạm • 5 Phòng Online',
     description: 'Đấu Cờ Tướng quân phá cách 3 phong cách (Chiến Tướng Bát Giác, Xóm Trọ 2000 & Sơn Mài), đủ luật chuẩn, 5 phòng Online P2P, Chat, 2P chung máy & AI 3 cấp!',
     ctaClass: 'cta-orange',
@@ -1439,7 +1439,7 @@ const GAMES = [
     url: './co-vua/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: 'Chuột / Chạm • 5 Phòng Online',
     description: 'Cờ Vua chuẩn FIDE (Nhập thành, Bắt tốt qua đường, Phong cấp) với 3 bộ quân phá cách (Cyberpunk Hoàng Gia, Vương Quốc Xóm Trọ & Ngọc 3D), 5 phòng Online P2P & AI!',
     ctaClass: 'cta-blue',
@@ -1505,6 +1505,115 @@ const GAMES = [
         <g transform="translate(262, 50)">
           <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
           <text x="0" y="4" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">CHIẾU BÍ!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'co-vay',
+    title: 'Cờ Vây Xóm Trọ',
+    url: './co-vay/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: '9×9 / 13×13 / 19×19 • 5 Phòng P2P',
+    description: 'Đấu Cờ Vây chuẩn luật Khí, Bốc quân, Cướp cờ (Ko), Komi & Bản đồ xem đất! 3 bộ quân phá cách (Ngọc Quang, Trân Châu/Bánh Bao, Sò & Đá), 5 phòng Online P2P & AI 3 cấp!',
+    ctaClass: 'cta-green',
+    // Custom 16:10 inline SVG cover art: Kaya Goban with glowing Obsidian-Cyan & Pearl-Gold Go stones surrounding an Atari group + VÂY GỌN! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gvWood" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f7d892"/>
+            <stop offset="55%" stop-color="#e5b35c"/>
+            <stop offset="100%" stop-color="#c98e38"/>
+          </linearGradient>
+          <radialGradient id="gvBlk" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="45%" stop-color="#1e1b4b"/>
+            <stop offset="100%" stop-color="#060814"/>
+          </radialGradient>
+          <radialGradient id="gvWht" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="65%" stop-color="#fefce8"/>
+            <stop offset="100%" stop-color="#cbd5e1"/>
+          </radialGradient>
+        </defs>
+        <!-- Deep emerald tabletop & carved Kaya goban -->
+        <rect width="320" height="200" fill="#1e1b4b"/>
+        <rect x="14" y="10" width="292" height="180" rx="12" fill="url(#gvWood)" stroke="#1b2234" stroke-width="3.2"/>
+        <!-- Go Grid Lines -->
+        <g stroke="#451a03" stroke-width="2">
+          <line x1="42" y1="28" x2="278" y2="28"/><line x1="42" y1="64" x2="278" y2="64"/>
+          <line x1="42" y1="100" x2="278" y2="100"/><line x1="42" y1="136" x2="278" y2="136"/>
+          <line x1="42" y1="172" x2="278" y2="172"/>
+          <line x1="42" y1="28" x2="42" y2="172"/><line x1="89" y1="28" x2="89" y2="172"/>
+          <line x1="136" y1="28" x2="136" y2="172"/><line x1="183" y1="28" x2="183" y2="172"/>
+          <line x1="230" y1="28" x2="230" y2="172"/><line x1="278" y1="28" x2="278" y2="172"/>
+        </g>
+        <!-- Hoshi Star dots -->
+        <circle cx="89" cy="64" r="3.5" fill="#1b2234"/>
+        <circle cx="230" cy="136" r="3.5" fill="#1b2234"/>
+        <!-- Glowing Cyan Territory Markers (Left side) -->
+        <g fill="rgba(15,23,42,0.72)" stroke="#38bdf8" stroke-width="1.8">
+          <rect x="36" y="22" width="12" height="12" transform="rotate(45 42 28)"/>
+          <rect x="36" y="58" width="12" height="12" transform="rotate(45 42 64)"/>
+        </g>
+        <!-- Surrounded White Pearl Stones (Atari pulse!) -->
+        <g transform="translate(136, 100)">
+          <circle cx="0" cy="0" r="22" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-dasharray="5,4"/>
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.3)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvWht)" stroke="#1b2234" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="13" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="#ffffff"/>
+        </g>
+        <g transform="translate(183, 100)">
+          <circle cx="0" cy="0" r="22" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-dasharray="5,4"/>
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.3)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvWht)" stroke="#1b2234" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="13" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="#ffffff"/>
+        </g>
+        <!-- Surrounding Obsidian-Cyan Gem Stones! -->
+        <g transform="translate(136, 64)">
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.34)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvBlk)" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-12,9 A14,14 0 0 0 13,-4" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="rgba(186,230,253,0.55)"/>
+        </g>
+        <g transform="translate(183, 64)">
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.34)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvBlk)" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-12,9 A14,14 0 0 0 13,-4" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="rgba(186,230,253,0.55)"/>
+        </g>
+        <g transform="translate(89, 100)">
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.34)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvBlk)" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-12,9 A14,14 0 0 0 13,-4" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="rgba(186,230,253,0.55)"/>
+        </g>
+        <g transform="translate(136, 136)">
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.34)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvBlk)" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-12,9 A14,14 0 0 0 13,-4" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="rgba(186,230,253,0.55)"/>
+        </g>
+        <g transform="translate(183, 136)">
+          <circle cx="2" cy="4" r="18" fill="rgba(15,23,42,0.34)"/>
+          <circle cx="0" cy="0" r="18" fill="url(#gvBlk)" stroke="#1b2234" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="6" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+          <ellipse cx="-6" cy="-7" rx="5.5" ry="3" transform="rotate(-30 -6 -7)" fill="rgba(186,230,253,0.55)"/>
+        </g>
+        <!-- Extra Pearl Stone on right -->
+        <g transform="translate(230, 172)">
+          <circle cx="0" cy="0" r="16" fill="url(#gvWht)" stroke="#1b2234" stroke-width="2.4"/>
+          <circle cx="0" cy="0" r="11" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+        </g>
+        <!-- Comic "VÂY GỌN!" Starburst -->
+        <g transform="translate(260, 56)">
+          <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">VÂY GỌN!</text>
         </g>
       </svg>
     `

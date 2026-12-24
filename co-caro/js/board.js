@@ -472,7 +472,16 @@ function syncSkinUI() {
   const isComedy = state.skin === 'comedy';
   badgeX.textContent = isComedy ? '🩴' : 'X';
   badgeO.textContent = isComedy ? '💩' : 'O';
-  skinTxt.textContent = isComedy ? 'Quân: 🩴 / 💩' : 'Quân: X / O';
+  if (lobbySkinRow) {
+    lobbySkinRow.querySelectorAll('.skin-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.skin === state.skin);
+    });
+  }
+  if (stageSkinBar) {
+    stageSkinBar.querySelectorAll('.ssb-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.skin === state.skin);
+    });
+  }
 }
 
 function syncPlayersHUD() {

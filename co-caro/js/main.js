@@ -235,12 +235,30 @@ document.getElementById('btnWaitBack').addEventListener('click', backToLobby);
 btnCopyInvite.addEventListener('click', () => { if (state.roomNum) copyRoomInviteLink(state.roomNum); });
 document.getElementById('btnWaitCopy').addEventListener('click', () => { if (state.roomNum) copyRoomInviteLink(state.roomNum); });
 
-btnToggleSkin.addEventListener('click', () => {
+function setCaroSkin(skinId, announce = false) {
+  if (skinId !== 'classic' && skinId !== 'comedy') return;
   audio.unlock();
   audio.playPlace('X');
-  state.skin = state.skin === 'classic' ? 'comedy' : 'classic';
+  state.skin = skinId;
   syncSkinUI();
-});
+  if (announce) {
+    showToast(skinId === 'comedy' ? '🎨 Đã đổi giao diện: 🩴 Dép Vàng / 💩 Cục Shit!' : '🎨 Đã đổi giao diện: ⭕ X / O Cổ Điển!');
+  }
+}
+
+if (lobbySkinRow) {
+  lobbySkinRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-skin]');
+    if (btn) setCaroSkin(btn.dataset.skin, false);
+  });
+}
+
+if (stageSkinBar) {
+  stageSkinBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-skin]');
+    if (btn) setCaroSkin(btn.dataset.skin, true);
+  });
+}
 
 btnSound.addEventListener('click', () => {
   const on = audio.toggle();

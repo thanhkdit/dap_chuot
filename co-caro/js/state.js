@@ -36,8 +36,6 @@ const btnChat = document.getElementById('btnChat');
 const chatBadge = document.getElementById('chatBadge');
 const btnBackLobby = document.getElementById('btnBackLobby');
 const btnCopyInvite = document.getElementById('btnCopyInvite');
-const btnToggleSkin = document.getElementById('btnToggleSkin');
-const skinTxt = document.getElementById('skinTxt');
 const btnSound = document.getElementById('btnSound');
 const soundIcon = document.getElementById('soundIcon');
 const soundTxt = document.getElementById('soundTxt');
@@ -47,6 +45,8 @@ const playView = document.getElementById('playView');
 const playerNameInput = document.getElementById('playerNameInput');
 const p2pStatusBadge = document.getElementById('p2pStatusBadge');
 const roomsGrid = document.getElementById('roomsGrid');
+const lobbySkinRow = document.getElementById('lobbySkinRow');
+const stageSkinBar = document.getElementById('stageSkinBar');
 
 const cardX = document.getElementById('cardX');
 const cardO = document.getElementById('cardO');

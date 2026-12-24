@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CỜ VÂY XÓM TRỌ 2000 - Quân Phá Cách &amp; 5 Phòng Online P2P</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY TITLEBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚫</div>
+        <div class="brand-title soft-shadow">CỜ VÂY XÓM TRỌ 2000</div>
+        <div class="room-pill" id="roomPill">SẢNH 5 PHÒNG</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
+          🚪 <span class="btn-txt">Đổi phòng</span>
+        </button>
+        <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào phòng">
+          🔗 <span class="btn-txt">Mời bạn</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME BODY -->
+    <div class="game-body">
+      <!-- VIEW 1: 5 DEFAULT ONLINE ROOMS + BOARD SIZE + SKIN + OFFLINE LOBBY -->
+      <section class="lobby-view" id="lobbyView">
+        <div class="lobby-hero">
+          <div class="lobby-hero-txt">
+            <h2 class="soft-shadow">ĐẤU CỜ VÂY KỲ ĐẠO PHÁ CÁCH</h2>
+            <p>Đủ 3 cỡ bàn <b>9×9 • 13×13 • 19×19</b>, chuẩn luật Khí, Bốc quân, Cấm tự sát, Cướp cờ (Ko), Komi &amp; Bản đồ xem đất trực quan!</p>
+          </div>
+          <div class="name-input-wrap">
+            <label for="playerNameInput">Tên bạn:</label>
+            <input type="text" id="playerNameInput" class="retro-input" maxlength="16" placeholder="Kỳ Sĩ Xóm">
+          </div>
+        </div>
+
+        <!-- Board Size & Stylish Stone Skin Selector -->
+        <div class="options-strip">
+          <div class="opt-group">
+            <span class="opt-lbl">📐 Cỡ bàn:</span>
+            <div class="pill-row" id="sizePreviewRow">
+              <button class="size-pill active" data-size="9" type="button">9×9 Siêu Tốc</button>
+              <button class="size-pill" data-size="13" type="button">13×13 Chuẩn</button>
+              <button class="size-pill" data-size="19" type="button">19×19 Kỳ Đạo</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span class="opt-lbl">🎨 Bộ quân:</span>
+            <div class="pill-row" id="skinPreviewRow">
+              <button class="skin-pill active" data-skin="gem" type="button">⚡ Ngọc Quang</button>
+              <button class="skin-pill" data-skin="xomtro" type="button">🧋 Xóm Trọ</button>
+              <button class="skin-pill" data-skin="kaya" type="button">🐚 Sò &amp; Đá</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <span>🌐 5 PHÒNG ONLINE MẶC ĐỊNH (Bấm cùng phòng là ghép đôi P2P ngay!)</span>
+          <span class="p2p-badge" id="p2pStatusBadge">🟢 P2P WebRTC sẵn sàng</span>
+        </div>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+
+        <div class="section-heading">
+          <span>🎮 CHƠI NHANH KHÔNG CẦN MẠNG</span>
+        </div>
+        <div class="offline-row">
+          <button class="mode-card-btn mode-local soft-shadow" id="btnLocal2P" type="button">
+            👥 2 Người Chung 1 Máy
+          </button>
+          <div class="bot-card-wrap">
+            <button class="mode-card-btn mode-bot soft-shadow" id="btnVsBot" type="button">
+              🤖 Đấu Với Máy (AI Kỳ Đạo)
+            </button>
+            <div class="diff-group" id="diffGroup" role="group" aria-label="Chọn độ khó máy">
+              <button class="diff-pill" data-diff="easy" type="button">🐣 Gà Mờ</button>
+              <button class="diff-pill active" data-diff="medium" type="button">🔥 Cao Thủ</button>
+              <button class="diff-pill" data-diff="hard" type="button">👑 Kỳ Thánh</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVE GO BOARD -->
+      <section class="play-view hidden" id="playView">
+        <div class="hud-bar">
+          <div class="player-card" id="cardBlack">
+            <div class="p-main">
+              <div class="p-side">
+                <div class="p-badge bblack">●</div>
+                <div class="p-info">
+                  <div class="p-name" id="nameBlack">Quân Đen</div>
+                  <div class="p-cap" id="capBlack">Bốc: 0 • Đất+Quân: 0</div>
+                </div>
+              </div>
+              <div class="p-score" id="scoreBlack">0</div>
+            </div>
+          </div>
+
+          <div class="turn-box">
+            <span class="turn-lbl" id="modeBadgeLbl">PHÒNG 1 • 9×9 P2P</span>
+            <span class="turn-status" id="turnStatus">ĐANG KẾT NỐI...</span>
+          </div>
+
+          <div class="player-card" id="cardWhite">
+            <div class="p-main">
+              <div class="p-side">
+                <div class="p-badge bwhite">○</div>
+                <div class="p-info">
+                  <div class="p-name" id="nameWhite">Quân Trắng</div>
+                  <div class="p-cap" id="capWhite">Bốc: 0 • Điểm: 5.5</div>
+                </div>
+              </div>
+              <div class="p-score" id="scoreWhite">0</div>
+            </div>
+          </div>
+
+          <div class="hud-controls">
+            <button class="btn-hud-mini btn-pass soft-shadow" id="btnPass" type="button" title="Bỏ lượt (P) — Cả 2 bên bỏ lượt liên tiếp để kết thúc tính điểm">⏭️ <span class="hud-btn-txt">Bỏ lượt</span></button>
+            <button class="btn-hud-mini btn-terr soft-shadow" id="btnTerritory" type="button" title="Bật / Tắt bản đồ ước lượng vùng đất (G)">🗺️ <span class="hud-btn-txt">Xem đất</span></button>
+            <button class="btn-hud-mini btn-undo soft-shadow" id="btnUndo" type="button" title="Đi lại nước vừa rồi (Z)">↩️ <span class="hud-btn-txt">Đi lại</span></button>
+            <button class="btn-hud-mini btn-resign soft-shadow" id="btnResign" type="button" title="Xin thua ván này">🏳️ <span class="hud-btn-txt">Xin thua</span></button>
+            <button class="btn-hud-mini btn-rematch-hud soft-shadow" id="btnRematch" type="button" title="Đấu ván mới">🔄 <span class="hud-btn-txt">Ván mới</span></button>
+          </div>
+        </div>
+
+        <div class="board-stage" id="boardStage">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Vây"></canvas>
+            <div class="react-toast" id="reactToast">⚡ Bốc quân!</div>
+            <button class="chat-fab soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
+              <span class="cf-ico" aria-hidden="true">💬</span>
+              <span class="cf-txt">Chat</span>
+              <span class="chat-badge hidden" id="chatBadge">0</span>
+            </button>
+          </div>
+
+          <!-- IN-STAGE THEME / STONE SKIN SWITCHER DOCK -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Chuyển giao diện và bộ quân Cờ Vây">
+            <div class="std-title">🎨 GIAO DIỆN</div>
+            <div class="std-list" id="stageSkinList">
+              <button class="std-btn active" data-skin="gem" type="button">
+                <span class="std-ico">⚡</span>
+                <span class="std-meta">
+                  <span class="std-name">Ngọc Quang</span>
+                  <span class="std-sub">Âm Dương Phát Sáng</span>
+                </span>
+                <span class="std-swatch sw-gem" aria-hidden="true"></span>
+              </button>
+              <button class="std-btn" data-skin="xomtro" type="button">
+                <span class="std-ico">🧋</span>
+                <span class="std-meta">
+                  <span class="std-name">Xóm Trọ</span>
+                  <span class="std-sub">Trân Châu &amp; Bánh Bao</span>
+                </span>
+                <span class="std-swatch sw-xomtro" aria-hidden="true"></span>
+              </button>
+              <button class="std-btn" data-skin="kaya" type="button">
+                <span class="std-ico">🐚</span>
+                <span class="std-meta">
+                  <span class="std-name">Sò &amp; Đá</span>
+                  <span class="std-sub">Gỗ Kaya Nhật Bản</span>
+                </span>
+                <span class="std-swatch sw-kaya" aria-hidden="true"></span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- FLOATING 2000s ROOM CHAT DRAWER -->
+          <aside class="chat-panel hidden" id="chatPanel" aria-label="Phòng chat Cờ Vây">
+            <div class="chat-header">
+              <div class="chat-title-grp">
+                <span>💬</span>
+                <span class="chat-title soft-shadow" id="chatTitle">PHÒNG CHAT CỜ VÂY</span>
+              </div>
+              <button class="chat-close-btn" id="btnCloseChat" type="button" title="Đóng phòng chat (Esc)">✖</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-quick-bar" id="chatQuickBar">
+              <button class="cq-btn" data-text="🔥 Atari rồi kìa chạy lẹ đi!" type="button">🔥 Atari kìa!</button>
+              <button class="cq-btn" data-text="😂 Vây kín đất rồi bạn ơi!" type="button">😂 Vây kín rồi!</button>
+              <button class="cq-btn" data-text="🤔 Đang đếm khí, chờ xíu..." type="button">🤔 Đang đếm khí...</button>
+              <button class="cq-btn" data-text="👏 Nước đi chuẩn Kỳ Thánh!" type="button">👏 Quá cao!</button>
+            </div>
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input type="text" id="chatInput" class="chat-input" maxlength="140" placeholder="Nhắn cho đối thủ... (Enter gửi)">
+              <button class="chat-send-btn soft-shadow" id="btnSendChat" type="submit">Gửi</button>
+            </form>
+          </aside>
+
+          <!-- WAITING FOR OPPONENT OVERLAY -->
+          <div class="stage-overlay hidden" id="overlayWait">
+            <div class="modal-card">
+              <div class="modal-banner soft-shadow" id="waitBanner">⏳ ĐANG CHỜ ĐỐI THỦ (1/2)</div>
+              <h2 class="modal-title soft-shadow" id="waitTitle">PHÒNG 1 ĐÃ MỞ!</h2>
+              <p class="modal-sub" id="waitSub">
+                Gửi link phòng cho bạn bè hoặc bảo bạn ấy bấm vào đúng <b>Phòng 1</b> để ghép cặp ngay!
+              </p>
+              <div class="cta-row">
+                <button class="cta-big cta-blue soft-shadow" id="btnWaitCopy" type="button">🔗 COPY LINK MỜI</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnWaitBack" type="button">🚪 CHỌN PHÒNG KHÁC</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- WIN / SCORING RESULT OVERLAY -->
+          <div class="stage-overlay hidden" id="overlayResult">
+            <div class="modal-card">
+              <div class="modal-banner soft-shadow" id="resBanner">🏆 CHIẾN THẮNG!</div>
+              <h2 class="modal-title soft-shadow" id="resTitle">QUÂN ĐEN CHIẾN THẮNG!</h2>
+              <div class="score-breakdown" id="scoreBreakdown"></div>
+              <p class="modal-sub" id="resSub">Đường cờ quá đỉnh! Làm tiếp ván nữa nào!</p>
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnResRematch" type="button">🔄 ĐẤU VÁN MỚI</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnResInspect" type="button">👀 XEM BÀN CỜ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-footer">
+          <div class="react-row" id="reactRow">
+            <span>Khịa nhanh:</span>
+            <button class="react-btn" data-msg="🔥 Atari rồi chạy ngay kẻo mất đám!" type="button">🔥 Atari!</button>
+            <button class="react-btn" data-msg="😱 Đánh Kiếp (Ko) căng quá!" type="button">😱 Cướp cờ!</button>
+            <button class="react-btn" data-msg="🗺️ Hết đất rồi Bỏ lượt tính điểm nào!" type="button">🗺️ Tính điểm!</button>
+            <button class="react-btn" data-msg="⏳ Nhanh tay lên bro!" type="button">⏳ Nhanh lên!</button>
+          </div>
+          <div id="footerHint">Đặt quân lên giao điểm • Vòng đỏ: sắp hết khí (Atari) • P: Bỏ lượt (2 lần sẽ tính điểm) • G: Xem đất • Z: Đi lại!</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/pieces.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/online.js"></script>
+  <script src="./js/ai.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

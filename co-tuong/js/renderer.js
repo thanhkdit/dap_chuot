@@ -5,7 +5,8 @@
    ======================================================================= */
 function resizeBoardCanvas() {
   if (playView.classList.contains('hidden')) return;
-  const rect = boardStage.getBoundingClientRect();
+  const hostEl = canvasWrap || boardStage;
+  const rect = hostEl.getBoundingClientRect();
   const w = Math.max(240, Math.floor(rect.width));
   const h = Math.max(240, Math.floor(rect.height));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);

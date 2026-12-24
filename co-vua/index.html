@@ -26,17 +26,11 @@
       </div>
 
       <div class="top-actions">
-        <button class="glossy-btn btn-chat soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
-          💬 <span class="btn-txt">Chat</span><span class="chat-badge hidden" id="chatBadge">0</span>
-        </button>
         <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
           🚪 <span class="btn-txt">Đổi phòng</span>
         </button>
         <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào phòng">
           🔗 <span class="btn-txt">Mời bạn</span>
-        </button>
-        <button class="glossy-btn btn-skin soft-shadow" id="btnToggleSkin" type="button" title="Đổi 3 bộ quân cờ phá cách">
-          🎨 <span class="btn-txt" id="skinTxt">Quân: Cyberpunk</span>
         </button>
         <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
           <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm</span>
@@ -138,8 +132,46 @@
         </div>
 
         <div class="board-stage" id="boardStage">
-          <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Vua 8x8"></canvas>
-          <div class="react-toast" id="reactToast">🔥 Chiếu Vua!</div>
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Vua 8x8"></canvas>
+            <div class="react-toast" id="reactToast">🔥 Chiếu Vua!</div>
+            <button class="chat-fab soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
+              <span class="cf-ico" aria-hidden="true">💬</span>
+              <span class="cf-txt">Chat</span>
+              <span class="chat-badge hidden" id="chatBadge">0</span>
+            </button>
+          </div>
+
+          <!-- IN-STAGE THEME / PIECE SKIN SWITCHER DOCK -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Chuyển giao diện và bộ quân Cờ Vua">
+            <div class="std-title">🎨 GIAO DIỆN</div>
+            <div class="std-list" id="stageSkinList">
+              <button class="std-btn active" data-skin="cyber" type="button">
+                <span class="std-ico">⚡</span>
+                <span class="std-meta">
+                  <span class="std-name">Cyberpunk</span>
+                  <span class="std-sub">Mecha Hoàng Gia</span>
+                </span>
+                <span class="std-swatch sw-cyber" aria-hidden="true"></span>
+              </button>
+              <button class="std-btn" data-skin="xomtro" type="button">
+                <span class="std-ico">👑</span>
+                <span class="std-meta">
+                  <span class="std-name">Xóm Trọ</span>
+                  <span class="std-sub">Hoạt Hình 2000</span>
+                </span>
+                <span class="std-swatch sw-xomtro" aria-hidden="true"></span>
+              </button>
+              <button class="std-btn" data-skin="crystal" type="button">
+                <span class="std-ico">💎</span>
+                <span class="std-meta">
+                  <span class="std-name">Ngọc 3D</span>
+                  <span class="std-sub">Staunton Đá Ngọc</span>
+                </span>
+                <span class="std-swatch sw-crystal" aria-hidden="true"></span>
+              </button>
+            </div>
+          </aside>
 
           <!-- FLOATING 2000s ROOM CHAT DRAWER -->
           <aside class="chat-panel hidden" id="chatPanel" aria-label="Phòng chat Cờ Vua">

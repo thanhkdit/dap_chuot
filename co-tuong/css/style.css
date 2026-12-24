@@ -642,11 +642,20 @@ html, body {
   flex: 1;
   min-height: 0;
   position: relative;
+  display: flex;
+  flex-direction: row;
   border-radius: 16px;
   border: 3.5px solid var(--ink);
   background: #1e1b4b;
   overflow: hidden;
   box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.canvas-wrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
 }
 
 .board-canvas {
@@ -656,6 +665,86 @@ html, body {
   touch-action: none;
   cursor: pointer;
 }
+
+/* IN-STAGE THEME / PIECE SKIN SWITCHER DOCK */
+.stage-theme-dock {
+  flex-shrink: 0;
+  width: 166px;
+  padding: 10px 8px;
+  background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
+  border-left: 3.5px solid var(--ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 8;
+}
+.std-title {
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 2.2px solid var(--ink);
+  background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+  color: #ffffff;
+  font-family: var(--font-fat);
+  font-size: 11.5px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2.5px 0 #4c1d95;
+}
+.std-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.std-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(27, 34, 52, 0.22);
+  transition: transform 0.06s, background 0.1s, box-shadow 0.06s;
+  touch-action: manipulation;
+}
+.std-btn:hover { background: #fef9c3; }
+.std-btn:active { transform: translateY(1.5px); box-shadow: 0 1px 0 rgba(27, 34, 52, 0.22); }
+.std-btn.active {
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  color: #ffffff;
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 #1e3a8a, 0 0 0 2px #fde047;
+}
+.std-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: #fffbeb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.std-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.std-name { font-family: var(--font-fat); font-size: 12px; line-height: 1.1; white-space: nowrap; }
+.std-sub { font-size: 10px; font-weight: 800; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.std-swatch {
+  width: 12px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+.sw-neon { background: linear-gradient(180deg, #ef4444 0%, #ef4444 50%, #06b6d4 50%, #06b6d4 100%); }
+.sw-xomtro { background: linear-gradient(180deg, #facc15 0%, #facc15 50%, #6366f1 50%, #6366f1 100%); }
+.sw-lacquer { background: linear-gradient(180deg, #b91c1c 0%, #b91c1c 50%, #0f3d3e 50%, #0f3d3e 100%); }
 
 /* Floating Reaction Toast */
 .react-toast {
@@ -802,6 +891,53 @@ html, body {
 }
 .react-btn:hover { background: #fef08a; }
 .react-btn:active { transform: translateY(1px); }
+
+/* FLOATING BOTTOM-LEFT CHAT BUTTON INSIDE GAME FRAME */
+.chat-fab {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: linear-gradient(180deg, #5ef582 0%, #22c55e 52%, #15803d 100%);
+  color: #ffffff;
+  font-family: var(--font-fat);
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #14532d, 0 8px 18px rgba(10, 20, 42, 0.42);
+  z-index: 16;
+  overflow: visible;
+  touch-action: manipulation;
+  transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s, filter 0.1s;
+}
+.chat-fab::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  right: 10px;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.chat-fab:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.chat-fab:active { transform: translateY(2px); box-shadow: 0 2px 0 #14532d; }
+.chat-fab.open { opacity: 0; pointer-events: none; transform: scale(0.86); }
+.chat-fab .cf-ico { font-size: 16px; line-height: 1; }
+.chat-fab .chat-badge {
+  top: -7px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  font-size: 11px;
+  line-height: 18px;
+}
 
 /* FLOATING ROOM CHAT DRAWER */
 .chat-panel {

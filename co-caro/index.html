@@ -27,17 +27,11 @@
       </div>
 
       <div class="top-actions">
-        <button class="glossy-btn btn-chat soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
-          💬 <span class="btn-txt">Chat</span><span class="chat-badge hidden" id="chatBadge">0</span>
-        </button>
         <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
           🚪 <span class="btn-txt">Đổi phòng</span>
         </button>
         <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào cùng phòng này">
           🔗 <span class="btn-txt">Mời bạn</span>
-        </button>
-        <button class="glossy-btn btn-skin soft-shadow" id="btnToggleSkin" type="button" title="Đổi quân X/O hoặc Dép Vàng / Cục Shit">
-          🎨 <span class="btn-txt" id="skinTxt">Quân: X / O</span>
         </button>
         <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
           <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm</span>
@@ -57,6 +51,14 @@
           <div class="name-input-wrap">
             <label for="playerNameInput">Tên bạn:</label>
             <input type="text" id="playerNameInput" class="retro-input" maxlength="16" placeholder="Thanh Niên Xóm">
+          </div>
+        </div>
+
+        <div class="skin-bar">
+          <span class="skin-bar-lbl">🎨 Giao diện quân:</span>
+          <div class="skin-preview-row" id="lobbySkinRow">
+            <button class="skin-pill active" data-skin="classic" type="button">⭕ Cổ Điển (X / O)</button>
+            <button class="skin-pill" data-skin="comedy" type="button">🩴 Xóm Trọ (Dép / 💩)</button>
           </div>
         </div>
 
@@ -113,12 +115,26 @@
           <canvas class="caro-canvas" id="caroCanvas" aria-label="Bàn cờ Caro 60x60 có thể kéo và phóng to thu nhỏ"></canvas>
           <div class="coord-pill" id="coordPill">Bàn 60×60 • Tâm (31, 31)</div>
 
+          <!-- IN-STAGE FLOATING SKIN SWITCHER (TOP-RIGHT, CLEAR OF ZOOM & CHAT) -->
+          <div class="stage-skin-bar" id="stageSkinBar" role="group" aria-label="Chuyển giao diện quân Cờ Caro">
+            <span class="ssb-lbl">🎨</span>
+            <button class="ssb-btn active" data-skin="classic" type="button" title="Quân X / O cổ điển">⭕ <span>X / O</span></button>
+            <button class="ssb-btn" data-skin="comedy" type="button" title="Quân Dép Tông Lào / Cục Shit">🩴 <span>Dép / 💩</span></button>
+          </div>
+
           <div class="cam-controls" id="camControls" aria-label="Điều khiển phóng to thu nhỏ bàn cờ">
             <button class="cam-btn" id="btnZoomOut" type="button" title="Thu nhỏ (-)">−</button>
             <span class="cam-zoom-pct" id="zoomPct" title="Bấm để về 100%">100%</span>
             <button class="cam-btn" id="btnZoomIn" type="button" title="Phóng to (+)">+</button>
             <button class="cam-btn cam-focus" id="btnCenterBoard" type="button" title="Bay tới nước vừa đánh hoặc tâm bàn cờ (Space)">📍 Về tâm</button>
           </div>
+
+          <!-- FLOATING BOTTOM-LEFT CHAT BUTTON INSIDE GAME FRAME -->
+          <button class="chat-fab soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
+            <span class="cf-ico" aria-hidden="true">💬</span>
+            <span class="cf-txt">Chat</span>
+            <span class="chat-badge hidden" id="chatBadge">0</span>
+          </button>
 
           <div class="react-toast" id="reactToast">😂 Gà quá!</div>
 

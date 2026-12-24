@@ -26,17 +26,11 @@
       </div>
 
       <div class="top-actions">
-        <button class="glossy-btn btn-chat soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
-          💬 <span class="btn-txt">Chat</span><span class="chat-badge hidden" id="chatBadge">0</span>
-        </button>
         <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
           🚪 <span class="btn-txt">Đổi phòng</span>
         </button>
         <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào phòng">
           🔗 <span class="btn-txt">Mời bạn</span>
-        </button>
-        <button class="glossy-btn btn-skin soft-shadow" id="btnToggleSkin" type="button" title="Đổi 3 bộ quân cờ phá cách">
-          🎨 <span class="btn-txt" id="skinTxt">Quân: Chiến Tướng</span>
         </button>
         <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
           <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm</span>
@@ -138,8 +132,46 @@
         </div>
 
         <div class="board-stage" id="boardStage">
-          <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Tướng 9x10"></canvas>
-          <div class="react-toast" id="reactToast">🔥 Chiếu Tướng!</div>
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Tướng 9x10"></canvas>
+            <div class="react-toast" id="reactToast">🔥 Chiếu Tướng!</div>
+            <button class="chat-fab soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
+              <span class="cf-ico" aria-hidden="true">💬</span>
+              <span class="cf-txt">Chat</span>
+              <span class="chat-badge hidden" id="chatBadge">0</span>
+            </button>
+          </div>
+
+          <!-- IN-STAGE THEME / PIECE SKIN SWITCHER DOCK -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Chuyển giao diện và bộ quân Cờ Tướng">
+            <div class="std-title">🎨 GIAO DIỆN</div>
+            <div class="std-list" id="stageSkinList">
+              <button class="std-btn active" data-skin="neon" type="button">
+                <span class="std-ico">⚔️</span>
+                <span class="std-meta">
+                  <span class="std-name">Chiến Tướng</span>
+                  <span class="std-sub">Ngọc Bát Giác</span>
+                </span>
+                <span class="std-swatch sw-neon" aria-hidden="true"></span>
+              </button>
+              <button class="std-btn" data-skin="xomtro" type="button">
+                <span class="std-ico">🩴</span>
+                <span class="std-meta">
+                  <span class="std-name">Xóm Trọ</span>
+                  <span class="std-sub">Hoạt Hình 2000</span>
+                </span>
+                <span class="std-swatch sw-xomtro" aria-hidden="true"></span>
+              </button>
+              <button class="std-btn" data-skin="lacquer" type="button">
+                <span class="std-ico">🏮</span>
+                <span class="std-meta">
+                  <span class="std-name">Sơn Mài</span>
+                  <span class="std-sub">Gỗ Ánh Kim</span>
+                </span>
+                <span class="std-swatch sw-lacquer" aria-hidden="true"></span>
+              </button>
+            </div>
+          </aside>
 
           <!-- FLOATING 2000s ROOM CHAT DRAWER -->
           <aside class="chat-panel hidden" id="chatPanel" aria-label="Phòng chat Cờ Tướng">
@@ -200,7 +232,7 @@
             <button class="react-btn" data-msg="🩴 Né ra không ăn Dép!" type="button">🩴 Ăn dép!</button>
             <button class="react-btn" data-msg="⏳ Nghĩ lâu thế bạn ơi!" type="button">⏳ Nhanh lên!</button>
           </div>
-          <div id="footerHint">Bấm quân để xem ô đi hợp lệ • Z: Đi lại • F: Xoay bàn • T: Chat • Đổi 3 bộ quân trên thanh trên!</div>
+          <div id="footerHint">Bấm quân để xem ô đi hợp lệ • Z: Đi lại • F: Xoay bàn • T: Chat • Đổi giao diện ngay bên cạnh bàn cờ!</div>
         </div>
       </section>
     </div>

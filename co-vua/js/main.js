@@ -480,17 +480,21 @@ document.getElementById('btnWaitBack').addEventListener('click', backToLobby);
 btnCopyInvite.addEventListener('click', () => { if (state.roomNum) copyRoomInviteLink(state.roomNum); });
 document.getElementById('btnWaitCopy').addEventListener('click', () => { if (state.roomNum) copyRoomInviteLink(state.roomNum); });
 
-btnToggleSkin.addEventListener('click', () => {
-  audio.unlock();
-  audio.playSelect();
-  cycleSkin();
-  if (state.pendingPromo) {
-    const { fr, fc, tr, tc, side } = state.pendingPromo;
-    openPromoPicker(fr, fc, tr, tc, side);
-  }
-  const s = SKINS.find(x => x.id === state.skin);
-  if (s) showToast(`🎨 Đã đổi bộ quân: ${s.label}!`);
-});
+if (stageSkinList) {
+  stageSkinList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-skin]');
+    if (!btn) return;
+    audio.unlock();
+    audio.playSelect();
+    setSkin(btn.dataset.skin);
+    if (state.pendingPromo) {
+      const { fr, fc, tr, tc, side } = state.pendingPromo;
+      openPromoPicker(fr, fc, tr, tc, side);
+    }
+    const s = SKINS.find(x => x.id === state.skin);
+    if (s) showToast(`🎨 Đã đổi giao diện: ${s.label}!`);
+  });
+}
 
 btnSound.addEventListener('click', () => {
   const on = audio.toggle();

@@ -23,6 +23,48 @@
   .hud-controls .btn-hud-mini {
     flex: 1;
   }
+
+  .board-stage {
+    flex-direction: column;
+  }
+  .stage-theme-dock {
+    order: -1;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 7px;
+    gap: 6px;
+    border-left: none;
+    border-bottom: 2.5px solid var(--ink);
+  }
+  .std-title {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+  }
+  .std-list {
+    flex: 1;
+    flex-direction: row;
+    gap: 5px;
+    min-width: 0;
+  }
+  .std-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 4px 6px;
+    gap: 4px;
+    border-width: 2px;
+    border-radius: 9px;
+  }
+  .std-ico {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    border-width: 1.8px;
+  }
+  .std-meta { flex: 0 1 auto; }
+  .std-name { font-size: 11px; }
+  .std-sub, .std-swatch { display: none; }
 }
 
 @media (max-width: 768px) {
@@ -46,6 +88,7 @@
   .promo-choices { gap: 6px; }
   .promo-btn img { width: 44px; height: 44px; }
   .play-footer { padding: 4px 6px; font-size: 10.5px; }
+  .chat-fab { left: 8px; bottom: 8px; padding: 6px 12px; font-size: 12.5px; border-width: 2.5px; }
   .chat-panel {
     left: 6px;
     bottom: 6px;
@@ -59,6 +102,7 @@
   .brand-title { font-size: 12.5px; }
   .rooms-grid { grid-template-columns: 1fr; }
   .p-cap { display: none; }
+  .std-title { display: none; }
   .play-footer { display: none; }
 }
 

@@ -8,8 +8,6 @@ const btnChat = document.getElementById('btnChat');
 const chatBadge = document.getElementById('chatBadge');
 const btnBackLobby = document.getElementById('btnBackLobby');
 const btnCopyInvite = document.getElementById('btnCopyInvite');
-const btnToggleSkin = document.getElementById('btnToggleSkin');
-const skinTxt = document.getElementById('skinTxt');
 const btnSound = document.getElementById('btnSound');
 const soundIcon = document.getElementById('soundIcon');
 const soundTxt = document.getElementById('soundTxt');
@@ -37,8 +35,10 @@ const btnFlip = document.getElementById('btnFlip');
 const btnRematch = document.getElementById('btnRematch');
 
 const boardStage = document.getElementById('boardStage');
+const canvasWrap = document.getElementById('canvasWrap');
 const boardCanvas = document.getElementById('boardCanvas');
 const ctx = boardCanvas.getContext('2d');
+const stageSkinList = document.getElementById('stageSkinList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
@@ -161,10 +161,13 @@ function setAIDiff(diffKey) {
 }
 
 function syncSkinUI() {
-  const skinObj = SKINS.find(s => s.id === state.skin) || SKINS[0];
-  skinTxt.textContent = `Quân: ${skinObj.short}`;
   if (skinPreviewRow) {
     skinPreviewRow.querySelectorAll('.skin-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.skin === state.skin);
+    });
+  }
+  if (stageSkinList) {
+    stageSkinList.querySelectorAll('.std-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.skin === state.skin);
     });
   }

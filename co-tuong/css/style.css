@@ -309,15 +309,16 @@ html, body {
 }
 .variant-pill:hover,
 .skin-pill:hover { background: #fef08a; }
-.variant-pill.active {
-  background: linear-gradient(180deg, #ff7b54 0%, #dc2626 100%);
-  color: #ffffff;
-  box-shadow: 0 2.5px 0 #7f1d1d;
-}
 .skin-pill.active {
   background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
   color: #ffffff;
   box-shadow: 0 2.5px 0 #4c1d95;
+}
+.skin-pill.variant-pill.active,
+.variant-pill.active {
+  background: linear-gradient(180deg, #ff7b54 0%, #dc2626 100%);
+  color: #ffffff;
+  box-shadow: 0 2.5px 0 #7f1d1d;
 }
 
 .section-heading {

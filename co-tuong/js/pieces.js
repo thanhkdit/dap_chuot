@@ -310,9 +310,130 @@ const XiangqiPieces = (function () {
     ctx.restore();
   }
 
+  /* ---------------------------------------------------------------------
+     FACE-DOWN MYSTERY BACKS FOR CỜ ÚP (MATCHING ALL 3 PIECE SHAPES!)
+     --------------------------------------------------------------------- */
+  function renderHiddenToken(ctx, size, skin, isRed) {
+    const cx = size * 0.5;
+    const cy = size * 0.5;
+    const s = size / 100;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+
+    if (skin === 'octagon') {
+      // Octagonal Gem Back
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+      traceOctagon(ctx, 1, 6.5, 43.5); ctx.fill();
+      ctx.fillStyle = isRed ? '#7f1d1d' : '#082f49';
+      ctx.strokeStyle = '#1b2234'; ctx.lineWidth = 3.2;
+      traceOctagon(ctx, 0, 4.5, 43.5); ctx.fill(); ctx.stroke();
+
+      const g = ctx.createRadialGradient(-10, -14, 4, 0, -1, 44);
+      if (isRed) {
+        g.addColorStop(0, '#f87171'); g.addColorStop(0.55, '#b91c1c'); g.addColorStop(1, '#7f1d1d');
+      } else {
+        g.addColorStop(0, '#334155'); g.addColorStop(0.55, '#1e293b'); g.addColorStop(1, '#091124');
+      }
+      ctx.fillStyle = g;
+      traceOctagon(ctx, 0, -1, 43.5); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = isRed ? '#fde047' : '#38bdf8';
+      ctx.lineWidth = 3.2;
+      traceOctagon(ctx, 0, -1, 35); ctx.stroke();
+
+      // Mystic diamond crest
+      ctx.strokeStyle = isRed ? 'rgba(254, 240, 138, 0.45)' : 'rgba(103, 232, 249, 0.42)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -29); ctx.lineTo(29, -1); ctx.lineTo(0, 27); ctx.lineTo(-29, -1); ctx.closePath();
+      ctx.stroke();
+
+      ctx.font = '800 36px "Coiny", "Baloo 2", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isRed ? '#fef08a' : '#67e8f9';
+      ctx.shadowColor = isRed ? 'rgba(0,0,0,0.4)' : 'rgba(56,189,248,0.6)';
+      ctx.shadowBlur = 6;
+      ctx.fillText('?', 0, 1);
+    } else if (skin === 'seal') {
+      // Rounded-Square Seal Back
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+      traceRoundedRect(ctx, -40, -35, 80, 80, 20); ctx.fill();
+      ctx.fillStyle = isRed ? '#9a3412' : '#064e3b';
+      ctx.strokeStyle = '#1b2234'; ctx.lineWidth = 3.2;
+      traceRoundedRect(ctx, -40, -36, 80, 80, 20); ctx.fill(); ctx.stroke();
+
+      const g = ctx.createLinearGradient(-38, -42, 38, 38);
+      if (isRed) {
+        g.addColorStop(0, '#fb923c'); g.addColorStop(0.55, '#dc2626'); g.addColorStop(1, '#9a3412');
+      } else {
+        g.addColorStop(0, '#10b981'); g.addColorStop(0.55, '#047857'); g.addColorStop(1, '#064e3b');
+      }
+      ctx.fillStyle = g;
+      traceRoundedRect(ctx, -40, -41, 80, 80, 20); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = isRed ? '#fde047' : '#a7f3d0';
+      ctx.lineWidth = 2.6;
+      traceRoundedRect(ctx, -31, -32, 62, 62, 13); ctx.stroke();
+
+      ctx.fillStyle = isRed ? '#facc15' : '#6ee7b7';
+      [[-24, -25], [24, -25], [-24, 23], [24, 23]].forEach(([sx, sy]) => {
+        ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.font = '800 36px "Coiny", "Baloo 2", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fffbeb';
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 4;
+      ctx.fillText('?', 0, 1);
+    } else {
+      // Classic Round Carved Wood Upside-Down Back
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+      ctx.beginPath(); ctx.arc(1.5, 6, 43.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isRed ? '#7f1d1d' : '#0f172a';
+      ctx.strokeStyle = '#2c1406'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(0, 3.8, 43.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      const g = ctx.createRadialGradient(-12, -16, 4, 0, -1, 45);
+      if (isRed) {
+        g.addColorStop(0, '#ef4444'); g.addColorStop(0.62, '#b91c1c'); g.addColorStop(1, '#7f1d1d');
+      } else {
+        g.addColorStop(0, '#334155'); g.addColorStop(0.62, '#1e293b'); g.addColorStop(1, '#0f172a');
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, -1, 43.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Engraved gold rings on upturned wooden disc
+      const ringClr = isRed ? '#fde68a' : '#94a3b8';
+      ctx.strokeStyle = ringClr;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, -1, 35.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, -1, 31, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.beginPath(); ctx.ellipse(-10, -21, 17, 8, -0.35, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '800 36px "Coiny", "Baloo 2", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isRed ? '#fef3c7' : '#e2e8f0';
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 3;
+      ctx.shadowOffsetY = 1.5;
+      ctx.fillText('?', 0, 1);
+    }
+
+    ctx.restore();
+  }
+
   function getSprite(skin, piece, crossed, targetPx) {
+    const hidden = XiangqiEngine.isHidden(piece);
     const bucket = Math.max(48, Math.min(220, Math.ceil(targetPx / 8) * 8));
-    const key = `${skin}|${piece}|${crossed ? 1 : 0}|${bucket}`;
+    const key = hidden
+      ? `${skin}|${piece[0]}HIDDEN|${bucket}`
+      : `${skin}|${piece}|${crossed ? 1 : 0}|${bucket}`;
     const existing = spriteCache.get(key);
     if (existing) return existing;
 
@@ -323,20 +444,32 @@ const XiangqiPieces = (function () {
     canvas.height = bucket;
     const c = canvas.getContext('2d');
 
-    if (skin === 'octagon') renderOctagonToken(c, bucket, piece, crossed);
-    else if (skin === 'seal') renderSealToken(c, bucket, piece, crossed);
-    else renderClassicToken(c, bucket, piece, crossed);
+    if (hidden) {
+      renderHiddenToken(c, bucket, skin, piece[0] === 'r');
+    } else if (skin === 'octagon') {
+      renderOctagonToken(c, bucket, piece, crossed);
+    } else if (skin === 'seal') {
+      renderSealToken(c, bucket, piece, crossed);
+    } else {
+      renderClassicToken(c, bucket, piece, crossed);
+    }
 
     spriteCache.set(key, canvas);
     return canvas;
   }
 
-  function drawPiece(ctx, skin, piece, cx, cy, radius, crossed = false, alpha = 1, scale = 1) {
+  function drawPiece(ctx, skin, piece, cx, cy, radius, crossed = false, alpha = 1, scale = 1, scaleX = 1) {
     const drawSize = radius * 2.18 * scale;
     const sprite = getSprite(skin, piece, crossed, drawSize * Math.min(window.devicePixelRatio || 1, 2));
     ctx.save();
     if (alpha < 1) ctx.globalAlpha = alpha;
-    ctx.drawImage(sprite, cx - drawSize * 0.5, cy - drawSize * 0.5, drawSize, drawSize);
+    if (scaleX !== 1) {
+      ctx.translate(cx, cy);
+      ctx.scale(scaleX, 1);
+      ctx.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+    } else {
+      ctx.drawImage(sprite, cx - drawSize * 0.5, cy - drawSize * 0.5, drawSize, drawSize);
+    }
     ctx.restore();
   }
 

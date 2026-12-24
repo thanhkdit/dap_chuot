@@ -10,6 +10,7 @@ const CT_COLS = 9;
 const CT_NAME_KEY = 'cotuong_xom_tro_2000_name';
 const CT_SKIN_KEY = 'cotuong_xom_tro_2000_skin_v2';
 const CT_DIFF_KEY = 'cotuong_xom_tro_2000_diff';
+const CT_VARIANT_KEY = 'cotuong_xom_tro_2000_variant';
 
 const SITE_NS = ((window.location.hostname || 'local') + (window.location.pathname || ''))
   .toLowerCase()
@@ -22,6 +23,11 @@ const DEFAULT_ROOMS = [
   { id: 3, icon: '⚡', name: 'Phòng 3: Lôi Đài Cột Điện',   sub: 'Mã ngọa tào chiếu giật tê người' },
   { id: 4, icon: '🐉', name: 'Phòng 4: Long Hổ Tranh Hùng', sub: 'Xe Pháo Mã phối hợp liên hoàn' },
   { id: 5, icon: '👑', name: 'Phòng 5: Kỳ Tiên Ao Làng',    sub: 'Đỉnh cao chiến thuật Cờ Tướng' }
+];
+
+const VARIANTS = [
+  { id: 'classic', short: 'Thường', label: '🏮 Cờ Tướng Thường', desc: 'Quân mở sẵn chuẩn truyền thống' },
+  { id: 'coup',    short: 'Cờ Úp',  label: '🎭 Cờ Úp (Lật Quân)', desc: '15 quân úp ngẫu nhiên — đi là lật, Sĩ & Tượng qua sông!' }
 ];
 
 const SKINS = [
@@ -71,8 +77,11 @@ const BOARD_THEMES = {
     woodBot: '#dfae62',
     gridLine: '#381a08',
     palaceLine: '#381a08',
-    riverStyle: 'wood',
-    riverText: '#4a2109',
+    riverTop: '#3da2c7',
+    riverMid: '#1f6e91',
+    riverBot: '#185473',
+    riverWave: 'rgba(224, 247, 255, 0.28)',
+    riverText: '#fff8dc',
     starColor: '#4a2109'
   },
   octagon: {
@@ -84,9 +93,10 @@ const BOARD_THEMES = {
     woodBot: '#e8c488',
     gridLine: '#4c2614',
     palaceLine: 'rgba(153, 27, 27, 0.52)',
-    riverStyle: 'water',
-    riverTop: '#0ea5e9',
-    riverMid: '#0369a1',
+    riverTop: '#22c1f1',
+    riverMid: '#0284c7',
+    riverBot: '#075985',
+    riverWave: 'rgba(255, 255, 255, 0.3)',
     riverText: '#fef08a',
     starColor: '#b45309'
   },
@@ -99,10 +109,11 @@ const BOARD_THEMES = {
     woodBot: '#e8d08e',
     gridLine: '#1f2937',
     palaceLine: 'rgba(180, 83, 9, 0.55)',
-    riverStyle: 'tint',
-    riverTop: 'rgba(15, 118, 110, 0.16)',
-    riverMid: 'rgba(15, 118, 110, 0.24)',
-    riverText: '#0f766e',
+    riverTop: '#14b8a6',
+    riverMid: '#0f766e',
+    riverBot: '#115e59',
+    riverWave: 'rgba(204, 251, 241, 0.28)',
+    riverText: '#fef3c7',
     starColor: '#0f766e'
   }
 };

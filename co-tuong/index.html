@@ -44,8 +44,8 @@
       <section class="lobby-view" id="lobbyView">
         <div class="lobby-hero">
           <div class="lobby-hero-txt">
-            <h2 class="soft-shadow">ĐẤU CỜ TƯỚNG ONLINE &amp; ĐẤU MÁY</h2>
-            <p>Bàn cờ truyền thống chuẩn luật (cản Mã, cản Tượng, ngòi Pháo, lộ mặt Tướng) • Đổi 3 kiểu hình &amp; màu quân giữ nguyên chữ rõ nét!</p>
+            <h2 class="soft-shadow">ĐẤU CỜ TƯỚNG &amp; CỜ ÚP ONLINE</h2>
+            <p>Đủ 2 chế độ <b>Cờ Tướng Thường</b> &amp; <b>Cờ Úp (Lật Quân — Sĩ/Tượng qua sông)</b> • 3 kiểu hình &amp; màu quân giữ chữ siêu nét!</p>
           </div>
           <div class="name-input-wrap">
             <label for="playerNameInput">Tên bạn:</label>
@@ -53,13 +53,22 @@
           </div>
         </div>
 
-        <!-- 3 Piece Skins Picker -->
-        <div class="skin-bar">
-          <span class="skin-bar-lbl">🎨 Bộ quân:</span>
-          <div class="skin-preview-row" id="skinPreviewRow">
-            <button class="skin-pill active" data-skin="classic" type="button">🏮 Cổ Điển (Bàn Thường)</button>
-            <button class="skin-pill" data-skin="octagon" type="button">💎 Ngọc Bát Giác</button>
-            <button class="skin-pill" data-skin="seal" type="button">🛡️ Ấn Triện Hoàng Kim</button>
+        <!-- Variant (Cờ Tướng / Cờ Úp) + 3 Piece Skins Picker -->
+        <div class="options-strip">
+          <div class="opt-group">
+            <span class="skin-bar-lbl">🎭 Chế độ:</span>
+            <div class="skin-preview-row" id="variantPreviewRow">
+              <button class="variant-pill active" data-variant="classic" type="button">🏮 Cờ Tướng Thường</button>
+              <button class="variant-pill" data-variant="coup" type="button">🎭 Cờ Úp (Lật Quân)</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span class="skin-bar-lbl">🎨 Bộ quân:</span>
+            <div class="skin-preview-row" id="skinPreviewRow">
+              <button class="skin-pill active" data-skin="classic" type="button">🏮 Cổ Điển</button>
+              <button class="skin-pill" data-skin="octagon" type="button">💎 Ngọc Bát Giác</button>
+              <button class="skin-pill" data-skin="seal" type="button">🛡️ Ấn Triện</button>
+            </div>
           </div>
         </div>
 
@@ -170,6 +179,11 @@
                 </span>
                 <span class="std-swatch sw-seal" aria-hidden="true"></span>
               </button>
+            </div>
+            <div class="std-title std-title-var">🎭 CHẾ ĐỘ</div>
+            <div class="std-var-list" id="stageVariantList">
+              <button class="std-var-btn active" data-variant="classic" type="button">🏮 Thường</button>
+              <button class="std-var-btn" data-variant="coup" type="button">🎭 Cờ Úp</button>
             </div>
           </aside>
 

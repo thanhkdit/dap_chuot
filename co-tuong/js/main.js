@@ -54,10 +54,12 @@ function backToLobby() {
   }
 }
 
-function resetMatchState(starter = 'R') {
+function resetMatchState(starter = 'R', customBoard = null) {
   clearTimeout(state.botTimer);
   state.botThinking = false;
-  state.board = XiangqiEngine.createInitialBoard();
+  state.board = customBoard
+    ? XiangqiEngine.cloneBoard(customBoard)
+    : XiangqiEngine.createInitialBoard(state.variant);
   state.turn = starter;
   state.gameOver = false;
   state.winner = null;
@@ -87,11 +89,16 @@ function executeMove(fr, fc, tr, tc, broadcast = true) {
   const moverSide = XiangqiEngine.sideOf(piece);
   if (moverSide !== state.turn) return false;
 
-  const legalList = XiangqiEngine.getLegalMovesFrom(state.board, fr, fc);
+  const legalList = XiangqiEngine.getLegalMovesFrom(state.board, fr, fc, state.variant);
   const found = legalList.find(m => m.tr === tr && m.tc === tc);
   if (!found) return false;
 
-  // Save snapshot for Undo
+  const wasHidden = XiangqiEngine.isHidden(piece);
+  const finalPiece = wasHidden ? XiangqiEngine.revealPiece(piece) : piece;
+  const capturedWasHidden = found.captured && XiangqiEngine.isHidden(found.captured);
+  const revealedCapture = found.captured ? XiangqiEngine.revealPiece(found.captured) : null;
+
+  // Save snapshot for Undo (preserves original hidden 4-char encoding!)
   state.history.push({
     fr, fc, tr, tc,
     piece,
@@ -102,28 +109,29 @@ function executeMove(fr, fc, tr, tc, broadcast = true) {
     prevInCheck: state.inCheckSide
   });
 
-  // Apply move
-  state.board[tr][tc] = piece;
+  // Apply move (automatically reveals hidden piece upon moving!)
+  state.board[tr][tc] = finalPiece;
   state.board[fr][fc] = null;
   state.selected = null;
   state.legalMoves = [];
-  state.lastMove = { fr, fc, tr, tc, piece, captured: found.captured };
+  state.lastMove = { fr, fc, tr, tc, piece: finalPiece, captured: found.captured };
   state.moveCount++;
 
   if (found.captured) {
     state.halfMoveNoCapture = 0;
-    if (moverSide === 'R') state.capturedByRed.push(found.captured);
-    else state.capturedByBlack.push(found.captured);
+    if (moverSide === 'R') state.capturedByRed.push(revealedCapture);
+    else state.capturedByBlack.push(revealedCapture);
   } else {
     state.halfMoveNoCapture++;
   }
 
-  const crossed = piece[1] === 'P' && XiangqiEngine.hasCrossedRiver(tr, moverSide);
+  const crossed = finalPiece[1] === 'P' && XiangqiEngine.hasCrossedRiver(tr, moverSide);
   state.animMove = {
-    piece,
+    piece: finalPiece,
+    flipFrom: wasHidden ? piece : null,
     fr, fc, tr, tc,
     start: performance.now(),
-    dur: 175,
+    dur: wasHidden ? 290 : 175,
     crossed
   };
 
@@ -140,7 +148,7 @@ function executeMove(fr, fc, tr, tc, broadcast = true) {
   const repCount = (state.posCounts.get(key) || 0) + 1;
   state.posCounts.set(key, repCount);
 
-  const status = XiangqiEngine.evaluateGameStatus(state.board, nextTurn, state.halfMoveNoCapture, repCount);
+  const status = XiangqiEngine.evaluateGameStatus(state.board, nextTurn, state.halfMoveNoCapture, repCount, state.variant);
   state.inCheckSide = status.inCheck ? nextTurn : null;
 
   if (status.over) {
@@ -167,15 +175,26 @@ function executeMove(fr, fc, tr, tc, broadcast = true) {
     return true;
   }
 
+  const revMeta = PIECE_META[finalPiece[1]];
+  const revName = (finalPiece[0] === 'r' ? revMeta.viR : revMeta.viB).toUpperCase();
+
   if (status.inCheck) {
     audio.playCheck();
-    spawnCaptureFX(tr, tc, 'CHIẾU!', '#ffe600', '#dc2626');
+    spawnCaptureFX(tr, tc, wasHidden ? `LẬT ${revName} CHIẾU!` : 'CHIẾU!', '#ffe600', '#dc2626');
     showToast(nextTurn === 'R' ? '🔥 CHIẾU SOÁI ĐỎ!' : '🔥 CHIẾU TƯỚNG ĐEN!');
   } else if (found.captured) {
     audio.playCapture();
-    const capMeta = PIECE_META[found.captured[1]];
-    const capName = (found.captured[0] === 'r' ? capMeta.viR : capMeta.viB).toUpperCase();
-    spawnCaptureFX(tr, tc, `ĂN ${capName}!`, '#ffe600', '#dc2626');
+    const capMeta = PIECE_META[revealedCapture[1]];
+    const capName = (revealedCapture[0] === 'r' ? capMeta.viR : capMeta.viB).toUpperCase();
+    spawnCaptureFX(tr, tc, capturedWasHidden ? `ĂN ❓→${capName}!` : `ĂN ${capName}!`, '#ffe600', '#dc2626');
+    if (wasHidden) {
+      showToast(`🎭 Lật ra ${revName} & ăn ${capturedWasHidden ? 'quân úp ' : ''}${capName}!`);
+    } else if (capturedWasHidden) {
+      showToast(`💥 Ăn quân úp lộ ra ${capName}!`);
+    }
+  } else if (wasHidden) {
+    audio.playFlip();
+    spawnCaptureFX(tr, tc, `LẬT ${revName}!`, '#38bdf8', '#1b2234');
   } else {
     audio.playMove();
   }
@@ -199,7 +218,7 @@ function scheduleBotTurn() {
       syncPlayersHUD();
       return;
     }
-    const best = XiangqiAI.chooseBestMove(state.board, 'B', state.aiDiff);
+    const best = XiangqiAI.chooseBestMove(state.board, 'B', state.aiDiff, state.variant);
     state.botThinking = false;
     if (best) {
       executeMove(best.fr, best.fc, best.tr, best.tc, false);
@@ -330,7 +349,7 @@ function handleBoardPointerDown(e) {
       state.legalMoves = [];
     } else {
       state.selected = { r: pt.r, c: pt.c };
-      state.legalMoves = XiangqiEngine.getLegalMovesFrom(state.board, pt.r, pt.c);
+      state.legalMoves = XiangqiEngine.getLegalMovesFrom(state.board, pt.r, pt.c, state.variant);
       audio.playSelect();
     }
   } else {
@@ -356,6 +375,16 @@ roomsGrid.addEventListener('click', (e) => {
     copyRoomInviteLink(parseInt(copyBtn.dataset.copyRoom, 10));
   }
 });
+
+if (variantPreviewRow) {
+  variantPreviewRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-variant]');
+    if (!btn) return;
+    audio.unlock();
+    audio.playSelect();
+    setVariant(btn.dataset.variant);
+  });
+}
 
 if (skinPreviewRow) {
   skinPreviewRow.addEventListener('click', (e) => {
@@ -385,7 +414,8 @@ document.getElementById('btnLocal2P').addEventListener('click', () => {
   state.mode = 'local';
   state.scores = { R: 0, B: 0 };
   state.flipped = false;
-  enterPlayScreen('2 NGƯỜI CHUNG MÁY', '👥 CỜ TƯỚNG 2 NGƯỜI OFFLINE');
+  const vLbl = state.variant === 'coup' ? '🎭 CỜ ÚP' : 'CỜ TƯỚNG';
+  enterPlayScreen(`2P • ${vLbl}`, `👥 ${vLbl} 2 NGƯỜI OFFLINE`);
   resetMatchState('R');
 });
 
@@ -398,7 +428,8 @@ document.getElementById('btnVsBot').addEventListener('click', () => {
   state.scores = { R: 0, B: 0 };
   state.flipped = false;
   const lvl = AI_LEVELS[state.aiDiff] || AI_LEVELS.medium;
-  enterPlayScreen('ĐẤU VỚI MÁY', `🤖 ĐẤU AI • ${lvl.label.toUpperCase()}`);
+  const vLbl = state.variant === 'coup' ? '🎭 CỜ ÚP' : 'CỜ TƯỚNG';
+  enterPlayScreen(`ĐẤU MÁY • ${vLbl}`, `🤖 ${vLbl} AI • ${lvl.label.toUpperCase()}`);
   resetMatchState('R');
 });
 
@@ -407,7 +438,7 @@ function triggerRematch() {
   overlayResult.classList.add('hidden');
   audio.playJoin();
   if (state.mode === 'p2p' && state.conn && state.connected) {
-    try { state.conn.send({ type: 'rematch' }); } catch (e) {}
+    try { state.conn.send({ type: 'rematch', variant: state.variant, board: state.board }); } catch (e) {}
   }
 }
 
@@ -436,6 +467,40 @@ if (stageSkinList) {
     setSkin(btn.dataset.skin);
     const s = SKINS.find(x => x.id === state.skin);
     if (s) showToast(`🎨 Đã đổi giao diện: ${s.label}!`);
+  });
+}
+
+if (stageVariantList) {
+  stageVariantList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-variant]');
+    if (!btn) return;
+    const nextVar = btn.dataset.variant;
+    if (nextVar === state.variant) return;
+    if (state.mode === 'p2p' && state.connected && state.myRole !== 'R') {
+      showToast('⚠️ Chỉ Chủ phòng (Phe Đỏ) mới đổi chế độ trong phòng Online!');
+      return;
+    }
+    audio.unlock();
+    audio.playJoin();
+    setVariant(nextVar);
+    resetMatchState('R');
+    overlayResult.classList.add('hidden');
+    const vLbl = nextVar === 'coup' ? '🎭 CỜ ÚP' : 'CỜ TƯỚNG';
+    if (state.mode === 'p2p') {
+      const roomObj = DEFAULT_ROOMS.find(r => r.id === state.roomNum) || DEFAULT_ROOMS[0];
+      modeBadgeLbl.textContent = `${roomObj.icon} PHÒNG ${state.roomNum} • ${vLbl} P2P`;
+      if (state.conn && state.connected) {
+        try { state.conn.send({ type: 'rematch', variant: nextVar, board: state.board }); } catch (err) {}
+      }
+    } else if (state.mode === 'bot') {
+      const lvl = AI_LEVELS[state.aiDiff] || AI_LEVELS.medium;
+      roomPill.textContent = `ĐẤU MÁY • ${vLbl}`;
+      modeBadgeLbl.textContent = `🤖 ${vLbl} AI • ${lvl.label.toUpperCase()}`;
+    } else {
+      roomPill.textContent = `2P • ${vLbl}`;
+      modeBadgeLbl.textContent = `👥 ${vLbl} 2 NGƯỜI OFFLINE`;
+    }
+    showToast(nextVar === 'coup' ? '🎭 Đã mở ván Cờ Úp (Lật Quân) — Sĩ & Tượng qua sông!' : '🏮 Đã chuyển sang Cờ Tướng Thường!');
   });
 }
 
@@ -527,6 +592,7 @@ function tickLoop(now) {
 // Boot & Auto-join if opened via shared ?room=1..5 link
 initPrefs();
 renderRoomsLobby();
+syncVariantUI();
 syncSkinUI();
 syncDiffUI();
 requestAnimationFrame(tickLoop);

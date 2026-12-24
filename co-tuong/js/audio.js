@@ -89,6 +89,14 @@ class XiangqiAudio {
     this.noiseBurst(0.035, 0.09, 950);
   }
 
+  // Exciting mystery reveal flip chime ("Lật quân!")
+  playFlip() {
+    this.unlock();
+    this.noiseBurst(0.04, 0.11, 1400);
+    this.tone(440, 680, 0.08, 'triangle', 0.13, 0);
+    this.tone(680, 960, 0.1, 'sine', 0.12, 0.045);
+  }
+
   // Dramatic capture ("Chát!")
   playCapture() {
     this.unlock();

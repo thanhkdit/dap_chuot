@@ -217,61 +217,74 @@ function renderXiangqiBoard(now, dt) {
   ctx.fill();
   ctx.stroke();
 
-  // 4. River ("楚河 漢界" / "SỞ HÀ — HÁN GIỚI") between row 4 & row 5
+  // 4. Flowing River ("楚河 · SỞ HÀ" — "HÁN GIỚI · 漢界") between row 4 & row 5
   const ry = by + cell * 4;
-  if (theme.riverStyle === 'water') {
-    const riverGrad = ctx.createLinearGradient(bx, ry, bx, ry + cell);
-    riverGrad.addColorStop(0, theme.riverTop);
-    riverGrad.addColorStop(1, theme.riverMid);
-    ctx.fillStyle = riverGrad;
-    ctx.fillRect(bx, ry, bw, cell);
+  const riverGrad = ctx.createLinearGradient(bx, ry, bx, ry + cell);
+  riverGrad.addColorStop(0, theme.riverTop);
+  riverGrad.addColorStop(0.55, theme.riverMid);
+  riverGrad.addColorStop(1, theme.riverBot || theme.riverMid);
+  ctx.fillStyle = riverGrad;
+  ctx.fillRect(bx, ry, bw, cell);
 
-    // Subtle animated river ripples for Neon Octagon theme
-    ctx.save();
+  // Subtle sunlit shore edges + animated flowing water ripples
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(bx, ry, bw, cell);
+  ctx.clip();
+
+  ctx.fillStyle = 'rgba(255, 248, 220, 0.22)';
+  ctx.fillRect(bx, ry, bw, Math.max(2, cell * 0.06));
+  ctx.fillStyle = 'rgba(10, 20, 42, 0.2)';
+  ctx.fillRect(bx, ry + cell - Math.max(2, cell * 0.06), bw, Math.max(2, cell * 0.06));
+
+  ctx.strokeStyle = theme.riverWave || 'rgba(255, 255, 255, 0.26)';
+  ctx.lineWidth = Math.max(1.5, cell * 0.036);
+  ctx.lineCap = 'round';
+  const waveSpan = Math.max(28, cell * 0.8);
+  const waveShift = (now * 0.022) % waveSpan;
+  for (let rowW = 0; rowW < 2; rowW++) {
+    const wy = ry + cell * (0.28 + rowW * 0.44);
     ctx.beginPath();
-    ctx.rect(bx, ry, bw, cell);
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-    ctx.lineWidth = 2;
-    const waveShift = (now * 0.025) % 44;
-    for (let rowW = 0; rowW < 2; rowW++) {
-      const wy = ry + cell * (0.3 + rowW * 0.42);
-      ctx.beginPath();
-      for (let x = bx - 44; x <= bx + bw + 44; x += 22) {
-        const wx = x + (rowW === 0 ? waveShift : -waveShift);
-        ctx.moveTo(wx, wy);
-        ctx.quadraticCurveTo(wx + 11, wy - 4, wx + 22, wy);
-      }
-      ctx.stroke();
+    for (let x = bx - waveSpan; x <= bx + bw + waveSpan; x += waveSpan) {
+      const wx = x + (rowW === 0 ? waveShift : -waveShift);
+      ctx.moveTo(wx, wy);
+      ctx.quadraticCurveTo(wx + waveSpan * 0.25, wy - cell * 0.08, wx + waveSpan * 0.5, wy);
+      ctx.quadraticCurveTo(wx + waveSpan * 0.75, wy + cell * 0.08, wx + waveSpan, wy);
     }
-    ctx.restore();
-  } else if (theme.riverStyle === 'tint') {
-    const riverGrad = ctx.createLinearGradient(bx, ry, bx, ry + cell);
-    riverGrad.addColorStop(0, theme.riverTop);
-    riverGrad.addColorStop(1, theme.riverMid);
-    ctx.fillStyle = riverGrad;
-    ctx.fillRect(bx, ry, bw, cell);
+    ctx.stroke();
   }
-  // When theme.riverStyle === 'wood' (Classic normal board), keep the natural wood strip clean!
+  ctx.restore();
+
+  // Ornamental center diamond wave divider on the river
+  const rMidX = bx + bw * 0.5;
+  const rMidY = ry + cell * 0.5;
+  const dSz = Math.max(4, cell * 0.12);
+  ctx.save();
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.72)';
+  ctx.beginPath();
+  ctx.moveTo(rMidX, rMidY - dSz);
+  ctx.lineTo(rMidX + dSz * 1.35, rMidY);
+  ctx.lineTo(rMidX, rMidY + dSz);
+  ctx.lineTo(rMidX - dSz * 1.35, rMidY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
   // River calligraphy banner (NO strokeText!)
   ctx.save();
-  const isClassic = theme.riverStyle === 'wood';
-  ctx.font = isClassic
-    ? `800 ${Math.max(15, Math.floor(cell * 0.44))}px "Baloo 2", "Noto Serif SC", serif`
-    : `800 ${Math.max(13, Math.floor(cell * 0.38))}px "Coiny", "Baloo 2", sans-serif`;
+  const wideRiver = cell >= 38;
+  const fontPx = Math.max(12, Math.floor(cell * (wideRiver ? 0.34 : 0.36)));
+  ctx.font = `800 ${fontPx}px "Coiny", "Baloo 2", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = theme.riverText;
-  if (!isClassic) {
-    ctx.shadowColor = 'rgba(10, 20, 42, 0.5)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetY = 2;
-  }
-  const leftLabel = isClassic ? '楚 河' : 'SỞ HÀ';
-  const rightLabel = isClassic ? '漢 界' : 'HÁN GIỚI';
-  ctx.fillText(leftLabel, bx + bw * 0.26, ry + cell * 0.52);
-  ctx.fillText(rightLabel, bx + bw * 0.74, ry + cell * 0.52);
+  ctx.shadowColor = 'rgba(10, 20, 42, 0.58)';
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetY = 2;
+  const leftLabel = wideRiver ? '楚河 · SỞ HÀ' : 'SỞ HÀ';
+  const rightLabel = wideRiver ? 'HÁN GIỚI · 漢界' : 'HÁN GIỚI';
+  ctx.fillText(leftLabel, bx + bw * 0.24, ry + cell * 0.52);
+  ctx.fillText(rightLabel, bx + bw * 0.76, ry + cell * 0.52);
   ctx.restore();
 
   // 5. Grid Lines
@@ -377,7 +390,7 @@ function renderXiangqiBoard(now, dt) {
       const pt = boardToScreen(r, c);
       const isSel = state.selected && state.selected.r === r && state.selected.c === c;
       const liftY = isSel ? -4 - Math.sin(now * 0.008) * 2.2 : 0;
-      const crossed = p[1] === 'P' && XiangqiEngine.hasCrossedRiver(r, p[0] === 'r' ? 'R' : 'B');
+      const crossed = !XiangqiEngine.isHidden(p) && p[1] === 'P' && XiangqiEngine.hasCrossedRiver(r, p[0] === 'r' ? 'R' : 'B');
       XiangqiPieces.drawPiece(ctx, state.skin, p, pt.x, pt.y + liftY, pieceRadius, crossed, 1, isSel ? 1.07 : 1);
     }
   }
@@ -415,22 +428,31 @@ function renderXiangqiBoard(now, dt) {
     }
   }
 
-  // 11. Draw Smoothly Gliding Animated Piece
+  // 11. Draw Smoothly Gliding Animated Piece (with 3D Flip Reveal for Cờ Úp!)
   if (anim) {
     const elapsed = (now - anim.start) / anim.dur;
     if (elapsed >= 1) {
       state.animMove = null;
       const pt = boardToScreen(anim.tr, anim.tc);
-      XiangqiPieces.drawPiece(ctx, state.skin, anim.piece, pt.x, pt.y, pieceRadius, anim.crossed, 1, 1);
+      XiangqiPieces.drawPiece(ctx, state.skin, anim.piece, pt.x, pt.y, pieceRadius, anim.crossed, 1, 1, 1);
     } else {
-      // Smooth ease-out cubic + subtle arc lift
       const ease = 1 - Math.pow(1 - elapsed, 3);
       const p1 = boardToScreen(anim.fr, anim.fc);
       const p2 = boardToScreen(anim.tr, anim.tc);
       const x = p1.x + (p2.x - p1.x) * ease;
-      const y = p1.y + (p2.y - p1.y) * ease - Math.sin(elapsed * Math.PI) * cell * 0.28;
-      const scale = 1 + Math.sin(elapsed * Math.PI) * 0.11;
-      XiangqiPieces.drawPiece(ctx, state.skin, anim.piece, x, y, pieceRadius, anim.crossed, 1, scale);
+      const y = p1.y + (p2.y - p1.y) * ease - Math.sin(elapsed * Math.PI) * cell * 0.3;
+      const scale = 1 + Math.sin(elapsed * Math.PI) * 0.13;
+
+      if (anim.flipFrom) {
+        // 3D horizontal flip around mid-flight!
+        const flipPhase = Math.max(0, Math.min(1, (elapsed - 0.15) / 0.78));
+        const showRevealed = flipPhase >= 0.5;
+        const scaleX = Math.max(0.08, Math.abs(Math.cos(flipPhase * Math.PI)));
+        const drawToken = showRevealed ? anim.piece : anim.flipFrom;
+        XiangqiPieces.drawPiece(ctx, state.skin, drawToken, x, y, pieceRadius, anim.crossed, 1, scale, scaleX);
+      } else {
+        XiangqiPieces.drawPiece(ctx, state.skin, anim.piece, x, y, pieceRadius, anim.crossed, 1, scale, 1);
+      }
     }
   }
 

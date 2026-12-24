@@ -1,14 +1,15 @@
 'use strict';
 
 /* =======================================================================
-   XIANGQI AI ENGINE — ALPHA-BETA + QUIESCENCE + PIECE-SQUARE TABLES
-   Fast & non-blocking (<450ms) with 3 difficulty levels.
+   XIANGQI & CỜ ÚP AI ENGINE — ALPHA-BETA + QUIESCENCE + FAIR HIDDEN MASKING
+   In Cờ Úp mode, hidden pieces are masked before search so AI NEVER cheats!
    ======================================================================= */
 const XiangqiAI = (function () {
   const VAL = { K: 10000, R: 920, C: 460, H: 420, E: 215, A: 210, P: 100 };
+  const VAL_COUP_A = 285; // Revealed Advisor in Cờ Úp can attack anywhere!
+  const VAL_COUP_E = 275; // Revealed Elephant in Cờ Úp can cross river!
+  const HIDDEN_AVG_VAL = 275; // Matches masked blind-search piece value so flipping has zero artificial penalty
 
-  // Piece-Square Tables from RED's perspective (row 0 = top enemy base, row 9 = Red base)
-  // For BLACK, mirror vertically: row -> 9 - row
   const PST_P = [
     [ 0,  3,  6,  9, 12,  9,  6,  3,  0],
     [18, 36, 56, 78, 86, 78, 56, 36, 18],
@@ -62,12 +63,8 @@ const XiangqiAI = (function () {
   ];
 
   const PST_K = [
-    [0,0,0, 0,0,0, 0,0,0],
-    [0,0,0, 0,0,0, 0,0,0],
-    [0,0,0, 0,0,0, 0,0,0],
-    [0,0,0, 0,0,0, 0,0,0],
-    [0,0,0, 0,0,0, 0,0,0],
-    [0,0,0, 0,0,0, 0,0,0],
+    [0,0,0, 0,0,0, 0,0,0],[0,0,0, 0,0,0, 0,0,0],[0,0,0, 0,0,0, 0,0,0],
+    [0,0,0, 0,0,0, 0,0,0],[0,0,0, 0,0,0, 0,0,0],[0,0,0, 0,0,0, 0,0,0],
     [0,0,0, 0,0,0, 0,0,0],
     [0,0,0, -4, -2, -4, 0,0,0],
     [0,0,0,  0,  2,  0, 0,0,0],
@@ -93,61 +90,92 @@ const XiangqiAI = (function () {
 
   const PST = { K: PST_K, A: PST_A, E: PST_E, H: PST_H, R: PST_R, C: PST_C, P: PST_P };
 
-  function evaluate(board, sideToMove) {
+  function pieceVal(p, variant) {
+    if (!p) return 0;
+    if (XiangqiEngine.isHidden(p)) return HIDDEN_AVG_VAL;
+    const t = p[1];
+    if (variant === 'coup') {
+      if (t === 'A') return VAL_COUP_A;
+      if (t === 'E') return VAL_COUP_E;
+    }
+    return VAL[t] || 100;
+  }
+
+  function evaluate(board, sideToMove, variant) {
     let scoreRed = 0;
     for (let r = 0; r < 10; r++) {
       const row = board[r];
       for (let c = 0; c < 9; c++) {
         const p = row[c];
         if (!p) continue;
+        const hidden = XiangqiEngine.isHidden(p);
         const t = p[1];
-        if (p[0] === 'r') {
-          scoreRed += VAL[t] + PST[t][r][c];
+        const v = pieceVal(p, variant);
+        const pstRow = p[0] === 'r' ? r : (9 - r);
+        let posBonus = 0;
+        if (hidden) {
+          posBonus = 0;
+        } else if (variant === 'coup' && (t === 'A' || t === 'E')) {
+          // Encourage revealed Advisors & Elephants to stay active near center/front
+          posBonus = (4 - Math.abs(4 - c)) * 3 + (9 - pstRow) * 2;
         } else {
-          scoreRed -= VAL[t] + PST[t][9 - r][c];
+          posBonus = PST[t][pstRow][c];
         }
+        if (p[0] === 'r') scoreRed += v + posBonus;
+        else scoreRed -= v + posBonus;
       }
     }
     return sideToMove === 'R' ? scoreRed : -scoreRed;
   }
 
-  function scoreMoveOrder(mv) {
+  function scoreMoveOrder(mv, variant) {
     let s = 0;
     if (mv.captured) {
-      s += 10000 + VAL[mv.captured[1]] * 10 - VAL[mv.piece[1]];
+      s += 10000 + pieceVal(mv.captured, variant) * 10 - pieceVal(mv.piece, variant);
     }
-    // Slight preference for advancing toward enemy side / central file
+    // In Cờ Úp, flipping/developing hidden pieces early is strategically strong!
+    if (variant === 'coup' && XiangqiEngine.isHidden(mv.piece)) {
+      s += 45;
+    }
     const centerBonus = 4 - Math.abs(4 - mv.tc);
     s += centerBonus * 4;
     return s;
+  }
+
+  // Mask real identity of hidden pieces so AI plays 100% fair Cờ Úp (no X-ray cheating!)
+  function maskHiddenBoard(board) {
+    return board.map(row => row.map(p => {
+      if (!p || !XiangqiEngine.isHidden(p)) return p;
+      return `${p[0]}${p[1]}?E`; // Masked to neutral average piece value (275) during search
+    }));
   }
 
   let deadline = 0;
   let nodes = 0;
   let timedOut = false;
 
-  function quiesce(board, alpha, beta, side, qDepth) {
+  function quiesce(board, alpha, beta, side, qDepth, variant) {
     nodes++;
     if ((nodes & 255) === 0 && performance.now() > deadline) {
       timedOut = true;
       return alpha;
     }
 
-    const standPat = evaluate(board, side);
+    const standPat = evaluate(board, side, variant);
     if (standPat >= beta) return beta;
     if (standPat > alpha) alpha = standPat;
     if (qDepth <= 0) return alpha;
 
-    const caps = XiangqiEngine.getLegalMoves(board, side, true);
+    const caps = XiangqiEngine.getLegalMoves(board, side, true, variant);
     if (caps.length === 0) return alpha;
-    caps.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
+    caps.sort((a, b) => scoreMoveOrder(b, variant) - scoreMoveOrder(a, variant));
 
     const next = XiangqiEngine.oppSide(side);
     for (let i = 0; i < caps.length; i++) {
       const mv = caps[i];
-      const cap = XiangqiEngine.makeMoveInPlace(board, mv);
-      const val = -quiesce(board, -beta, -alpha, next, qDepth - 1);
-      XiangqiEngine.unmakeMoveInPlace(board, mv, cap);
+      const undo = XiangqiEngine.makeMoveInPlace(board, mv);
+      const val = -quiesce(board, -beta, -alpha, next, qDepth - 1, variant);
+      XiangqiEngine.unmakeMoveInPlace(board, mv, undo);
       if (timedOut) return alpha;
       if (val >= beta) return beta;
       if (val > alpha) alpha = val;
@@ -155,29 +183,29 @@ const XiangqiAI = (function () {
     return alpha;
   }
 
-  function negamax(board, depth, alpha, beta, side, ply, qDepth) {
+  function negamax(board, depth, alpha, beta, side, ply, qDepth, variant) {
     nodes++;
     if ((nodes & 255) === 0 && performance.now() > deadline) {
       timedOut = true;
       return alpha;
     }
 
-    const moves = XiangqiEngine.getLegalMoves(board, side, false);
+    const moves = XiangqiEngine.getLegalMoves(board, side, false, variant);
     if (moves.length === 0) {
-      return -20000 + ply * 10; // Faster mate is better
+      return -20000 + ply * 10;
     }
     if (depth <= 0) {
-      return quiesce(board, alpha, beta, side, qDepth);
+      return quiesce(board, alpha, beta, side, qDepth, variant);
     }
 
-    moves.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
+    moves.sort((a, b) => scoreMoveOrder(b, variant) - scoreMoveOrder(a, variant));
     const next = XiangqiEngine.oppSide(side);
 
     for (let i = 0; i < moves.length; i++) {
       const mv = moves[i];
-      const cap = XiangqiEngine.makeMoveInPlace(board, mv);
-      const score = -negamax(board, depth - 1, -beta, -alpha, next, ply + 1, qDepth);
-      XiangqiEngine.unmakeMoveInPlace(board, mv, cap);
+      const undo = XiangqiEngine.makeMoveInPlace(board, mv);
+      const score = -negamax(board, depth - 1, -beta, -alpha, next, ply + 1, qDepth, variant);
+      XiangqiEngine.unmakeMoveInPlace(board, mv, undo);
       if (timedOut) return alpha;
       if (score >= beta) return beta;
       if (score > alpha) alpha = score;
@@ -185,14 +213,14 @@ const XiangqiAI = (function () {
     return alpha;
   }
 
-  function chooseBestMove(board, side, levelKey = 'medium') {
+  function chooseBestMove(board, side, levelKey = 'medium', variant = 'classic') {
     const cfg = AI_LEVELS[levelKey] || AI_LEVELS.medium;
-    const copy = XiangqiEngine.cloneBoard(board);
-    const moves = XiangqiEngine.getLegalMoves(copy, side, false);
+    const copy = variant === 'coup' ? maskHiddenBoard(board) : XiangqiEngine.cloneBoard(board);
+    const moves = XiangqiEngine.getLegalMoves(copy, side, false, variant);
     if (moves.length === 0) return null;
     if (moves.length === 1) return moves[0];
 
-    moves.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
+    moves.sort((a, b) => scoreMoveOrder(b, variant) - scoreMoveOrder(a, variant));
 
     deadline = performance.now() + cfg.timeMs;
     nodes = 0;
@@ -202,7 +230,6 @@ const XiangqiAI = (function () {
     let bestMove = moves[0];
     let bestScore = -Infinity;
 
-    // Iterative deepening up to cfg.depth so even if timeout hits on depth 3 we keep depth 2 best!
     for (let d = 1; d <= cfg.depth; d++) {
       let curBest = moves[0];
       let curBestScore = -Infinity;
@@ -212,20 +239,23 @@ const XiangqiAI = (function () {
 
       for (let i = 0; i < moves.length; i++) {
         const mv = moves[i];
-        const cap = XiangqiEngine.makeMoveInPlace(copy, mv);
-        let score = -negamax(copy, d - 1, -beta, -alpha, next, 1, cfg.qDepth);
-        XiangqiEngine.unmakeMoveInPlace(copy, mv, cap);
+        const isFlip = variant === 'coup' && XiangqiEngine.isHidden(mv.piece);
+        const undo = XiangqiEngine.makeMoveInPlace(copy, mv);
+        let score = -negamax(copy, d - 1, -beta, -alpha, next, 1, cfg.qDepth, variant);
+        XiangqiEngine.unmakeMoveInPlace(copy, mv, undo);
 
         if (timedOut && d > 1) {
           completed = false;
           break;
         }
 
-        // Add subtle controlled variety / noise on easy & medium
+        // Encourage opening/flipping unknown pieces safely in Cờ Úp!
+        if (isFlip) score += 28;
+
         if (d === cfg.depth && cfg.noise > 0) {
           score += (Math.random() - 0.5) * cfg.noise;
         } else {
-          score += (Math.random() - 0.5) * 2.5;
+          score += (Math.random() - 0.5) * 3;
         }
 
         if (score > curBestScore) {
@@ -238,7 +268,6 @@ const XiangqiAI = (function () {
       if (completed) {
         bestMove = curBest;
         bestScore = curBestScore;
-        // Put PV move first for next deeper iteration
         const idx = moves.indexOf(curBest);
         if (idx > 0) {
           moves.splice(idx, 1);
@@ -247,7 +276,7 @@ const XiangqiAI = (function () {
       } else {
         break;
       }
-      if (bestScore > 18000) break; // Found forced checkmate!
+      if (bestScore > 18000) break;
     }
 
     return bestMove;

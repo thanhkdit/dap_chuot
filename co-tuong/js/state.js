@@ -17,6 +17,7 @@ const playView = document.getElementById('playView');
 const playerNameInput = document.getElementById('playerNameInput');
 const p2pStatusBadge = document.getElementById('p2pStatusBadge');
 const roomsGrid = document.getElementById('roomsGrid');
+const variantPreviewRow = document.getElementById('variantPreviewRow');
 const skinPreviewRow = document.getElementById('skinPreviewRow');
 const diffGroup = document.getElementById('diffGroup');
 
@@ -39,6 +40,7 @@ const canvasWrap = document.getElementById('canvasWrap');
 const boardCanvas = document.getElementById('boardCanvas');
 const ctx = boardCanvas.getContext('2d');
 const stageSkinList = document.getElementById('stageSkinList');
+const stageVariantList = document.getElementById('stageVariantList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
@@ -67,11 +69,12 @@ const state = {
   myName: 'Kỳ Thủ Xóm',
   oppName: 'Đối thủ',
   myRole: 'R',   // 'R' (Host - Đỏ đi trước) | 'B' (Guest - Đen)
+  variant: 'classic', // 'classic' (Cờ Tướng Thường) | 'coup' (Cờ Úp)
   skin: 'classic', // 'classic' | 'octagon' | 'seal'
   aiDiff: 'medium',
   flipped: false,
 
-  board: XiangqiEngine.createInitialBoard(),
+  board: XiangqiEngine.createInitialBoard('classic'),
   turn: 'R',
   gameOver: false,
   winner: null,
@@ -127,6 +130,9 @@ function initPrefs() {
 
     const savedDiff = localStorage.getItem(CT_DIFF_KEY);
     if (savedDiff && AI_LEVELS[savedDiff]) state.aiDiff = savedDiff;
+
+    const savedVariant = localStorage.getItem(CT_VARIANT_KEY);
+    if (savedVariant && VARIANTS.some(v => v.id === savedVariant)) state.variant = savedVariant;
   } catch (e) {
     state.myName = 'Kỳ Thủ Xóm';
   }
@@ -153,11 +159,31 @@ function cycleSkin() {
   setSkin(next.id);
 }
 
+function setVariant(variantId) {
+  if (!VARIANTS.some(v => v.id === variantId)) return;
+  state.variant = variantId;
+  try { localStorage.setItem(CT_VARIANT_KEY, variantId); } catch (e) {}
+  syncVariantUI();
+}
+
 function setAIDiff(diffKey) {
   if (!AI_LEVELS[diffKey]) return;
   state.aiDiff = diffKey;
   try { localStorage.setItem(CT_DIFF_KEY, diffKey); } catch (e) {}
   syncDiffUI();
+}
+
+function syncVariantUI() {
+  if (variantPreviewRow) {
+    variantPreviewRow.querySelectorAll('.variant-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.variant === state.variant);
+    });
+  }
+  if (stageVariantList) {
+    stageVariantList.querySelectorAll('.std-var-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.variant === state.variant);
+    });
+  }
 }
 
 function syncSkinUI() {
@@ -230,10 +256,11 @@ function copyRoomInviteLink(roomNum) {
   }
 }
 
-function formatCapturedList(list, isRedCaptured) {
+function formatCapturedList(list) {
   if (!list || list.length === 0) return 'Chưa ăn quân nào';
   const order = { R: 1, C: 2, H: 3, E: 4, A: 5, P: 6 };
-  const sorted = list.slice().sort((a, b) => (order[a[1]] || 9) - (order[b[1]] || 9));
+  const revealed = list.map(p => XiangqiEngine.revealPiece(p));
+  const sorted = revealed.sort((a, b) => (order[a[1]] || 9) - (order[b[1]] || 9));
   return sorted.map(p => {
     const meta = PIECE_META[p[1]];
     return p[0] === 'r' ? meta.hanR : meta.hanB;

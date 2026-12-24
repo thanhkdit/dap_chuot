@@ -34,13 +34,13 @@ function resizeBoardCanvas() {
   }
 
   const N = state.boardSize;
-  const maxSide = Math.min(w - 22, h - 20);
-  // Intervals = N - 1, plus ~1.75 cells margin for outer stones + coordinate rim
-  const cell = Math.max(14, Math.floor(maxSide / (N + 0.85)));
+  const maxSide = Math.min(w - 10, h - 8);
+  // Exact float cell sizing so 19x19, 13x13, and 9x9 maximize vertical & horizontal height!
+  const cell = Math.max(13, maxSide / (N + 0.68));
   state.cell = cell;
   const gridSpan = cell * (N - 1);
-  state.boardX = Math.floor((w - gridSpan) * 0.5);
-  state.boardY = Math.floor((h - gridSpan) * 0.5);
+  state.boardX = (w - gridSpan) * 0.5;
+  state.boardY = (h - gridSpan) * 0.5;
 }
 
 function gridToScreen(r, c) {
@@ -172,9 +172,9 @@ function renderGoBoard(now, dt) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Chunky Outer Framed Goban Rim
-  const woodPad = Math.max(14, Math.floor(cell * 0.62));
-  const rimPad = Math.max(8, Math.floor(cell * 0.25));
+  // 2. Chunky Outer Framed Goban Rim (sleek margin maximizes playable grid!)
+  const woodPad = Math.max(11, Math.round(cell * 0.66));
+  const rimPad = Math.max(5, Math.round(cell * 0.16));
   const fx = bx - woodPad - rimPad;
   const fy = by - woodPad - rimPad;
   const fSize = span + (woodPad + rimPad) * 2;
@@ -247,15 +247,15 @@ function renderGoBoard(now, dt) {
     ctx.fill();
   }
 
-  // Subtle edge coordinate labels when cell size permits
-  if (cell >= 19) {
-    const coordSize = Math.max(8, Math.min(11.5, Math.floor(cell * 0.25)));
+  // Subtle edge coordinate labels (crisp even on 19x19!)
+  if (cell >= 15) {
+    const coordSize = Math.max(7.5, Math.min(11.5, Math.floor(cell * 0.31)));
     ctx.font = `800 ${coordSize}px "Baloo 2", sans-serif`;
-    ctx.fillStyle = 'rgba(69, 26, 3, 0.65)';
+    ctx.fillStyle = 'rgba(69, 26, 3, 0.72)';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const topY = by - woodPad * 0.56;
-    const leftX = bx - woodPad * 0.56;
+    const topY = by - woodPad * 0.58;
+    const leftX = bx - woodPad * 0.58;
     for (let i = 0; i < N; i++) {
       ctx.fillText(GO_COL_LETTERS[i], bx + i * cell, topY);
       ctx.fillText(String(N - i), leftX, by + i * cell);
@@ -314,7 +314,7 @@ function renderGoBoard(now, dt) {
   }
 
   // 9. Draw All Placed Stones (Blazing-fast HiDPI sprite blits!)
-  const stoneR = cell * 0.46;
+  const stoneR = cell * 0.47;
   const popElapsed = now - state.lastMoveTime;
   const atariMap = state.atariMap;
   const pulse = 0.5 + 0.5 * Math.sin(now * 0.011);

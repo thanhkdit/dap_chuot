@@ -42,6 +42,7 @@ const canvasWrap = document.getElementById('canvasWrap');
 const boardCanvas = document.getElementById('boardCanvas');
 const ctx = boardCanvas.getContext('2d');
 const stageSkinList = document.getElementById('stageSkinList');
+const stageSizeList = document.getElementById('stageSizeList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
@@ -73,9 +74,9 @@ const state = {
   myRole: 'B',   // 'B' (Host - Đen đi trước chuẩn Cờ Vây) | 'W' (Guest - Trắng có Komi)
   skin: 'gem',   // 'gem' | 'xomtro' | 'kaya'
   aiDiff: 'medium',
-  boardSize: 9,  // 9 | 13 | 19
+  boardSize: 19,  // 19 (Chuẩn Quốc Tế) | 13 | 9
 
-  board: GoEngine.createBoard(9),
+  board: GoEngine.createBoard(19),
   turn: 'B',
   gameOver: false,
   winner: null,
@@ -134,7 +135,7 @@ function initPrefs() {
     const savedDiff = localStorage.getItem(CVAY_DIFF_KEY);
     if (savedDiff && AI_LEVELS[savedDiff]) state.aiDiff = savedDiff;
 
-    const savedSize = parseInt(localStorage.getItem(CVAY_SIZE_KEY) || '9', 10);
+    const savedSize = parseInt(localStorage.getItem(CVAY_SIZE_KEY) || '19', 10);
     if (BOARD_SIZES.some(b => b.size === savedSize)) state.boardSize = savedSize;
   } catch (e) {
     state.myName = 'Kỳ Sĩ Xóm';
@@ -190,10 +191,16 @@ function syncSkinUI() {
 }
 
 function syncSizeUI() {
-  if (!sizePreviewRow) return;
-  sizePreviewRow.querySelectorAll('.size-pill').forEach(btn => {
-    btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === state.boardSize);
-  });
+  if (sizePreviewRow) {
+    sizePreviewRow.querySelectorAll('.size-pill').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === state.boardSize);
+    });
+  }
+  if (stageSizeList) {
+    stageSizeList.querySelectorAll('.std-size-btn').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === state.boardSize);
+    });
+  }
 }
 
 function syncDiffUI() {

@@ -3,8 +3,8 @@
    ========================================================================= */
 @media (min-width: 1024px) {
   .arcade-window {
-    max-width: 1220px;
-    max-height: min(940px, calc(100dvh - 16px));
+    max-width: 1280px;
+    max-height: calc(100dvh - 10px);
   }
 }
 

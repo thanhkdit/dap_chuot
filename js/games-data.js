@@ -1355,7 +1355,7 @@ const GAMES = [
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: 'Chuột / Chạm • 5 Phòng Online',
-    description: 'Đấu Cờ Tướng quân phá cách 3 phong cách (Chiến Tướng Bát Giác, Xóm Trọ 2000 & Sơn Mài), đủ luật chuẩn, 5 phòng Online P2P, Chat, 2P chung máy & AI 3 cấp!',
+    description: 'Cờ Tướng bàn gỗ truyền thống mặc định cùng 3 kiểu hình & màu quân giữ chữ siêu nét (Cổ Điển Tròn, Ngọc Bát Giác, Ấn Triện Vuông), 5 phòng Online P2P, Chat & AI 3 cấp!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Carved Xiangqi board, glowing Sở Hà river, octagonal Ruby-Gold vs Obsidian-Cyan tokens & CHIẾU! starburst
     thumbnailSVG: `

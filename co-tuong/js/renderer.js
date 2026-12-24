@@ -20,13 +20,13 @@ function resizeBoardCanvas() {
     boardCanvas.height = Math.floor(h * dpr);
   }
 
-  // Board occupies 8 grid intervals wide + 1.35 cell padding, 9 grid intervals tall + 1.35 cell padding
-  const cellW = (w - 22) / 9.35;
-  const cellH = (h - 20) / 10.35;
-  const cell = Math.max(22, Math.floor(Math.min(cellW, cellH)));
+  // Maximize playable board height cleanly with sleek carved wooden frame
+  const cellW = (w - 10) / 9.08;
+  const cellH = (h - 6) / 10.02;
+  const cell = Math.max(22, Math.min(cellW, cellH));
   state.cell = cell;
-  state.boardX = Math.floor((w - cell * 8) * 0.5);
-  state.boardY = Math.floor((h - cell * 9) * 0.5);
+  state.boardX = (w - cell * 8) * 0.5;
+  state.boardY = (h - cell * 9) * 0.5;
 }
 
 function boardToScreen(r, c) {
@@ -159,27 +159,19 @@ function renderXiangqiBoard(now, dt) {
   const by = state.boardY;
   const bw = cell * 8;
   const bh = cell * 9;
-  const theme = BOARD_THEMES[state.skin] || BOARD_THEMES.neon;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // 1. Rich Atmospheric Tabletop Backdrop
+  const theme = BOARD_THEMES[state.skin] || BOARD_THEMES.classic;
   const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-  if (state.skin === 'neon') {
-    bgGrad.addColorStop(0, '#312e81');
-    bgGrad.addColorStop(1, '#0f172a');
-  } else if (state.skin === 'xomtro') {
-    bgGrad.addColorStop(0, '#0ea5e9');
-    bgGrad.addColorStop(1, '#1e3a8a');
-  } else {
-    bgGrad.addColorStop(0, '#78350f');
-    bgGrad.addColorStop(1, '#291206');
-  }
+  bgGrad.addColorStop(0, theme.bgTop);
+  bgGrad.addColorStop(1, theme.bgBot);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Decorative Outer Carved Wooden Frame
-  const pad = Math.floor(cell * 0.62);
+  // 2. Decorative Outer Carved Wooden Frame (sleek rim maximizes board height!)
+  const pad = Math.round(cell * 0.49);
   const fx = bx - pad;
   const fy = by - pad;
   const fw = bw + pad * 2;
@@ -214,7 +206,7 @@ function renderXiangqiBoard(now, dt) {
   });
 
   // 3. Inner Playable Wood Surface
-  const innerPad = Math.floor(cell * 0.32);
+  const innerPad = Math.round(cell * 0.27);
   const woodGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
   woodGrad.addColorStop(0, theme.woodTop);
   woodGrad.addColorStop(1, theme.woodBot);
@@ -225,45 +217,59 @@ function renderXiangqiBoard(now, dt) {
   ctx.fill();
   ctx.stroke();
 
-  // 4. Shimmering Animated River ("Sở Hà — Hán Giới") between row 4 & row 5
+  // 4. River ("楚河 漢界" / "SỞ HÀ — HÁN GIỚI") between row 4 & row 5
   const ry = by + cell * 4;
-  const riverGrad = ctx.createLinearGradient(bx, ry, bx, ry + cell);
-  riverGrad.addColorStop(0, theme.riverTop);
-  riverGrad.addColorStop(1, theme.riverMid);
-  ctx.fillStyle = riverGrad;
-  ctx.fillRect(bx, ry, bw, cell);
+  if (theme.riverStyle === 'water') {
+    const riverGrad = ctx.createLinearGradient(bx, ry, bx, ry + cell);
+    riverGrad.addColorStop(0, theme.riverTop);
+    riverGrad.addColorStop(1, theme.riverMid);
+    ctx.fillStyle = riverGrad;
+    ctx.fillRect(bx, ry, bw, cell);
 
-  // Subtle animated river ripples
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(bx, ry, bw, cell);
-  ctx.clip();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-  ctx.lineWidth = 2;
-  const waveShift = (now * 0.025) % 44;
-  for (let rowW = 0; rowW < 2; rowW++) {
-    const wy = ry + cell * (0.3 + rowW * 0.42);
+    // Subtle animated river ripples for Neon Octagon theme
+    ctx.save();
     ctx.beginPath();
-    for (let x = bx - 44; x <= bx + bw + 44; x += 22) {
-      const wx = x + (rowW === 0 ? waveShift : -waveShift);
-      ctx.moveTo(wx, wy);
-      ctx.quadraticCurveTo(wx + 11, wy - 4, wx + 22, wy);
+    ctx.rect(bx, ry, bw, cell);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 2;
+    const waveShift = (now * 0.025) % 44;
+    for (let rowW = 0; rowW < 2; rowW++) {
+      const wy = ry + cell * (0.3 + rowW * 0.42);
+      ctx.beginPath();
+      for (let x = bx - 44; x <= bx + bw + 44; x += 22) {
+        const wx = x + (rowW === 0 ? waveShift : -waveShift);
+        ctx.moveTo(wx, wy);
+        ctx.quadraticCurveTo(wx + 11, wy - 4, wx + 22, wy);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
+    ctx.restore();
+  } else if (theme.riverStyle === 'tint') {
+    const riverGrad = ctx.createLinearGradient(bx, ry, bx, ry + cell);
+    riverGrad.addColorStop(0, theme.riverTop);
+    riverGrad.addColorStop(1, theme.riverMid);
+    ctx.fillStyle = riverGrad;
+    ctx.fillRect(bx, ry, bw, cell);
   }
-  ctx.restore();
+  // When theme.riverStyle === 'wood' (Classic normal board), keep the natural wood strip clean!
 
   // River calligraphy banner (NO strokeText!)
   ctx.save();
-  ctx.font = `800 ${Math.max(13, Math.floor(cell * 0.38))}px "Coiny", "Baloo 2", sans-serif`;
+  const isClassic = theme.riverStyle === 'wood';
+  ctx.font = isClassic
+    ? `800 ${Math.max(15, Math.floor(cell * 0.44))}px "Baloo 2", "Noto Serif SC", serif`
+    : `800 ${Math.max(13, Math.floor(cell * 0.38))}px "Coiny", "Baloo 2", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = theme.riverText;
-  ctx.shadowColor = 'rgba(10, 20, 42, 0.55)';
-  ctx.shadowBlur = 5;
-  ctx.shadowOffsetY = 2;
-  const leftLabel = state.skin === 'xomtro' ? 'XÓM TRÊN' : 'SỞ HÀ';
-  const rightLabel = state.skin === 'xomtro' ? 'XÓM DƯỚI' : 'HÁN GIỚI';
+  if (!isClassic) {
+    ctx.shadowColor = 'rgba(10, 20, 42, 0.5)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 2;
+  }
+  const leftLabel = isClassic ? '楚 河' : 'SỞ HÀ';
+  const rightLabel = isClassic ? '漢 界' : 'HÁN GIỚI';
   ctx.fillText(leftLabel, bx + bw * 0.26, ry + cell * 0.52);
   ctx.fillText(rightLabel, bx + bw * 0.74, ry + cell * 0.52);
   ctx.restore();

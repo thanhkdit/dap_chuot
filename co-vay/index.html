@@ -58,9 +58,9 @@
           <div class="opt-group">
             <span class="opt-lbl">📐 Cỡ bàn:</span>
             <div class="pill-row" id="sizePreviewRow">
-              <button class="size-pill active" data-size="9" type="button">9×9 Siêu Tốc</button>
-              <button class="size-pill" data-size="13" type="button">13×13 Chuẩn</button>
-              <button class="size-pill" data-size="19" type="button">19×19 Kỳ Đạo</button>
+              <button class="size-pill active" data-size="19" type="button">19×19 Chuẩn</button>
+              <button class="size-pill" data-size="13" type="button">13×13 Trung</button>
+              <button class="size-pill" data-size="9" type="button">9×9 Siêu Tốc</button>
             </div>
           </div>
           <div class="opt-group">
@@ -117,7 +117,7 @@
           </div>
 
           <div class="turn-box">
-            <span class="turn-lbl" id="modeBadgeLbl">PHÒNG 1 • 9×9 P2P</span>
+            <span class="turn-lbl" id="modeBadgeLbl">PHÒNG 1 • 19×19 P2P</span>
             <span class="turn-status" id="turnStatus">ĐANG KẾT NỐI...</span>
           </div>
 
@@ -127,7 +127,7 @@
                 <div class="p-badge bwhite">○</div>
                 <div class="p-info">
                   <div class="p-name" id="nameWhite">Quân Trắng</div>
-                  <div class="p-cap" id="capWhite">Bốc: 0 • Điểm: 5.5</div>
+                  <div class="p-cap" id="capWhite">Bốc: 0 • Điểm: 6.5</div>
                 </div>
               </div>
               <div class="p-score" id="scoreWhite">0</div>
@@ -154,8 +154,8 @@
             </button>
           </div>
 
-          <!-- IN-STAGE THEME / STONE SKIN SWITCHER DOCK -->
-          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Chuyển giao diện và bộ quân Cờ Vây">
+          <!-- IN-STAGE THEME / STONE SKIN & BOARD SIZE SWITCHER DOCK -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Chuyển giao diện và cỡ bàn Cờ Vây">
             <div class="std-title">🎨 GIAO DIỆN</div>
             <div class="std-list" id="stageSkinList">
               <button class="std-btn active" data-skin="gem" type="button">
@@ -182,6 +182,12 @@
                 </span>
                 <span class="std-swatch sw-kaya" aria-hidden="true"></span>
               </button>
+            </div>
+            <div class="std-title std-title-size">📐 CỠ BÀN</div>
+            <div class="std-size-list" id="stageSizeList">
+              <button class="std-size-btn active" data-size="19" type="button">19×19</button>
+              <button class="std-size-btn" data-size="13" type="button">13×13</button>
+              <button class="std-size-btn" data-size="9" type="button">9×9</button>
             </div>
           </aside>
 

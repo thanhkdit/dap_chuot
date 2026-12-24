@@ -3,8 +3,8 @@
    ========================================================================= */
 @media (min-width: 1024px) {
   .arcade-window {
-    max-width: 1240px;
-    max-height: min(940px, calc(100dvh - 16px));
+    max-width: 1280px;
+    max-height: calc(100dvh - 10px);
   }
 }
 
@@ -64,7 +64,16 @@
   }
   .std-meta { flex: 0 1 auto; }
   .std-name { font-size: 11px; }
-  .std-sub, .std-swatch { display: none; }
+  .std-sub, .std-swatch, .std-title-size { display: none; }
+  .std-size-list {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .std-size-btn {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
 }
 
 @media (max-width: 768px) {

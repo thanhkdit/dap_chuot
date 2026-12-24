@@ -468,6 +468,40 @@ if (stageSkinList) {
   });
 }
 
+if (stageSizeList) {
+  stageSizeList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-size]');
+    if (!btn) return;
+    const newSize = parseInt(btn.dataset.size, 10);
+    if (newSize === state.boardSize) return;
+    if (state.mode === 'p2p' && state.connected && state.myRole !== 'B') {
+      showToast('⚠️ Chỉ Chủ phòng (Quân Đen) mới đổi cỡ bàn trong phòng Online!');
+      return;
+    }
+    audio.unlock();
+    audio.playJoin();
+    setBoardSize(newSize);
+    resetMatchState();
+    resizeBoardCanvas();
+    overlayResult.classList.add('hidden');
+    if (state.mode === 'p2p') {
+      const roomObj = DEFAULT_ROOMS.find(r => r.id === state.roomNum) || DEFAULT_ROOMS[0];
+      modeBadgeLbl.textContent = `${roomObj.icon} PHÒNG ${state.roomNum} • ${newSize}×${newSize} P2P`;
+      if (state.conn && state.connected) {
+        try { state.conn.send({ type: 'rematch', boardSize: newSize }); } catch (err) {}
+      }
+    } else if (state.mode === 'bot') {
+      const lvl = AI_LEVELS[state.aiDiff] || AI_LEVELS.medium;
+      roomPill.textContent = `ĐẤU MÁY • ${newSize}×${newSize}`;
+      modeBadgeLbl.textContent = `🤖 AI ${lvl.label.toUpperCase()} • ${newSize}×${newSize}`;
+    } else {
+      roomPill.textContent = `2P • ${newSize}×${newSize}`;
+      modeBadgeLbl.textContent = `👥 CỜ VÂY ${newSize}×${newSize} OFFLINE`;
+    }
+    showToast(`📐 Đã đổi sang bàn chuẩn ${newSize}×${newSize}!`);
+  });
+}
+
 btnSound.addEventListener('click', () => {
   const on = audio.toggle();
   soundIcon.textContent = on ? '🔊' : '🔇';

@@ -20,11 +20,11 @@ function resizeBoardCanvas() {
     boardCanvas.height = Math.floor(h * dpr);
   }
 
-  const maxSide = Math.min(w - 24, h - 22);
-  const sq = Math.max(26, Math.floor(maxSide / 8.5));
+  const maxSide = Math.min(w - 10, h - 6);
+  const sq = Math.max(26, maxSide / 8.24);
   state.sq = sq;
-  state.boardX = Math.floor((w - sq * 8) * 0.5);
-  state.boardY = Math.floor((h - sq * 8) * 0.5);
+  state.boardX = (w - sq * 8) * 0.5;
+  state.boardY = (h - sq * 8) * 0.5;
 }
 
 function squareToScreen(r, c) {
@@ -145,8 +145,8 @@ function renderChessBoard(now, dt) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Chunky Outer Framed Board Rim
-  const pad = Math.max(10, Math.floor(sq * 0.24));
+  // 2. Chunky Outer Framed Board Rim (sleek margin maximizes chess board height!)
+  const pad = Math.max(6, Math.round(sq * 0.12));
   const fx = bx - pad;
   const fy = by - pad;
   const fSize = bSize + pad * 2;

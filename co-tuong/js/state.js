@@ -67,7 +67,7 @@ const state = {
   myName: 'Kỳ Thủ Xóm',
   oppName: 'Đối thủ',
   myRole: 'R',   // 'R' (Host - Đỏ đi trước) | 'B' (Guest - Đen)
-  skin: 'neon',  // 'neon' | 'xomtro' | 'lacquer'
+  skin: 'classic', // 'classic' | 'octagon' | 'seal'
   aiDiff: 'medium',
   flipped: false,
 

@@ -44,9 +44,9 @@ html, body {
 
 .arcade-window {
   width: 100%;
-  max-width: 1060px;
+  max-width: 1120px;
   height: 100%;
-  max-height: 860px;
+  max-height: calc(100dvh - 12px);
   display: flex;
   flex-direction: column;
   border-radius: 22px;
@@ -67,7 +67,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 4px 10px;
   background: linear-gradient(180deg, var(--xp-top) 0%, var(--xp-mid) 48%, var(--xp-bot) 52%, #1993f2 100%);
   border-bottom: 3.5px solid var(--ink);
   box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.72);
@@ -119,7 +119,7 @@ html, body {
 .btn-sound { background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%); color: #5c2600; box-shadow: 0 3px 0 #92400e; }
 .btn-sound.muted { background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%); color: #334155; box-shadow: 0 3px 0 #475569; }
 
-.game-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; padding: 8px 10px 9px; position: relative; }
+.game-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; padding: 5px 8px 6px; position: relative; }
 
 /* =========================================================================
    VIEW 1: LOBBY SCREEN
@@ -237,14 +237,14 @@ html, body {
 /* =========================================================================
    VIEW 2: ACTIVE PLAY SCREEN
    ========================================================================= */
-.play-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.play-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
 .play-view.hidden { display: none !important; }
 
 .hud-bar {
   flex-shrink: 0;
   display: grid;
   grid-template-columns: 1.15fr 1.05fr 1.15fr auto;
-  gap: 6px; padding: 5px 7px; border-radius: 14px; border: 3px solid var(--ink);
+  gap: 5px; padding: 4px 6px; border-radius: 13px; border: 3px solid var(--ink);
   background: linear-gradient(180deg, #fff8dc 0%, #fde68a 100%);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 3px 0 rgba(0,0,0,0.22);
   align-items: center;
@@ -338,6 +338,34 @@ html, body {
 .sw-gem { background: linear-gradient(180deg, #1e1b4b 0%, #38bdf8 50%, #fefce8 50%, #f59e0b 100%); }
 .sw-xomtro { background: linear-gradient(180deg, #3b1c12 0%, #3b1c12 50%, #fef3c7 50%, #f472b6 100%); }
 .sw-kaya { background: linear-gradient(180deg, #1f2937 0%, #1f2937 50%, #f8f5ec 50%, #d6cfc0 100%); }
+.std-title-size {
+  margin-top: 4px;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 2.5px 0 #075985;
+}
+.std-size-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.std-size-btn {
+  padding: 5px 2px;
+  border-radius: 9px;
+  border: 2.2px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-fat);
+  font-size: 10.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(27, 34, 52, 0.22);
+  touch-action: manipulation;
+}
+.std-size-btn:hover { background: #fef9c3; }
+.std-size-btn.active {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 0 #075985, 0 0 0 1.8px #fde047;
+}
 
 .react-toast {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%) scale(0.75);
@@ -395,7 +423,7 @@ html, body {
 
 .play-footer {
   flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 4px 10px; border-radius: 11px; border: 2.5px solid var(--ink);
+  padding: 3px 9px; border-radius: 11px; border: 2.5px solid var(--ink);
   background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
   font-size: 11.5px; font-weight: 800; color: #5c2800; flex-wrap: wrap;
 }

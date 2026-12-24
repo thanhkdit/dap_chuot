@@ -6,7 +6,7 @@
 const CVAY_NAME_KEY = 'covay_xom_tro_2000_name';
 const CVAY_SKIN_KEY = 'covay_xom_tro_2000_skin';
 const CVAY_DIFF_KEY = 'covay_xom_tro_2000_diff';
-const CVAY_SIZE_KEY = 'covay_xom_tro_2000_size';
+const CVAY_SIZE_KEY = 'covay_xom_tro_2000_size_v2';
 
 const SITE_NS = ((window.location.hostname || 'local') + (window.location.pathname || ''))
   .toLowerCase()
@@ -14,7 +14,7 @@ const SITE_NS = ((window.location.hostname || 'local') + (window.location.pathna
   .slice(0, 18) || 'local';
 
 const DEFAULT_ROOMS = [
-  { id: 1, icon: '🍵', name: 'Phòng 1: Trà Đạo Kỳ Viện',   sub: 'Ván 9×9 nhanh gọn, dễ làm quen' },
+  { id: 1, icon: '🍵', name: 'Phòng 1: Trà Đạo Kỳ Viện',   sub: 'Bàn chuẩn 19×19 (đổi 13×13 / 9×9 tùy thích)' },
   { id: 2, icon: '⚡', name: 'Phòng 2: Lôi Đài Cướp Cờ',   sub: 'Đánh Kiếp (Ko) căng não từng khí' },
   { id: 3, icon: '🌌', name: 'Phòng 3: Âm Dương Ngọc Đạo', sub: 'Quân đá phát quang cực phá cách' },
   { id: 4, icon: '🎋', name: 'Phòng 4: Rừng Trúc Xóm Trọ', sub: 'Vây đất, tạo 2 mắt sống vững chắc' },
@@ -22,9 +22,9 @@ const DEFAULT_ROOMS = [
 ];
 
 const BOARD_SIZES = [
-  { size: 9,  label: '9×9 Siêu Tốc',  komi: 5.5, stars: [[2,2],[2,6],[4,4],[6,2],[6,6]] },
-  { size: 13, label: '13×13 Chuẩn',   komi: 6.5, stars: [[3,3],[3,9],[6,6],[9,3],[9,9]] },
-  { size: 19, label: '19×19 Kỳ Đạo',  komi: 6.5, stars: [[3,3],[3,9],[3,15],[9,3],[9,9],[9,15],[15,3],[15,9],[15,15]] }
+  { size: 19, label: '19×19 Chuẩn',    komi: 6.5, stars: [[3,3],[3,9],[3,15],[9,3],[9,9],[9,15],[15,3],[15,9],[15,15]] },
+  { size: 13, label: '13×13 Trung',    komi: 6.5, stars: [[3,3],[3,9],[6,6],[9,3],[9,9]] },
+  { size: 9,  label: '9×9 Siêu Tốc',   komi: 5.5, stars: [[2,2],[2,6],[4,4],[6,2],[6,6]] }
 ];
 
 const SKINS = [

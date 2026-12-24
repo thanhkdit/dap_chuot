@@ -1,12 +1,14 @@
 'use strict';
 
 /* =======================================================================
-   CỜ TƯỚNG XÓM TRỌ 2000 — CONFIG, 5 ONLINE ROOMS & 3 STYLISH PIECE SKINS
+   CỜ TƯỚNG XÓM TRỌ 2000 — CONFIG, 5 ONLINE ROOMS & 3 PIECE SKINS
+   Default: Classic normal wooden board & round pieces.
+   Other skins: Keep big crisp Xiangqi characters, change piece shape & colors!
    ======================================================================= */
 const CT_ROWS = 10;
 const CT_COLS = 9;
 const CT_NAME_KEY = 'cotuong_xom_tro_2000_name';
-const CT_SKIN_KEY = 'cotuong_xom_tro_2000_skin';
+const CT_SKIN_KEY = 'cotuong_xom_tro_2000_skin_v2';
 const CT_DIFF_KEY = 'cotuong_xom_tro_2000_diff';
 
 const SITE_NS = ((window.location.hostname || 'local') + (window.location.pathname || ''))
@@ -24,22 +26,22 @@ const DEFAULT_ROOMS = [
 
 const SKINS = [
   {
-    id: 'neon',
-    short: 'Chiến Tướng',
-    label: '⚔️ Chiến Tướng',
-    desc: 'Huy hiệu bát giác ngọc ruby & huyền ngọc phát sáng phá cách'
+    id: 'classic',
+    short: 'Cổ Điển',
+    label: '🏮 Cổ Điển (Bàn Thường)',
+    desc: 'Bàn cờ gỗ truyền thống & quân tròn khắc chữ chuẩn mực'
   },
   {
-    id: 'xomtro',
-    short: 'Xóm Trọ',
-    label: '🩴 Xóm Trọ',
-    desc: 'Vũ trụ Xóm Trọ 2000: Tóc Dựng, Dép Tông Lào vs Boss Gà, Cục Shit'
+    id: 'octagon',
+    short: 'Ngọc Bát Giác',
+    label: '💎 Ngọc Bát Giác',
+    desc: 'Quân hình bát giác cắt ngọc Ruby – Cyan Neon nổi bật, chữ Hán sắc nét'
   },
   {
-    id: 'lacquer',
-    short: 'Sơn Mài',
-    label: '🏮 Sơn Mài',
-    desc: 'Quân gỗ son khắc chữ Hán-Việt ánh kim sang trọng cổ điển'
+    id: 'seal',
+    short: 'Ấn Triện 3D',
+    label: '🛡️ Ấn Triện Hoàng Kim',
+    desc: 'Quân hình ấn vuông bo góc Lục Bảo – Đỏ Cam ánh kim phá cách'
   }
 ];
 
@@ -60,41 +62,48 @@ const PIECE_META = {
 };
 
 const BOARD_THEMES = {
-  neon: {
-    frameOuter: '#27153b',
-    frameInner: '#432366',
+  classic: {
+    bgTop: '#6b3410',
+    bgBot: '#2e1506',
+    frameOuter: '#4a2109',
+    frameInner: '#7c3a14',
+    woodTop: '#f5d79b',
+    woodBot: '#dfae62',
+    gridLine: '#381a08',
+    palaceLine: '#381a08',
+    riverStyle: 'wood',
+    riverText: '#4a2109',
+    starColor: '#4a2109'
+  },
+  octagon: {
+    bgTop: '#312e81',
+    bgBot: '#0f172a',
+    frameOuter: '#1e1b4b',
+    frameInner: '#4338ca',
     woodTop: '#fdf2d6',
     woodBot: '#e8c488',
     gridLine: '#4c2614',
     palaceLine: 'rgba(153, 27, 27, 0.52)',
+    riverStyle: 'water',
     riverTop: '#0ea5e9',
     riverMid: '#0369a1',
     riverText: '#fef08a',
     starColor: '#b45309'
   },
-  xomtro: {
-    frameOuter: '#7c2d12',
-    frameInner: '#b45309',
-    woodTop: '#fef9c3',
-    woodBot: '#fde08a',
-    gridLine: '#3b2412',
-    palaceLine: 'rgba(220, 38, 38, 0.55)',
-    riverTop: '#38bdf8',
-    riverMid: '#0284c7',
-    riverText: '#fffef2',
-    starColor: '#ea580c'
-  },
-  lacquer: {
-    frameOuter: '#3f150a',
-    frameInner: '#6b230f',
-    woodTop: '#f5d293',
-    woodBot: '#d1974e',
-    gridLine: '#3a1a08',
-    palaceLine: 'rgba(120, 30, 12, 0.55)',
-    riverTop: '#7c4a1d',
-    riverMid: '#593312',
-    riverText: '#fde68a',
-    starColor: '#78350f'
+  seal: {
+    bgTop: '#065f46',
+    bgBot: '#042f2e',
+    frameOuter: '#134e4a',
+    frameInner: '#0f766e',
+    woodTop: '#fef9d7',
+    woodBot: '#e8d08e',
+    gridLine: '#1f2937',
+    palaceLine: 'rgba(180, 83, 9, 0.55)',
+    riverStyle: 'tint',
+    riverTop: 'rgba(15, 118, 110, 0.16)',
+    riverMid: 'rgba(15, 118, 110, 0.24)',
+    riverText: '#0f766e',
+    starColor: '#0f766e'
   }
 };
 

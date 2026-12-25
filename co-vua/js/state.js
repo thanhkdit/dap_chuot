@@ -64,12 +64,21 @@ const paneDraw = document.getElementById('paneDraw');
 const paneSetup = document.getElementById('paneSetup');
 const paneClock = document.getElementById('paneClock');
 const rockerSeesaw = document.getElementById('rockerSeesaw');
-const rockerBtnW = document.getElementById('rockerBtnW');
-const rockerBtnB = document.getElementById('rockerBtnB');
-const lcdSideW = document.getElementById('lcdSideW');
-const lcdSideB = document.getElementById('lcdSideB');
-const rockerTimeW = document.getElementById('rockerTimeW');
-const rockerTimeB = document.getElementById('rockerTimeB');
+const rockerBtnTop = document.getElementById('rockerBtnTop');
+const rockerBtnBot = document.getElementById('rockerBtnBot');
+const rockerLblTop = document.getElementById('rockerLblTop');
+const rockerLblBot = document.getElementById('rockerLblBot');
+const rockerStateTop = document.getElementById('rockerStateTop');
+const rockerStateBot = document.getElementById('rockerStateBot');
+const rockerArrow = document.getElementById('rockerArrow');
+const clockCardTop = document.getElementById('clockCardTop');
+const clockCardBot = document.getElementById('clockCardBot');
+const rockerTagTop = document.getElementById('rockerTagTop');
+const rockerTagBot = document.getElementById('rockerTagBot');
+const rockerTimeTop = document.getElementById('rockerTimeTop');
+const rockerTimeBot = document.getElementById('rockerTimeBot');
+const rockerSubTop = document.getElementById('rockerSubTop');
+const rockerSubBot = document.getElementById('rockerSubBot');
 const rockerHint = document.getElementById('rockerHint');
 const chkManualClock = document.getElementById('chkManualClock');
 const setupActionBar = document.getElementById('setupActionBar');
@@ -180,7 +189,7 @@ const state = {
   clockSide: 'W',        // Which side's clock is currently ticking
   manualClock: false,    // True = must physically punch switch/Space after moving
   awaitingPunch: false,  // True = move made in manualClock mode, waiting for punch!
-  lastClockDom: { wTxt: '', wSub: '', wCls: '', bTxt: '', bSub: '', bCls: '', rwCls: '', rbCls: '' },
+  lastClockDom: { wTxt: '', wSub: '', wCls: '', bTxt: '', bSub: '', bCls: '', topTxt: '', topSub: '', botTxt: '', botSub: '', vKey: '' },
 
   // Tactical Dock & Drawing / Annotations
   activeDockTab: 'draw',
@@ -400,43 +409,80 @@ function updateClockDOM(force = false) {
     (bDisp.inByo ? ' in-byo' : '');
 
   const d = state.lastClockDom;
-  if (force || d.wTxt !== wDisp.text) {
-    clockWhite.textContent = wDisp.text;
-    if (rockerTimeW) rockerTimeW.textContent = wDisp.text;
-    d.wTxt = wDisp.text;
-  }
+  if (force || d.wTxt !== wDisp.text) { clockWhite.textContent = wDisp.text; d.wTxt = wDisp.text; }
   if (force || d.wSub !== wDisp.sub) { clockSubWhite.textContent = wDisp.sub; d.wSub = wDisp.sub; }
   if (force || d.wCls !== wCls) { clockBoxWhite.className = wCls; d.wCls = wCls; }
 
-  if (force || d.bTxt !== bDisp.text) {
-    clockBlack.textContent = bDisp.text;
-    if (rockerTimeB) rockerTimeB.textContent = bDisp.text;
-    d.bTxt = bDisp.text;
-  }
+  if (force || d.bTxt !== bDisp.text) { clockBlack.textContent = bDisp.text; d.bTxt = bDisp.text; }
   if (force || d.bSub !== bDisp.sub) { clockSubBlack.textContent = bDisp.sub; d.bSub = bDisp.sub; }
   if (force || d.bCls !== bCls) { clockBoxBlack.className = bCls; d.bCls = bCls; }
 
-  const barCls = 'cru-seesaw-bar ' + (activeClkSide === 'W' ? 'tilt-left-up' : 'tilt-right-up') +
-    (state.awaitingPunch ? ' need-punch' : '');
-  const lwCls = 'cru-lcd-side' + (activeClkSide === 'W' ? ' active' : '') + (wDisp.danger ? ' danger' : '');
-  const lbCls = 'cru-lcd-side' + (activeClkSide === 'B' ? ' active' : '') + (bDisp.danger ? ' danger' : '');
+  // Desktop vertical clock column: Top/Bottom always match board orientation (flipped aware!)
+  const topSide = state.flipped ? 'W' : 'B';
+  const botSide = state.flipped ? 'B' : 'W';
+  const topDisp = topSide === 'W' ? wDisp : bDisp;
+  const botDisp = botSide === 'W' ? wDisp : bDisp;
+  const topUp = activeClkSide === topSide;
+  const botUp = !topUp;
 
-  if (rockerSeesaw && (force || d.rwCls !== barCls)) { rockerSeesaw.className = barCls; d.rwCls = barCls; }
-  if (lcdSideW && (force || d.rbCls !== lwCls + '|' + lbCls)) {
-    lcdSideW.className = lwCls;
-    if (lcdSideB) lcdSideB.className = lbCls;
-    d.rbCls = lwCls + '|' + lbCls;
+  if (rockerTimeTop && (force || d.topTxt !== topDisp.text)) { rockerTimeTop.textContent = topDisp.text; d.topTxt = topDisp.text; }
+  if (rockerSubTop && (force || d.topSub !== topDisp.sub)) { rockerSubTop.textContent = topDisp.sub; d.topSub = topDisp.sub; }
+  if (rockerTimeBot && (force || d.botTxt !== botDisp.text)) { rockerTimeBot.textContent = botDisp.text; d.botTxt = botDisp.text; }
+  if (rockerSubBot && (force || d.botSub !== botDisp.sub)) { rockerSubBot.textContent = botDisp.sub; d.botSub = botDisp.sub; }
+
+  const vKey = `${topSide}|${topUp ? 1 : 0}|${topDisp.danger ? 1 : 0}|${botDisp.danger ? 1 : 0}|${state.awaitingPunch ? 1 : 0}`;
+  if (force || d.vKey !== vKey) {
+    d.vKey = vKey;
+    const topLabel = topSide === 'W' ? '♔ TRẮNG' : '♚ ĐEN';
+    const botLabel = botSide === 'W' ? '♔ TRẮNG' : '♚ ĐEN';
+    if (rockerTagTop) rockerTagTop.textContent = topLabel;
+    if (rockerTagBot) rockerTagBot.textContent = botLabel;
+    if (rockerLblTop) rockerLblTop.textContent = topLabel;
+    if (rockerLblBot) rockerLblBot.textContent = botLabel;
+
+    if (clockCardTop) clockCardTop.className = 'vclk-lcd' + (topUp ? ' active' : '') + (topDisp.danger ? ' danger' : '');
+    if (clockCardBot) clockCardBot.className = 'vclk-lcd' + (botUp ? ' active' : '') + (botDisp.danger ? ' danger' : '');
+
+    const activeDanger = topUp ? topDisp.danger : botDisp.danger;
+    if (rockerSeesaw) {
+      rockerSeesaw.className = 'vclk-rocker-body ' + (topUp ? 'tilt-top-up' : 'tilt-bot-up') +
+        (state.awaitingPunch ? ' need-punch' : '') +
+        (activeDanger ? ' is-danger' : '');
+    }
+    if (rockerBtnTop) {
+      rockerBtnTop.className = 'vclk-pad pad-top ' + (topUp ? 'is-up' : 'is-down') +
+        (topUp && topDisp.danger ? ' is-danger' : '') +
+        (topUp && state.awaitingPunch ? ' need-punch' : '');
+    }
+    if (rockerBtnBot) {
+      rockerBtnBot.className = 'vclk-pad pad-bot ' + (botUp ? 'is-up' : 'is-down') +
+        (botUp && botDisp.danger ? ' is-danger' : '') +
+        (botUp && state.awaitingPunch ? ' need-punch' : '');
+    }
+    if (rockerStateTop) {
+      rockerStateTop.textContent = topUp
+        ? (state.awaitingPunch ? '👇 ẤN ĐỔI GIỜ!' : '▲ ĐANG CHẠY')
+        : '✓ ĐÃ ẤN';
+    }
+    if (rockerStateBot) {
+      rockerStateBot.textContent = botUp
+        ? (state.awaitingPunch ? '👇 ẤN ĐỔI GIỜ!' : '▼ ĐANG CHẠY')
+        : '✓ ĐÃ ẤN';
+    }
+    if (rockerArrow) {
+      rockerArrow.textContent = topUp ? '▲' : '▼';
+    }
   }
 
   if (rockerHint && force) {
     if (state.awaitingPunch) {
-      rockerHint.innerHTML = '👆 Đã đi xong — gạt <b>Thanh trắng / Space</b> để đổi giờ!';
+      rockerHint.innerHTML = '👆 Đi xong — ấn <b>Nút vàng / Space</b>!';
       rockerHint.classList.add('urgent');
     } else if (state.manualClock) {
-      rockerHint.innerHTML = 'Chế độ thật: Đi xong gạt <b>Thanh trắng / Space</b>!';
+      rockerHint.innerHTML = 'Đi xong ấn <b>Công tắc / Space</b>!';
       rockerHint.classList.remove('urgent');
     } else {
-      rockerHint.innerHTML = 'Gạt thanh trắng bên đang nhô hoặc nhấn <b>Space</b>';
+      rockerHint.innerHTML = 'Ấn nút sáng / <b>Space</b>';
       rockerHint.classList.remove('urgent');
     }
   }

@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="../shared/portal-header.css">
   <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css?v=202605d">
-  <link rel="stylesheet" href="./css/responsive.css?v=202605d">
+  <link rel="stylesheet" href="./css/style.css?v=202605e">
+  <link rel="stylesheet" href="./css/responsive.css?v=202605e">
 </head>
 <body>
   <script src="../shared/portal-header.js"></script>
@@ -176,47 +176,59 @@
             </button>
           </div>
 
-          <!-- IN-STAGE TACTICAL SIDE DOCK (CLOCK SWITCH + DRAW/PREMOVE, SETUPS, CLOCKS + SKINS) -->
-          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Bảng công cụ chiến thuật Cờ Tướng">
-            <!-- PHYSICAL REAL-LIFE DGT/LEAP TILTING SEESAW XIANGQI CLOCK -->
-            <div class="clock-rocker-unit" id="clockRockerUnit" aria-label="Đồng hồ cờ bấm giờ cần gạt">
-              <div class="cru-head">
-                <span class="cru-title">⏱️ ĐỒNG HỒ CẦN GẠT</span>
-                <label class="cru-manual-lbl" title="Bật để tự ấn cần gạt (Space) sau mỗi nước đi như đánh cờ thật!">
-                  <input type="checkbox" id="chkManualClock">
-                  <span>Bấm tay</span>
-                </label>
+          <!-- DESKTOP VERTICAL PHYSICAL XIANGQI CLOCK COLUMN (BESIDE BOARD; HIDDEN ON MOBILE) -->
+          <div class="stage-clock-column" id="clockRockerUnit" aria-label="Bộ đồng hồ bấm giờ vật lý">
+            <!-- Top player digital readout -->
+            <div class="vclk-lcd" id="clockCardTop">
+              <div class="vclk-lcd-head">
+                <span class="vclk-lcd-tag" id="rockerTagTop">將 ĐEN</span>
+                <span class="vclk-lcd-sub" id="rockerSubTop"></span>
               </div>
-              <div class="cru-body">
-                <div class="cru-seesaw-slot">
-                  <div class="cru-seesaw-bar tilt-left-up" id="rockerSeesaw">
-                    <button class="cru-half side-r" id="rockerBtnR" data-rside="R" type="button" title="Ấn cần gạt Phe Đỏ (Space)">
-                      <span class="cru-half-lbl">帥 ĐỎ</span>
-                    </button>
-                    <div class="cru-groove" aria-hidden="true"></div>
-                    <button class="cru-half side-b" id="rockerBtnB" data-rside="B" type="button" title="Ấn cần gạt Phe Đen (Space)">
-                      <span class="cru-half-lbl">將 ĐEN</span>
-                    </button>
-                  </div>
-                </div>
-                <div class="cru-lcd">
-                  <div class="cru-lcd-side active" id="lcdSideR">
-                    <span class="cru-lcd-tag">ĐỎ</span>
-                    <span class="cru-time" id="rockerTimeR">10:00</span>
-                  </div>
-                  <div class="cru-lcd-mid" aria-hidden="true">
-                    <span>CỜ</span>
-                    <span class="cru-lcd-dot">●</span>
-                  </div>
-                  <div class="cru-lcd-side" id="lcdSideB">
-                    <span class="cru-lcd-tag">ĐEN</span>
-                    <span class="cru-time" id="rockerTimeB">10:00</span>
-                  </div>
-                </div>
-              </div>
-              <div class="cru-hint" id="rockerHint">Ấn đầu cần gạt nhô lên hoặc phím <b>Space</b></div>
+              <div class="vclk-time" id="rockerTimeTop">10:00</div>
             </div>
 
+            <!-- Tall vertical 2-half physical rocker switch -->
+            <div class="vclk-rocker-frame">
+              <div class="vclk-rocker-body tilt-bot-up" id="rockerSeesaw">
+                <button class="vclk-pad pad-top is-down" id="rockerBtnTop" type="button" title="Ấn nửa trên để bấm giờ (Space)">
+                  <span class="vclk-led" aria-hidden="true"></span>
+                  <span class="vclk-pad-side" id="rockerLblTop">將 ĐEN</span>
+                  <span class="vclk-pad-state" id="rockerStateTop">✓ ĐÃ ẤN</span>
+                </button>
+                <div class="vclk-hinge" aria-hidden="true">
+                  <span class="vclk-hinge-line"></span>
+                  <span class="vclk-hinge-arrow" id="rockerArrow">▼</span>
+                  <span class="vclk-hinge-line"></span>
+                </div>
+                <button class="vclk-pad pad-bot is-up" id="rockerBtnBot" type="button" title="Ấn nửa dưới để bấm giờ (Space)">
+                  <span class="vclk-pad-state" id="rockerStateBot">▼ ĐANG CHẠY</span>
+                  <span class="vclk-pad-side" id="rockerLblBot">帥 ĐỎ</span>
+                  <span class="vclk-led" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom player digital readout -->
+            <div class="vclk-lcd active" id="clockCardBot">
+              <div class="vclk-lcd-head">
+                <span class="vclk-lcd-tag" id="rockerTagBot">帥 ĐỎ</span>
+                <span class="vclk-lcd-sub" id="rockerSubBot"></span>
+              </div>
+              <div class="vclk-time" id="rockerTimeBot">10:00</div>
+            </div>
+
+            <!-- Manual slap mode toggle + shortcut hint -->
+            <div class="vclk-footer">
+              <label class="vclk-manual-lbl" title="Bật để đi xong tự bấm công tắc (hoặc Space) như đánh cờ thật!">
+                <input type="checkbox" id="chkManualClock">
+                <span>✋ Bấm tay</span>
+              </label>
+              <div class="vclk-hint" id="rockerHint">Ấn nút sáng / <b>Space</b></div>
+            </div>
+          </div>
+
+          <!-- IN-STAGE TACTICAL SIDE DOCK (DRAW/PREMOVE, SETUPS, CLOCKS + SKINS) -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Bảng công cụ chiến thuật Cờ Tướng">
             <div class="dock-tabs" id="dockTabs" role="tablist">
               <button class="dock-tab active" data-tab="draw" type="button" title="Vẽ mũi tên, bút tự do & Đặt trước nước đi">✏️ <span>Vẽ</span></button>
               <button class="dock-tab" data-tab="setup" type="button" title="Triển khai khai cuộc, cờ thế & Xếp bàn cờ">🏯 <span>Thế cờ</span></button>
@@ -441,17 +453,17 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=202605d"></script>
-  <script src="./js/audio.js?v=202605d"></script>
-  <script src="./js/engine.js?v=202605d"></script>
-  <script src="./js/pieces.js?v=202605d"></script>
-  <script src="./js/clock.js?v=202605d"></script>
-  <script src="./js/setups.js?v=202605d"></script>
-  <script src="./js/tools.js?v=202605d"></script>
-  <script src="./js/state.js?v=202605d"></script>
-  <script src="./js/online.js?v=202605d"></script>
-  <script src="./js/ai.js?v=202605d"></script>
-  <script src="./js/renderer.js?v=202605d"></script>
-  <script src="./js/main.js?v=202605d"></script>
+  <script src="./js/config.js?v=202605e"></script>
+  <script src="./js/audio.js?v=202605e"></script>
+  <script src="./js/engine.js?v=202605e"></script>
+  <script src="./js/pieces.js?v=202605e"></script>
+  <script src="./js/clock.js?v=202605e"></script>
+  <script src="./js/setups.js?v=202605e"></script>
+  <script src="./js/tools.js?v=202605e"></script>
+  <script src="./js/state.js?v=202605e"></script>
+  <script src="./js/online.js?v=202605e"></script>
+  <script src="./js/ai.js?v=202605e"></script>
+  <script src="./js/renderer.js?v=202605e"></script>
+  <script src="./js/main.js?v=202605e"></script>
 </body>
 </html>

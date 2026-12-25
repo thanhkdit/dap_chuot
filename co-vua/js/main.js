@@ -430,8 +430,9 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
   const nextTurn = ChessEngine.oppSide(moverSide);
   state.turn = nextTurn;
 
-  if (state.manualClock && state.mode !== 'p2p' && !(state.mode === 'bot' && moverSide === 'B')) {
-    // Real-life manual punch mode: clock keeps ticking on mover until they slap the switch / Space!
+  const isMobileScreen = window.innerWidth <= 820;
+  if (!isMobileScreen && state.manualClock && state.mode !== 'p2p' && !(state.mode === 'bot' && moverSide === 'B')) {
+    // Real-life manual punch mode (desktop only; mobile always auto-clocks)
     state.clockSide = moverSide;
     state.awaitingPunch = true;
   } else {
@@ -521,8 +522,9 @@ function triggerRockerSlamFX(pressedSide, playSound = true) {
   if (playSound) audio.playClockPunch();
 }
 
-function punchClockSwitch(clickedSide = null) {
+function punchClockSwitch(clickedSide = null, forceAuto = false) {
   if (state.gameOver || state.setupMode || playView.classList.contains('hidden')) return;
+  if (!forceAuto && window.innerWidth <= 820) return;
   audio.unlock();
   const active = state.clockSide || state.turn;
   // Like a real chess clock: only the raised (active) plunger can be pressed down!
@@ -1404,8 +1406,18 @@ if (btnApplyCustomClock) {
     showToast(`⏱️ Đã áp dụng: ${ChessClock.formatConfigSummary(state.clock.config)}`);
   });
 }
-if (rockerBtnW) rockerBtnW.addEventListener('pointerdown', (e) => { e.preventDefault(); punchClockSwitch('W'); });
-if (rockerBtnB) rockerBtnB.addEventListener('pointerdown', (e) => { e.preventDefault(); punchClockSwitch('B'); });
+if (rockerBtnTop) {
+  rockerBtnTop.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    punchClockSwitch(state.flipped ? 'W' : 'B');
+  });
+}
+if (rockerBtnBot) {
+  rockerBtnBot.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    punchClockSwitch(state.flipped ? 'B' : 'W');
+  });
+}
 if (chkManualClock) {
   chkManualClock.addEventListener('change', () => {
     state.manualClock = chkManualClock.checked;
@@ -1507,6 +1519,7 @@ btnFlip.addEventListener('click', () => {
   audio.playSelect();
   state.flipped = !state.flipped;
   invalidateBoardCache();
+  updateClockDOM(true);
   showToast(state.flipped ? '🔄 Đã xoay góc nhìn Phe Đen ở dưới!' : '🔄 Đã xoay góc nhìn Phe Trắng ở dưới!');
 });
 btnRematch.addEventListener('click', triggerRematch);
@@ -1578,7 +1591,12 @@ chatQuickBar.addEventListener('click', (e) => {
 });
 
 playerNameInput.addEventListener('change', savePlayerName);
-window.addEventListener('resize', resizeBoardCanvas);
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 820 && state.awaitingPunch) {
+    punchClockSwitch(state.clockSide, true);
+  }
+  resizeBoardCanvas();
+});
 window.addEventListener('beforeunload', cleanupP2P);
 
 window.addEventListener('keydown', (e) => {

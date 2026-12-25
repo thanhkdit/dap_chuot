@@ -299,18 +299,19 @@ const game = (function () {
       return;
     }
 
+    const isTutorial = getCurrentLevel().id === 1;
     const m = findHitMini(lx, ly);
     if (m) {
-      state.hoveredMiniId = m.id;
+      state.hoveredMiniId = isTutorial ? m.id : null;
       state.hoveredHotspotId = null;
-      DOM.canvas.style.cursor = 'pointer';
+      DOM.canvas.style.cursor = isTutorial ? 'pointer' : (state.selectedItem ? 'crosshair' : 'default');
       return;
     }
     state.hoveredMiniId = null;
 
     const h = findHitHotspot(lx, ly);
-    state.hoveredHotspotId = h ? h.id : null;
-    DOM.canvas.style.cursor = h ? 'pointer' : (state.selectedItem ? 'crosshair' : 'default');
+    state.hoveredHotspotId = (isTutorial && h) ? h.id : null;
+    DOM.canvas.style.cursor = (isTutorial && h) ? 'pointer' : (state.selectedItem ? 'crosshair' : 'default');
   }
 
   function handleCanvasClick(lx, ly) {
@@ -407,7 +408,8 @@ const game = (function () {
     const h = lvl.getHint(state.flags, state.inventory);
     DOM.hintToastBody.textContent = h.text;
     DOM.hintToast.classList.remove('hidden');
-    if (h.target) {
+    // Only show pulsing target hitbox ring on Tutorial Level 1!
+    if (lvl.id === 1 && h.target) {
       state.hintTarget = { x: h.target.x, y: h.target.y, timer: 4.5 };
     } else {
       state.hintTarget = null;
@@ -670,7 +672,7 @@ const game = (function () {
           }
         } else {
           audio.playZap();
-          DOM.puzzleFeedback.textContent = '⚡ TÉTTT! Cắt sai thứ tự dây rồi! Nối lại cắt từ đầu (Xanh → Vàng → Đỏ)!';
+          DOM.puzzleFeedback.textContent = '⚡ TÉTTT! Cắt sai thứ tự dây rồi! Xem lại bảng hướng dẫn trong cảnh rồi cắt lại từ đầu nhé!';
           stepIdx = 0;
           btns.forEach(item => {
             item.el.classList.remove('cut');

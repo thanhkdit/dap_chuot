@@ -704,7 +704,6 @@ const renderer = (function () {
       if (!f.curtainOpen) {
         rrect(ctx, 574, 100, 65, 110, 4, '#f43f5e', INK, 2.4);
         rrect(ctx, 640, 100, 64, 110, 4, '#fb7185', INK, 2.4);
-        softText(ctx, 'Kéo rèm', 639, 156, 14, '#fff9c4');
       } else {
         rrect(ctx, 574, 100, 20, 110, 4, '#f43f5e', INK, 2.2);
         rrect(ctx, 684, 100, 20, 110, 4, '#f43f5e', INK, 2.2);
@@ -1047,7 +1046,7 @@ const renderer = (function () {
       rrect(ctx, 548, 366, 108, 48, 10, '#dc2626', INK, 3);
       if (!f.moonboxOpen) {
         rrect(ctx, 566, 378, 72, 24, 6, '#facc15', INK, 2.2);
-        softText(ctx, '🌙⭐🏮', 602, 391, 13, INK);
+        softText(ctx, '🔐 ???', 602, 391, 12.5, INK);
       } else if (!f.gotCandle) {
         softText(ctx, '🕯️', 602, 386, 30, '#fff');
       }
@@ -1101,7 +1100,6 @@ const renderer = (function () {
         ctx.moveTo(344, 228); ctx.lineTo(222, 305);
         ctx.moveTo(222, 295); ctx.lineTo(344, 346);
         ctx.stroke();
-        softText(ctx, '🌿 Dây leo', 283, 282, 14, '#fef08a');
       } else {
         softText(ctx, '☀️ 🍌', 283, 250, 26, '#fff');
         softText(ctx, '🍃 🐵', 283, 294, 26, '#fff');
@@ -1253,7 +1251,7 @@ const renderer = (function () {
       rrect(ctx, 226, 296, 108, 96, 8, f.meterOpen ? '#1e293b' : '#94a3b8', INK, 3);
       if (!f.meterOpen) {
         rrect(ctx, 246, 326, 68, 34, 6, '#1e293b', INK, 2.4);
-        softText(ctx, '🔐 1-1-?', 280, 344, 14, '#fde047');
+        softText(ctx, '🔐 ???', 280, 344, 14, '#fde047');
       } else if (!f.gotPliers) {
         softText(ctx, '✂️ Kìm', 280, 345, 22, '#38bdf8');
       }
@@ -1385,7 +1383,7 @@ const renderer = (function () {
       } else {
         rrect(ctx, 728, 378, 124, 82, 12, '#b45309', INK, 3.4);
         rrect(ctx, 722, 370, 136, 26, 8, '#facc15', INK, 3);
-        softText(ctx, '⚓💀👑', 790, 424, 20, '#fef08a');
+        softText(ctx, '🔐 ???', 790, 424, 16, '#fef08a');
       }
     },
 
@@ -1417,7 +1415,6 @@ const renderer = (function () {
       } else {
         rrect(ctx, 568, 88, 26, 126, 6, '#7e22ce', INK, 2.4);
         rrect(ctx, 662, 88, 26, 126, 6, '#7e22ce', INK, 2.4);
-        softText(ctx, 'Kéo rèm', 628, 152, 14, '#1e293b');
       }
 
       // Sleeping / Awake Owl on rafter right
@@ -1805,12 +1802,21 @@ const renderer = (function () {
         softText(ctx, 'THIẾU LẮC', 530, 388, 11, '#94a3b8');
       }
 
-      // 3 Bronze Organ Pipes right (CLUE heights: 4 - 1 - 3!)
-      const pipeHeights = [96, 32, 72];
-      pipeHeights.forEach((ph, i) => {
+      // 3 Bronze Organ Pipes right (visual segment heights: 4 - 1 - 3, no printed digits!)
+      const pipeLevels = [4, 1, 3];
+      pipeLevels.forEach((lv, i) => {
+        const ph = lv * 24;
         const px = 710 + i * 48;
         rrect(ctx, px, 286 - ph, 32, ph, 6, '#f59e0b', INK, 2.8);
-        softText(ctx, String([4, 1, 3][i]), px + 16, 272, 14, INK);
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 2;
+        for (let s = 1; s < lv; s++) {
+          const sy = 286 - s * 24;
+          ctx.beginPath();
+          ctx.moveTo(px + 3, sy);
+          ctx.lineTo(px + 29, sy);
+          ctx.stroke();
+        }
       });
 
       // Slider Cabinet underneath pipes
@@ -1873,7 +1879,7 @@ const renderer = (function () {
       if (!f.detonatorOpen) {
         softText(ctx, '🔐 MÃ 4 SỐ', 525, 446, 15, '#1b2234');
       } else if (!f.batteryPlaced) {
-        softText(ctx, '⚡ LẮP PIN!', 525, 446, 16, '#fef08a');
+        softText(ctx, '⚡', 525, 446, 22, '#fef08a');
       } else {
         softText(ctx, '🔥 KHAI HỎA!', 525, 446, 16, '#fef08a');
       }
@@ -1961,8 +1967,9 @@ const renderer = (function () {
       drawer(ctx, state.flags, t);
     }
 
-    // 2. Subtle hover glow on interactive hotspot (desktop UX!)
-    if (state.hoveredHotspotId && state.phase === 'playing') {
+    // 2. Hover hitbox highlight ONLY on Tutorial Level 1!
+    const showTutorialHitbox = lvl.id === 1;
+    if (showTutorialHitbox && state.hoveredHotspotId && state.phase === 'playing') {
       const hs = lvl.hotspots.find(h => h.id === state.hoveredHotspotId);
       if (hs && (!hs.visible || hs.visible(state.flags))) {
         ctx.save();
@@ -1974,12 +1981,12 @@ const renderer = (function () {
       }
     }
 
-    // 3. Draw 3 sneaky Hidden Mini-Monkeys!
+    // 3. Draw 3 sneaky Hidden Mini-Monkeys (hover glow ONLY on Level 1!)
     for (let i = 0; i < lvl.miniMonkeys.length; i++) {
       const m = lvl.miniMonkeys[i];
       if (state.foundMinis[m.id]) continue;
       if (m.visible && !m.visible(state.flags)) continue;
-      drawMiniMonkey(ctx, m.x, m.y, t, state.hoveredMiniId === m.id);
+      drawMiniMonkey(ctx, m.x, m.y, t, showTutorialHitbox && state.hoveredMiniId === m.id);
     }
 
     // 4. Draw Expressive Main Monkey!
@@ -2002,8 +2009,8 @@ const renderer = (function () {
       ctx.restore();
     }
 
-    // 6. Smart Hint Golden Pulse Target Ring
-    if (state.hintTarget && state.phase === 'playing') {
+    // 6. Smart Hint Golden Pulse Target Ring (ONLY on Tutorial Level 1!)
+    if (showTutorialHitbox && state.hintTarget && state.phase === 'playing') {
       const ht = state.hintTarget;
       const pulse = 1 + Math.sin(t * 9) * 0.16;
       ctx.save();

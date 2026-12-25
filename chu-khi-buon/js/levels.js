@@ -209,7 +209,7 @@ const LEVELS = [
         x: 295, y: 192, w: 185, h: 66,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('🔴 Đếm kỹ nhé: Dưới mái hiên Bà Tư treo đúng 4 lon nước màu ĐỎ!', 'info');
+          ctx.say('🔴 Mấy lon nước màu đỏ treo lủng lẳng dưới mái hiên Bà Tư — thử đếm xem!', 'info');
         }
       },
       {
@@ -221,10 +221,10 @@ const LEVELS = [
             ctx.sfx('unlock');
             ctx.burst(638, 155, 'XOẸT!', '#38bdf8');
             ctx.monkeyReact();
-            ctx.say('🔵 Kéo rèm cửa sổ ra thấy số 7 màu XANH DƯƠNG to đùng!', 'good');
+            ctx.say('🔵 Kéo rèm cửa sổ ra lộ ra một con số màu XANH DƯƠNG!', 'good');
           } else {
             ctx.sfx('click');
-            ctx.say('🔵 Cửa sổ tầng trên hiện rõ con số 7 màu XANH DƯƠNG!', 'info');
+            ctx.say('🔵 Cửa sổ tầng trên đang hiện một con số màu XANH DƯƠNG.', 'info');
           }
         }
       },
@@ -248,14 +248,14 @@ const LEVELS = [
               ctx.sfx('unlock');
               ctx.burst(794, 372, 'NỞ HOA!', '#fde047');
               ctx.monkeyReact();
-              ctx.say('🟡 Tưới nước mát rượi! Chậu hoa nở bung đúng 2 bông hướng dương VÀNG!', 'good');
+              ctx.say('🟡 Tưới nước mát rượi! Chậu hoa nở bung những bông hướng dương VÀNG rực rỡ!', 'good');
             } else {
               ctx.sfx('click');
-              ctx.say('🌻 Chậu hoa đang có 1 nụ héo rũ... Thử tìm Bình Tưới Nước tưới cho nó xem!', 'info');
+              ctx.say('🌻 Chậu hoa đang héo rũ... Giá mà có chút nước tưới cho nó.', 'info');
             }
           } else {
             ctx.sfx('click');
-            ctx.say('🟡 Chậu hoa đã nở rực rỡ đúng 2 bông hướng dương màu VÀNG!', 'info');
+            ctx.say('🟡 Những bông hướng dương màu VÀNG đang khoe sắc — nhớ đếm kỹ nhé!', 'info');
           }
         }
       },
@@ -268,7 +268,7 @@ const LEVELS = [
               type: 'digits',
               ribbon: 'RƯƠNG ĐỒ CHƠI BÀ TƯ',
               title: '🔐 Khóa 3 Màu (Đỏ • Vàng • Xanh)',
-              desc: 'Quan sát sân tạp hóa (nhớ kéo rèm & tưới hoa!) để tìm 3 con số tương ứng Đỏ - Vàng - Xanh Dương!',
+              desc: 'Quan sát kỹ sân tạp hóa để tìm 3 con số tương ứng Đỏ • Vàng • Xanh Dương!',
               colors: ['#ef4444', '#facc15', '#38bdf8'],
               answer: [4, 2, 7],
               onSolve() {
@@ -290,14 +290,14 @@ const LEVELS = [
       }
     ],
     getHint(f) {
-      if (!f.curtainOpen) return { text: 'Bấm kéo tấm rèm cửa sổ tầng trên bên phải để xem con số màu Xanh Dương.', target: { x: 638, y: 155 } };
+      if (!f.curtainOpen) return { text: 'Phía trên tầng hai có thứ gì đó đang bị che khuất sau cửa sổ.', target: null };
       if (!f.flowerWatered) {
-        if (!f.gotCan) return { text: 'Nhặt Bình Tưới Nước đặt trên bàn gỗ tạp hóa.', target: { x: 322, y: 392 } };
-        return { text: 'Dùng Bình Tưới Nước tưới vào chậu hoa bên phải để xem nở ra mấy bông hoa Vàng!', target: { x: 794, y: 400 } };
+        if (!f.gotCan) return { text: 'Chậu hoa bên phải đang khô héo — thử tìm đồ tưới quanh quán Bà Tư.', target: null };
+        return { text: 'Dùng đồ vừa nhặt chăm sóc chậu hoa đang héo xem điều gì xảy ra!', target: null };
       }
-      if (!f.chestOpen) return { text: 'Bấm vào Rương Khóa Số ở giữa sân và nhập mã Đỏ-Vàng-Xanh là: 4 - 2 - 7 (4 lon đỏ, 2 hoa vàng, số 7 xanh dương)!', target: { x: 512, y: 412 } };
-      if (!f.gotPinwheel) return { text: 'Bấm vào chiếc rương đã mở để lấy Chong Chóng Cầu Vồng!', target: { x: 512, y: 412 } };
-      return { text: 'Chọn Chong Chóng Cầu Vồng trong Túi Đồ và đưa cho Chú Khỉ!', target: { x: 145, y: 390 } };
+      if (!f.chestOpen) return { text: 'Đếm số đồ vật tương ứng với 3 màu Đỏ • Vàng • Xanh trong sân để mở rương!', target: null };
+      if (!f.gotPinwheel) return { text: 'Rương đã bật mở, kiểm tra xem bên trong có món quà nào cho Chú Khỉ!', target: null };
+      return { text: 'Mang món đồ chơi cầu vồng đưa cho Chú Khỉ đang buồn!', target: null };
     }
   },
 
@@ -461,19 +461,19 @@ const LEVELS = [
     ],
     getHint(f) {
       if (!f.gotBalloon && !f.balloonMounted && !f.gotFullBalloon) {
-        return { text: 'Bấm lật cái xô màu xanh úp ngược gần Chú Khỉ để tìm quả Bóng Bay Xẹp.', target: { x: 312, y: 438 } };
+        return { text: 'Có vật gì đó đang bị úp ngược trên bãi cỏ gần Chú Khỉ...', target: null };
       }
       if (!f.pumpUnlocked) {
         if (!f.dogFed) {
-          if (!f.gotSausage) return { text: 'Mở hộp cơm trên bậc thềm giữa sân để lấy Khúc Xúc Xích.', target: { x: 572, y: 375 } };
-          return { text: 'Đưa Khúc Xúc Xích cho Cậu Vàng đang nằm bên phải!', target: { x: 765, y: 410 } };
+          if (!f.gotSausage) return { text: 'Cậu Vàng đang đói bụng! Tìm xem quanh sân có đồ ăn nào không.', target: null };
+          return { text: 'Thử chia sẻ đồ ăn thơm phức cho người bạn bốn chân bên phải!', target: null };
         }
-        if (!f.gotKey) return { text: 'Nhặt chiếc Chìa Khóa Đồng nằm chỗ ổ rơm Cậu Vàng vừa rời đi!', target: { x: 765, y: 425 } };
-        return { text: 'Dùng Chìa Khóa Đồng mở xích cho chiếc Bơm Xe Đạp ở giữa sân!', target: { x: 446, y: 392 } };
+        if (!f.gotKey) return { text: 'Kiểm tra lại chỗ ổ rơm nơi Cậu Vàng vừa nằm xem có gì lấp lánh!', target: null };
+        return { text: 'Chiếc chìa khóa đồng hẳn dùng để mở ổ khóa xích nào đó trong sân.', target: null };
       }
-      if (!f.balloonMounted) return { text: 'Chọn Bóng Bay Xẹp trong Túi Đồ rồi gắn vào vòi Bơm Xe Đạp!', target: { x: 446, y: 392 } };
-      if (!f.gotFullBalloon) return { text: 'Bấm trực tiếp vào cái Bơm Xe Đạp đủ 4 lần để thổi bóng bay căng tròn!', target: { x: 446, y: 392 } };
-      return { text: 'Đưa quả Bóng Bay Cười trong Túi Đồ cho Chú Khỉ thôi!', target: { x: 148, y: 390 } };
+      if (!f.balloonMounted) return { text: 'Bơm đã mở khóa rồi — gắn quả bóng xẹp vào thử xem!', target: null };
+      if (!f.gotFullBalloon) return { text: 'Thử thao tác nhiều nhịp vào cái bơm để thổi căng bóng bay!', target: null };
+      return { text: 'Đưa quả bóng bay căng tròn cho Chú Khỉ nhé!', target: null };
     }
   },
 
@@ -554,7 +554,7 @@ const LEVELS = [
           } else {
             ctx.burst(470, 260, 'MANH MỐI!', '#38bdf8');
             ctx.monkeyReact();
-            ctx.say('📺 Kênh 3 hiện mật mã mở tủ gỗ: Bấm thứ tự XANH → ĐỎ → VÀNG!', 'good');
+            ctx.say('📺 Kênh 3 trên màn hình TV đang hiện dãy chấm màu bí mật!', 'good');
           }
         }
       },
@@ -649,22 +649,22 @@ const LEVELS = [
     ],
     getHint(f, inv) {
       if (inv.includes('xu_1') || inv.includes('xu_2') || inv.includes('xu_3')) {
-        return { text: 'Bạn đang có Đồng Xu Vàng trong túi! Chọn đồng xu rồi nhét vào chú Heo Đất màu hồng nhé!', target: { x: 684, y: 400 } };
+        return { text: 'Bạn đang có đồng xu trong túi — thử bỏ vào chú Heo Đất xem!', target: null };
       }
-      if (!f.gotXu1) return { text: 'Bấm xé tờ lịch treo tường bên trái TV để tìm Đồng Xu #1 giấu phía sau!', target: { x: 293, y: 165 } };
+      if (!f.gotXu1) return { text: 'Trên tường phòng khách có thứ gì đó treo lệch, thử kiểm tra phía sau nó.', target: null };
       if (!f.gotXu2) {
-        if (f.tvChannel !== 3 && !f.drawerOpen) return { text: 'Bấm nhiều lần vào chiếc TV CRT để chuyển đến Kênh 3 xem mật mã màu mở tủ!', target: { x: 470, y: 268 } };
-        if (!f.drawerOpen) return { text: 'Bấm vào hộc tủ gỗ dưới TV và nhấn đúng thứ tự màu trên Kênh 3: XANH → ĐỎ → VÀNG!', target: { x: 470, y: 400 } };
-        return { text: 'Lấy Đồng Xu #2 nằm trong hộc tủ gỗ vừa mở!', target: { x: 470, y: 400 } };
+        if (f.tvChannel !== 3 && !f.drawerOpen) return { text: 'Chiếc TV cổ điển có nhiều kênh lắm — thử chuyển kênh xem có gợi ý màu sắc nào không!', target: null };
+        if (!f.drawerOpen) return { text: 'Nhìn kỹ thứ tự 3 chấm màu trên màn hình TV để mở hộc tủ gỗ bên dưới!', target: null };
+        return { text: 'Kiểm tra bên trong hộc tủ gỗ vừa bật mở!', target: null };
       }
       if (!f.gotXu3) {
         if (!f.mouseLured) {
-          if (!f.gotCheese) return { text: 'Nhặt Miếng Phô Mai trên chiếc bàn gỗ bên trái TV.', target: { x: 292, y: 374 } };
-          return { text: 'Dùng Miếng Phô Mai nhử chú chuột trong hang tường góc dưới bên phải!', target: { x: 842, y: 412 } };
+          if (!f.gotCheese) return { text: 'Trong góc phòng có hang chuột nhỏ — tìm xem trên bàn có món chuột thích không.', target: null };
+          return { text: 'Thử đặt món ăn khoái khẩu gần hang chuột để nhử nó chạy ra!', target: null };
         }
-        return { text: 'Nhặt Đồng Xu #3 mà chú chuột vừa đánh rơi trước hang!', target: { x: 842, y: 425 } };
+        return { text: 'Chú chuột vừa đánh rơi thứ gì đó lấp lánh trước cửa hang!', target: null };
       }
-      return { text: 'Bỏ nốt đồng xu cuối vào chú Heo Đất!', target: { x: 684, y: 400 } };
+      return { text: 'Bỏ nốt đồng xu cuối vào chú Heo Đất!', target: null };
     }
   },
 
@@ -715,7 +715,7 @@ const LEVELS = [
         x: 300, y: 42, w: 360, h: 72,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('🎏 Dây cờ Trung Thu treo đúng thứ tự 3 hình: TRĂNG (🌙) → SAO (⭐) → LỒNG ĐÈN (🏮)!', 'info');
+          ctx.say('🎏 Dây cờ Trung Thu treo phía trên mang 3 biểu tượng theo thứ tự rất rõ ràng!', 'info');
         }
       },
       {
@@ -774,7 +774,7 @@ const LEVELS = [
               type: 'switches',
               ribbon: 'BẢNG CÔNG TẮC DÂY ĐÈN LỒNG',
               title: '💡 Bật Dàn Đèn Sân Thượng',
-              desc: 'Tờ sơ đồ dán bên cạnh ghi rõ công thức gạt 4 công tắc: BẬT - TẮT - BẬT - BẬT (↑ ↓ ↑ ↑)!',
+              desc: 'Quan sát tờ sơ đồ treo gần bảng công tắc để gạt đúng trạng thái từng công tắc!',
               answer: [true, false, true, true],
               onSolve() {
                 ctx.f.lightsOn = true;
@@ -826,18 +826,18 @@ const LEVELS = [
     ],
     getHint(f, inv) {
       if (!f.lightsOn) {
-        return { text: 'Bấm vào Bảng Công Tắc đèn lồng gắn tường bên phải và gạt theo đúng sơ đồ ↑ ↓ ↑ ↑ (BẬT - TẮT - BẬT - BẬT)!', target: { x: 798, y: 290 } };
+        return { text: 'Kiểm tra bảng công tắc và tờ sơ đồ mũi tên gắn trên tường bên phải để bật sáng sân thượng!', target: null };
       }
       if (!f.starLit) {
-        if (inv.includes('nen_chay')) return { text: 'Chọn Nến Đang Cháy trong Túi Đồ và đặt vào Đèn Ông Sao khổng lồ ở giữa sân!', target: { x: 456, y: 315 } };
-        if (!f.gotMatches) return { text: 'Bấm vén chậu cây cảnh bên trái Đèn Ông Sao để tìm Hộp Diêm Khô.', target: { x: 305, y: 400 } };
+        if (inv.includes('nen_chay')) return { text: 'Đèn Ông Sao đang chờ nguồn sáng ấm áp ở giữa sân!', target: null };
+        if (!f.gotMatches) return { text: 'Thử lục lọi quanh chậu cây cảnh trên sân thượng xem có đồ tạo lửa không.', target: null };
         if (!f.gotCandle) {
-          if (!f.moonboxOpen) return { text: 'Mở Hộp Bánh Trung Thu trên bàn bằng khóa 3 hình theo dây cờ trên trời: 🌙 - ⭐ - 🏮!', target: { x: 600, y: 400 } };
-          return { text: 'Bấm vào Hộp Bánh Trung Thu đã mở để lấy Cây Nến Đỏ!', target: { x: 600, y: 400 } };
+          if (!f.moonboxOpen) return { text: 'Hộp bánh có khóa 3 biểu tượng — ngước nhìn lên dây cờ Trung Thu phía trên!', target: null };
+          return { text: 'Kiểm tra bên trong hộp bánh vừa mở xem có gì bên trong!', target: null };
         }
-        return { text: 'Trong Túi Đồ, bấm ghép Cây Nến Đỏ với Hộp Diêm Khô để thành Nến Đang Cháy!', target: null };
+        return { text: 'Thử kết hợp hai món đồ liên quan trong Túi Đồ để tạo ra ngọn lửa!', target: null };
       }
-      return { text: 'Hoàn tất rước đèn thôi!', target: { x: 456, y: 315 } };
+      return { text: 'Thắp sáng chiếc Đèn Ông Sao ngay thôi!', target: null };
     }
   },
 
@@ -926,7 +926,7 @@ const LEVELS = [
             ctx.take('ngoc_do', '♦️ Nhặt được Ngọc Lửa Đỏ! Nhớ mã bia đá: ☀️ - 🍌 - 🍃 - 🐵 nhé!');
           } else {
             ctx.sfx('click');
-            ctx.say('📜 Bia đá cổ khắc rõ 4 ký hiệu: ☀️ → 🍌 → 🍃 → 🐵', 'info');
+            ctx.say('📜 Bia đá cổ khắc 4 ký hiệu theo thứ tự từ trên xuống dưới, trái sang phải!', 'info');
           }
         }
       },
@@ -973,7 +973,7 @@ const LEVELS = [
               type: 'symbols',
               ribbon: 'TRỤ ĐÁ MẬT MÃ RỪNG CHUỐI',
               title: '🗿 Khóa 4 Cổ Ngữ Đền Chuối',
-              desc: 'Xoay 4 bánh xe đá đúng theo thứ tự khắc trên bia đá bên trái (nhớ cắt dây leo trước nhé)!',
+              desc: 'Xoay 4 bánh xe đá đúng theo thứ tự cổ ngữ khắc trên bia đá cổ trong đền!',
               options: ['☀️', '🍌', '🍃', '🐵'],
               answer: [0, 1, 2, 3],
               onSolve() {
@@ -1030,30 +1030,30 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (inv.includes('vuong_mien')) return { text: 'Đưa Vương Miện Chuối Vàng trong Túi Đồ cho Chú Khỉ đội lên đầu!', target: { x: 142, y: 395 } };
-      if (f.doorOpen) return { text: 'Bấm vào bên trong Cánh Cổng Đền đã mở để lấy Vương Miện Chuối Vàng!', target: { x: 510, y: 340 } };
+      if (inv.includes('vuong_mien')) return { text: 'Mang báu vật vừa lấy được trao cho Chú Khỉ!', target: null };
+      if (f.doorOpen) return { text: 'Cánh cổng đền đã mở toang, kiểm tra báu vật bên trong!', target: null };
       if (inv.includes('ngoc_do') || inv.includes('ngoc_luc') || inv.includes('ngoc_lam')) {
-        return { text: 'Chọn Viên Ngọc trong Túi Đồ rồi lắp vào Tượng Khỉ Đá ở giữa màn hình!', target: { x: 510, y: 270 } };
+        return { text: 'Tượng Khỉ Đá ở giữa có các hốc trống khớp với viên ngọc bạn đang giữ!', target: null };
       }
       if (!f.placedRed) {
         if (!f.vinesCut) {
-          if (!f.gotKnife) return { text: 'Nhặt Mảnh Đá Sắc nằm dưới đất gần gốc dây leo bên trái.', target: { x: 278, y: 450 } };
-          return { text: 'Dùng Mảnh Đá Sắc cắt đám dây leo rậm bên trái Tượng Khỉ Đá!', target: { x: 284, y: 282 } };
+          if (!f.gotKnife) return { text: 'Tìm một vật sắc nhọn dưới đất để phát quang đám dây leo rậm.', target: null };
+          return { text: 'Dùng vật sắc trong túi cắt bỏ đám dây leo đang che phủ bia đá!', target: null };
         }
-        return { text: 'Nhặt viên Ngọc Lửa Đỏ trên bia đá vừa cắt dây leo!', target: { x: 284, y: 282 } };
+        return { text: 'Trên bia đá vừa dọn sạch có một viên ngọc phát sáng!', target: null };
       }
       if (!f.placedGreen) {
         if (!f.bellHit) {
-          if (!f.gotCoconut) return { text: 'Nhặt Quả Dừa Nặng nằm góc dưới bên phải.', target: { x: 858, y: 425 } };
-          return { text: 'Chọn Quả Dừa ném trúng chiếc Chuông Đá treo góc trên bên phải!', target: { x: 795, y: 128 } };
+          if (!f.gotCoconut) return { text: 'Chiếc chuông đá trên cao quá — tìm vật gì nặng dưới đất để ném rung nó!', target: null };
+          return { text: 'Thử ném quả dừa lên chiếc chuông đá treo trên cao!', target: null };
         }
-        return { text: 'Bấm vào Chuông Đá để nhặt viên Ngọc Lục Bảo vừa rơi ra!', target: { x: 795, y: 128 } };
+        return { text: 'Chiếc chuông đá vừa làm rơi ra một viên ngọc quý!', target: null };
       }
       if (!f.placedBlue) {
-        if (!f.pillarOpen) return { text: 'Bấm vào Trụ Đá bên phải và nhập mã theo bia đá: ☀️ - 🍌 - 🍃 - 🐵!', target: { x: 742, y: 335 } };
-        return { text: 'Lấy viên Ngọc Lam Biển từ hốc Trụ Đá vừa mở!', target: { x: 742, y: 335 } };
+        if (!f.pillarOpen) return { text: 'Trụ đá bên phải có khóa 4 biểu tượng — đối chiếu với bia đá cổ bên trái!', target: null };
+        return { text: 'Kiểm tra hốc trụ đá vừa mở để lấy viên ngọc cuối cùng!', target: null };
       }
-      return { text: 'Lắp đủ 3 viên ngọc vào Tượng Khỉ Đá!', target: { x: 510, y: 270 } };
+      return { text: 'Lắp đủ 3 viên ngọc lên Tượng Khỉ Đá!', target: null };
     }
   },
 
@@ -1114,7 +1114,7 @@ const LEVELS = [
         x: 458, y: 95, w: 256, h: 86,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('🥤 Kệ trên xếp 4 chiếc cốc rất ngay ngắn từ trái sang phải: HỒNG → VÀNG → XANH → TÍM!', 'info');
+          ctx.say('🥤 Kệ trên xếp 4 chiếc cốc đủ màu rất ngay ngắn — nhớ thứ tự màu từ trái sang phải nhé!', 'info');
         }
       },
       {
@@ -1263,23 +1263,23 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (inv.includes('tra_sua_full')) return { text: 'Đưa ly Trà Sữa Full Topping trong Túi Đồ cho Chú Khỉ thưởng thức!', target: { x: 132, y: 390 } };
-      if (f.shaken) return { text: 'Bấm vào ly Trà Sữa lấp lánh trên quầy để nhặt lên!', target: { x: 580, y: 295 } };
-      if (!f.cupHasTea) return { text: 'Bấm vào vòi Bình Trà Đen trên quầy để rót trà vào ly thủy tinh!', target: { x: 450, y: 280 } };
+      if (inv.includes('tra_sua_full')) return { text: 'Mang ly trà sữa hoàn chỉnh đưa cho Chú Khỉ thưởng thức!', target: null };
+      if (f.shaken) return { text: 'Ly trà sữa đã lắc đều thơm nức — nhặt lên thôi!', target: null };
+      if (!f.cupHasTea) return { text: 'Xem công thức pha chế trên bảng và rót lớp nền đầu tiên vào ly!', target: null };
       if (!f.cupHasMilk) {
-        if (inv.includes('sua_tuoi')) return { text: 'Chọn Bình Sữa Tươi trong Túi Đồ rồi đổ vào ly thủy tinh!', target: { x: 580, y: 295 } };
-        return { text: 'Bấm mở Tủ Lạnh Mini bên trái để lấy Bình Sữa Tươi và Kem Cheese.', target: { x: 298, y: 345 } };
+        if (inv.includes('sua_tuoi')) return { text: 'Đổ nguyên liệu thứ 2 trong túi vào ly thủy tinh!', target: null };
+        return { text: 'Nguyên liệu lạnh thường được bảo quản trong tủ mát của quầy pha chế.', target: null };
       }
       if (!f.cupHasCream) {
-        if (inv.includes('kem_cheese')) return { text: 'Chọn Kem Cheese trong Túi Đồ rồi cho vào ly thủy tinh!', target: { x: 580, y: 295 } };
-        return { text: 'Bấm vào Tủ Lạnh Mini bên trái để lấy Hộp Kem Cheese!', target: { x: 298, y: 345 } };
+        if (inv.includes('kem_cheese')) return { text: 'Phủ lớp kem béo trong túi lên ly trà sữa!', target: null };
+        return { text: 'Kiểm tra lại tủ lạnh mini xem còn sót món topping nào không!', target: null };
       }
       if (!f.cupHasBoba) {
-        if (inv.includes('tran_chau')) return { text: 'Chọn Hũ Trân Châu Đen trong Túi Đồ rồi thả vào ly thủy tinh!', target: { x: 580, y: 295 } };
-        if (!f.drawerOpen) return { text: 'Mở Ngăn Kéo Trân Châu bên dưới quầy bằng thứ tự màu 4 chiếc cốc kệ trên: HỒNG → VÀNG → XANH → TÍM!', target: { x: 504, y: 412 } };
-        return { text: 'Bấm vào ngăn kéo đã mở để lấy Hũ Trân Châu Đen!', target: { x: 504, y: 412 } };
+        if (inv.includes('tran_chau')) return { text: 'Cho trân châu đen vào ly trà sữa!', target: null };
+        if (!f.drawerOpen) return { text: 'Ngăn kéo khóa 4 màu có liên quan đến dãy cốc xếp ngay ngắn trên kệ cao!', target: null };
+        return { text: 'Lấy nguyên liệu bên trong ngăn kéo vừa mở khóa!', target: null };
       }
-      return { text: 'Đã đủ 4 nguyên liệu! Bấm vào Máy Lắc SHAKER bên phải ly để pha hoàn tất!', target: { x: 725, y: 285 } };
+      return { text: 'Đủ nguyên liệu rồi — dùng máy lắc trên quầy để hoàn thiện ly trà sữa!', target: null };
     }
   },
 
@@ -1366,7 +1366,7 @@ const LEVELS = [
         x: 210, y: 158, w: 146, h: 118,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('⚠️ Biển báo hẻm ghi: Mã Tủ Công Tơ = "1-1-5" • Thứ tự cắt dây an toàn: 1.XANH → 2.VÀNG → 3.ĐỎ!', 'info');
+          ctx.say('⚠️ Biển báo an toàn điện có ghi cả mã tủ công tơ lẫn thứ tự màu dây cần cắt — nhớ đọc kỹ nhé!', 'info');
         }
       },
       {
@@ -1420,7 +1420,7 @@ const LEVELS = [
                 type: 'wires',
                 ribbon: 'HỘP CẦU DAO CAO THẾ',
                 title: '⚡ Cắt Đúng Thứ Tự 3 Dây Điện!',
-                desc: 'Nhớ biển báo trên tường bên trái: Cắt đúng thứ tự 1. XANH DƯƠNG → 2. VÀNG → 3. ĐỎ!',
+                desc: 'Cắt đúng thứ tự 3 sợi dây điện an toàn theo biển cảnh báo gắn trên tường!',
                 wires: [
                   { id: 'red',    label: 'Dây ĐỎ (Cao thế)',      color: '#dc2626' },
                   { id: 'blue',   label: 'Dây XANH DƯƠNG (Mát)',  color: '#2563eb' },
@@ -1455,18 +1455,18 @@ const LEVELS = [
     ],
     getHint(f, inv) {
       if (!f.panelScrewedOff) {
-        if (inv.includes('tua_vit')) return { text: 'Chọn Tua-Vít Vàng trong Túi Đồ rồi tháo ốc Hộp Cầu Dao gắn trên cột điện!', target: { x: 490, y: 315 } };
+        if (inv.includes('tua_vit')) return { text: 'Dùng tua-vít tháo nắp hộp cầu dao đang khóa vít trên cột điện!', target: null };
         if (!f.poopSlapped) {
-          if (!f.gotDep) return { text: 'Nhặt chiếc Dép Tông Lào Vàng dưới đất gần Chú Khỉ!', target: { x: 258, y: 448 } };
-          return { text: 'Chọn Dép Tông Lào ném vào Cục Shit Nhăn Nhở đang ngồi chặn Túi Đồ Nghề bên phải!', target: { x: 785, y: 420 } };
+          if (!f.gotDep) return { text: 'Túi đồ nghề đang bị chặn — tìm món "vũ khí xóm trọ" quen thuộc gần mặt đất!', target: null };
+          return { text: 'Dùng món đồ vừa nhặt dọn dẹp vật cản đang chắn trước túi đồ nghề!', target: null };
         }
-        return { text: 'Nhặt Tua-Vít Vàng từ Túi Đồ Nghề bên phải!', target: { x: 785, y: 425 } };
+        return { text: 'Kiểm tra túi đồ nghề vừa được thông thoáng bên phải!', target: null };
       }
       if (!f.gotPliers && !inv.includes('kim_dien')) {
-        if (!f.meterOpen) return { text: 'Mở Tủ Công Tơ Điện bên trái bằng mã số trên biển báo màu vàng: 1 - 1 - 5!', target: { x: 280, y: 345 } };
-        return { text: 'Lấy chiếc Kìm Cách Điện trong Tủ Công Tơ vừa mở!', target: { x: 280, y: 345 } };
+        if (!f.meterOpen) return { text: 'Tủ công tơ điện cần mã 3 chữ số — quan sát kỹ biển báo màu vàng gần đó!', target: null };
+        return { text: 'Lấy dụng cụ cách điện bên trong tủ công tơ vừa mở!', target: null };
       }
-      return { text: 'Chọn Kìm Cách Điện rồi bấm vào Hộp Cầu Dao trên cột điện, cắt đúng thứ tự: XANH → VÀNG → ĐỎ!', target: { x: 490, y: 315 } };
+      return { text: 'Dùng kìm cách điện mở hộp cầu dao và cắt dây theo đúng thứ tự trên biển cảnh báo!', target: null };
     }
   },
 
@@ -1540,7 +1540,7 @@ const LEVELS = [
         x: 265, y: 120, w: 165, h: 112,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('🏴‍☠️ Cánh buồm rách vẽ 3 mũi tên la bàn cướp biển: PHẢI (➡) → LÊN (⬆) → TRÁI (⬅)!', 'info');
+          ctx.say('🏴‍☠️ Cánh buồm rách có vẽ 3 mũi tên chỉ hướng la bàn cướp biển!', 'info');
         }
       },
       {
@@ -1622,7 +1622,7 @@ const LEVELS = [
                 ctx.sfx('unlock');
                 ctx.burst(790, 405, 'KHO BÁU!!', '#76ff03');
                 ctx.monkeyReact();
-                ctx.say('💰 Đã đào được Rương Kho Báu! Bấm vào rương nhập mã trên Bản Đồ (⚓ - 💀 - 👑)!', 'good');
+                ctx.say('💰 Đã đào được Rương Kho Báu! Dùng mật mã trên Bản Đồ Kho Báu để mở rương!', 'good');
               }
             } else {
               ctx.sfx('wrong');
@@ -1633,7 +1633,7 @@ const LEVELS = [
               type: 'symbols',
               ribbon: 'RƯƠNG KHO BÁU ĐẢO DỪA',
               title: '🏴‍☠️ Khóa 3 Biểu Tượng Cướp Biển',
-              desc: 'Bản đồ trong chai ghi rõ mật mã mở rương: MỎ NEO (⚓) → ĐẦU LÂU (💀) → VƯƠNG MIỆN (👑)!',
+              desc: 'Xoay đúng 3 biểu tượng mật mã cướp biển theo manh mối trên Bản Đồ Kho Báu!',
               options: ['⚓', '💀', '👑', '🦜'],
               answer: [0, 1, 2],
               onSolve() {
@@ -1648,23 +1648,23 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (f.chestUnearthed) return { text: 'Bấm vào Rương Kho Báu vừa đào lên và nhập mã trên Bản Đồ: ⚓ - 💀 - 👑!', target: { x: 790, y: 420 } };
+      if (f.chestUnearthed) return { text: 'Rương kho báu đã hiện lên — mở khóa bằng 3 biểu tượng ghi trên Bản Đồ!', target: null };
       if (inv.includes('ban_do') || f.mapRevealed) {
-        if (!f.gotShovel) return { text: 'Nhặt chiếc Xẻng Đào Cát cắm ở giữa bãi biển!', target: { x: 556, y: 428 } };
-        return { text: 'Chọn Xẻng Đào Cát trong Túi Đồ và bấm 3 lần vào dấu X dưới gốc dừa bên phải!', target: { x: 790, y: 420 } };
+        if (!f.gotShovel) return { text: 'Dấu X đã lộ diện — tìm dụng cụ đào cát cắm đâu đó trên bãi biển!', target: null };
+        return { text: 'Dùng xẻng đào thật kỹ tại vị trí dấu X dưới gốc cây dừa!', target: null };
       }
-      if (!f.gotBottle) return { text: 'Nhặt cái Chai Thủy Tinh Có Nút Bần nằm trên cát bên trái.', target: { x: 224, y: 458 } };
+      if (!f.gotBottle) return { text: 'Trên bãi cát có một chiếc chai thủy tinh trôi dạt...', target: null };
       if (!f.gotCorkscrew) {
         if (!f.parrotFed) {
           if (!f.gotBiscuit) {
-            if (!f.barrelOpen) return { text: 'Mở Thùng Gỗ trên thân tàu bằng mã mũi tên trên cánh buồm: ➡ - ⬆ - ⬅!', target: { x: 302, y: 328 } };
-            return { text: 'Lấy Bánh Quy Bơ trong Thùng Gỗ vừa mở!', target: { x: 302, y: 328 } };
+            if (!f.barrelOpen) return { text: 'Thùng gỗ trên tàu có khóa mũi tên — ngước nhìn lên cánh buồm rách!', target: null };
+            return { text: 'Lấy món ăn bên trong thùng gỗ vừa mở!', target: null };
           }
-          return { text: 'Đưa Bánh Quy Bơ cho Con Vẹt Cướp Biển đang đậu trên thành tàu!', target: { x: 530, y: 250 } };
+          return { text: 'Con vẹt trên thành tàu trông rất thích đồ ăn giòn thơm trong túi bạn!', target: null };
         }
-        return { text: 'Nhặt Đồ Khui Nút Bần mà Con Vẹt vừa thả xuống!', target: { x: 530, y: 250 } };
+        return { text: 'Nhặt món đồ con vẹt vừa thả rơi xuống!', target: null };
       }
-      return { text: 'Trong Túi Đồ, ghép Chai Có Nút Bần với Đồ Khui Nút Bần để mở Bản Đồ Kho Báu!', target: null };
+      return { text: 'Thử kết hợp chiếc chai và đồ khui trong Túi Đồ để xem bên trong có gì!', target: null };
     }
   },
 
@@ -1726,7 +1726,7 @@ const LEVELS = [
         x: 245, y: 148, w: 185, h: 98,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('🧪 Kệ thuốc xếp 4 lọ phát sáng theo thứ tự: TÍM → XANH → VÀNG → ĐỎ!', 'info');
+          ctx.say('🧪 4 lọ thuốc phát sáng trên kệ gỗ xếp theo một thứ tự sắc màu rất đặc biệt!', 'info');
         }
       },
       {
@@ -1880,25 +1880,25 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (inv.includes('thuoc_cuoi')) return { text: 'Đưa Lọ Thuốc Cười trong Túi Đồ cho Chú Khỉ uống ngay!', target: { x: 132, y: 395 } };
-      if (f.potionBrewed) return { text: 'Bấm vào Vạc Phép Thuật cầu vồng để lấy Lọ Thuốc Cười!', target: { x: 548, y: 365 } };
+      if (inv.includes('thuoc_cuoi')) return { text: 'Cho Chú Khỉ uống lọ thuốc phép vừa điều chế!', target: null };
+      if (f.potionBrewed) return { text: 'Vạc thuốc đang sủi bọt cầu vồng — múc ngay lọ thuốc ra!', target: null };
       if (!f.cauldronFeather) {
-        if (inv.includes('long_cu')) return { text: 'Thả Lông Cú Vàng vào Vạc Phép Thuật ở giữa phòng!', target: { x: 548, y: 365 } };
-        if (!f.owlWoke) return { text: 'Bấm rung Chiếc Chuông Đồng trên bàn bên trái để đánh thức Chú Cú trên xà nhà!', target: { x: 290, y: 345 } };
-        return { text: 'Nhặt chiếc Lông Cú Vàng rơi bên phải dưới chú Cú!', target: { x: 816, y: 196 } };
+        if (inv.includes('long_cu')) return { text: 'Thả nguyên liệu lông vũ vào vạc phép!', target: null };
+        if (!f.owlWoke) return { text: 'Chú cú trên xà nhà đang ngủ say — thử tạo tiếng động lớn trong phòng!', target: null };
+        return { text: 'Chú cú vừa đánh rơi một nguyên liệu quý phía dưới!', target: null };
       }
       if (!f.cauldronMushroom) {
-        if (inv.includes('nam_sang')) return { text: 'Thả Nấm Phát Sáng vào Vạc Phép Thuật!', target: { x: 548, y: 365 } };
-        if (!f.roomDark) return { text: 'Bấm kéo Rèm Cửa Sổ tối phòng lại để Nấm Phát Sáng dưới gầm bàn bên phải lộ diện!', target: { x: 628, y: 150 } };
-        return { text: 'Nhặt cây Nấm Phát Sáng màu xanh dưới gầm bàn bên phải!', target: { x: 750, y: 440 } };
+        if (inv.includes('nam_sang')) return { text: 'Thả cây nấm đặc biệt vào vạc phép!', target: null };
+        if (!f.roomDark) return { text: 'Có những loài nấm chỉ phát sáng khi căn phòng chìm trong bóng tối...', target: null };
+        return { text: 'Trong bóng tối, hãy soi kỹ phía dưới gầm bàn bên phải!', target: null };
       }
       if (!f.cauldronCrystal) {
-        if (inv.includes('pha_le')) return { text: 'Thả Pha Lê Mặt Trăng vào Vạc Phép Thuật!', target: { x: 548, y: 365 } };
-        if (!f.chestOpen) return { text: 'Mở Rương Phù Thủy dưới bàn bằng thứ tự 4 lọ thuốc trên kệ: TÍM → XANH → VÀNG → ĐỎ!', target: { x: 318, y: 435 } };
-        return { text: 'Lấy Pha Lê Mặt Trăng trong Rương Phù Thủy vừa mở!', target: { x: 318, y: 435 } };
+        if (inv.includes('pha_le')) return { text: 'Thả viên pha lê vào vạc phép!', target: null };
+        if (!f.chestOpen) return { text: 'Rương khóa 4 màu lấy gợi ý từ dãy lọ thuốc phát sáng đặt trên kệ cao!', target: null };
+        return { text: 'Lấy nguyên liệu bên trong rương phù thủy vừa mở!', target: null };
       }
-      if (!inv.includes('dua_phep')) return { text: 'Nhặt Đũa Phép Sao nằm trên bàn gỗ bên trái vạc!', target: { x: 386, y: 342 } };
-      return { text: 'Chọn Đũa Phép Sao trong Túi Đồ và bấm vào Vạc Phép Thuật để khuấy thuốc!', target: { x: 548, y: 365 } };
+      if (!inv.includes('dua_phep')) return { text: 'Đủ 3 nguyên liệu rồi — cần một chiếc đũa phép để khuấy vạc!', target: null };
+      return { text: 'Dùng đũa phép khuấy đều vạc thuốc ở giữa phòng!', target: null };
     }
   },
 
@@ -1967,14 +1967,14 @@ const LEVELS = [
               ctx.sfx('unlock');
               ctx.burst(494, 152, 'SÁNG CHOANG!', '#38bdf8');
               ctx.monkeyReact();
-              ctx.say('🪐 Lau sạch bụi vũ trụ! Nhìn 4 hành tinh từ NHỎ đến LỚN mang số: 2 → 5 → 8 → 9!', 'good');
+              ctx.say('🪐 Cửa sổ vũ trụ sạch bong! Ngoài kia có 4 hành tinh lớn nhỏ khác nhau mang các con số!', 'good');
             } else {
               ctx.sfx('click');
               ctx.say('🌫️ Cửa sổ vũ trụ bám đầy bụi sao Hỏa mờ mịt! Cần Khăn Lau Kính để lau sạch!', 'info');
             }
           } else {
             ctx.sfx('click');
-            ctx.say('🪐 4 hành tinh xếp từ nhỏ nhất đến lớn nhất ghi rõ mật mã: 2 - 5 - 8 - 9!', 'info');
+            ctx.say('🪐 Quan sát kỹ kích thước 4 hành tinh ngoài cửa sổ — từ nhỏ nhất đến lớn nhất nhé!', 'info');
           }
         }
       },
@@ -1987,7 +1987,7 @@ const LEVELS = [
               type: 'digits',
               ribbon: 'TỦ LÕI NĂNG LƯỢNG',
               title: '🔐 Mật Mã 4 Hành Tinh (Nhỏ → Lớn)',
-              desc: 'Lau sạch cửa sổ vũ trụ rồi đọc số trên 4 hành tinh theo thứ tự kích thước từ NHỎ NHẤT đến LỚN NHẤT!',
+              desc: 'Đọc số trên 4 hành tinh ngoài cửa sổ vũ trụ theo thứ tự kích thước từ NHỎ NHẤT đến LỚN NHẤT!',
               colors: ['#38bdf8', '#4ade80', '#facc15', '#f97316'],
               answer: [2, 5, 8, 9],
               onSolve() {
@@ -2087,25 +2087,25 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (f.corePlaced && f.cardSwiped) return { text: 'Đủ điều kiện rồi! Bấm vào Bảng Điều Khiển giữa tàu để PHÓNG TÊN LỬA!', target: { x: 495, y: 365 } };
+      if (f.corePlaced && f.cardSwiped) return { text: 'Tên lửa đã đủ năng lượng và thẻ xác thực — kích hoạt bảng điều khiển ngay!', target: null };
       if (!f.corePlaced) {
-        if (inv.includes('loi_nang_luong')) return { text: 'Chọn Lõi Năng Lượng lắp vào Bảng Điều Khiển Tên Lửa ở giữa!', target: { x: 495, y: 365 } };
+        if (inv.includes('loi_nang_luong')) return { text: 'Lắp lõi năng lượng vào khe nguồn trên bảng điều khiển!', target: null };
         if (!f.windowClean) {
-          if (!f.gotCloth) return { text: 'Nhặt Khăn Lau Kính trên chiếc ghế gần Chú Khỉ.', target: { x: 262, y: 375 } };
-          return { text: 'Dùng Khăn Lau Kính lau sạch lớp bụi trên Cửa Sổ Vũ Trụ!', target: { x: 494, y: 152 } };
+          if (!f.gotCloth) return { text: 'Cửa sổ vũ trụ bám đầy bụi mờ — tìm khăn lau trong khoang tàu!', target: null };
+          return { text: 'Dùng khăn lau sạch cửa sổ quan sát ngoài vũ trụ!', target: null };
         }
-        if (!f.lockerOpen) return { text: 'Mở Tủ Lõi Năng Lượng bên phải bằng mã 4 hành tinh từ nhỏ đến lớn: 2 - 5 - 8 - 9!', target: { x: 746, y: 200 } };
-        return { text: 'Lấy Lõi Năng Lượng trong tủ vừa mở!', target: { x: 746, y: 200 } };
+        if (!f.lockerOpen) return { text: 'Tủ lõi năng lượng cần mật mã 4 chữ số — so sánh kích thước 4 hành tinh từ nhỏ tới lớn!', target: null };
+        return { text: 'Lấy lõi năng lượng trong tủ vừa mở!', target: null };
       }
       if (!f.cardSwiped) {
-        if (inv.includes('the_tu')) return { text: 'Chọn Thẻ Từ Phi Hành Gia quẹt vào Bảng Điều Khiển Tên Lửa!', target: { x: 495, y: 365 } };
+        if (inv.includes('the_tu')) return { text: 'Quẹt thẻ từ phi hành gia vào bảng điều khiển tên lửa!', target: null };
         if (!f.alienHappy) {
-          if (!f.gotJuice) return { text: 'Bấm vào Máy Pha Nước bên trái và pha XANH DƯƠNG + VÀNG để ra Nước Ép Xanh Lục!', target: { x: 256, y: 235 } };
-          return { text: 'Đưa Nước Ép Xanh Lục cho anh Alien 3 Mắt góc dưới bên phải!', target: { x: 788, y: 395 } };
+          if (!f.gotJuice) return { text: 'Anh Alien thèm nước màu Xanh Lục — thử pha 2 màu cơ bản tại máy pha nước!', target: null };
+          return { text: 'Mời anh Alien 3 mắt ly nước ép xanh lục vừa pha!', target: null };
         }
-        return { text: 'Bấm vào anh Alien để nhận Thẻ Từ Phi Hành Gia!', target: { x: 788, y: 395 } };
+        return { text: 'Nhận thẻ từ phi hành gia từ anh Alien vui tính!', target: null };
       }
-      return { text: 'Bấm phóng tên lửa!', target: { x: 495, y: 365 } };
+      return { text: 'Khởi động bảng điều khiển để phóng tên lửa!', target: null };
     }
   },
 
@@ -2311,27 +2311,27 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (f.gearPlaced && f.eggPlaced && f.valvesSet) return { text: 'Đủ mọi thứ rồi! Bấm vào Cỗ Máy Bánh Kem để khởi động ra lò bánh sinh nhật!', target: { x: 526, y: 342 } };
+      if (f.gearPlaced && f.eggPlaced && f.valvesSet) return { text: 'Mọi bộ phận đã đủ — khởi động cỗ máy bánh kem ngay!', target: null };
       if (!f.gearPlaced) {
-        if (inv.includes('banh_rang')) return { text: 'Chọn Bánh Răng Vàng lắp vào Cỗ Máy Bánh Kem ở giữa!', target: { x: 526, y: 342 } };
-        if (!f.gotGlove) return { text: 'Lấy Găng Tay Bếp treo trên móc tường bên cạnh lò nướng.', target: { x: 380, y: 188 } };
-        return { text: 'Chọn Găng Tay Bếp chống nóng rồi gắp Bánh Răng Vàng trong Lò Nướng bên trái!', target: { x: 270, y: 335 } };
+        if (inv.includes('banh_rang')) return { text: 'Lắp bánh răng vào thân cỗ máy làm bánh!', target: null };
+        if (!f.gotGlove) return { text: 'Trong lò nướng nóng rực có linh kiện — cần đồ bảo hộ tay trước khi chạm vào!', target: null };
+        return { text: 'Dùng găng tay chống nóng lấy linh kiện bên trong lò nướng!', target: null };
       }
       if (!f.eggPlaced) {
-        if (inv.includes('trung_vang')) return { text: 'Thả Trứng Gà Vàng vào phễu Cỗ Máy Bánh Kem!', target: { x: 526, y: 342 } };
+        if (inv.includes('trung_vang')) return { text: 'Cho nguyên liệu trứng vàng vào phễu cỗ máy!', target: null };
         if (!f.henFed) {
           if (!f.gotCorn) {
             if (!f.sackOpen) {
-              if (!f.gotScissors) return { text: 'Nhặt Kéo Cắt Dây trên chiếc bàn bên phải cỗ máy.', target: { x: 782, y: 325 } };
-              return { text: 'Dùng Kéo Cắt Dây mở bao tải hạt ngô góc dưới bên phải!', target: { x: 780, y: 418 } };
+              if (!f.gotScissors) return { text: 'Bao tải hạt ngô đang bị buộc chặt — tìm dụng cụ cắt trong bếp!', target: null };
+              return { text: 'Dùng kéo mở miệng bao tải hạt ngô!', target: null };
             }
-            return { text: 'Lấy Hạt Ngô Vàng trong bao tải vừa cắt!', target: { x: 780, y: 418 } };
+            return { text: 'Lấy hạt ngô bên trong bao tải vừa cắt!', target: null };
           }
-          return { text: 'Đưa Hạt Ngô Vàng cho cô Gà Mái Đeo Nơ trên kệ góc trên bên phải!', target: { x: 788, y: 182 } };
+          return { text: 'Cho cô Gà Mái trên kệ ăn hạt ngô xem cô ấy tặng gì!', target: null };
         }
-        return { text: 'Nhặt Quả Trứng Gà Vàng trên ổ của cô Gà Mái!', target: { x: 788, y: 182 } };
+        return { text: 'Kiểm tra ổ của cô Gà Mái vừa ăn no!', target: null };
       }
-      return { text: 'Bấm vào Cỗ Máy Bánh Kem và chỉnh 3 van áp suất theo bảng đen: 2 - 4 - 3!', target: { x: 526, y: 342 } };
+      return { text: 'Chỉnh 3 van áp suất trên cỗ máy khớp với công thức ghi trên bảng đen!', target: null };
     }
   },
 
@@ -2411,7 +2411,7 @@ const LEVELS = [
               if (ctx.f.p1Lit && ctx.f.p2Lit && ctx.f.p3Lit) {
                 ctx.consume('duoc_lua');
                 ctx.monkeyReact();
-                ctx.say('🎃 Cả 3 Bí Ngô đều cháy rực! Bức tường hiện mật mã phát quang: 💀 - 🎃 - 🦇 - 👻!', 'good');
+                ctx.say('🎃 Cả 3 Bí Ngô đều cháy rực! Bức tường phía sau vừa phát sáng một mật mã bí ẩn!', 'good');
               } else {
                 ctx.say('🎃 Đã châm lửa Bí Ngô #1! Tìm châm tiếp các quả còn lại!', 'good');
               }
@@ -2437,7 +2437,7 @@ const LEVELS = [
               if (ctx.f.p1Lit && ctx.f.p2Lit && ctx.f.p3Lit) {
                 ctx.consume('duoc_lua');
                 ctx.monkeyReact();
-                ctx.say('🎃 Cả 3 Bí Ngô đều cháy rực! Bức tường hiện mật mã phát quang: 💀 - 🎃 - 🦇 - 👻!', 'good');
+                ctx.say('🎃 Cả 3 Bí Ngô đều cháy rực! Bức tường phía sau vừa phát sáng một mật mã bí ẩn!', 'good');
               } else {
                 ctx.say('🎃 Đã châm lửa Bí Ngô #2 trên bậc cầu thang!', 'good');
               }
@@ -2474,7 +2474,7 @@ const LEVELS = [
               if (ctx.f.p1Lit && ctx.f.p2Lit && ctx.f.p3Lit) {
                 ctx.consume('duoc_lua');
                 ctx.monkeyReact();
-                ctx.say('🎃 Cả 3 Bí Ngô đều cháy rực! Bức tường hiện mật mã phát quang: 💀 - 🎃 - 🦇 - 👻!', 'good');
+                ctx.say('🎃 Cả 3 Bí Ngô đều cháy rực! Bức tường phía sau vừa phát sáng một mật mã bí ẩn!', 'good');
               } else {
                 ctx.say('🎃 Đã châm lửa Bí Ngô #3!', 'good');
               }
@@ -2496,10 +2496,10 @@ const LEVELS = [
             ctx.f.paintingTilted = true;
             ctx.sfx('click');
             ctx.burst(340, 190, 'LỆCH KHUNG!', '#c084fc');
-            ctx.say('🖼️ Lật nghiêng bức tranh chân dung lộ bản nhạc 4 nốt cho Bộ Xương: ĐỎ → XANH → VÀNG → ĐỎ!', 'good');
+            ctx.say('🖼️ Lật nghiêng bức tranh chân dung lộ ra bản nhạc 4 nốt màu bí mật!', 'good');
           } else {
             ctx.sfx('click');
-            ctx.say('🎼 Bản nhạc sau tranh ghi rõ: ĐỎ → XANH → VÀNG → ĐỎ!', 'info');
+            ctx.say('🎼 Bản nhạc 4 nốt màu nằm ngay phía sau bức tranh!', 'info');
           }
         }
       },
@@ -2573,24 +2573,22 @@ const LEVELS = [
     ],
     getHint(f, inv) {
       if (!f.coffinUnchained) {
-        if (inv.includes('chia_dau_lau')) return { text: 'Chọn Chìa Đầu Lâu mở xích Quan Tài Kẹo Ngọt ở giữa phòng!', target: { x: 485, y: 370 } };
+        if (inv.includes('chia_dau_lau')) return { text: 'Dùng chiếc chìa khóa vừa có để mở dây xích trên quan tài kẹo!', target: null };
         if (!f.skeletonHappy) {
-          if (!f.paintingTilted) return { text: 'Bấm lật nghiêng Bức Tranh Chân Dung bên trái để xem bản nhạc 4 nốt!', target: { x: 340, y: 190 } };
-          return { text: 'Bấm vào Bộ Xương bên phải để đánh bản nhạc sau tranh: ĐỎ → XANH → VÀNG → ĐỎ!', target: { x: 755, y: 255 } };
+          if (!f.paintingTilted) return { text: 'Bộ xương rất mê âm nhạc — thử kiểm tra phía sau bức tranh treo tường!', target: null };
+          return { text: 'Gõ đúng giai điệu 4 nốt màu phía sau bức tranh để làm Bộ Xương vui!', target: null };
         }
-        return { text: 'Bấm vào chỗ Bộ Xương để nhặt Chìa Đầu Lâu vừa rơi ra!', target: { x: 755, y: 255 } };
+        return { text: 'Bộ Xương vừa đánh rơi chiếc chìa khóa xuống sàn!', target: null };
       }
       if (!(f.p1Lit && f.p2Lit && f.p3Lit)) {
-        if (!f.gotTorch) return { text: 'Lấy Ngọn Đuốc Lửa treo trên tường bên trái!', target: { x: 224, y: 230 } };
+        if (!f.gotTorch) return { text: 'Tìm nguồn lửa treo trong căn phòng để thắp sáng những quả bí ngô!', target: null };
         if (!f.cobwebCleared) {
-          if (!f.gotBroom) return { text: 'Nhặt Chổi Phù Thủy dựng sát tường bên phải!', target: { x: 878, y: 385 } };
-          return { text: 'Dùng Chổi Phù Thủy quét sạch mạng nhện che quả Bí Ngô #3 bên phải!', target: { x: 776, y: 400 } };
+          if (!f.gotBroom) return { text: 'Có một quả bí ngô bị mạng nhện phủ kín — tìm vật gì để quét sạch!', target: null };
+          return { text: 'Dùng chổi quét sạch lớp mạng nhện dày đặc!', target: null };
         }
-        if (!f.p1Lit) return { text: 'Chọn Đuốc Lửa châm quả Bí Ngô #1 bên trái!', target: { x: 290, y: 396 } };
-        if (!f.p2Lit) return { text: 'Chọn Đuốc Lửa châm quả Bí Ngô #2 trên cầu thang!', target: { x: 658, y: 245 } };
-        return { text: 'Chọn Đuốc Lửa châm nốt quả Bí Ngô #3 bên phải!', target: { x: 776, y: 400 } };
+        return { text: 'Dùng ngọn đuốc thắp sáng đủ cả 3 quả bí ngô trong căn phòng!', target: null };
       }
-      return { text: 'Bấm vào Quan Tài Kẹo Ngọt ở giữa và nhập mã 4 hình sáng trên tường: 💀 - 🎃 - 🦇 - 👻!', target: { x: 485, y: 370 } };
+      return { text: 'Quan sát 4 biểu tượng phát sáng trên tường để mở khóa Quan Tài Kẹo Ngọt!', target: null };
     }
   },
 
@@ -2714,7 +2712,7 @@ const LEVELS = [
         x: 365, y: 98, w: 96, h: 86,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('📜 Tờ giấy nhắc giờ ghi to rõ: "Chim Cuckoo chỉ hót đúng lúc 3 GIỜ 30 PHÚT (03:30)!"', 'info');
+          ctx.say('📜 Tờ giấy nhắc giờ treo cạnh đồng hồ có ghi chính xác giờ chim Cuckoo hót!', 'info');
         }
       },
       {
@@ -2741,7 +2739,7 @@ const LEVELS = [
               type: 'clock',
               ribbon: 'MẶT ĐỒNG HỒ CUCKOO CỔ',
               title: '🕒 Chỉnh Kim Đúng Giờ Chim Hót',
-              desc: 'Xem tờ giấy ghi chú treo bên trái đồng hồ: Chỉnh Kim Giờ về số 3 và Kim Phút về 30 phút (03:30)!',
+              desc: 'Chỉnh kim giờ và kim phút đúng giờ chim Cuckoo hót theo tờ giấy ghi chú trong phòng!',
               targetHour: 3,
               targetMin: 30,
               onSolve() {
@@ -2756,20 +2754,20 @@ const LEVELS = [
       }
     ],
     getHint(f, inv) {
-      if (f.pendulumPlaced) return { text: 'Bấm vào Mặt Đồng Hồ Cuckoo ở giữa và chỉnh kim về đúng 03:30 (3 giờ 30 phút)!', target: { x: 530, y: 260 } };
-      if (inv.includes('qua_lac')) return { text: 'Chọn Quả Lắc Hoàn Chỉnh trong Túi Đồ và lắp vào thân Đồng Hồ Cuckoo ở giữa!', target: { x: 530, y: 340 } };
+      if (f.pendulumPlaced) return { text: 'Đồng hồ đã có quả lắc — chỉnh kim khớp với giờ ghi trên tờ giấy nhắc bên cạnh!', target: null };
+      if (inv.includes('qua_lac')) return { text: 'Lắp quả lắc hoàn chỉnh vào hốc trống của đồng hồ cổ!', target: null };
       if (!f.gotRod) {
-        if (!f.pipesBoxOpen) return { text: 'Mở Tủ Linh Kiện bên phải bằng chiều cao 3 Ống Sáo Đồng phía trên: 4 - 1 - 3!', target: { x: 776, y: 385 } };
-        return { text: 'Lấy Thanh Quả Lắc trong tủ bên phải!', target: { x: 776, y: 385 } };
+        if (!f.pipesBoxOpen) return { text: 'Đếm số đốt chiều cao của 3 Ống Sáo Đồng treo trên tường để chỉnh thanh trượt tủ linh kiện!', target: null };
+        return { text: 'Kiểm tra món linh kiện nằm trong tủ vừa mở!', target: null };
       }
       if (!f.gotDisc) {
         if (!f.gearOiled) {
-          if (!f.gotOil) return { text: 'Nhặt Bình Dầu Nhờn đặt dưới đất bên trái.', target: { x: 272, y: 432 } };
-          return { text: 'Dùng Bình Dầu Nhờn tra vào Bánh Răng Rỉ Sét bên trái!', target: { x: 282, y: 305 } };
+          if (!f.gotOil) return { text: 'Bánh răng lớn đang bị rỉ sét kẹt cứng — tìm chất bôi trơn quanh phòng!', target: null };
+          return { text: 'Tra dầu nhờn vào bánh răng bị rỉ sét!', target: null };
         }
-        return { text: 'Nhặt Đĩa Đồng Vàng vừa bung ra từ Bánh Răng!', target: { x: 282, y: 305 } };
+        return { text: 'Bánh răng vừa bung ra một chiếc đĩa đồng lấp lánh!', target: null };
       }
-      return { text: 'Trong Túi Đồ, bấm ghép Thanh Quả Lắc với Đĩa Đồng Vàng thành Quả Lắc Hoàn Chỉnh!', target: null };
+      return { text: 'Thử ghép hai bộ phận quả lắc lại với nhau trong Túi Đồ!', target: null };
     }
   },
 
@@ -2829,7 +2827,7 @@ const LEVELS = [
         x: 248, y: 88, w: 468, h: 68,
         onClick(ctx) {
           ctx.sfx('click');
-          ctx.say('🎊 Cổng chào Kho Game 2000 treo 4 lá cờ biểu tượng: DÉP (🩴) → CHUỐI (🍌) → GÀ (🐔) → HEO (🐷)!', 'info');
+          ctx.say('🎊 4 lá cờ lễ hội giăng ngang Cổng Chào phía trên — nhớ thứ tự từ trái sang phải nhé!', 'info');
         }
       },
       {
@@ -2986,7 +2984,7 @@ const LEVELS = [
               type: 'digits',
               ribbon: 'HỘP KÍCH NỔ KHO GAME 2000',
               title: '🔐 Mật Mã 4 Số Năm Huyền Thoại',
-              desc: 'Ghép 2 Mảnh Giấy Mã ("20" + "00") để biết mật mã 4 số mở Hộp Kích Nổ!',
+              desc: 'Tìm và ghép các mảnh mật mã ẩn trong quảng trường để mở Hộp Kích Nổ 4 số!',
               colors: ['#ef4444', '#facc15', '#38bdf8', '#4ade80'],
               answer: [2, 0, 0, 0],
               onSolve() {
@@ -3028,34 +3026,34 @@ const LEVELS = [
     ],
     getHint(f, inv) {
       if (f.placedRed && f.placedBlue && f.placedYellow && f.detonatorOpen && f.batteryPlaced) {
-        return { text: 'Mọi thứ đã sẵn sàng! Bấm vào Hộp Kích Nổ bên dưới Bệ Pháo để BẮN PHÁO HOA!!', target: { x: 525, y: 442 } };
+        return { text: 'Mọi thứ đã sẵn sàng — bấm nút khai hỏa đại tiệc pháo hoa ngay thôi!', target: null };
       }
       if (!f.placedRed) {
-        if (inv.includes('phao_do')) return { text: 'Chọn Pháo Hoa Đỏ nạp vào Bệ Phóng ở giữa quảng trường!', target: { x: 495, y: 315 } };
-        if (!f.redBoxOpen) return { text: 'Mở Két Pháo Đỏ bên trái bằng mã 4 lá cờ trên cổng chào: 🩴 - 🍌 - 🐔 - 🐷!', target: { x: 270, y: 350 } };
-        return { text: 'Lấy Pháo Hoa Đỏ & Mảnh Mã "20" trong két vừa mở!', target: { x: 270, y: 350 } };
+        if (inv.includes('phao_do')) return { text: 'Nạp ống pháo hoa vừa tìm được vào bệ phóng ở giữa!', target: null };
+        if (!f.redBoxOpen) return { text: 'Két pháo đỏ cần mật mã 4 biểu tượng — ngước nhìn lên hàng cờ trên cổng chào!', target: null };
+        return { text: 'Kiểm tra bên trong két pháo đỏ vừa mở khóa!', target: null };
       }
       if (!f.placedBlue) {
-        if (inv.includes('phao_xanh')) return { text: 'Chọn Pháo Hoa Xanh nạp vào Bệ Phóng ở giữa!', target: { x: 495, y: 315 } };
+        if (inv.includes('phao_xanh')) return { text: 'Nạp tiếp ống pháo hoa xanh vào bệ phóng!', target: null };
         if (!f.duoSlapped) {
-          if (!f.gotVipDep) return { text: 'Nhặt Dép Hoàng Kim nằm gần sân khấu phía dưới!', target: { x: 385, y: 440 } };
-          return { text: 'Chọn Dép Hoàng Kim ném bay Gà Kính Râm & Cục Shit trên bục bên phải!', target: { x: 688, y: 280 } };
+          if (!f.gotVipDep) return { text: 'Bộ đôi siêu quậy trên bục cần một "cú tát huyền thoại" — tìm vũ khí vàng gần sân khấu!', target: null };
+          return { text: 'Dùng vũ khí vàng trong túi dẹp gọn bộ đôi đang chắn trên bục!', target: null };
         }
-        return { text: 'Nhặt Pháo Hoa Xanh & Mảnh Mã "00" trên bục bên phải!', target: { x: 688, y: 280 } };
+        return { text: 'Nhặt chiến lợi phẩm trên bục vừa dọn sạch!', target: null };
       }
       if (!f.placedYellow) {
-        if (inv.includes('phao_vang')) return { text: 'Chọn Pháo Hoa Vàng nạp vào Bệ Phóng ở giữa!', target: { x: 495, y: 315 } };
+        if (inv.includes('phao_vang')) return { text: 'Nạp nốt ống pháo hoa vàng vào bệ phóng!', target: null };
         if (!f.giftCut) {
           if (!f.gotGoldScissors) {
-            return { text: 'Bấm rung Chậu Mai Vàng góc bên phải rồi nhặt chiếc Kéo Vàng rơi xuống!', target: { x: 848, y: 300 } };
+            return { text: 'Cần kéo để cắt ruy-băng hộp quà — thử lay nhẹ chậu mai vàng xem có gì rơi ra không!', target: null };
           }
-          return { text: 'Dùng Kéo Vàng cắt ruy-băng mở Hộp Quà Khổng Lồ góc dưới phải!', target: { x: 758, y: 418 } };
+          return { text: 'Dùng kéo cắt dây ruy-băng trên hộp quà khổng lồ!', target: null };
         }
-        return { text: 'Lấy Pháo Hoa Vàng & Pin Sấm Sét trong Hộp Quà Khổng Lồ!', target: { x: 758, y: 418 } };
+        return { text: 'Lấy toàn bộ đồ bên trong hộp quà vừa mở!', target: null };
       }
-      if (!f.detonatorOpen) return { text: 'Bấm vào Hộp Kích Nổ ngay dưới Bệ Pháo và nhập mật mã ghép từ 2 mảnh giấy: 2 - 0 - 0 - 0!', target: { x: 525, y: 442 } };
-      if (!f.batteryPlaced) return { text: 'Chọn Pin Sấm Sét trong Túi Đồ lắp vào Hộp Kích Nổ để khai hỏa đại tiệc pháo hoa!', target: { x: 525, y: 442 } };
-      return { text: 'Bấm Hộp Kích Nổ để bắn pháo hoa!', target: { x: 525, y: 442 } };
+      if (!f.detonatorOpen) return { text: 'Ghép 2 mảnh giấy mật mã trong Túi Đồ để tìm mã 4 số mở Hộp Kích Nổ!', target: null };
+      if (!f.batteryPlaced) return { text: 'Lắp nguồn pin mạnh mẽ trong túi vào Hộp Kích Nổ!', target: null };
+      return { text: 'Khai hỏa pháo hoa thôi!', target: null };
     }
   }
 ];

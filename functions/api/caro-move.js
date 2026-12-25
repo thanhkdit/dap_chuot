@@ -2,6 +2,36 @@ const DEFAULT_MODEL = 'gemini-2.5-pro';
 const FALLBACK_MODEL = 'gemini-2.5-flash';
 const BOARD_SIZE = 60;
 
+function normalizeModelName(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^models\//i, '')
+    .replace(/[^a-zA-Z0-9._-]/g, '');
+}
+
+// Đọc danh sách model ưu tiên từ biến môi trường GEMINI_MODEL (hỗ trợ 1 model hoặc nhiều model cách nhau bằng dấu phẩy)
+function resolveModelChain(env) {
+  const raw = String((env && env.GEMINI_MODEL) || '').trim();
+  const list = raw
+    ? raw.split(',').map(normalizeModelName).filter(Boolean)
+    : [];
+
+  if (list.length === 0) {
+    list.push(DEFAULT_MODEL);
+  }
+
+  const fallback = normalizeModelName((env && env.GEMINI_FALLBACK_MODEL) || FALLBACK_MODEL);
+  if (fallback && !list.includes(fallback)) {
+    list.push(fallback);
+  }
+
+  return {
+    fromEnv: Boolean(raw),
+    primary: list[0],
+    chain: list
+  };
+}
+
 function getCorsHeaders(request, env) {
   const origin = request.headers.get('Origin') || '';
   const reqOrigin = new URL(request.url).origin;
@@ -41,12 +71,15 @@ export async function onRequestOptions({ request, env }) {
 // Healthcheck endpoint: GET /api/caro-move (không tốn token Gemini)
 export async function onRequestGet({ request, env }) {
   const headers = getCorsHeaders(request, env);
+  const models = resolveModelChain(env);
   return Response.json(
     {
       ok: true,
       service: 'caro-gemini-ai',
       configured: Boolean(env.GEMINI_API_KEY),
-      model: env.GEMINI_MODEL || DEFAULT_MODEL
+      modelFromEnv: models.fromEnv,
+      model: models.primary,
+      fallbackChain: models.chain
     },
     { status: 200, headers }
   );
@@ -128,18 +161,24 @@ export async function onRequestPost({ request, env }) {
     JSON.stringify(safeCandidates)
   ].join('\n');
 
-  const primaryModel = (env.GEMINI_MODEL || DEFAULT_MODEL).trim();
-  const modelsToTry = primaryModel === FALLBACK_MODEL ? [primaryModel] : [primaryModel, FALLBACK_MODEL];
+  const models = resolveModelChain(env);
+  const primaryModel = models.primary;
+  const modelsToTry = models.chain;
 
   async function callGeminiModel(modelName) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
-    const isPro = modelName.includes('pro');
+    const lower = modelName.toLowerCase();
+    const isPro = lower.includes('pro');
+    const isLite = lower.includes('lite');
+    const isGemini25 = lower.startsWith('gemini-2.5');
+    const isGemini3 = lower.startsWith('gemini-3');
+
     const payload = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
       generationConfig: {
         temperature: 0.2,
-        maxOutputTokens: isPro ? 2560 : 1024,
+        maxOutputTokens: (isPro || isGemini3) ? 3072 : 1536,
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
@@ -153,11 +192,12 @@ export async function onRequestPost({ request, env }) {
       }
     };
 
-    if (modelName.startsWith('gemini-2.5')) {
+    // Chỉ gắn thinkingBudget cho dòng Gemini 2.5 (tránh lỗi tham số trên Gemini 2.0 / Gemini 3+)
+    if (isGemini25 && !isLite) {
       payload.generationConfig.thinkingConfig = { thinkingBudget: isPro ? 1024 : 512 };
     }
 
-    const res = await fetch(endpoint, {
+    return fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -165,7 +205,6 @@ export async function onRequestPost({ request, env }) {
       },
       body: JSON.stringify(payload)
     });
-    return res;
   }
 
   let geminiRes = null;
@@ -236,6 +275,8 @@ export async function onRequestPost({ request, env }) {
       c: finalMove.c,
       taunt,
       model,
+      requestedModel: primaryModel,
+      fallbackUsed: model !== primaryModel,
       snapped: !isValidCandidate
     },
     { status: 200, headers }

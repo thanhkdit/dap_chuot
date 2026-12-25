@@ -1515,7 +1515,7 @@ const GAMES = [
     url: './co-vay/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: '9×9 / 13×13 / 19×19 • 5 Phòng P2P',
     description: 'Đấu Cờ Vây chuẩn luật Khí, Bốc quân, Cướp cờ (Ko), Komi & Bản đồ xem đất! 3 bộ quân phá cách (Ngọc Quang, Trân Châu/Bánh Bao, Sò & Đá), 5 phòng Online P2P & AI 3 cấp!',
     ctaClass: 'cta-green',
@@ -1614,6 +1614,114 @@ const GAMES = [
         <g transform="translate(260, 56)">
           <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
           <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">VÂY GỌN!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'co-ca-ngua',
+    title: 'Cờ Cá Ngựa Xóm Trọ',
+    url: './co-ca-ngua/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: '2–4P Online • Chọn Avatar',
+    description: 'Đua ngựa tuổi thơ 2–4 người Online P2P, Chung máy hoặc đấu Bot! Chọn Avatar ảnh làm quân cờ đầu trận (ai chọn trước được trước) hoặc bàn cờ thường, 3 giao diện quân, tung 1/6 ra chuồng, đá bay đối thủ!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: 4-corner Ludo board, glossy Red horse + framed Avatar token, tumbling red-6 die & ĐÁ BAY! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ccnBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="ccnBoard" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fffef5"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
+          <linearGradient id="ccnRedHorse" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff6b6b"/>
+            <stop offset="55%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+          <linearGradient id="ccnBlueAv" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+          </linearGradient>
+          <linearGradient id="ccnDie" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#ccnBg)"/>
+        <!-- 4-corner Ludo Board -->
+        <g transform="translate(22, 10)">
+          <rect x="0" y="0" width="276" height="180" rx="14" fill="url(#ccnBoard)" stroke="#1b2234" stroke-width="3.2"/>
+          <!-- 4 Colored Stables -->
+          <rect x="10" y="10" width="96" height="62" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2.6"/>
+          <rect x="170" y="10" width="96" height="62" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.6"/>
+          <rect x="10" y="108" width="96" height="62" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2.6"/>
+          <rect x="170" y="108" width="96" height="62" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.6"/>
+          <!-- Paddock circles -->
+          <g fill="#ffffff" stroke="#1b2234" stroke-width="1.8" opacity="0.9">
+            <circle cx="38" cy="31" r="8"/><circle cx="78" cy="31" r="8"/><circle cx="38" cy="53" r="8"/><circle cx="78" cy="53" r="8"/>
+            <circle cx="198" cy="31" r="8"/><circle cx="238" cy="31" r="8"/><circle cx="198" cy="53" r="8"/><circle cx="238" cy="53" r="8"/>
+            <circle cx="38" cy="129" r="8"/><circle cx="78" cy="129" r="8"/><circle cx="38" cy="151" r="8"/><circle cx="78" cy="151" r="8"/>
+            <circle cx="198" cy="129" r="8"/><circle cx="238" cy="129" r="8"/><circle cx="198" cy="151" r="8"/><circle cx="238" cy="151" r="8"/>
+          </g>
+          <!-- Cross Track + Colored Ladders -->
+          <rect x="114" y="10" width="48" height="160" rx="6" fill="#fffbeb" stroke="#cbd5e1" stroke-width="1.8"/>
+          <rect x="10" y="76" width="256" height="28" rx="6" fill="#fffbeb" stroke="#cbd5e1" stroke-width="1.8"/>
+          <!-- Finish Ladder Stripes -->
+          <rect x="130" y="16" width="16" height="58" rx="4" fill="#22c55e" stroke="#1b2234" stroke-width="1.8"/>
+          <rect x="130" y="106" width="16" height="58" rx="4" fill="#3b82f6" stroke="#1b2234" stroke-width="1.8"/>
+          <rect x="18" y="83" width="96" height="14" rx="4" fill="#ef4444" stroke="#1b2234" stroke-width="1.8"/>
+          <rect x="162" y="83" width="96" height="14" rx="4" fill="#eab308" stroke="#1b2234" stroke-width="1.8"/>
+          <!-- Central Trophy Star Hub -->
+          <polygon points="116,74 160,74 138,90" fill="#22c55e" stroke="#1b2234" stroke-width="1.8"/>
+          <polygon points="160,74 160,106 138,90" fill="#eab308" stroke="#1b2234" stroke-width="1.8"/>
+          <polygon points="116,106 160,106 138,90" fill="#3b82f6" stroke="#1b2234" stroke-width="1.8"/>
+          <polygon points="116,74 116,106 138,90" fill="#ef4444" stroke="#1b2234" stroke-width="1.8"/>
+          <circle cx="138" cy="90" r="11" fill="#fde047" stroke="#1b2234" stroke-width="2.2"/>
+          <text x="138" y="94.5" text-anchor="middle" font-family="Coiny, sans-serif" font-size="11" fill="#b45309">★</text>
+        </g>
+        <!-- Glossy 3D Red Horse Piece (Left-Center) -->
+        <g transform="translate(108, 102)">
+          <ellipse cx="0" cy="34" rx="26" ry="7" fill="rgba(15,23,42,0.34)"/>
+          <ellipse cx="0" cy="30" rx="22" ry="9" fill="#991b1b" stroke="#1b2234" stroke-width="2.6"/>
+          <ellipse cx="0" cy="25" rx="20" ry="7.5" fill="#ef4444" stroke="#1b2234" stroke-width="2.4"/>
+          <path d="M-12,24 C-13,4 -16,-11 -5,-23 L2,-34 L7,-23 C14,-21 20,-12 19,-4 C18,1 12,1 9,-2 C9,8 13,18 14,24 Z" fill="url(#ccnRedHorse)" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M-8,-20 Q-16,-9 -12,6" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="7" cy="-14" r="3.4" fill="#ffffff" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="8" cy="-14" r="1.5" fill="#1b2234"/>
+        </g>
+        <!-- Framed Avatar Token Piece (Right-Center, showing custom avatar mode!) -->
+        <g transform="translate(198, 114)">
+          <ellipse cx="0" cy="28" rx="25" ry="6.5" fill="rgba(15,23,42,0.34)"/>
+          <circle cx="0" cy="4" r="24" fill="url(#ccnBlueAv)" stroke="#1b2234" stroke-width="2.8"/>
+          <circle cx="0" cy="4" r="20" fill="#fde047" stroke="#1b2234" stroke-width="1.8"/>
+          <circle cx="0" cy="4" r="17" fill="#dbeafe" stroke="#1b2234" stroke-width="1.6"/>
+          <!-- Mini Cartoon Avatar Portrait inside frame -->
+          <circle cx="0" cy="6" r="10.5" fill="#ffdbac" stroke="#1b2234" stroke-width="2"/>
+          <path d="M-10,3 L-11,-5 L-3,-2 L1,-9 L5,-2 L11,-5 L10,3 Q0,-1 -10,3 Z" fill="#1e293b" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="-3.5" cy="5.5" r="1.8" fill="#1b2234"/>
+          <circle cx="3.5" cy="5.5" r="1.8" fill="#1b2234"/>
+          <path d="M-4,10 Q0,13.5 4,10" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+          <rect x="-15" y="-23" width="30" height="12" rx="6" fill="#2563eb" stroke="#1b2234" stroke-width="1.8"/>
+          <text x="0" y="-14" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="8" font-weight="800" fill="#fef08a">AVATAR</text>
+        </g>
+        <!-- Tumbling 3D Die showing 6! -->
+        <g transform="translate(64, 150) rotate(-14)">
+          <rect x="-18" y="-18" width="36" height="36" rx="8" fill="url(#ccnDie)" stroke="#1b2234" stroke-width="2.8"/>
+          <circle cx="-8" cy="-9" r="3.4" fill="#dc2626"/><circle cx="8" cy="-9" r="3.4" fill="#dc2626"/>
+          <circle cx="-8" cy="0" r="3.4" fill="#dc2626"/><circle cx="8" cy="0" r="3.4" fill="#dc2626"/>
+          <circle cx="-8" cy="9" r="3.4" fill="#dc2626"/><circle cx="8" cy="9" r="3.4" fill="#dc2626"/>
+        </g>
+        <!-- Comic "ĐÁ BAY!" Starburst -->
+        <g transform="translate(262, 50)">
+          <polygon points="0,-31 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.5" font-weight="800" fill="#dc2626">ĐÁ BAY!</text>
         </g>
       </svg>
     `

@@ -21,7 +21,8 @@
     { id: 'khu-vuon-tren-may', icon: '☁️', label: 'Vườn Mây',  path: '../khu-vuon-tren-may/index.html' },
     { id: 'co-tuong',          icon: '🏯', label: 'Cờ Tướng',  path: '../co-tuong/index.html' },
     { id: 'co-vua',            icon: '♛',  label: 'Cờ Vua',    path: '../co-vua/index.html' },
-    { id: 'co-vay',            icon: '⚫', label: 'Cờ Vây',    path: '../co-vay/index.html' }
+    { id: 'co-vay',            icon: '⚫', label: 'Cờ Vây',    path: '../co-vay/index.html' },
+    { id: 'co-ca-ngua',        icon: '🐴', label: 'Cá Ngựa',   path: '../co-ca-ngua/index.html' }
   ];
 
   function detectCurrentGameId() {

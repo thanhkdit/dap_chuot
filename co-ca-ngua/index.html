@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CỜ CÁ NGỰA XÓM TRỌ 2000 - Chọn Avatar Ảnh &amp; 5 Phòng Online 2–4P</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="./css/style.css?v=202604c">
+  <link rel="stylesheet" href="./css/responsive.css?v=202604c">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY TITLEBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🐴</div>
+        <div class="brand-title soft-shadow">CỜ CÁ NGỰA XÓM TRỌ 2000</div>
+        <div class="room-pill" id="roomPill">SẢNH 5 PHÒNG</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="glossy-btn btn-lobby soft-shadow" id="btnBackLobby" type="button" style="display:none;" title="Rời phòng về Sảnh 5 phòng">
+          🚪 <span class="btn-txt">Đổi phòng</span>
+        </button>
+        <button class="glossy-btn btn-copy soft-shadow" id="btnCopyInvite" type="button" style="display:none;" title="Copy link mời bạn vào phòng">
+          🔗 <span class="btn-txt">Mời bạn</span>
+        </button>
+        <button class="glossy-btn btn-sound" id="btnSound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span> <span class="btn-txt" id="soundTxt">Âm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- GAME BODY -->
+    <div class="game-body">
+      <!-- VIEW 1: 5 DEFAULT ONLINE ROOMS + OFFLINE MODES LOBBY -->
+      <section class="lobby-view" id="lobbyView">
+        <div class="lobby-hero">
+          <div class="lobby-hero-txt">
+            <h2 class="soft-shadow">ĐUA CỜ CÁ NGỰA 2–4 NGƯỜI • CHỌN AVATAR ẢNH!</h2>
+            <p>Vừa vào game là chọn <b>Avatar ảnh quân cờ</b> từ thư mục ảnh (<b>ai chọn trước được trước!</b>) hoặc chơi <b>Bàn Cờ Bình Thường</b> • 3 bộ giao diện quân!</p>
+          </div>
+          <div class="name-input-wrap">
+            <label for="playerNameInput">Tên bạn:</label>
+            <input type="text" id="playerNameInput" class="retro-input" maxlength="16" placeholder="Kỵ Sĩ Xóm">
+          </div>
+        </div>
+
+        <!-- 3 Piece Skins + Player Count Picker -->
+        <div class="options-strip">
+          <div class="opt-group">
+            <span class="opt-lbl">🎨 Giao diện quân:</span>
+            <div class="pill-row" id="skinPreviewRow">
+              <button class="skin-pill active" data-skin="classic" type="button">🐎 Cổ Điển 3D</button>
+              <button class="skin-pill" data-skin="royal" type="button">👑 Hoàng Kim</button>
+              <button class="skin-pill" data-skin="xomtro" type="button">🩴 Xóm Trọ</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <span class="opt-lbl">👥 Số người (Offline):</span>
+            <div class="pill-row" id="playerCountGroup">
+              <button class="cnt-pill" data-count="2" type="button">2 Người</button>
+              <button class="cnt-pill" data-count="3" type="button">3 Người</button>
+              <button class="cnt-pill active" data-count="4" type="button">4 Người</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <span>🌐 5 PHÒNG ONLINE P2P (Tối đa 4 người/phòng • Tranh chọn Avatar realtime!)</span>
+          <span class="p2p-badge" id="p2pStatusBadge">🟢 P2P WebRTC sẵn sàng</span>
+        </div>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+
+        <div class="section-heading">
+          <span>🎮 CHƠI NHANH KHÔNG CẦN MẠNG (Vào là chọn Avatar hoặc Bàn Thường!)</span>
+        </div>
+        <div class="offline-row">
+          <button class="mode-card-btn mode-local soft-shadow" id="btnLocalMode" type="button">
+            👥 Chơi Chung 1 Máy (2–4 Người)
+          </button>
+          <button class="mode-card-btn mode-bot soft-shadow" id="btnBotMode" type="button">
+            🤖 Đấu Với Máy (Bạn vs Bot AI)
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVE LUDO BOARD -->
+      <section class="play-view hidden" id="playView">
+        <div class="hud-bar">
+          <div class="hud-seats-grid" id="hudSeatsGrid"></div>
+          <button class="btn-rematch-hud soft-shadow" id="btnRematch" type="button" title="Chơi ván mới & chọn lại Avatar">
+            🔄 Ván mới
+          </button>
+        </div>
+
+        <div class="board-stage" id="boardStage">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Cá Ngựa 15x15"></canvas>
+            <div class="react-toast" id="reactToast">🐴 Xuất quân!</div>
+
+            <!-- FLOATING BOTTOM-LEFT CHAT BUTTON -->
+            <button class="chat-fab soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
+              <span class="cf-ico" aria-hidden="true">💬</span>
+              <span class="cf-txt">Chat</span>
+              <span class="chat-badge hidden" id="chatBadge">0</span>
+            </button>
+          </div>
+
+          <!-- IN-STAGE RIGHT DOCK: 3D DICE + 3 PIECE SKINS -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Xúc xắc và giao diện quân Cờ Cá Ngựa">
+            <div class="dice-station">
+              <div class="std-title std-title-dice">🎲 XÚC XẮC</div>
+              <button class="dice-cube" id="diceCube" type="button" title="Bấm tung xúc xắc (Space)"></button>
+              <div class="dice-num-lbl" id="diceNumberLbl">Bấm Tung!</div>
+              <button class="roll-btn soft-shadow" id="btnRollDice" type="button">🎲 TUNG XÚC XẮC</button>
+              <div class="turn-prompt" id="turnPrompt">Đang chuẩn bị...</div>
+            </div>
+
+            <div class="skin-dock-block">
+              <div class="std-title">🎨 GIAO DIỆN QUÂN</div>
+              <div class="std-list" id="stageSkinList">
+                <button class="std-btn active" data-skin="classic" type="button">
+                  <span class="std-ico">🐎</span>
+                  <span class="std-meta">
+                    <span class="std-name">Cổ Điển</span>
+                    <span class="std-sub">Cá Ngựa 3D</span>
+                  </span>
+                </button>
+                <button class="std-btn" data-skin="royal" type="button">
+                  <span class="std-ico">👑</span>
+                  <span class="std-meta">
+                    <span class="std-name">Hoàng Kim</span>
+                    <span class="std-sub">Vương Miện Vàng</span>
+                  </span>
+                </button>
+                <button class="std-btn" data-skin="xomtro" type="button">
+                  <span class="std-ico">🩴</span>
+                  <span class="std-meta">
+                    <span class="std-name">Xóm Trọ</span>
+                    <span class="std-sub">Hoạt Hình 2000</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- FLOATING ROOM CHAT DRAWER -->
+          <aside class="chat-panel hidden" id="chatPanel" aria-label="Phòng chat Cờ Cá Ngựa">
+            <div class="chat-header">
+              <div class="chat-title-grp">
+                <span>💬</span>
+                <span class="chat-title soft-shadow" id="chatTitle">PHÒNG CHAT CÁ NGỰA</span>
+              </div>
+              <button class="chat-close-btn" id="btnCloseChat" type="button" title="Đóng phòng chat (Esc)">✖</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-quick-bar" id="chatQuickBar">
+              <button class="cq-btn" data-text="🎲 Đổ 6 ra quân lẹ nào!" type="button">🎲 Ra 6 đi!</button>
+              <button class="cq-btn" data-text="💥 Đứng yên đó ta đá bay chuồng!" type="button">💥 Đá bay!</button>
+              <button class="cq-btn" data-text="😱 Ối giời ơi bị đá rồi!" type="button">😱 Bị đá rồi!</button>
+              <button class="cq-btn" data-text="🏆 Chuẩn bị về đích rồi nè!" type="button">🏆 Về đích!</button>
+            </div>
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input type="text" id="chatInput" class="chat-input" maxlength="140" placeholder="Nhắn cho cả phòng... (Enter gửi)">
+              <button class="chat-send-btn soft-shadow" id="btnSendChat" type="submit">Gửi</button>
+            </form>
+          </aside>
+
+          <!-- PRE-GAME AVATAR DRAFT / NORMAL BOARD OVERLAY -->
+          <div class="stage-overlay hidden" id="overlaySetup">
+            <div class="modal-card setup-card">
+              <div class="modal-banner soft-shadow" id="setupBanner">🐴 CHUẨN BỊ XUẤT CHUỒNG</div>
+              <h2 class="modal-title soft-shadow" id="setupTitle">CHỌN AVATAR QUÂN CỜ — AI CHỌN TRƯỚC ĐƯỢC TRƯỚC!</h2>
+              <p class="modal-sub" id="setupSub">Chọn 1 ảnh từ thư mục images/ làm quân cờ của bạn hoặc chơi bàn cờ bình thường!</p>
+
+              <!-- 4 Player Seats Status -->
+              <div class="setup-seats-row" id="setupSeatsRow"></div>
+
+              <!-- Quick Pick Normal vs Avatar Grid -->
+              <div class="setup-toolbar">
+                <button class="setup-mini-btn btn-normal-one soft-shadow" id="btnPickNormal" type="button">🐎 Quân Thường (Không ảnh)</button>
+                <button class="setup-mini-btn btn-normal-all soft-shadow" id="btnAllNormal" type="button">🎲 Chơi Bàn Cờ Bình Thường</button>
+                <label class="bot-fill-chk" id="fillBotsWrap">
+                  <input type="checkbox" id="chkFillBots" checked>
+                  <span>🤖 Điền thêm Bot đủ 4 màu</span>
+                </label>
+              </div>
+
+              <!-- Live First-Come Avatar Photo Grid from ../images/ -->
+              <div class="avatar-grid" id="avatarGrid" aria-label="Danh sách avatar từ thư mục images"></div>
+
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnStartMatch" type="button">🚀 BẮT ĐẦU ĐUA NGAY!</button>
+                <button class="cta-big cta-blue soft-shadow" id="btnSetupCopy" type="button">🔗 COPY LINK MỜI</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnSetupBack" type="button">🚪 VỀ SẢNH</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VICTORY OVERLAY -->
+          <div class="stage-overlay hidden" id="overlayResult">
+            <div class="modal-card">
+              <div class="modal-banner soft-shadow" id="resBanner">🏆 VÔ ĐỊCH ĐƯỜNG ĐUA!</div>
+              <h2 class="modal-title soft-shadow" id="resTitle">PHE ĐỎ CHIẾN THẮNG!</h2>
+              <p class="modal-sub" id="resSub">Cả 4 chiến mã đã về chuồng 6-5-4-3 an toàn!</p>
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnResRematch" type="button">🔄 ĐẤU VÁN MỚI</button>
+                <button class="cta-big cta-orange soft-shadow" id="btnResInspect" type="button">👀 XEM BÀN CỜ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="play-footer">
+          <div class="react-row" id="reactRow">
+            <span>Khịa nhanh:</span>
+            <button class="react-btn" data-msg="🎲 Đổ 6 xuất chuồng nào!" type="button">🎲 Ra 6!</button>
+            <button class="react-btn" data-msg="💥 Đá bay về chuồng nhé!" type="button">💥 Đá bay!</button>
+            <button class="react-btn" data-msg="😱 Đừng đá mình mà bạn ơi!" type="button">😱 Tha mình!</button>
+            <button class="react-btn" data-msg="⏳ Tung xúc xắc lẹ bro!" type="button">⏳ Nhanh lên!</button>
+          </div>
+          <div id="footerHint">Space: Tung xúc xắc • Đổ 1 hoặc 6 để ra quân &amp; nhận thêm lượt • Không nhảy qua ngựa cản đường • Đưa 4 ngựa lên bậc 6-5-4-3 để thắng!</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="./js/config.js?v=202604c"></script>
+  <script src="./js/audio.js?v=202604c"></script>
+  <script src="./js/avatars.js?v=202604c"></script>
+  <script src="./js/engine.js?v=202604c"></script>
+  <script src="./js/pieces.js?v=202604c"></script>
+  <script src="./js/state.js?v=202604c"></script>
+  <script src="./js/online.js?v=202604c"></script>
+  <script src="./js/renderer.js?v=202604c"></script>
+  <script src="./js/main.js?v=202604c"></script>
+</body>
+</html>

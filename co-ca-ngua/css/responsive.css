@@ -1,0 +1,60 @@
+/* =========================================================================
+   RESPONSIVE UI FOR CỜ CÁ NGỰA XÓM TRỌ
+   ========================================================================= */
+@media (min-width: 1024px) {
+  .arcade-window {
+    max-width: 1280px;
+    max-height: calc(100dvh - 10px);
+  }
+}
+
+@media (max-width: 860px) {
+  .board-stage {
+    flex-direction: column;
+  }
+  .stage-theme-dock {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    gap: 8px;
+    border-left: none;
+    border-top: 2.5px solid var(--ink);
+  }
+  .dice-station {
+    flex-direction: row;
+    padding: 5px 8px;
+    gap: 8px;
+    flex: 1.2;
+  }
+  .std-title, .turn-prompt, .std-sub { display: none; }
+  .dice-cube { width: 46px; height: 46px; padding: 5px; border-radius: 10px; flex-shrink: 0; }
+  .pip { width: 8px; height: 8px; }
+  .dice-num-lbl { display: none; }
+  .roll-btn { padding: 7px 10px; font-size: 12px; }
+  .skin-dock-block { flex: 1; }
+  .std-list { flex-direction: row; gap: 4px; }
+  .std-btn { flex: 1; justify-content: center; padding: 5px 4px; gap: 3px; }
+  .std-ico { width: 22px; height: 22px; font-size: 12px; }
+  .std-meta { flex: 0 1 auto; }
+  .std-name { font-size: 10.5px; }
+}
+
+@media (max-width: 768px) {
+  .arcade-window { border-radius: 14px; }
+  .topbar { padding: 4px 8px; }
+  .brand-title { font-size: 14px; }
+  .btn-txt { display: none; }
+  .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .offline-row { grid-template-columns: 1fr; }
+  .hud-seats-grid { grid-template-columns: repeat(2, 1fr); }
+  .chat-fab { left: 8px; bottom: 8px; padding: 6px 12px; font-size: 12px; }
+  .avatar-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); max-height: 200px; }
+}
+
+@media (max-width: 480px) {
+  .rooms-grid { grid-template-columns: 1fr; }
+  .std-name { display: none; }
+  .play-footer { display: none; }
+}

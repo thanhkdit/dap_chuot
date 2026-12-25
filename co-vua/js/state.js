@@ -51,6 +51,8 @@ const ctx = boardCanvas.getContext('2d');
 const stageSkinDock = document.getElementById('stageSkinDock');
 const stageSkinList = document.getElementById('stageSkinList');
 const reactToast = document.getElementById('reactToast');
+const boardChatTop = document.getElementById('boardChatTop');
+const boardChatBot = document.getElementById('boardChatBot');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
 const drawModeBanner = document.getElementById('drawModeBanner');
@@ -187,8 +189,8 @@ const state = {
   // Multi-Mode Clock & Physical Rocker Switch
   clock: ChessClock.createClock(ChessClock.loadConfig()),
   clockSide: 'W',        // Which side's clock is currently ticking
-  manualClock: false,    // True = must physically punch switch/Space after moving
-  awaitingPunch: false,  // True = move made in manualClock mode, waiting for punch!
+  manualClock: true,     // True = real-life rule: must punch switch/Space after moving before opp can move
+  awaitingPunch: false,  // True = move made in manualClock mode, waiting for mover to punch!
   lastClockDom: { wTxt: '', wSub: '', wCls: '', bTxt: '', bSub: '', bCls: '', topTxt: '', topSub: '', botTxt: '', botSub: '', vKey: '' },
 
   // Tactical Dock & Drawing / Annotations
@@ -461,13 +463,13 @@ function updateClockDOM(force = false) {
     }
     if (rockerStateTop) {
       rockerStateTop.textContent = topUp
-        ? (state.awaitingPunch ? '👇 ẤN ĐỔI GIỜ!' : '▲ ĐANG CHẠY')
-        : '✓ ĐÃ ẤN';
+        ? (state.awaitingPunch ? '⚡ ẤN NGAY!' : (topDisp.danger ? '⚠ SẮP HẾT' : '● ON'))
+        : 'OFF';
     }
     if (rockerStateBot) {
       rockerStateBot.textContent = botUp
-        ? (state.awaitingPunch ? '👇 ẤN ĐỔI GIỜ!' : '▼ ĐANG CHẠY')
-        : '✓ ĐÃ ẤN';
+        ? (state.awaitingPunch ? '⚡ ẤN NGAY!' : (botDisp.danger ? '⚠ SẮP HẾT' : '● ON'))
+        : 'OFF';
     }
     if (rockerArrow) {
       rockerArrow.textContent = topUp ? '▲' : '▼';
@@ -603,6 +605,17 @@ function syncPlayersHUD() {
   if (state.clock.paused) {
     turnStatus.textContent = '⏸️ ĐÃ TẠM DỪNG GIỜ';
     turnStatus.classList.add('waiting');
+    return;
+  }
+  if (state.awaitingPunch) {
+    const waiter = state.clockSide === 'W' ? 'PHE TRẮNG' : 'PHE ĐEN';
+    const canIPunch = state.mode === 'p2p'
+      ? state.clockSide === state.myRole
+      : (state.mode === 'bot' ? state.clockSide === 'W' : true);
+    turnStatus.textContent = canIPunch
+      ? `✋ ${waiter}: BẤM ĐỒNG HỒ (SPACE) ĐỂ ĐỔI LƯỢT!`
+      : `⏳ CHỜ ${waiter} BẤM ĐỒNG HỒ...`;
+    turnStatus.classList.add(canIPunch ? 'danger' : 'waiting');
     return;
   }
 

@@ -162,7 +162,18 @@ function bindDataChannel(conn, isHost) {
     }
     if (msg.type === 'move') {
       if (msg.clockSnap) XiangqiClock.applySnapshot(state.clock, msg.clockSnap);
-      executeMove(msg.fr, msg.fc, msg.tr, msg.tc, false);
+      executeMove(msg.fr, msg.fc, msg.tr, msg.tc, false, Boolean(msg.awaitingPunch));
+      return;
+    }
+    if (msg.type === 'clockPunch') {
+      if (msg.clockSnap) XiangqiClock.applySnapshot(state.clock, msg.clockSnap);
+      if (msg.side === 'R' || msg.side === 'B') {
+        state.clockSide = XiangqiEngine.oppSide(msg.side);
+        state.awaitingPunch = false;
+        triggerRockerSlamFX(msg.side, true);
+        syncPlayersHUD();
+        tryConsumeQueuedPremove();
+      }
       return;
     }
     if (msg.type === 'setupPosition') {
@@ -278,7 +289,41 @@ function clearRoomChat(welcomeText) {
   state.chatUnread = 0;
   updateChatBadge();
   if (chatMessages) chatMessages.innerHTML = '';
+  if (boardChatTop) boardChatTop.innerHTML = '';
+  if (boardChatBot) boardChatBot.innerHTML = '';
   if (welcomeText) appendRoomChat({ isSys: true, text: welcomeText });
+}
+
+function showBoardChatBubble(sender, side, text) {
+  const txt = String(text || '').trim().slice(0, 140);
+  if (!txt || (side !== 'R' && side !== 'B')) return;
+  const topSide = state.flipped ? 'R' : 'B';
+  const slot = side === topSide ? boardChatTop : boardChatBot;
+  if (!slot) return;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'board-chat-bubble ' + (side === 'R' ? 'side-r' : 'side-b');
+
+  const senderEl = document.createElement('span');
+  senderEl.className = 'bcb-sender';
+  senderEl.textContent = (side === 'R' ? '帥 ' : '將 ') + (sender || (side === 'R' ? 'Phe Đỏ' : 'Phe Đen'));
+
+  const textEl = document.createElement('span');
+  textEl.className = 'bcb-text';
+  textEl.textContent = txt;
+
+  bubble.appendChild(senderEl);
+  bubble.appendChild(textEl);
+  slot.appendChild(bubble);
+
+  while (slot.children.length > 2) {
+    slot.removeChild(slot.firstChild);
+  }
+
+  setTimeout(() => bubble.classList.add('leaving'), 4200);
+  setTimeout(() => {
+    if (bubble.parentNode === slot) slot.removeChild(bubble);
+  }, 4600);
 }
 
 function appendRoomChat(opts) {
@@ -321,18 +366,21 @@ function appendRoomChat(opts) {
 function handleIncomingChat(msg, isMe, skipToast) {
   const txt = String(msg.text || '').trim().slice(0, 140);
   if (!txt) return;
+  const side = msg.side || (state.myRole === 'R' ? 'B' : 'R');
+  const sender = msg.sender || state.oppName;
   appendRoomChat({
-    sender: msg.sender || state.oppName,
-    side: msg.side || (state.myRole === 'R' ? 'B' : 'R'),
+    sender,
+    side,
     text: txt,
     isMe: !!isMe
   });
+  showBoardChatBubble(sender, side, txt);
   if (!isMe && !skipToast) {
     audio.playReact();
     if (!state.chatOpen) {
       state.chatUnread++;
       updateChatBadge();
-      showToast(`💬 ${msg.sender || state.oppName}: ${txt}`);
+      showToast(`💬 ${sender}: ${txt}`);
     }
   } else if (!isMe && !state.chatOpen) {
     state.chatUnread++;
@@ -364,7 +412,9 @@ function sendRoomChat(rawText) {
   state.lastChatSentAt = now;
 
   audio.unlock();
-  const side = state.mode === 'p2p' ? state.myRole : state.turn;
+  const side = state.mode === 'p2p'
+    ? state.myRole
+    : (state.mode === 'bot' ? 'R' : (state.awaitingPunch ? state.clockSide : state.turn));
   const senderLabel = `${state.myName} (${side === 'R' ? 'Đỏ' : 'Đen'})`;
 
   handleIncomingChat({ sender: senderLabel, side, text: txt }, true, true);

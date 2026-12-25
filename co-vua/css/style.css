@@ -755,42 +755,75 @@ html, body {
   min-height: 0;
 }
 
-/* DESKTOP VERTICAL PHYSICAL CHESS CLOCK COLUMN (BESIDE BOARD; GPU TRANSFORM/OPACITY ONLY) */
+/* DESKTOP UNIFIED VERTICAL CHESS CLOCK (RETRO 90s CREAM CHASSIS #10 + CLEAN WHITE SHADOWED ROCKER #8) */
 .stage-clock-column {
   flex-shrink: 0;
-  width: 128px;
-  padding: 10px 8px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.62) 0%, rgba(11, 18, 36, 0.88) 100%);
-  border-left: 2px solid rgba(148, 163, 184, 0.18);
+  width: 134px;
+  padding: 12px 9px;
+  background: linear-gradient(180deg, rgba(12, 19, 36, 0.3) 0%, rgba(12, 19, 36, 0.6) 100%);
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-  gap: 8px;
   z-index: 16;
   min-height: 0;
 }
+.vclk-chassis {
+  flex: 1;
+  max-height: 550px;
+  min-height: 315px;
+  background: linear-gradient(180deg, #eae2d4 0%, #d6cbb8 58%, #c0b29b 100%);
+  border: 3px solid #44403c;
+  border-radius: 22px;
+  padding: 9px 8px 8px;
+  box-shadow:
+    0 6px 0 #78716c,
+    0 14px 26px rgba(0, 0, 0, 0.48),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -3px 6px rgba(68, 64, 60, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+/* CLASSIC RETRO OLIVE-GREEN RECESSED LCD (#10) */
 .vclk-lcd {
   flex-shrink: 0;
-  background: linear-gradient(180deg, #0b1220 0%, #111c33 100%);
-  border: 2.5px solid #334155;
-  border-radius: 12px;
-  padding: 6px 7px 5px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #98a883 0%, #879873 100%);
+  border: 2.4px solid #44403c;
+  border-radius: 11px;
+  padding: 5px 7px 4px;
   text-align: center;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
-  transition: border-color 0.14s, opacity 0.14s;
-  opacity: 0.66;
+  box-shadow:
+    inset 0 3px 6px rgba(28, 25, 23, 0.36),
+    0 1.5px 0 rgba(255, 255, 255, 0.62);
+  opacity: 0.8;
+  transition: opacity 0.14s, background 0.14s, box-shadow 0.14s, border-color 0.14s;
+}
+.vclk-lcd::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 54% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.02));
+  pointer-events: none;
 }
 .vclk-lcd.active {
   opacity: 1;
-  border-color: #4ade80;
-  background: linear-gradient(180deg, #052e16 0%, #0f291e 100%);
-  box-shadow: 0 0 12px rgba(74, 222, 128, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #cfe0b4 0%, #b6cb96 100%);
+  border-color: #1c1917;
+  box-shadow:
+    inset 0 2px 5px rgba(28, 25, 23, 0.22),
+    0 0 0 2px #22c55e;
 }
 .vclk-lcd.danger.active {
-  border-color: #f87171;
-  background: linear-gradient(180deg, #450a0a 0%, #2a0a0a 100%);
-  box-shadow: 0 0 14px rgba(248, 113, 113, 0.45), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+  border-color: #7f1d1d;
+  box-shadow:
+    inset 0 2px 5px rgba(127, 29, 29, 0.24),
+    0 0 0 2px #ef4444;
 }
 .vclk-lcd-head {
   display: flex;
@@ -798,60 +831,169 @@ html, body {
   justify-content: space-between;
   gap: 3px;
   margin-bottom: 1px;
+  position: relative;
 }
 .vclk-lcd-tag {
   font-family: var(--font-fat);
-  font-size: 9.5px;
-  color: #cbd5e1;
+  font-size: 9px;
+  color: #36412b;
   white-space: nowrap;
 }
 .vclk-lcd.active .vclk-lcd-tag {
-  color: #bbf7d0;
+  color: #141a0e;
+}
+.vclk-lcd.danger.active .vclk-lcd-tag {
+  color: #991b1b;
 }
 .vclk-lcd-sub {
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 800;
-  color: #fde047;
+  color: #36412b;
   white-space: nowrap;
 }
 .vclk-time {
+  position: relative;
   font-family: var(--font-fat);
-  font-size: 22px;
-  line-height: 1.05;
-  letter-spacing: 0.5px;
-  color: #94a3b8;
+  font-size: 22.5px;
+  line-height: 1.04;
+  letter-spacing: 0.4px;
+  color: #36412b;
   font-variant-numeric: tabular-nums;
 }
 .vclk-lcd.active .vclk-time {
-  color: #4ade80;
+  color: #141a0e;
 }
 .vclk-lcd.danger.active .vclk-time {
-  color: #fca5a5;
+  color: #b91c1c;
 }
 
-/* TALL VERTICAL 2-HALF ROCKER SWITCH (CLEAR UP=BRIGHT 3D GREEN vs DOWN=DARK SUNKEN) */
-.vclk-rocker-frame {
+/* SEAMLESS 1-PIECE CLEAN WHITE/IVORY VERTICAL ROCKER SWITCH (ZERO BLACK GAPS, #8 SHADOWING) */
+.vclk-rocker-well {
   flex: 1;
-  min-height: 170px;
-  max-height: 360px;
-  background: linear-gradient(180deg, #ff9914 0%, #ea580c 55%, #c2410c 100%);
-  border: 3px solid var(--ink);
-  border-radius: 18px;
-  padding: 6px;
-  box-shadow: 0 5px 0 #7c2d12, inset 0 2px 0 rgba(255, 255, 255, 0.42);
+  min-height: 164px;
+  background: #a89982;
+  border: 2.5px solid #44403c;
+  border-radius: 15px;
+  padding: 2.5px;
+  box-shadow:
+    inset 0 2px 5px rgba(41, 37, 36, 0.45),
+    0 1.5px 0 rgba(255, 255, 255, 0.65);
   display: flex;
+  overflow: hidden;
 }
 .vclk-rocker-body {
   flex: 1;
-  background: #090e1a;
-  border: 2.2px solid #020617;
-  border-radius: 12px;
-  padding: 5px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85);
+  border-radius: 12px;
+  border: 1.8px solid #57534e;
+  background: #f5f0e6;
+  overflow: hidden;
 }
+
+/* SOLID CLEAN WHITE/IVORY 3D SIDE-WALL WITH #8 SUBTLE GREEN EDGE (NO GLARING ORANGE!) */
+.vclk-skirt {
+  flex-shrink: 0;
+  height: 0;
+  width: 100%;
+  transition: height 0.14s cubic-bezier(0.22, 1.48, 0.36, 1);
+  pointer-events: none;
+}
+.vclk-skirt-top {
+  background: linear-gradient(180deg,
+    #15803d 0%, #4ade80 24%, #22c55e 40%,
+    #d1c6b2 46%, #ebe3d3 100%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22), inset 0 -1.5px 0 rgba(255, 255, 255, 0.92);
+}
+.vclk-skirt-bot {
+  background: linear-gradient(180deg,
+    #ebe3d3 0%, #d1c6b2 54%,
+    #22c55e 60%, #4ade80 78%, #15803d 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.92), inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* SUBTLE AMBER ACCENT ONLY WHEN WAITING FOR MANUAL PRESS */
+.vclk-rocker-body.need-punch .vclk-skirt-top {
+  background: linear-gradient(180deg,
+    #b45309 0%, #fbbf24 24%, #d97706 40%,
+    #d1c6b2 46%, #ebe3d3 100%);
+}
+.vclk-rocker-body.need-punch .vclk-skirt-bot {
+  background: linear-gradient(180deg,
+    #ebe3d3 0%, #d1c6b2 54%,
+    #d97706 60%, #fbbf24 78%, #b45309 100%);
+}
+
+/* SUBTLE CRIMSON ACCENT ONLY WHEN < 15s DANGER */
+.vclk-rocker-body.is-danger .vclk-skirt-top {
+  background: linear-gradient(180deg,
+    #991b1b 0%, #f87171 24%, #dc2626 40%,
+    #d1c6b2 46%, #ebe3d3 100%);
+}
+.vclk-rocker-body.is-danger .vclk-skirt-bot {
+  background: linear-gradient(180deg,
+    #ebe3d3 0%, #d1c6b2 54%,
+    #dc2626 60%, #f87171 78%, #991b1b 100%);
+}
+
+/* TOP RAISED HIGH (22px solid ivory wall) | BOTTOM FLAT & FLUSH (0px) */
+.vclk-rocker-body.tilt-top-up .vclk-skirt-top { height: 22px; }
+.vclk-rocker-body.tilt-top-up .vclk-skirt-bot { height: 0; }
+
+/* BOTTOM RAISED HIGH (22px solid ivory wall) | TOP FLAT & FLUSH (0px) */
+.vclk-rocker-body.tilt-bot-up .vclk-skirt-top { height: 0; }
+.vclk-rocker-body.tilt-bot-up .vclk-skirt-bot { height: 22px; }
+
+.vclk-rocker-body.need-punch.tilt-top-up .vclk-skirt-top {
+  animation: vclkSkirtPulse 0.65s ease-in-out infinite alternate;
+}
+.vclk-rocker-body.need-punch.tilt-bot-up .vclk-skirt-bot {
+  animation: vclkSkirtPulse 0.65s ease-in-out infinite alternate;
+}
+@keyframes vclkSkirtPulse {
+  from { height: 20px; }
+  to   { height: 25px; }
+}
+
+/* CONTINUOUS SEAMLESS 1-PIECE WHITE/IVORY FACE WITH #8 SCULPTED DROP-IN SHADOWING */
+.vclk-face {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+.vclk-rocker-body.tilt-top-up .vclk-face {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 42%, #d4ccbd 70%, #b8b0a0 100%);
+  box-shadow:
+    inset 0 2.5px 0 #ffffff,
+    inset 0 -16px 20px rgba(0, 0, 0, 0.34),
+    inset 2.5px 0 0 rgba(255, 255, 255, 0.65),
+    inset -2.5px 0 0 rgba(87, 83, 78, 0.22);
+}
+.vclk-rocker-body.tilt-bot-up .vclk-face {
+  background: linear-gradient(180deg, #b8b0a0 0%, #d4ccbd 30%, #fbf8f1 58%, #ffffff 100%);
+  box-shadow:
+    inset 0 16px 20px rgba(0, 0, 0, 0.34),
+    inset 0 -2.5px 0 #ffffff,
+    inset 2.5px 0 0 rgba(255, 255, 255, 0.65),
+    inset -2.5px 0 0 rgba(87, 83, 78, 0.22);
+}
+
+/* SUBTLE MOLDED CENTER CONTOUR — 1 CONTINUOUS WHITE/IVORY PIECE */
+.vclk-pivot-contour {
+  flex-shrink: 0;
+  height: 3px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(255, 255, 255, 0.85) 60%, rgba(0, 0, 0, 0.08) 100%);
+  pointer-events: none;
+  display: block;
+}
+.vclk-pivot-contour span {
+  display: none;
+}
+
 .vclk-pad {
   flex: 1;
   position: relative;
@@ -861,148 +1003,88 @@ html, body {
   justify-content: center;
   gap: 5px;
   padding: 6px 4px;
-  border-radius: 9px;
-  border: 2.4px solid #020617;
+  background: transparent;
+  border: none;
   cursor: pointer;
   touch-action: manipulation;
-  will-change: transform, opacity;
-  transition: transform 0.13s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.13s, filter 0.12s;
+  transition: opacity 0.14s, background 0.12s;
 }
-.vclk-pad::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 5px;
-  right: 5px;
-  height: 34%;
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.02));
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s;
+.vclk-pad.pad-top { justify-content: flex-start; padding-top: 9px; }
+.vclk-pad.pad-bot { justify-content: flex-end; padding-bottom: 9px; }
+.vclk-pad.is-up:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
-
-/* UP / ACTIVE / RAISED HALF — UNMISTAKABLY BRIGHT & POPPED OUT IN 3D */
-.vclk-pad.is-up {
-  background: linear-gradient(180deg, #6ee7b7 0%, #22c55e 48%, #15803d 100%);
-  color: #ffffff;
-  border-color: #052e16;
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 6px 0 #064e3b, 0 0 14px rgba(34, 197, 94, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.55);
-  z-index: 2;
-}
-.vclk-pad.is-up::before { opacity: 1; }
-.vclk-pad.is-up:hover { filter: brightness(1.08); }
-.vclk-pad.is-up:active {
-  transform: translateY(2px) scale(0.96);
-  box-shadow: 0 1px 0 #064e3b;
-}
-
-/* MANUAL MODE WAITING FOR SLAP — GLOWING GOLD-AMBER */
-.vclk-pad.is-up.need-punch {
-  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #b45309 100%);
-  color: #1b2234;
-  border-color: #451a03;
-  box-shadow: 0 6px 0 #78350f, 0 0 16px rgba(250, 204, 21, 0.65), inset 0 2px 0 rgba(255, 255, 255, 0.7);
-  animation: vclkPulse 0.65s ease-in-out infinite alternate;
-}
-@keyframes vclkPulse {
-  from { transform: translateY(-2px) scale(1.02); }
-  to   { transform: translateY(-4px) scale(1.04); }
-}
-
-/* TIME DANGER (< 15s) — URGENT CRIMSON RED */
-.vclk-pad.is-up.is-danger {
-  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 50%, #b91c1c 100%);
-  color: #ffffff;
-  border-color: #450a0a;
-  box-shadow: 0 6px 0 #7f1d1d, 0 0 16px rgba(239, 68, 68, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.5);
-}
-
-/* DOWN / PRESSED / INACTIVE HALF — DEEP SUNKEN CHARCOAL RECESSED INTO WELL */
 .vclk-pad.is-down {
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  color: #64748b;
-  border-color: #020617;
-  transform: scale(0.955);
-  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  opacity: 0.74;
   cursor: default;
 }
 
-.vclk-led {
-  width: 34px;
-  height: 4.5px;
+/* EMBOSSED TACTILE HORIZONTAL GRIP GROOVES (#8 & #10) */
+.vclk-grip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 58%;
+}
+.vclk-grip span {
+  display: block;
+  height: 2px;
   border-radius: 999px;
-  background: #334155;
+  background: rgba(87, 83, 78, 0.24);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
 }
-.vclk-pad.is-up .vclk-led {
-  background: #fef08a;
-  box-shadow: 0 0 8px #fef08a;
+.vclk-pad.is-down .vclk-grip {
+  opacity: 0.42;
 }
-.vclk-pad.is-up.need-punch .vclk-led {
-  background: #ffffff;
-  box-shadow: 0 0 8px #ffffff;
-}
+
 .vclk-pad-side {
   font-family: var(--font-fat);
   font-size: 13px;
   line-height: 1.05;
   letter-spacing: 0.2px;
+  color: #09090b;
   white-space: nowrap;
 }
+.vclk-pad.is-down .vclk-pad-side {
+  color: #6b655e;
+  opacity: 0.78;
+}
+
+/* CLEAN HIGH-CONTRAST ON (#8 SLEEK DARK+GREEN) VS RETRO OFF (#10) */
 .vclk-pad-state {
   font-family: var(--font-fat);
   font-size: 9px;
-  padding: 2px 6px;
+  line-height: 1.1;
+  letter-spacing: 0.4px;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.45);
   white-space: nowrap;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 .vclk-pad.is-up .vclk-pad-state {
-  background: rgba(5, 46, 22, 0.45);
-  color: #ecfdf5;
+  background: #18181b;
+  color: #ffffff;
+  border: 1.6px solid #22c55e;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
 }
 .vclk-pad.is-up.need-punch .vclk-pad-state {
-  background: rgba(69, 26, 3, 0.22);
-  color: #451a03;
+  background: #18181b;
+  color: #fde047;
+  border: 1.6px solid #f59e0b;
+}
+.vclk-pad.is-up.is-danger .vclk-pad-state {
+  background: #7f1d1d;
+  color: #ffffff;
+  border: 1.6px solid #f87171;
 }
 .vclk-pad.is-down .vclk-pad-state {
-  background: rgba(2, 6, 23, 0.55);
-  color: #64748b;
+  background: rgba(68, 64, 60, 0.08);
+  color: #6b655e;
+  border: 1.4px solid rgba(68, 64, 60, 0.28);
+  border-radius: 5px;
+  padding: 1px 8px;
 }
 
-/* CENTER MECHANICAL PIVOT HINGE WITH DIRECTIONAL ARROW */
-.vclk-hinge {
-  flex-shrink: 0;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 3px;
-}
-.vclk-hinge-line {
-  flex: 1;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #334155, #94a3b8, #334155);
-}
-.vclk-hinge-arrow {
-  font-family: var(--font-fat);
-  font-size: 11px;
-  line-height: 1;
-  color: #4ade80;
-  text-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
-}
-.vclk-rocker-body.need-punch .vclk-hinge-arrow {
-  color: #fde047;
-}
-.vclk-rocker-body.is-danger .vclk-hinge-arrow {
-  color: #f87171;
-}
-
-/* BOTTOM MANUAL TOGGLE & HINT */
+/* INTEGRATED RETRO CREAM MINI CONTROL PILL AT BOTTOM */
 .vclk-footer {
   flex-shrink: 0;
   display: flex;
@@ -1013,32 +1095,126 @@ html, body {
 .vclk-manual-lbl {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 3px 9px;
+  width: 100%;
+  padding: 4px 8px;
   border-radius: 999px;
-  background: rgba(30, 41, 59, 0.9);
-  border: 1.8px solid #475569;
+  background: linear-gradient(180deg, #faf7f0 0%, #e5ddd0 100%);
+  border: 2px solid #44403c;
+  box-shadow: 0 2.5px 0 #78716c;
   font-size: 10.5px;
   font-weight: 800;
-  color: #e2e8f0;
+  color: #1c1917;
   cursor: pointer;
   white-space: nowrap;
 }
+.vclk-manual-lbl:hover { filter: brightness(1.04); }
 .vclk-manual-lbl input {
-  accent-color: #f59e0b;
+  accent-color: #16a34a;
   width: 13px;
   height: 13px;
   cursor: pointer;
 }
 .vclk-hint {
-  font-size: 9.2px;
+  font-size: 9px;
   font-weight: 800;
-  color: #94a3b8;
+  color: #44403c;
   text-align: center;
   line-height: 1.15;
 }
 .vclk-hint.urgent {
-  color: #fde047;
+  color: #b45309;
+}
+
+/* ON-BOARD SIDE-AWARE CHAT BUBBLES (NON-BLOCKING GPU POP-IN) */
+.board-chat-slot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(88%, 350px);
+}
+.board-chat-slot.slot-top {
+  top: 10px;
+}
+.board-chat-slot.slot-bot {
+  bottom: 10px;
+  flex-direction: column-reverse;
+}
+.board-chat-bubble {
+  position: relative;
+  max-width: 100%;
+  padding: 6px 12px 7px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.38);
+  font-size: 13px;
+  line-height: 1.25;
+  word-break: break-word;
+  will-change: transform, opacity;
+  animation: bChatIn 0.18s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.board-chat-bubble.side-w {
+  background: linear-gradient(180deg, #fffefb 0%, #fef3c7 100%);
+  color: #1b2234;
+}
+.board-chat-bubble.side-b {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #f8fafc;
+  border-color: #38bdf8;
+}
+.board-chat-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border: 2.5px solid var(--ink);
+}
+.board-chat-bubble.side-b::after {
+  border-color: #38bdf8;
+}
+.board-chat-slot.slot-top .board-chat-bubble::after {
+  top: -7px;
+  transform: translateX(-50%) rotate(45deg);
+  border-right: none;
+  border-bottom: none;
+}
+.board-chat-slot.slot-bot .board-chat-bubble::after {
+  bottom: -7px;
+  transform: translateX(-50%) rotate(45deg);
+  border-left: none;
+  border-top: none;
+}
+.board-chat-bubble.leaving {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.95);
+}
+.board-chat-slot.slot-bot .board-chat-bubble.leaving {
+  transform: translateY(6px) scale(0.95);
+}
+.bcb-sender {
+  font-family: var(--font-fat);
+  font-size: 10.5px;
+  margin-bottom: 1px;
+  display: block;
+}
+.board-chat-bubble.side-w .bcb-sender { color: #0369a1; }
+.board-chat-bubble.side-b .bcb-sender { color: #fde047; }
+.bcb-text {
+  font-weight: 800;
+}
+@keyframes bChatIn {
+  from { opacity: 0; transform: scale(0.84) translateY(6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 /* PINNED BOTTOM-RIGHT SETUP ACTION BAR */

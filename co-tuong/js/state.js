@@ -51,6 +51,8 @@ const ctx = boardCanvas.getContext('2d');
 const stageSkinDock = document.getElementById('stageSkinDock');
 const stageSkinList = document.getElementById('stageSkinList');
 const reactToast = document.getElementById('reactToast');
+const boardChatTop = document.getElementById('boardChatTop');
+const boardChatBot = document.getElementById('boardChatBot');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
 const drawModeBanner = document.getElementById('drawModeBanner');
@@ -179,7 +181,7 @@ const state = {
   // Multi-Mode Clock & Physical Rocker Switch
   clock: XiangqiClock.createClock(XiangqiClock.loadConfig()),
   clockSide: 'R',
-  manualClock: false,
+  manualClock: true,
   awaitingPunch: false,
   lastClockDom: { rTxt: '', rSub: '', rCls: '', bTxt: '', bSub: '', bCls: '', topTxt: '', topSub: '', botTxt: '', botSub: '', vKey: '' },
 
@@ -453,13 +455,13 @@ function updateClockDOM(force = false) {
     }
     if (rockerStateTop) {
       rockerStateTop.textContent = topUp
-        ? (state.awaitingPunch ? '👇 ẤN ĐỔI GIỜ!' : '▲ ĐANG CHẠY')
-        : '✓ ĐÃ ẤN';
+        ? (state.awaitingPunch ? '⚡ ẤN NGAY!' : (topDisp.danger ? '⚠ SẮP HẾT' : '● ON'))
+        : 'OFF';
     }
     if (rockerStateBot) {
       rockerStateBot.textContent = botUp
-        ? (state.awaitingPunch ? '👇 ẤN ĐỔI GIỜ!' : '▼ ĐANG CHẠY')
-        : '✓ ĐÃ ẤN';
+        ? (state.awaitingPunch ? '⚡ ẤN NGAY!' : (botDisp.danger ? '⚠ SẮP HẾT' : '● ON'))
+        : 'OFF';
     }
     if (rockerArrow) {
       rockerArrow.textContent = topUp ? '▲' : '▼';
@@ -596,6 +598,17 @@ function syncPlayersHUD() {
   if (state.clock.paused) {
     turnStatus.textContent = '⏸️ ĐÃ TẠM DỪNG GIỜ';
     turnStatus.classList.add('waiting');
+    return;
+  }
+  if (state.awaitingPunch) {
+    const waiter = state.clockSide === 'R' ? 'PHE ĐỎ' : 'PHE ĐEN';
+    const canIPunch = state.mode === 'p2p'
+      ? state.clockSide === state.myRole
+      : (state.mode === 'bot' ? state.clockSide === 'R' : true);
+    turnStatus.textContent = canIPunch
+      ? `✋ ${waiter}: BẤM ĐỒNG HỒ (SPACE) ĐỂ ĐỔI LƯỢT!`
+      : `⏳ CHỜ ${waiter} BẤM ĐỒNG HỒ...`;
+    turnStatus.classList.add(canIPunch ? 'danger' : 'waiting');
     return;
   }
 

@@ -14,7 +14,7 @@ function cancelActiveBot() {
 
 function canLocalMoveNow() {
   if (state.gameOver || state.setupMode || state.botThinking || state.pendingPromo || state.undoPending) return false;
-  if (state.clock.paused) return false;
+  if (state.clock.paused || state.awaitingPunch) return false;
   if (state.mode === 'p2p') return state.connected && state.turn === state.myRole;
   if (state.mode === 'bot') return state.turn === 'W';
   if (state.mode === 'local') return !state.localPremoveArmed;
@@ -25,14 +25,15 @@ function getPremoveOwnerSide() {
   if (!state.premoveEnabled || state.gameOver || state.setupMode || state.pendingPromo || state.undoPending) return null;
   if (state.clock.paused) return null;
   if (state.mode === 'p2p') {
-    if (!state.connected || state.turn === state.myRole) return null;
+    if (!state.connected || (state.turn === state.myRole && !state.awaitingPunch)) return null;
+    if (state.awaitingPunch && state.clockSide === state.myRole) return null;
     return state.myRole;
   }
   if (state.mode === 'bot') {
-    if (state.turn !== 'B') return null;
+    if (state.turn !== 'B' || state.awaitingPunch) return null;
     return 'W';
   }
-  if (state.mode === 'local' && state.localPremoveArmed) {
+  if (state.mode === 'local' && state.localPremoveArmed && !state.awaitingPunch) {
     return ChessEngine.oppSide(state.turn);
   }
   return null;
@@ -135,6 +136,8 @@ function resetMatchState(starter = 'W', customPos = null, opts = {}) {
   state.gameOver = false;
   state.winner = null;
   state.endReason = null;
+  state.awaitingPunch = false;
+  state.clockSide = state.turn;
   state.selected = null;
   state.legalMoves = [];
   state.lastMove = null;
@@ -366,7 +369,7 @@ function closePromoPicker() {
   syncPlayersHUD();
 }
 
-function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
+function executeMove(fr, fc, tr, tc, promo = null, broadcast = true, remoteAwaitPunch = false) {
   if (state.gameOver || state.setupMode) return false;
   const piece = state.pos.board[fr][fc];
   if (!piece) return false;
@@ -431,8 +434,14 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
   state.turn = nextTurn;
 
   const isMobileScreen = window.innerWidth <= 820;
-  if (!isMobileScreen && state.manualClock && state.mode !== 'p2p' && !(state.mode === 'bot' && moverSide === 'B')) {
-    // Real-life manual punch mode (desktop only; mobile always auto-clocks)
+  const isRemoteMove = !broadcast && state.mode === 'p2p';
+  const isBotMove = state.mode === 'bot' && moverSide === 'B';
+  const needPunch = isRemoteMove
+    ? Boolean(remoteAwaitPunch)
+    : (!isMobileScreen && state.manualClock && !isBotMove);
+
+  if (needPunch) {
+    // Strict real-life rule: mover must press their clock switch before opponent can move!
     state.clockSide = moverSide;
     state.awaitingPunch = true;
   } else {
@@ -448,6 +457,7 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
         type: 'move',
         fr, fc, tr, tc,
         promo: found.promo || null,
+        awaitingPunch: state.awaitingPunch,
         clockSnap: ChessClock.exportSnapshot(state.clock)
       });
     } catch (e) {}
@@ -463,6 +473,7 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
   if (status.over) {
     clearPremoves(true);
     state.gameOver = true;
+    state.awaitingPunch = false;
     state.winner = status.winner;
     state.endReason = status.reason;
     if (status.winner) state.scores[status.winner]++;
@@ -527,8 +538,29 @@ function punchClockSwitch(clickedSide = null, forceAuto = false) {
   if (!forceAuto && window.innerWidth <= 820) return;
   audio.unlock();
   const active = state.clockSide || state.turn;
-  // Like a real chess clock: only the raised (active) plunger can be pressed down!
-  if (clickedSide && clickedSide !== active) return;
+
+  if (!forceAuto) {
+    if (state.clock.paused) {
+      showToast('⏸️ Đồng hồ đang tạm dừng — nhấn P để tiếp tục!');
+      return;
+    }
+    if (!state.awaitingPunch) {
+      showToast('⚠️ Đi xong 1 nước cờ rồi mới bấm đồng hồ!');
+      return;
+    }
+    if (clickedSide && clickedSide !== active) {
+      showToast('⛔ Không được bấm hộ bên kia! Chỉ bấm phần công tắc của bên vừa đi!');
+      return;
+    }
+    if (state.mode === 'p2p' && active !== state.myRole) {
+      showToast('⛔ Không được bấm hộ đối thủ! Chờ đối thủ tự bấm đồng hồ!');
+      return;
+    }
+    if (state.mode === 'bot' && active === 'B') {
+      showToast('⛔ Không được bấm hộ Máy!');
+      return;
+    }
+  }
 
   if (state.clock.paused) {
     state.clock.paused = false;
@@ -539,6 +571,16 @@ function punchClockSwitch(clickedSide = null, forceAuto = false) {
   state.clockSide = nextSide;
   const wasAwaiting = state.awaitingPunch;
   state.awaitingPunch = false;
+
+  if (state.mode === 'p2p' && state.conn && state.connected && active === state.myRole) {
+    try {
+      state.conn.send({
+        type: 'clockPunch',
+        side: active,
+        clockSnap: ChessClock.exportSnapshot(state.clock)
+      });
+    } catch (e) {}
+  }
 
   triggerRockerSlamFX(active, true);
   syncPlayersHUD();
@@ -666,6 +708,8 @@ function undoOnePly() {
   state.gameOver = false;
   state.winner = null;
   state.endReason = null;
+  state.awaitingPunch = false;
+  state.clockSide = state.turn;
   state.selected = null;
   state.legalMoves = [];
   state.animMove = null;
@@ -1014,6 +1058,13 @@ function handleBoardPointerDown(e) {
       state.selected = null;
       state.legalMoves = [];
     }
+    return;
+  }
+
+  // Block opponent from moving until the mover presses their clock switch!
+  if (state.awaitingPunch && clickedPiece) {
+    const waiter = state.clockSide === 'W' ? 'Phe Trắng' : 'Phe Đen';
+    showToast(`✋ ${waiter} chưa bấm đồng hồ! Phải bấm công tắc trước khi bên kia đi!`);
     return;
   }
 
@@ -1421,12 +1472,13 @@ if (rockerBtnBot) {
 if (chkManualClock) {
   chkManualClock.addEventListener('change', () => {
     state.manualClock = chkManualClock.checked;
-    if (!state.manualClock && state.awaitingPunch) {
-      punchClockSwitch(state.clockSide);
+    const canAutoRelease = state.awaitingPunch && (state.mode !== 'p2p' || state.clockSide === state.myRole);
+    if (!state.manualClock && canAutoRelease) {
+      punchClockSwitch(state.clockSide, true);
     } else {
       syncPlayersHUD();
     }
-    showToast(state.manualClock ? '✋ Đã bật Bấm giờ thủ công — đi xong bấm Space / Công tắc!' : '⚡ Đã chuyển về tự động bấm giờ sau mỗi nước đi!');
+    showToast(state.manualClock ? '✋ Luật thật: Đi xong phải bấm công tắc (Space) mới tới lượt bên kia!' : '⚡ Đã chuyển về tự động bấm giờ sau mỗi nước đi!');
   });
 }
 
@@ -1560,12 +1612,15 @@ reactRow.addEventListener('click', (e) => {
   const msg = btn.dataset.msg;
   audio.playReact();
   showToast(`Bạn: ${msg}`);
+  const side = state.mode === 'p2p' ? state.myRole : (state.mode === 'bot' ? 'W' : state.turn);
+  const senderLabel = `${state.myName} (${side === 'W' ? 'Trắng' : 'Đen'})`;
   appendRoomChat({
-    sender: `${state.myName} (${state.myRole === 'W' ? 'Trắng' : 'Đen'})`,
-    side: state.myRole,
+    sender: senderLabel,
+    side,
     text: msg,
     isMe: true
   });
+  showBoardChatBubble(senderLabel, side, msg);
   if (state.mode === 'p2p' && state.conn && state.connected) {
     try { state.conn.send({ type: 'react', text: msg }); } catch (e) {}
   }
@@ -1592,7 +1647,7 @@ chatQuickBar.addEventListener('click', (e) => {
 
 playerNameInput.addEventListener('change', savePlayerName);
 window.addEventListener('resize', () => {
-  if (window.innerWidth <= 820 && state.awaitingPunch) {
+  if (window.innerWidth <= 820 && state.awaitingPunch && (state.mode !== 'p2p' || state.clockSide === state.myRole)) {
     punchClockSwitch(state.clockSide, true);
   }
   resizeBoardCanvas();

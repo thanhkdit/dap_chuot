@@ -1355,7 +1355,7 @@ const GAMES = [
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: 'Chuột / Chạm • 5 Phòng P2P',
-    description: 'Cờ Tướng chuẩn luật Chiếu bí & Lộ mặt Tướng — có biểu đồ ưu thế Graph, vẽ mũi tên, đặt trước nước đi (Premove), thư viện Khai cuộc/Cờ Thế + xếp bàn FEN & 8 loại đồng hồ bấm giờ!',
+    description: 'Cờ Tướng chuẩn luật Chiếu bí & Lộ mặt Tướng — vẽ mũi tên chiến thuật, đặt trước nước đi (Premove), thư viện Khai cuộc/Cờ Thế + xếp bàn FEN & 8 loại đồng hồ bấm giờ!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Carved Xiangqi board, glowing Sở Hà river, octagonal Ruby-Gold vs Obsidian-Cyan tokens & CHIẾU! starburst
     thumbnailSVG: `
@@ -1532,7 +1532,7 @@ const GAMES = [
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
     controls: 'Chuột / Chạm • 5 Phòng Online',
-    description: 'Cờ Vua chuẩn FIDE — có biểu đồ ưu thế Graph, vẽ mũi tên chiến thuật, đặt trước nước đi (Premove), thư viện Khai cuộc/Cờ Thế + xếp bàn FEN, 8 loại đồng hồ, 3 bộ quân & 5 phòng P2P!',
+    description: 'Cờ Vua chuẩn FIDE — vẽ mũi tên chiến thuật, đặt trước nước đi (Premove), thư viện Khai cuộc/Cờ Thế + xếp bàn FEN, 8 loại đồng hồ, 3 bộ quân & 5 phòng P2P!',
     ctaClass: 'cta-blue',
     // Custom 16:10 inline SVG cover art: Cyber-Royal chess board with Pearl-Gold Sovereign King vs Obsidian-Neon Knight & CHIẾU BÍ! starburst
     thumbnailSVG: `

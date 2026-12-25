@@ -166,6 +166,14 @@ class ChessAudio {
     this.tone(520, 380, 0.18, 'sawtooth', 0.13, 0);
     this.tone(380, 220, 0.26, 'sawtooth', 0.13, 0.16);
   }
+
+  // Crisp mechanical chess-clock seesaw "CLACK!"
+  playClockPunch() {
+    this.unlock();
+    this.noiseBurst(0.032, 0.16, 1600, 0);
+    this.tone(420, 165, 0.045, 'triangle', 0.16, 0);
+    this.tone(190, 95, 0.05, 'sine', 0.14, 0.012);
+  }
 }
 
 const audio = new ChessAudio();

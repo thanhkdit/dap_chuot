@@ -36,8 +36,6 @@ function resizeBoardCanvas() {
   state.boardX = (w - sq * 8) * 0.5;
   state.boardY = (h - sq * 8) * 0.5;
   invalidateBoardCache();
-
-  if (typeof redrawGraphIfVisible === 'function') redrawGraphIfVisible();
 }
 
 function squareToScreen(r, c) {
@@ -294,10 +292,9 @@ function renderChessBoard(now, dt) {
   const staticCanvas = ensureStaticBoardCache();
   ctx.drawImage(staticCanvas, 0, 0, w, h);
 
-  // Determine displayed board (live or historical replay inspection)
-  const isReview = state.reviewPly !== null && state.plySnapshots && state.plySnapshots[state.reviewPly];
-  const dispBoard = isReview ? state.plySnapshots[state.reviewPly].board : state.pos.board;
-  const dispLastMove = isReview ? state.plySnapshots[state.reviewPly].lastMove : state.lastMove;
+  const dispBoard = state.pos.board;
+  const dispLastMove = state.lastMove;
+  const isReview = false;
 
   // 2. Last Move Highlight Squares
   if (dispLastMove) {

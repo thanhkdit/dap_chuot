@@ -1,8 +1,7 @@
 'use strict';
 
 /* =======================================================================
-   CỜ TƯỚNG — TACTICAL TOOLS: EVAL/TIME GRAPH, DRAWING/ARROWS & PREMOVE
-   Event-driven Canvas graph (0% idle CPU cost), crisp Horse L-arrows!
+   CỜ TƯỚNG — BOARD DRAWING HELPERS (ARROWS, HORSE L-ARROWS, HIGHLIGHTS, FREEHAND)
    ======================================================================= */
 const DRAW_COLORS = {
   green: { hex: '#22c55e', fill: 'rgba(34, 197, 94, 0.34)',  arrow: 'rgba(34, 197, 94, 0.9)',   label: 'Xanh lá' },
@@ -12,209 +11,6 @@ const DRAW_COLORS = {
 };
 
 const XiangqiTools = (function () {
-  function clampEval(cp) {
-    return Math.max(-1400, Math.min(1400, cp));
-  }
-
-  function formatEvalText(cp, winnerSide) {
-    if (winnerSide === 'R') return 'Đỏ thắng';
-    if (winnerSide === 'B') return 'Đen thắng';
-    if (Math.abs(cp) >= 1350) return cp > 0 ? '+Sát' : '-Sát';
-    const pts = cp / 100;
-    const sign = pts > 0.05 ? '+' : '';
-    return sign + pts.toFixed(1);
-  }
-
-  function evalToRedPct(cp, winnerSide) {
-    if (winnerSide === 'R') return 100;
-    if (winnerSide === 'B') return 0;
-    const s = 1 / (1 + Math.exp(-cp / 340));
-    return Math.max(4, Math.min(96, Math.round(s * 100)));
-  }
-
-  function renderGraphCanvas(canvas, historyPoints, mode, activePly, hoverPly) {
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(140, Math.floor(rect.width || 200));
-    const h = Math.max(82, Math.floor(rect.height || 104));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-    }
-
-    const g = canvas.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    g.fillStyle = '#0f172a';
-    g.fillRect(0, 0, w, h);
-
-    const padL = 8, padR = 8, padT = 10, padB = 12;
-    const plotW = Math.max(20, w - padL - padR);
-    const plotH = Math.max(20, h - padT - padB);
-    const pts = historyPoints || [];
-
-    if (mode === 'time') {
-      const moves = pts.slice(1);
-      g.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(padL, padT + plotH); g.lineTo(padL + plotW, padT + plotH);
-      g.moveTo(padL, padT + plotH * 0.5); g.lineTo(padL + plotW, padT + plotH * 0.5);
-      g.stroke();
-
-      if (moves.length === 0) {
-        drawEmptyLabel(g, w, h, 'Đi cờ để xem biểu đồ thời gian');
-        return;
-      }
-
-      let maxT = 5;
-      for (let i = 0; i < moves.length; i++) {
-        if (moves[i].timeSec > maxT) maxT = moves[i].timeSec;
-      }
-      const barStep = plotW / Math.max(1, moves.length);
-      const barW = Math.max(2.5, Math.min(14, barStep * 0.72));
-
-      for (let i = 0; i < moves.length; i++) {
-        const m = moves[i];
-        const ratio = Math.min(1, m.timeSec / maxT);
-        const bh = Math.max(3, ratio * plotH);
-        const x = padL + i * barStep + (barStep - barW) * 0.5;
-        const y = padT + plotH - bh;
-        const plyIdx = i + 1;
-        const isFocus = plyIdx === activePly || plyIdx === hoverPly;
-
-        g.fillStyle = m.mover === 'R'
-          ? (isFocus ? '#fef08a' : '#ef4444')
-          : (isFocus ? '#67e8f9' : '#0ea5e9');
-        g.fillRect(x, y, barW, bh);
-        if (isFocus) {
-          g.strokeStyle = '#ffffff';
-          g.lineWidth = 1.4;
-          g.strokeRect(x, y, barW, bh);
-        }
-      }
-
-      g.fillStyle = '#94a3b8';
-      g.font = '700 9.5px "Baloo 2", sans-serif';
-      g.textAlign = 'right';
-      g.textBaseline = 'top';
-      g.fillText(`Max ${maxT.toFixed(1)}s`, w - 5, 2);
-      return;
-    }
-
-    // EVAL AREA GRAPH (Red above midline, Black/Cyan below midline)
-    const midY = padT + plotH * 0.5;
-    g.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(padL, padT + plotH * 0.22); g.lineTo(padL + plotW, padT + plotH * 0.22);
-    g.moveTo(padL, padT + plotH * 0.78); g.lineTo(padL + plotW, padT + plotH * 0.78);
-    g.stroke();
-
-    g.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-    g.setLineDash([4, 3]);
-    g.beginPath();
-    g.moveTo(padL, midY); g.lineTo(padL + plotW, midY);
-    g.stroke();
-    g.setLineDash([]);
-
-    if (pts.length <= 1) {
-      drawEmptyLabel(g, w, h, 'Ưu thế 0.0 — Đi cờ để vẽ đồ thị');
-      return;
-    }
-
-    const n = pts.length;
-    const xOf = (i) => padL + (i / (n - 1)) * plotW;
-    const yOf = (cp) => midY - Math.tanh(clampEval(cp) / 620) * (plotH * 0.46);
-
-    // Red advantage fill (above midline)
-    g.save();
-    g.beginPath();
-    g.rect(padL, padT, plotW, midY - padT);
-    g.clip();
-    g.beginPath();
-    g.moveTo(xOf(0), midY);
-    for (let i = 0; i < n; i++) g.lineTo(xOf(i), yOf(pts[i].cp));
-    g.lineTo(xOf(n - 1), midY);
-    g.closePath();
-    const rGrad = g.createLinearGradient(0, padT, 0, midY);
-    rGrad.addColorStop(0, 'rgba(239, 68, 68, 0.85)');
-    rGrad.addColorStop(1, 'rgba(251, 146, 60, 0.22)');
-    g.fillStyle = rGrad;
-    g.fill();
-    g.restore();
-
-    // Black advantage fill (below midline)
-    g.save();
-    g.beginPath();
-    g.rect(padL, midY, plotW, padT + plotH - midY);
-    g.clip();
-    g.beginPath();
-    g.moveTo(xOf(0), midY);
-    for (let i = 0; i < n; i++) g.lineTo(xOf(i), yOf(pts[i].cp));
-    g.lineTo(xOf(n - 1), midY);
-    g.closePath();
-    const bGrad = g.createLinearGradient(0, midY, 0, padT + plotH);
-    bGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-    bGrad.addColorStop(1, 'rgba(14, 165, 233, 0.82)');
-    g.fillStyle = bGrad;
-    g.fill();
-    g.restore();
-
-    g.strokeStyle = '#ffffff';
-    g.lineWidth = 2.1;
-    g.lineJoin = 'round';
-    g.beginPath();
-    for (let i = 0; i < n; i++) {
-      const x = xOf(i), y = yOf(pts[i].cp);
-      if (i === 0) g.moveTo(x, y);
-      else g.lineTo(x, y);
-    }
-    g.stroke();
-
-    const focusIdx = (hoverPly !== null && hoverPly >= 0 && hoverPly < n)
-      ? hoverPly
-      : ((activePly !== null && activePly >= 0 && activePly < n) ? activePly : n - 1);
-
-    const fx = xOf(focusIdx);
-    const fy = yOf(pts[focusIdx].cp);
-    g.strokeStyle = 'rgba(253, 224, 71, 0.72)';
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(fx, padT); g.lineTo(fx, padT + plotH);
-    g.stroke();
-
-    g.fillStyle = '#fde047';
-    g.strokeStyle = '#1b2234';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(fx, fy, 4.2, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-  }
-
-  function drawEmptyLabel(g, w, h, msg) {
-    g.fillStyle = 'rgba(226, 232, 240, 0.72)';
-    g.font = '700 11px "Baloo 2", sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(msg, w * 0.5, h * 0.5);
-  }
-
-  function hitTestGraphPly(canvas, clientX, ptsLength, mode) {
-    if (!canvas || ptsLength <= 1) return 0;
-    const rect = canvas.getBoundingClientRect();
-    const padL = 8, padR = 8;
-    const plotW = Math.max(20, rect.width - padL - padR);
-    const rx = Math.max(0, Math.min(plotW, clientX - rect.left - padL));
-    if (mode === 'time') {
-      const moves = ptsLength - 1;
-      return Math.max(1, Math.min(moves, Math.floor((rx / plotW) * moves) + 1));
-    }
-    return Math.max(0, Math.min(ptsLength - 1, Math.round((rx / plotW) * (ptsLength - 1))));
-  }
-
   function createDrawStore() {
     return {
       highlights: [], // { r, c, color }
@@ -322,7 +118,6 @@ const XiangqiTools = (function () {
     if (opts.alpha !== undefined) ctx.globalAlpha = opts.alpha;
 
     if (isHorse && !isDashed) {
-      // Xiangqi Horse jumps 1 orthogonal step (leg) then 1 diagonal — or crisp L-bend!
       const horizLong = Math.abs(dx) > Math.abs(dy);
       const ex = horizLong ? (x1 + Math.sign(dx) * cell) : x1;
       const ey = horizLong ? y1 : (y1 + Math.sign(dy) * cell);
@@ -359,15 +154,11 @@ const XiangqiTools = (function () {
 
       ctx.strokeStyle = 'rgba(27, 34, 52, 0.72)';
       ctx.lineWidth = shaftW + 3;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy); ctx.lineTo(tx, ty);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
 
       ctx.strokeStyle = colorSpec;
       ctx.lineWidth = shaftW;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy); ctx.lineTo(tx, ty);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
       ctx.setLineDash([]);
 
       drawArrowHead(ctx, x2, y2, angle, headLen, headHalf, colorSpec);
@@ -411,11 +202,6 @@ const XiangqiTools = (function () {
   }
 
   return {
-    clampEval,
-    formatEvalText,
-    evalToRedPct,
-    renderGraphCanvas,
-    hitTestGraphPly,
     createDrawStore,
     clearDrawings,
     toggleHighlight,

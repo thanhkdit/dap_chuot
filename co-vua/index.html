@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CỜ VUA XÓM TRỌ 2000 - Graph, Vẽ, Premove, Thế Cờ &amp; Đồng Hồ</title>
+  <title>CỜ VUA XÓM TRỌ 2000 - Vẽ, Premove, Thế Cờ &amp; Đồng Hồ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/portal-header.css">
   <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css?v=202605a">
-  <link rel="stylesheet" href="./css/responsive.css?v=202605a">
+  <link rel="stylesheet" href="./css/style.css?v=202605c">
+  <link rel="stylesheet" href="./css/responsive.css?v=202605c">
 </head>
 <body>
   <script src="../shared/portal-header.js"></script>
@@ -45,7 +45,7 @@
         <div class="lobby-hero">
           <div class="lobby-hero-txt">
             <h2 class="soft-shadow">ĐẤU CỜ VUA QUÂN PHÁ CÁCH</h2>
-            <p>Chuẩn luật FIDE • Biểu đồ ưu thế Graph • Vẽ mũi tên chiến thuật • Đặt trước nước đi (Premove) • Xếp thế cờ &amp; 8 loại đồng hồ!</p>
+            <p>Chuẩn luật FIDE • Vẽ mũi tên chiến thuật • Đặt trước nước đi (Premove) • Xếp thế cờ &amp; 8 loại đồng hồ thi đấu!</p>
           </div>
           <div class="name-input-wrap">
             <label for="playerNameInput">Tên bạn:</label>
@@ -154,10 +154,10 @@
             <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Vua 8x8"></canvas>
             <div class="react-toast" id="reactToast">🔥 Chiếu Vua!</div>
 
-            <!-- Historical Ply Review Banner -->
-            <div class="stage-pill-banner review-banner hidden" id="reviewBanner">
-              <span id="reviewBannerTxt">👁️ Đang xem nước 0</span>
-              <button class="spb-btn" id="btnExitReview" type="button">↩️ Về hiện tại</button>
+            <!-- Draw Mode Banner (so left-click drawing never surprises player!) -->
+            <div class="stage-pill-banner review-banner hidden" id="drawModeBanner">
+              <span>✏️ Đang ở chế độ vẽ</span>
+              <button class="spb-btn" id="btnExitDrawMode" type="button">👆 Quay lại đi cờ</button>
             </div>
 
             <!-- Custom Setup Mode Banner -->
@@ -172,53 +172,43 @@
             </button>
           </div>
 
-          <!-- IN-STAGE TACTICAL SIDE DOCK (GRAPH, DRAW/PREMOVE, SETUPS, CLOCKS + SKINS) -->
+          <!-- IN-STAGE TACTICAL SIDE DOCK (CLOCK SWITCH + DRAW/PREMOVE, SETUPS, CLOCKS + SKINS) -->
           <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Bảng công cụ chiến thuật Cờ Vua">
+            <!-- PHYSICAL REAL-LIFE CHESS CLOCK ROCKER SWITCH -->
+            <div class="clock-rocker-unit" id="clockRockerUnit" aria-label="Công tắc đồng hồ bấm giờ">
+              <div class="cru-head">
+                <span class="cru-title">⏱️ CÔNG TẮC BẤM GIỜ</span>
+                <label class="cru-manual-lbl" title="Bật để tự bấm công tắc (Space) sau mỗi nước đi như đánh cờ thật!">
+                  <input type="checkbox" id="chkManualClock">
+                  <span>Bấm tay</span>
+                </label>
+              </div>
+              <div class="cru-housing">
+                <button class="cru-plunger side-w raised" id="rockerBtnW" data-rside="W" type="button" title="Bấm giờ Phe Trắng (Phím Space)">
+                  <span class="cru-led" aria-hidden="true"></span>
+                  <span class="cru-side">♔ TRẮNG</span>
+                  <span class="cru-time" id="rockerTimeW">05:00</span>
+                </button>
+                <div class="cru-pivot" aria-hidden="true"></div>
+                <button class="cru-plunger side-b pressed" id="rockerBtnB" data-rside="B" type="button" title="Bấm giờ Phe Đen (Phím Space)">
+                  <span class="cru-led" aria-hidden="true"></span>
+                  <span class="cru-side">♚ ĐEN</span>
+                  <span class="cru-time" id="rockerTimeB">05:00</span>
+                </button>
+              </div>
+              <div class="cru-hint" id="rockerHint">Bấm nút đang nhô lên hoặc phím <b>Space</b></div>
+            </div>
+
             <div class="dock-tabs" id="dockTabs" role="tablist">
-              <button class="dock-tab active" data-tab="graph" type="button" title="Biểu đồ ưu thế & lịch sử nước đi">📈 <span>Graph</span></button>
-              <button class="dock-tab" data-tab="draw" type="button" title="Vẽ mũi tên, bút tự do & Đặt trước nước đi">✏️ <span>Vẽ</span></button>
+              <button class="dock-tab active" data-tab="draw" type="button" title="Vẽ mũi tên, bút tự do & Đặt trước nước đi">✏️ <span>Vẽ</span></button>
               <button class="dock-tab" data-tab="setup" type="button" title="Triển khai khai cuộc, cờ thế & Xếp bàn cờ">♟️ <span>Thế cờ</span></button>
               <button class="dock-tab" data-tab="clock" type="button" title="Các loại đồng hồ bấm giờ">⏱️ <span>Giờ</span></button>
               <button class="dock-collapse-btn" id="btnDockCollapse" type="button" title="Thu gọn bảng công cụ">✖</button>
             </div>
 
             <div class="dock-body" id="dockBody">
-              <!-- TAB 1: EVALUATION & TIME GRAPH + REPLAY -->
-              <div class="dock-pane" id="paneGraph">
-                <div class="eval-bar-wrap">
-                  <div class="eval-bar-head">
-                    <span class="eval-side-lbl" id="evalSideText">⚖️ Thế trận cân bằng</span>
-                    <span class="eval-score-badge" id="evalScoreBadge">0.0</span>
-                  </div>
-                  <div class="eval-bar-track">
-                    <div class="eval-bar-fill" id="evalBarFill" style="width:50%;"></div>
-                  </div>
-                </div>
-
-                <div class="sub-seg" id="graphModeSeg">
-                  <button class="sub-seg-btn active" data-gmode="eval" type="button">📈 Ưu thế</button>
-                  <button class="sub-seg-btn" data-gmode="time" type="button">⏱️ Giây/nước</button>
-                </div>
-
-                <div class="graph-box">
-                  <canvas class="graph-canvas" id="graphCanvas"></canvas>
-                  <div class="graph-hover-info" id="graphHoverInfo">Bấm lên biểu đồ để xem lại nước đi</div>
-                </div>
-
-                <div class="replay-bar">
-                  <button class="rep-btn" id="btnRepFirst" type="button" title="Nước đầu">⏮</button>
-                  <button class="rep-btn" id="btnRepPrev" type="button" title="Lùi 1 nước">◀</button>
-                  <button class="rep-btn" id="btnRepNext" type="button" title="Tiến 1 nước">▶</button>
-                  <button class="rep-btn" id="btnRepLast" type="button" title="Về hiện tại">⏭</button>
-                </div>
-
-                <div class="move-list-box" id="moveListBox">
-                  <div class="move-list-empty">Chưa có nước đi nào</div>
-                </div>
-              </div>
-
-              <!-- TAB 2: DRAWING ANNOTATIONS & PREMOVE -->
-              <div class="dock-pane hidden" id="paneDraw">
+              <!-- TAB 1: DRAWING ANNOTATIONS & PREMOVE -->
+              <div class="dock-pane" id="paneDraw">
                 <div class="dock-sec-title">✏️ VẼ CHIẾN THUẬT</div>
                 <div class="draw-tools-grid" id="drawToolGroup">
                   <button class="dt-btn active" data-dtool="play" type="button">👆 Chơi</button>
@@ -449,17 +439,17 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=202605a"></script>
-  <script src="./js/audio.js?v=202605a"></script>
-  <script src="./js/engine.js?v=202605a"></script>
-  <script src="./js/pieces.js?v=202605a"></script>
-  <script src="./js/clock.js?v=202605a"></script>
-  <script src="./js/setups.js?v=202605a"></script>
-  <script src="./js/tools.js?v=202605a"></script>
-  <script src="./js/state.js?v=202605a"></script>
-  <script src="./js/online.js?v=202605a"></script>
-  <script src="./js/ai.js?v=202605a"></script>
-  <script src="./js/renderer.js?v=202605a"></script>
-  <script src="./js/main.js?v=202605a"></script>
+  <script src="./js/config.js?v=202605c"></script>
+  <script src="./js/audio.js?v=202605c"></script>
+  <script src="./js/engine.js?v=202605c"></script>
+  <script src="./js/pieces.js?v=202605c"></script>
+  <script src="./js/clock.js?v=202605c"></script>
+  <script src="./js/setups.js?v=202605c"></script>
+  <script src="./js/tools.js?v=202605c"></script>
+  <script src="./js/state.js?v=202605c"></script>
+  <script src="./js/online.js?v=202605c"></script>
+  <script src="./js/ai.js?v=202605c"></script>
+  <script src="./js/renderer.js?v=202605c"></script>
+  <script src="./js/main.js?v=202605c"></script>
 </body>
 </html>

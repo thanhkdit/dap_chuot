@@ -53,30 +53,22 @@ const stageSkinList = document.getElementById('stageSkinList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
-const reviewBanner = document.getElementById('reviewBanner');
-const reviewBannerTxt = document.getElementById('reviewBannerTxt');
-const btnExitReview = document.getElementById('btnExitReview');
+const drawModeBanner = document.getElementById('drawModeBanner');
+const btnExitDrawMode = document.getElementById('btnExitDrawMode');
 const setupBanner = document.getElementById('setupBanner');
 
-// Tactical Side Dock DOM
+// Tactical Side Dock & Physical Clock Switch DOM
 const dockTabs = document.getElementById('dockTabs');
 const btnDockCollapse = document.getElementById('btnDockCollapse');
-const paneGraph = document.getElementById('paneGraph');
 const paneDraw = document.getElementById('paneDraw');
 const paneSetup = document.getElementById('paneSetup');
 const paneClock = document.getElementById('paneClock');
-
-const evalSideText = document.getElementById('evalSideText');
-const evalScoreBadge = document.getElementById('evalScoreBadge');
-const evalBarFill = document.getElementById('evalBarFill');
-const graphModeSeg = document.getElementById('graphModeSeg');
-const graphCanvas = document.getElementById('graphCanvas');
-const graphHoverInfo = document.getElementById('graphHoverInfo');
-const btnRepFirst = document.getElementById('btnRepFirst');
-const btnRepPrev = document.getElementById('btnRepPrev');
-const btnRepNext = document.getElementById('btnRepNext');
-const btnRepLast = document.getElementById('btnRepLast');
-const moveListBox = document.getElementById('moveListBox');
+const rockerBtnR = document.getElementById('rockerBtnR');
+const rockerBtnB = document.getElementById('rockerBtnB');
+const rockerTimeR = document.getElementById('rockerTimeR');
+const rockerTimeB = document.getElementById('rockerTimeB');
+const rockerHint = document.getElementById('rockerHint');
+const chkManualClock = document.getElementById('chkManualClock');
 
 const drawToolGroup = document.getElementById('drawToolGroup');
 const drawColorGroup = document.getElementById('drawColorGroup');
@@ -171,19 +163,15 @@ const state = {
   capturedByBlack: [],
   scores: { R: 0, B: 0 },
 
-  // Multi-Mode Clock
+  // Multi-Mode Clock & Physical Rocker Switch
   clock: XiangqiClock.createClock(XiangqiClock.loadConfig()),
-  lastClockDom: { rTxt: '', rSub: '', rCls: '', bTxt: '', bSub: '', bCls: '' },
+  clockSide: 'R',
+  manualClock: false,
+  awaitingPunch: false,
+  lastClockDom: { rTxt: '', rSub: '', rCls: '', bTxt: '', bSub: '', bCls: '', rrCls: '', rbCls: '' },
 
-  // Evaluation & Time Graph + Replay Inspector
-  activeDockTab: 'graph',
-  graphMode: 'eval',
-  graphPoints: [],
-  plySnapshots: [],
-  reviewPly: null,
-  graphHoverPly: null,
-
-  // Drawing / Annotations
+  // Tactical Dock & Drawing / Annotations
+  activeDockTab: 'draw',
   drawStore: XiangqiTools.createDrawStore(),
   drawTool: 'play',
   drawColor: 'green',
@@ -382,30 +370,62 @@ function syncCustomClockFields() {
 }
 
 function updateClockDOM(force = false) {
+  const activeClkSide = state.clockSide || state.turn;
   const isLive = !state.gameOver && !state.setupMode && state.clock.running && !state.clock.paused &&
     (state.mode !== 'p2p' || state.connected);
-  const rDisp = XiangqiClock.getDisplay(state.clock, 'R', isLive && state.turn === 'R');
-  const bDisp = XiangqiClock.getDisplay(state.clock, 'B', isLive && state.turn === 'B');
+  const rDisp = XiangqiClock.getDisplay(state.clock, 'R', isLive && activeClkSide === 'R');
+  const bDisp = XiangqiClock.getDisplay(state.clock, 'B', isLive && activeClkSide === 'B');
 
   const rCls = 'p-clock' +
-    (isLive && state.turn === 'R' ? ' active' : '') +
+    (isLive && activeClkSide === 'R' ? ' active' : '') +
     (rDisp.danger ? ' danger' : '') +
     (rDisp.inDelay ? ' in-delay' : '') +
     (rDisp.inByo ? ' in-byo' : '');
   const bCls = 'p-clock' +
-    (isLive && state.turn === 'B' ? ' active' : '') +
+    (isLive && activeClkSide === 'B' ? ' active' : '') +
     (bDisp.danger ? ' danger' : '') +
     (bDisp.inDelay ? ' in-delay' : '') +
     (bDisp.inByo ? ' in-byo' : '');
 
   const d = state.lastClockDom;
-  if (force || d.rTxt !== rDisp.text) { clockRed.textContent = rDisp.text; d.rTxt = rDisp.text; }
+  if (force || d.rTxt !== rDisp.text) {
+    clockRed.textContent = rDisp.text;
+    if (rockerTimeR) rockerTimeR.textContent = rDisp.text;
+    d.rTxt = rDisp.text;
+  }
   if (force || d.rSub !== rDisp.sub) { clockSubRed.textContent = rDisp.sub; d.rSub = rDisp.sub; }
   if (force || d.rCls !== rCls) { clockBoxRed.className = rCls; d.rCls = rCls; }
 
-  if (force || d.bTxt !== bDisp.text) { clockBlack.textContent = bDisp.text; d.bTxt = bDisp.text; }
+  if (force || d.bTxt !== bDisp.text) {
+    clockBlack.textContent = bDisp.text;
+    if (rockerTimeB) rockerTimeB.textContent = bDisp.text;
+    d.bTxt = bDisp.text;
+  }
   if (force || d.bSub !== bDisp.sub) { clockSubBlack.textContent = bDisp.sub; d.bSub = bDisp.sub; }
   if (force || d.bCls !== bCls) { clockBoxBlack.className = bCls; d.bCls = bCls; }
+
+  const rrCls = 'cru-plunger side-r ' + (activeClkSide === 'R' ? 'raised' : 'pressed') +
+    (rDisp.danger ? ' danger' : '') +
+    (state.awaitingPunch && activeClkSide === 'R' ? ' need-punch' : '');
+  const rbCls = 'cru-plunger side-b ' + (activeClkSide === 'B' ? 'raised' : 'pressed') +
+    (bDisp.danger ? ' danger' : '') +
+    (state.awaitingPunch && activeClkSide === 'B' ? ' need-punch' : '');
+
+  if (rockerBtnR && (force || d.rrCls !== rrCls)) { rockerBtnR.className = rrCls; d.rrCls = rrCls; }
+  if (rockerBtnB && (force || d.rbCls !== rbCls)) { rockerBtnB.className = rbCls; d.rbCls = rbCls; }
+
+  if (rockerHint && force) {
+    if (state.awaitingPunch) {
+      rockerHint.innerHTML = '👆 Đã đi xong — bấm <b>Công tắc / Space</b> để đổi giờ!';
+      rockerHint.classList.add('urgent');
+    } else if (state.manualClock) {
+      rockerHint.innerHTML = 'Chế độ thật: Đi xong bấm <b>Công tắc / Space</b>!';
+      rockerHint.classList.remove('urgent');
+    } else {
+      rockerHint.innerHTML = 'Bấm nút đang nhô lên hoặc phím <b>Space</b>';
+      rockerHint.classList.remove('urgent');
+    }
+  }
 }
 
 function showToast(msg) {

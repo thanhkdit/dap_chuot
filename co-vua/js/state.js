@@ -53,30 +53,22 @@ const stageSkinList = document.getElementById('stageSkinList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
-const reviewBanner = document.getElementById('reviewBanner');
-const reviewBannerTxt = document.getElementById('reviewBannerTxt');
-const btnExitReview = document.getElementById('btnExitReview');
+const drawModeBanner = document.getElementById('drawModeBanner');
+const btnExitDrawMode = document.getElementById('btnExitDrawMode');
 const setupBanner = document.getElementById('setupBanner');
 
-// Tactical Side Dock DOM
+// Tactical Side Dock & Physical Clock Switch DOM
 const dockTabs = document.getElementById('dockTabs');
 const btnDockCollapse = document.getElementById('btnDockCollapse');
-const paneGraph = document.getElementById('paneGraph');
 const paneDraw = document.getElementById('paneDraw');
 const paneSetup = document.getElementById('paneSetup');
 const paneClock = document.getElementById('paneClock');
-
-const evalSideText = document.getElementById('evalSideText');
-const evalScoreBadge = document.getElementById('evalScoreBadge');
-const evalBarFill = document.getElementById('evalBarFill');
-const graphModeSeg = document.getElementById('graphModeSeg');
-const graphCanvas = document.getElementById('graphCanvas');
-const graphHoverInfo = document.getElementById('graphHoverInfo');
-const btnRepFirst = document.getElementById('btnRepFirst');
-const btnRepPrev = document.getElementById('btnRepPrev');
-const btnRepNext = document.getElementById('btnRepNext');
-const btnRepLast = document.getElementById('btnRepLast');
-const moveListBox = document.getElementById('moveListBox');
+const rockerBtnW = document.getElementById('rockerBtnW');
+const rockerBtnB = document.getElementById('rockerBtnB');
+const rockerTimeW = document.getElementById('rockerTimeW');
+const rockerTimeB = document.getElementById('rockerTimeB');
+const rockerHint = document.getElementById('rockerHint');
+const chkManualClock = document.getElementById('chkManualClock');
 
 const drawToolGroup = document.getElementById('drawToolGroup');
 const drawColorGroup = document.getElementById('drawColorGroup');
@@ -179,19 +171,15 @@ const state = {
   capturedByBlack: [],
   scores: { W: 0, B: 0 },
 
-  // Multi-Mode Clock
+  // Multi-Mode Clock & Physical Rocker Switch
   clock: ChessClock.createClock(ChessClock.loadConfig()),
-  lastClockDom: { wTxt: '', wSub: '', wCls: '', bTxt: '', bSub: '', bCls: '' },
+  clockSide: 'W',        // Which side's clock is currently ticking
+  manualClock: false,    // True = must physically punch switch/Space after moving
+  awaitingPunch: false,  // True = move made in manualClock mode, waiting for punch!
+  lastClockDom: { wTxt: '', wSub: '', wCls: '', bTxt: '', bSub: '', bCls: '', rwCls: '', rbCls: '' },
 
-  // Evaluation & Time Graph + Replay Inspector
-  activeDockTab: 'graph',
-  graphMode: 'eval',     // 'eval' | 'time'
-  graphPoints: [],       // [{ ply, cp, san, mover, timeSec }]
-  plySnapshots: [],      // [{ board, lastMove }]
-  reviewPly: null,       // null (live) | 0..N
-  graphHoverPly: null,
-
-  // Drawing / Annotations
+  // Tactical Dock & Drawing / Annotations
+  activeDockTab: 'draw',
   drawStore: ChessTools.createDrawStore(),
   drawTool: 'play',      // 'play' | 'arrow' | 'brush' | 'erase'
   drawColor: 'green',    // 'green' | 'red' | 'blue' | 'amber'
@@ -390,30 +378,62 @@ function syncCustomClockFields() {
 }
 
 function updateClockDOM(force = false) {
+  const activeClkSide = state.clockSide || state.turn;
   const isLive = !state.gameOver && !state.setupMode && state.clock.running && !state.clock.paused &&
     (state.mode !== 'p2p' || state.connected);
-  const wDisp = ChessClock.getDisplay(state.clock, 'W', isLive && state.turn === 'W');
-  const bDisp = ChessClock.getDisplay(state.clock, 'B', isLive && state.turn === 'B');
+  const wDisp = ChessClock.getDisplay(state.clock, 'W', isLive && activeClkSide === 'W');
+  const bDisp = ChessClock.getDisplay(state.clock, 'B', isLive && activeClkSide === 'B');
 
   const wCls = 'p-clock' +
-    (isLive && state.turn === 'W' ? ' active' : '') +
+    (isLive && activeClkSide === 'W' ? ' active' : '') +
     (wDisp.danger ? ' danger' : '') +
     (wDisp.inDelay ? ' in-delay' : '') +
     (wDisp.inByo ? ' in-byo' : '');
   const bCls = 'p-clock' +
-    (isLive && state.turn === 'B' ? ' active' : '') +
+    (isLive && activeClkSide === 'B' ? ' active' : '') +
     (bDisp.danger ? ' danger' : '') +
     (bDisp.inDelay ? ' in-delay' : '') +
     (bDisp.inByo ? ' in-byo' : '');
 
   const d = state.lastClockDom;
-  if (force || d.wTxt !== wDisp.text) { clockWhite.textContent = wDisp.text; d.wTxt = wDisp.text; }
+  if (force || d.wTxt !== wDisp.text) {
+    clockWhite.textContent = wDisp.text;
+    if (rockerTimeW) rockerTimeW.textContent = wDisp.text;
+    d.wTxt = wDisp.text;
+  }
   if (force || d.wSub !== wDisp.sub) { clockSubWhite.textContent = wDisp.sub; d.wSub = wDisp.sub; }
   if (force || d.wCls !== wCls) { clockBoxWhite.className = wCls; d.wCls = wCls; }
 
-  if (force || d.bTxt !== bDisp.text) { clockBlack.textContent = bDisp.text; d.bTxt = bDisp.text; }
+  if (force || d.bTxt !== bDisp.text) {
+    clockBlack.textContent = bDisp.text;
+    if (rockerTimeB) rockerTimeB.textContent = bDisp.text;
+    d.bTxt = bDisp.text;
+  }
   if (force || d.bSub !== bDisp.sub) { clockSubBlack.textContent = bDisp.sub; d.bSub = bDisp.sub; }
   if (force || d.bCls !== bCls) { clockBoxBlack.className = bCls; d.bCls = bCls; }
+
+  const rwCls = 'cru-plunger side-w ' + (activeClkSide === 'W' ? 'raised' : 'pressed') +
+    (wDisp.danger ? ' danger' : '') +
+    (state.awaitingPunch && activeClkSide === 'W' ? ' need-punch' : '');
+  const rbCls = 'cru-plunger side-b ' + (activeClkSide === 'B' ? 'raised' : 'pressed') +
+    (bDisp.danger ? ' danger' : '') +
+    (state.awaitingPunch && activeClkSide === 'B' ? ' need-punch' : '');
+
+  if (rockerBtnW && (force || d.rwCls !== rwCls)) { rockerBtnW.className = rwCls; d.rwCls = rwCls; }
+  if (rockerBtnB && (force || d.rbCls !== rbCls)) { rockerBtnB.className = rbCls; d.rbCls = rbCls; }
+
+  if (rockerHint && force) {
+    if (state.awaitingPunch) {
+      rockerHint.innerHTML = '👆 Đã đi xong — bấm <b>Công tắc / Space</b> để đổi giờ!';
+      rockerHint.classList.add('urgent');
+    } else if (state.manualClock) {
+      rockerHint.innerHTML = 'Chế độ thật: Đi xong bấm <b>Công tắc / Space</b>!';
+      rockerHint.classList.remove('urgent');
+    } else {
+      rockerHint.innerHTML = 'Bấm nút đang nhô lên hoặc phím <b>Space</b>';
+      rockerHint.classList.remove('urgent');
+    }
+  }
 }
 
 function showToast(msg) {

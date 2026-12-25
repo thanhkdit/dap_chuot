@@ -44,7 +44,7 @@
     border-bottom: 2.5px solid var(--ink);
   }
   .dock-tabs {
-    grid-template-columns: repeat(4, 1fr) auto;
+    grid-template-columns: repeat(3, 1fr) auto;
   }
   .dock-tab {
     flex-direction: row;
@@ -54,7 +54,24 @@
   }
   .stage-theme-dock:not(.mobile-open) .dock-body,
   .stage-theme-dock:not(.mobile-open) .dock-skin-footer,
-  .stage-theme-dock:not(.mobile-open) .dock-collapse-btn {
+  .stage-theme-dock:not(.mobile-open) .dock-collapse-btn,
+  .stage-theme-dock:not(.mobile-open) .cru-head,
+  .stage-theme-dock:not(.mobile-open) .cru-hint {
+    display: none;
+  }
+  .stage-theme-dock:not(.mobile-open) .clock-rocker-unit {
+    padding: 3px 4px;
+    border-radius: 10px;
+  }
+  .stage-theme-dock:not(.mobile-open) .cru-housing {
+    padding: 6px 3px 3px;
+  }
+  .stage-theme-dock:not(.mobile-open) .cru-plunger {
+    padding: 3px 3px 2px;
+    flex-direction: row;
+    gap: 5px;
+  }
+  .stage-theme-dock:not(.mobile-open) .cru-led {
     display: none;
   }
   .stage-theme-dock.mobile-open {

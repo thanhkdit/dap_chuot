@@ -14,7 +14,6 @@ function cancelActiveBot() {
 
 function canLocalMoveNow() {
   if (state.gameOver || state.setupMode || state.botThinking || state.pendingPromo || state.undoPending) return false;
-  if (state.reviewPly !== null) return false;
   if (state.clock.paused) return false;
   if (state.mode === 'p2p') return state.connected && state.turn === state.myRole;
   if (state.mode === 'bot') return state.turn === 'W';
@@ -24,7 +23,7 @@ function canLocalMoveNow() {
 
 function getPremoveOwnerSide() {
   if (!state.premoveEnabled || state.gameOver || state.setupMode || state.pendingPromo || state.undoPending) return null;
-  if (state.reviewPly !== null || state.clock.paused) return null;
+  if (state.clock.paused) return null;
   if (state.mode === 'p2p') {
     if (!state.connected || state.turn === state.myRole) return null;
     return state.myRole;
@@ -37,6 +36,15 @@ function getPremoveOwnerSide() {
     return ChessEngine.oppSide(state.turn);
   }
   return null;
+}
+
+function setDrawTool(tool) {
+  state.drawTool = tool || 'play';
+  if (drawToolGroup) {
+    drawToolGroup.querySelectorAll('[data-dtool]').forEach(b => b.classList.toggle('active', b.dataset.dtool === state.drawTool));
+  }
+  boardCanvas.style.cursor = state.drawTool === 'play' ? 'pointer' : 'crosshair';
+  if (drawModeBanner) drawModeBanner.classList.toggle('hidden', state.drawTool === 'play' || state.setupMode);
 }
 
 function clearPremoves(silent = true) {
@@ -73,10 +81,7 @@ function enterPlayScreen(pillText, modeLabel) {
   overlayWait.classList.add('hidden');
   overlayPromo.classList.add('hidden');
   if (overlayUndo) overlayUndo.classList.add('hidden');
-  requestAnimationFrame(() => {
-    resizeBoardCanvas();
-    redrawGraphIfVisible();
-  });
+  requestAnimationFrame(resizeBoardCanvas);
 }
 
 function backToLobby() {
@@ -86,11 +91,11 @@ function backToLobby() {
   state.setupMode = false;
   state.setupBackup = null;
   state.localPremoveArmed = false;
+  setDrawTool('play');
   clearPremoves(true);
   ChessTools.clearDrawings(state.drawStore);
   if (overlayUndo) overlayUndo.classList.add('hidden');
   if (setupBanner) setupBanner.classList.add('hidden');
-  if (reviewBanner) reviewBanner.classList.add('hidden');
   exitSetupUIOnly();
   cleanupP2P();
   state.mode = 'lobby';
@@ -111,137 +116,6 @@ function backToLobby() {
 }
 
 /* =======================================================================
-   GRAPH, EVAL BAR & HISTORICAL REPLAY INSPECTOR
-   ======================================================================= */
-function cloneBoardMatrix(board) {
-  return board.map(row => row.slice());
-}
-
-function resetGraphAndSnapshots() {
-  const initCp = ChessAI.evaluate(state.pos, 'W');
-  state.graphPoints = [{ ply: 0, cp: initCp, san: 'Khởi đầu', mover: null, timeSec: 0 }];
-  state.plySnapshots = [{ board: cloneBoardMatrix(state.pos.board), lastMove: null }];
-  state.reviewPly = null;
-  state.graphHoverPly = null;
-  syncReviewBanner();
-  refreshGraphAndMovesUI();
-}
-
-function recordPlyTelemetry(san, moverSide, timeSec, status) {
-  let cp = ChessAI.evaluate(state.pos, 'W');
-  if (status && status.over) {
-    if (status.winner === 'W') cp = 1500;
-    else if (status.winner === 'B') cp = -1500;
-    else cp = 0;
-  }
-  const ply = state.graphPoints.length;
-  state.graphPoints.push({ ply, cp, san, mover: moverSide, timeSec });
-  state.plySnapshots.push({
-    board: cloneBoardMatrix(state.pos.board),
-    lastMove: state.lastMove ? { ...state.lastMove } : null
-  });
-  state.reviewPly = null;
-  state.graphHoverPly = null;
-  syncReviewBanner();
-  refreshGraphAndMovesUI();
-}
-
-function popPlyTelemetry() {
-  if (state.graphPoints.length > 1) state.graphPoints.pop();
-  if (state.plySnapshots.length > 1) state.plySnapshots.pop();
-  state.reviewPly = null;
-  state.graphHoverPly = null;
-  syncReviewBanner();
-  refreshGraphAndMovesUI();
-}
-
-function setReviewPly(ply) {
-  const maxPly = state.plySnapshots.length - 1;
-  if (ply === null || ply >= maxPly) {
-    state.reviewPly = null;
-  } else {
-    state.reviewPly = Math.max(0, ply);
-  }
-  syncReviewBanner();
-  redrawGraphIfVisible();
-  syncMoveListActive();
-}
-
-function syncReviewBanner() {
-  if (!reviewBanner) return;
-  if (state.reviewPly === null) {
-    reviewBanner.classList.add('hidden');
-  } else {
-    const pt = state.graphPoints[state.reviewPly];
-    const lbl = pt ? `Nước ${state.reviewPly}/${state.plySnapshots.length - 1} (${pt.san})` : `Nước ${state.reviewPly}`;
-    reviewBannerTxt.textContent = `👁️ Đang xem: ${lbl}`;
-    reviewBanner.classList.remove('hidden');
-  }
-}
-
-function syncMoveListActive() {
-  if (!moveListBox) return;
-  const focus = state.reviewPly !== null ? state.reviewPly : (state.graphPoints.length - 1);
-  moveListBox.querySelectorAll('.mv-chip').forEach(ch => {
-    ch.classList.toggle('active', Number(ch.dataset.ply) === focus);
-  });
-}
-
-function refreshGraphAndMovesUI() {
-  const pts = state.graphPoints;
-  const focusIdx = state.reviewPly !== null ? state.reviewPly : (pts.length - 1);
-  const cur = pts[focusIdx] || { cp: 0, san: 'Khởi đầu', timeSec: 0 };
-  const winnerForBar = (state.reviewPly === null && state.gameOver) ? state.winner : null;
-
-  if (evalScoreBadge) evalScoreBadge.textContent = ChessTools.formatEvalText(cur.cp, winnerForBar);
-  if (evalBarFill) evalBarFill.style.width = ChessTools.evalToWhitePct(cur.cp, winnerForBar) + '%';
-  if (evalSideText) {
-    if (winnerForBar === 'W') evalSideText.textContent = '🏆 Phe Trắng thắng!';
-    else if (winnerForBar === 'B') evalSideText.textContent = '🏆 Phe Đen thắng!';
-    else if (cur.cp > 120) evalSideText.textContent = '♔ Trắng đang ưu thế';
-    else if (cur.cp < -120) evalSideText.textContent = '♚ Đen đang ưu thế';
-    else evalSideText.textContent = '⚖️ Thế trận cân bằng';
-  }
-
-  if (moveListBox) {
-    if (pts.length <= 1) {
-      moveListBox.innerHTML = '<div class="move-list-empty">Chưa có nước đi nào</div>';
-    } else {
-      let html = '';
-      for (let i = 1; i < pts.length; i++) {
-        const p = pts[i];
-        if (i % 2 === 1) html += `<span class="mv-num">${Math.ceil(i / 2)}.</span>`;
-        const isAct = i === focusIdx;
-        html += `<button class="mv-chip${isAct ? ' active' : ''}" data-ply="${i}" type="button">${p.san}</button>`;
-      }
-      moveListBox.innerHTML = html;
-      moveListBox.scrollTop = moveListBox.scrollHeight;
-    }
-  }
-
-  updateGraphHoverText(state.graphHoverPly !== null ? state.graphHoverPly : focusIdx);
-  redrawGraphIfVisible();
-}
-
-function updateGraphHoverText(plyIdx) {
-  if (!graphHoverInfo) return;
-  const pt = state.graphPoints[plyIdx];
-  if (!pt || plyIdx === 0) {
-    graphHoverInfo.textContent = 'Bấm lên biểu đồ để xem lại nước đi';
-    return;
-  }
-  const evalTxt = ChessTools.formatEvalText(pt.cp, null);
-  graphHoverInfo.textContent = `#${pt.ply} ${pt.san} • Ưu thế ${evalTxt} • ${pt.timeSec.toFixed(1)}s`;
-}
-
-function redrawGraphIfVisible() {
-  if (!graphCanvas || state.activeDockTab !== 'graph') return;
-  if (playView.classList.contains('hidden')) return;
-  const active = state.reviewPly !== null ? state.reviewPly : (state.graphPoints.length - 1);
-  ChessTools.renderGraphCanvas(graphCanvas, state.graphPoints, state.graphMode, active, state.graphHoverPly);
-}
-
-/* =======================================================================
    MATCH RESET, SETUP DEPLOYMENT & CUSTOM POSITION EDITOR
    ======================================================================= */
 function resetMatchState(starter = 'W', customPos = null, opts = {}) {
@@ -249,6 +123,7 @@ function resetMatchState(starter = 'W', customPos = null, opts = {}) {
   state.pendingPromo = null;
   state.undoPending = null;
   state.localPremoveArmed = false;
+  setDrawTool('play');
   clearPremoves(true);
   if (!state.pinDrawings) ChessTools.clearDrawings(state.drawStore);
   overlayPromo.classList.add('hidden');
@@ -278,8 +153,9 @@ function resetMatchState(starter = 'W', customPos = null, opts = {}) {
   const initStatus = ChessEngine.evaluateGameStatus(state.pos, state.turn, state.halfMoveClock, 1);
   state.inCheckSide = initStatus.inCheck ? state.turn : null;
 
+  state.clockSide = state.turn;
+  state.awaitingPunch = false;
   ChessClock.reset(state.clock, null, state.turn);
-  resetGraphAndSnapshots();
   syncPlayersHUD();
 
   if (state.mode === 'bot' && state.turn === 'B' && !state.gameOver && !state.setupMode) {
@@ -313,7 +189,8 @@ function applySetupFEN(fenStr, opts = {}) {
 
   if (!opts.silent) {
     audio.playJoin();
-    showToast(`♟️ Đã triển khai: ${opts.title || 'Thế cờ tùy chỉnh'}!`);
+    const turnTxt = parsed.turn === 'W' ? 'Lượt Trắng đi' : 'Lượt Đen đi';
+    showToast(`♟️ Đã triển khai: ${opts.title || 'Thế cờ tùy chỉnh'} (${turnTxt})!`);
   }
   if (opts.broadcast && state.mode === 'p2p' && state.conn && state.connected) {
     try {
@@ -366,8 +243,7 @@ function renderSetupPalette() {
 function enterSetupEditor() {
   cancelActiveBot();
   clearPremoves(true);
-  state.reviewPly = null;
-  syncReviewBanner();
+  setDrawTool('play');
   state.setupBackup = {
     pos: ChessEngine.clonePosition(state.pos),
     turn: state.turn
@@ -550,8 +426,18 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
   };
 
   const nextTurn = ChessEngine.oppSide(moverSide);
-  const spentSec = ChessClock.onMoveCompleted(state.clock, moverSide, nextTurn);
   state.turn = nextTurn;
+
+  if (state.manualClock && state.mode !== 'p2p' && !(state.mode === 'bot' && moverSide === 'B')) {
+    // Real-life manual punch mode: clock keeps ticking on mover until they slap the switch / Space!
+    state.clockSide = moverSide;
+    state.awaitingPunch = true;
+  } else {
+    ChessClock.onMoveCompleted(state.clock, moverSide, nextTurn);
+    state.clockSide = nextTurn;
+    state.awaitingPunch = false;
+    triggerRockerSlamFX(moverSide, false);
+  }
 
   if (broadcast && state.mode === 'p2p' && state.conn && state.connected) {
     try {
@@ -570,9 +456,6 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
 
   const status = ChessEngine.evaluateGameStatus(state.pos, nextTurn, state.halfMoveClock, repCount);
   state.inCheckSide = status.inCheck ? nextTurn : null;
-
-  const san = ChessEngine.formatMoveSAN(found, status.inCheck, status.over && status.reason === 'checkmate');
-  recordPlyTelemetry(san, moverSide, spentSec, status);
 
   if (status.over) {
     clearPremoves(true);
@@ -621,12 +504,51 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
   syncPlayersHUD();
 
   // Try firing queued Premove if the new turn matches the queued premove's owner!
-  if (tryConsumeQueuedPremove()) return true;
+  if (!state.awaitingPunch && tryConsumeQueuedPremove()) return true;
 
-  if (state.mode === 'bot' && state.turn === 'B' && !state.gameOver) {
+  if (!state.awaitingPunch && state.mode === 'bot' && state.turn === 'B' && !state.gameOver) {
     scheduleBotTurn();
   }
   return true;
+}
+
+/* =======================================================================
+   PHYSICAL CHESS CLOCK ROCKER SWITCH (CLICK OR SPACEBAR!)
+   ======================================================================= */
+function triggerRockerSlamFX(pressedSide, playSound = true) {
+  const btn = pressedSide === 'W' ? rockerBtnW : rockerBtnB;
+  if (btn) {
+    btn.classList.add('slam');
+    setTimeout(() => btn.classList.remove('slam'), 120);
+  }
+  if (playSound) audio.playClockPunch();
+}
+
+function punchClockSwitch(clickedSide = null) {
+  if (state.gameOver || state.setupMode || playView.classList.contains('hidden')) return;
+  audio.unlock();
+  const active = state.clockSide || state.turn;
+  // Like a real chess clock: only the raised (active) plunger can be pressed down!
+  if (clickedSide && clickedSide !== active) return;
+
+  if (state.clock.paused) {
+    state.clock.paused = false;
+  }
+
+  const nextSide = ChessEngine.oppSide(active);
+  ChessClock.onMoveCompleted(state.clock, active, nextSide);
+  state.clockSide = nextSide;
+  const wasAwaiting = state.awaitingPunch;
+  state.awaitingPunch = false;
+
+  triggerRockerSlamFX(active, true);
+  syncPlayersHUD();
+
+  if (wasAwaiting) {
+    if (!tryConsumeQueuedPremove() && state.mode === 'bot' && state.turn === 'B' && !state.gameOver) {
+      scheduleBotTurn();
+    }
+  }
 }
 
 function tryConsumeQueuedPremove() {
@@ -750,7 +672,6 @@ function undoOnePly() {
   state.animMove = null;
   clearPremoves(true);
   overlayResult.classList.add('hidden');
-  popPlyTelemetry();
   return true;
 }
 
@@ -952,8 +873,8 @@ function showResultModal() {
       ? (w === 'W' ? 'PHE TRẮNG CHIẾN THẮNG!' : 'PHE ĐEN CHIẾN THẮNG!')
       : (state.endReason === 'timeout' ? 'ĐỐI THỦ ĐÃ RỤNG KIM!' : 'BẠN ĐÃ CHIẾU BÍ ĐỐI THỦ!');
     resSub.textContent = state.endReason === 'timeout'
-      ? 'Quản lý thời gian quá đỉnh! Bấm Đấu Ván Mới hoặc xem Graph phân tích nào!'
-      : 'Đòn chiếu bí chuẩn Đại Kiện Tướng! Xem biểu đồ ưu thế Graph hoặc làm thêm ván nữa!';
+      ? 'Quản lý thời gian quá đỉnh! Bấm Đấu Ván Mới tiếp tục nhé!'
+      : 'Đòn chiếu bí chuẩn Đại Kiện Tướng! Làm thêm ván nữa xem ai mới là trùm xóm trọ!';
   } else {
     audio.playLose();
     resBanner.textContent = state.endReason === 'timeout' ? '⏰ HẾT GIỜ RỒI!' : '😂 BỊ CHIẾU BÍ RỒI!';
@@ -1044,12 +965,6 @@ function handleBoardPointerDown(e) {
     }
     state.drawDraft = { kind: 'erase', pointerId: e.pointerId };
     try { boardCanvas.setPointerCapture(e.pointerId); } catch (err) {}
-    return;
-  }
-
-  // Exit review mode if user taps board intending to play
-  if (state.reviewPly !== null) {
-    setReviewPly(null);
     return;
   }
 
@@ -1242,6 +1157,7 @@ boardCanvas.addEventListener('pointerdown', handleBoardPointerDown);
 boardCanvas.addEventListener('pointermove', handleBoardPointerMove);
 boardCanvas.addEventListener('pointerup', handleBoardPointerUp);
 boardCanvas.addEventListener('pointercancel', () => { state.drag = null; state.drawDraft = null; });
+boardCanvas.addEventListener('lostpointercapture', () => { state.drag = null; state.drawDraft = null; });
 boardCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 promoChoices.addEventListener('click', (e) => {
@@ -1265,17 +1181,16 @@ function switchDockTab(tabName, toggleMobile = false) {
     return;
   }
   state.activeDockTab = tabName;
+  if (tabName !== 'draw' && state.drawTool !== 'play') setDrawTool('play');
   if (isMobile && stageSkinDock) stageSkinDock.classList.add('mobile-open');
 
   dockTabs.querySelectorAll('.dock-tab').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === tabName);
   });
-  paneGraph.classList.toggle('hidden', tabName !== 'graph');
   paneDraw.classList.toggle('hidden', tabName !== 'draw');
   paneSetup.classList.toggle('hidden', tabName !== 'setup');
   paneClock.classList.toggle('hidden', tabName !== 'clock');
 
-  if (tabName === 'graph') requestAnimationFrame(redrawGraphIfVisible);
   if (isMobile) requestAnimationFrame(resizeBoardCanvas);
 }
 
@@ -1294,59 +1209,13 @@ if (btnDockCollapse) {
     requestAnimationFrame(resizeBoardCanvas);
   });
 }
-
-// Graph & Replay Controls
-if (graphModeSeg) {
-  graphModeSeg.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-gmode]');
-    if (!btn) return;
-    state.graphMode = btn.dataset.gmode;
-    graphModeSeg.querySelectorAll('[data-gmode]').forEach(b => b.classList.toggle('active', b === btn));
-    redrawGraphIfVisible();
-  });
-}
-if (graphCanvas) {
-  graphCanvas.addEventListener('pointermove', (e) => {
-    const ply = ChessTools.hitTestGraphPly(graphCanvas, e.clientX, state.graphPoints.length, state.graphMode);
-    if (ply !== state.graphHoverPly) {
-      state.graphHoverPly = ply;
-      updateGraphHoverText(ply);
-      redrawGraphIfVisible();
-    }
-  });
-  graphCanvas.addEventListener('pointerleave', () => {
-    state.graphHoverPly = null;
-    const focus = state.reviewPly !== null ? state.reviewPly : (state.graphPoints.length - 1);
-    updateGraphHoverText(focus);
-    redrawGraphIfVisible();
-  });
-  graphCanvas.addEventListener('pointerdown', (e) => {
-    const ply = ChessTools.hitTestGraphPly(graphCanvas, e.clientX, state.graphPoints.length, state.graphMode);
+if (btnExitDrawMode) {
+  btnExitDrawMode.addEventListener('click', () => {
     audio.unlock();
     audio.playSelect();
-    setReviewPly(ply);
+    setDrawTool('play');
   });
 }
-if (moveListBox) {
-  moveListBox.addEventListener('click', (e) => {
-    const chip = e.target.closest('[data-ply]');
-    if (!chip) return;
-    audio.unlock();
-    audio.playSelect();
-    setReviewPly(Number(chip.dataset.ply));
-  });
-}
-if (btnRepFirst) btnRepFirst.addEventListener('click', () => setReviewPly(0));
-if (btnRepPrev) btnRepPrev.addEventListener('click', () => {
-  const cur = state.reviewPly !== null ? state.reviewPly : (state.plySnapshots.length - 1);
-  setReviewPly(Math.max(0, cur - 1));
-});
-if (btnRepNext) btnRepNext.addEventListener('click', () => {
-  if (state.reviewPly === null) return;
-  setReviewPly(state.reviewPly + 1);
-});
-if (btnRepLast) btnRepLast.addEventListener('click', () => setReviewPly(null));
-if (btnExitReview) btnExitReview.addEventListener('click', () => setReviewPly(null));
 
 // Draw & Premove Controls
 if (drawToolGroup) {
@@ -1355,9 +1224,7 @@ if (drawToolGroup) {
     if (!btn) return;
     audio.unlock();
     audio.playSelect();
-    state.drawTool = btn.dataset.dtool;
-    drawToolGroup.querySelectorAll('[data-dtool]').forEach(b => b.classList.toggle('active', b === btn));
-    boardCanvas.style.cursor = state.drawTool === 'play' ? 'pointer' : 'crosshair';
+    setDrawTool(btn.dataset.dtool);
   });
 }
 if (drawColorGroup) {
@@ -1540,6 +1407,20 @@ if (btnApplyCustomClock) {
     showToast(`⏱️ Đã áp dụng: ${ChessClock.formatConfigSummary(state.clock.config)}`);
   });
 }
+if (rockerBtnW) rockerBtnW.addEventListener('pointerdown', (e) => { e.preventDefault(); punchClockSwitch('W'); });
+if (rockerBtnB) rockerBtnB.addEventListener('pointerdown', (e) => { e.preventDefault(); punchClockSwitch('B'); });
+if (chkManualClock) {
+  chkManualClock.addEventListener('change', () => {
+    state.manualClock = chkManualClock.checked;
+    if (!state.manualClock && state.awaitingPunch) {
+      punchClockSwitch(state.clockSide);
+    } else {
+      syncPlayersHUD();
+    }
+    showToast(state.manualClock ? '✋ Đã bật Bấm giờ thủ công — đi xong bấm Space / Công tắc!' : '⚡ Đã chuyển về tự động bấm giờ sau mỗi nước đi!');
+  });
+}
+
 if (btnPauseClock) {
   btnPauseClock.addEventListener('click', () => {
     if (state.mode === 'p2p' || state.gameOver || state.setupMode || state.clock.config.mode === 'unlimited') return;
@@ -1719,18 +1600,17 @@ window.addEventListener('keydown', (e) => {
     if (state.pendingPromo) { e.preventDefault(); closePromoPicker(); }
     else if (state.chatOpen) { e.preventDefault(); toggleRoomChat(false); }
     else if (state.setupMode) { e.preventDefault(); cancelSetupEditor(); }
-    else if (state.reviewPly !== null) { e.preventDefault(); setReviewPly(null); }
+    else if (state.drawTool !== 'play') { e.preventDefault(); setDrawTool('play'); }
     else if (state.premoveQueue.length > 0) { e.preventDefault(); clearPremoves(false); }
     else { state.selected = null; state.legalMoves = []; state.premoveSel = null; state.premoveTargets = []; }
     return;
   }
+  if (e.code === 'Space') { e.preventDefault(); punchClockSwitch(null); return; }
   if (e.code === 'KeyT') { e.preventDefault(); toggleRoomChat(); return; }
   if (e.code === 'KeyF') { e.preventDefault(); btnFlip.click(); return; }
   if (e.code === 'KeyZ') { e.preventDefault(); triggerUndo(); return; }
   if (e.code === 'KeyP') { e.preventDefault(); if (btnPauseClock && !btnPauseClock.classList.contains('hidden')) btnPauseClock.click(); return; }
-  if (e.code === 'KeyQ') { e.preventDefault(); if (btnLocalPremove && !btnLocalPremove.classList.contains('hidden')) btnLocalPremove.click(); return; }
-  if (e.code === 'ArrowLeft') { e.preventDefault(); if (btnRepPrev) btnRepPrev.click(); return; }
-  if (e.code === 'ArrowRight') { e.preventDefault(); if (btnRepNext) btnRepNext.click(); }
+  if (e.code === 'KeyQ') { e.preventDefault(); if (btnLocalPremove && !btnLocalPremove.classList.contains('hidden')) btnLocalPremove.click(); }
 });
 
 /* =======================================================================
@@ -1754,14 +1634,14 @@ function tickLoop(now) {
       (state.mode !== 'p2p' || state.connected);
 
     if (clockActive && !state.clock.paused) {
-      const tickRes = ChessClock.tick(state.clock, state.turn, clockDtMs);
+      const activeClkSide = state.clockSide || state.turn;
+      const tickRes = ChessClock.tick(state.clock, activeClkSide, clockDtMs);
       if (tickRes.beep) audio.playTick();
       if (tickRes.byoDrop) {
         audio.playCheck();
-        showToast(`🔔 Hết 1 kỳ đọc giây — Còn ${state.clock.periodsLeft[state.turn]} kỳ!`);
+        showToast(`🔔 Hết 1 kỳ đọc giây — Còn ${state.clock.periodsLeft[activeClkSide]} kỳ!`);
       }
       if (tickRes.flaggedSide) {
-        // In P2P, only flag locally on own clock or let peer confirm; in offline flag immediately
         if (state.mode !== 'p2p' || tickRes.flaggedSide === state.myRole) {
           handleClockFlag(tickRes.flaggedSide, true);
         }

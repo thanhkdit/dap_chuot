@@ -158,6 +158,18 @@ function bindDataChannel(conn, isHost) {
       applyMove(msg.r, msg.c, msg.side, false);
       return;
     }
+    if (msg.type === 'undoReq') {
+      handleIncomingUndoReq(msg);
+      return;
+    }
+    if (msg.type === 'undoRes') {
+      handleIncomingUndoRes(msg);
+      return;
+    }
+    if (msg.type === 'undoCancel') {
+      handleIncomingUndoCancel();
+      return;
+    }
     if (msg.type === 'rematch') {
       resetBoardState(msg.starter || 'X');
       overlayResult.classList.add('hidden');
@@ -189,6 +201,8 @@ function bindDataChannel(conn, isHost) {
 
     if (state.myRole === 'X') {
       // Host stays in room waiting for next challenger!
+      state.undoPending = null;
+      if (overlayUndo) overlayUndo.classList.add('hidden');
       appendCaroChat({ isSys: true, text: `👋 ${state.oppName} đã rời phòng.` });
       state.oppName = 'Đang chờ...';
       syncPlayersHUD();
@@ -198,6 +212,8 @@ function bindDataChannel(conn, isHost) {
       waitSub.innerHTML = 'Đối thủ vừa thoát phòng. Bạn vẫn giữ phòng — chờ người khác vào hoặc gửi lại link mời nhé!';
       overlayWait.classList.remove('hidden');
     } else {
+      state.undoPending = null;
+      if (overlayUndo) overlayUndo.classList.add('hidden');
       appendCaroChat({ isSys: true, text: '🔌 Chủ phòng đã thoát.' });
       overlayResult.classList.add('hidden');
       waitBanner.textContent = '🔌 CHỦ PHÒNG ĐÃ THOÁT';

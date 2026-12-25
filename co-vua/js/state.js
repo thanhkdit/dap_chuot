@@ -31,6 +31,7 @@ const capBlack = document.getElementById('capBlack');
 const modeBadgeLbl = document.getElementById('modeBadgeLbl');
 const turnStatus = document.getElementById('turnStatus');
 const btnUndo = document.getElementById('btnUndo');
+const btnUndoTxt = document.getElementById('btnUndoTxt');
 const btnFlip = document.getElementById('btnFlip');
 const btnRematch = document.getElementById('btnRematch');
 
@@ -50,6 +51,13 @@ const waitSub = document.getElementById('waitSub');
 
 const overlayPromo = document.getElementById('overlayPromo');
 const promoChoices = document.getElementById('promoChoices');
+
+const overlayUndo = document.getElementById('overlayUndo');
+const undoBanner = document.getElementById('undoBanner');
+const undoTitle = document.getElementById('undoTitle');
+const undoSub = document.getElementById('undoSub');
+const btnUndoAccept = document.getElementById('btnUndoAccept');
+const btnUndoReject = document.getElementById('btnUndoReject');
 
 const overlayResult = document.getElementById('overlayResult');
 const resBanner = document.getElementById('resBanner');
@@ -85,6 +93,7 @@ const state = {
   pendingPromo: null,    // { fr, fc, tr, tc, side }
   lastMove: null,
   history: [],
+  undoPending: null,
   posCounts: new Map(),
   halfMoveClock: 0,
   moveCount: 0,
@@ -269,7 +278,13 @@ function syncPlayersHUD() {
   cardWhite.classList.toggle('in-check', !state.gameOver && state.inCheckSide === 'W');
   cardBlack.classList.toggle('in-check', !state.gameOver && state.inCheckSide === 'B');
 
-  btnUndo.disabled = state.mode === 'p2p' || state.history.length === 0 || state.botThinking || Boolean(state.pendingPromo);
+  const isWaitingOut = Boolean(state.undoPending && state.undoPending.dir === 'out');
+  const isIncoming = Boolean(state.undoPending && state.undoPending.dir !== 'out');
+  const p2pNotReady = state.mode === 'p2p' && !state.connected;
+  btnUndo.disabled = state.gameOver || state.history.length === 0 || state.botThinking || Boolean(state.pendingPromo) || p2pNotReady || isIncoming;
+  btnUndo.classList.toggle('pending', isWaitingOut);
+  if (btnUndoTxt) btnUndoTxt.textContent = isWaitingOut ? 'Hủy xin' : 'Đi lại';
+  btnUndo.title = isWaitingOut ? 'Bấm để hủy yêu cầu xin đi lại' : 'Xin đi lại nước vừa rồi (Z)';
 
   turnStatus.classList.remove('my-turn', 'waiting', 'danger');
   if (state.gameOver) {

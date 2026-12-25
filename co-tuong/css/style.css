@@ -649,6 +649,7 @@ html, body {
 }
 .btn-hud-mini:active:not(:disabled) { transform: translateY(2px); }
 .btn-undo { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
+.btn-undo.pending { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); box-shadow: 0 3px 0 #78350f; }
 .btn-flip { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #451a03; box-shadow: 0 3px 0 #78350f; }
 .btn-rematch-hud { background: linear-gradient(180deg, #74f745 0%, #16a34a 100%); box-shadow: 0 3px 0 #14532d; }
 
@@ -899,6 +900,8 @@ html, body {
 .cta-green { background: linear-gradient(180deg, #74f745 0%, #22c55e 56%, #15803d 100%); box-shadow: 0 4px 0 #14532d; }
 .cta-blue { background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 56%, #0369a1 100%); box-shadow: 0 4px 0 #0c4a6e; }
 .cta-orange { background: linear-gradient(180deg, #ffca3a 0%, #ff8500 56%, #d95d00 100%); box-shadow: 0 4px 0 #7c2d12; }
+.cta-red { background: linear-gradient(180deg, #fb7185 0%, #e11d48 56%, #9f1239 100%); box-shadow: 0 4px 0 #4c0519; }
+.undo-banner { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
 
 /* FOOTER */
 .play-footer {

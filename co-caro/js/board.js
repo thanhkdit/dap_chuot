@@ -106,7 +106,7 @@ function ensureCellVisible(r, c) {
 }
 
 function canLocalUserPlaceNow() {
-  if (state.gameOver) return false;
+  if (state.gameOver || state.undoPending) return false;
   if (state.mode === 'p2p') return state.connected && state.turn === state.myRole;
   if (state.mode === 'bot') return state.turn === 'X' && !state.botThinking;
   if (state.mode === 'local') return true;
@@ -429,6 +429,7 @@ function enterPlayScreen(pillText, modeLabel) {
   );
   overlayResult.classList.add('hidden');
   overlayWait.classList.add('hidden');
+  if (overlayUndo) overlayUndo.classList.add('hidden');
   requestAnimationFrame(() => {
     resizeCanvas();
     focusCell(BOARD_CENTER, BOARD_CENTER, false, true);
@@ -437,6 +438,8 @@ function enterPlayScreen(pillText, modeLabel) {
 
 function backToLobby() {
   if (typeof cancelPendingBotMove === 'function') cancelPendingBotMove();
+  state.undoPending = null;
+  if (overlayUndo) overlayUndo.classList.add('hidden');
   cleanupP2P();
   state.mode = 'lobby';
   state.roomNum = null;
@@ -457,8 +460,11 @@ function backToLobby() {
 
 function resetBoardState(starter = 'X') {
   if (typeof cancelPendingBotMove === 'function') cancelPendingBotMove();
+  state.undoPending = null;
+  if (overlayUndo) overlayUndo.classList.add('hidden');
   state.board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(''));
   state.occupied = [];
+  state.history = [];
   state.turn = starter;
   state.gameOver = false;
   state.winner = null;
@@ -508,6 +514,19 @@ function syncPlayersHUD() {
 
   cardX.classList.toggle('active-turn', !state.gameOver && state.turn === 'X');
   cardO.classList.toggle('active-turn', !state.gameOver && state.turn === 'O');
+
+  if (btnUndo) {
+    const isWaitingOut = Boolean(state.undoPending && state.undoPending.dir === 'out');
+    const isIncoming = Boolean(state.undoPending && state.undoPending.dir !== 'out');
+    const noMoves = state.history.length === 0;
+    const p2pNotReady = state.mode === 'p2p' && !state.connected;
+    btnUndo.disabled = state.gameOver || noMoves || state.botThinking || p2pNotReady || isIncoming;
+    btnUndo.classList.toggle('pending', isWaitingOut);
+    if (btnUndoTxt) btnUndoTxt.textContent = isWaitingOut ? 'Hủy xin' : 'Đi lại';
+    btnUndo.title = isWaitingOut
+      ? 'Bấm để hủy yêu cầu xin đi lại'
+      : 'Xin đi lại nước vừa rồi (Z)';
+  }
 
   turnStatus.classList.remove('my-turn', 'waiting');
   if (state.gameOver) {
@@ -589,6 +608,18 @@ function applyMove(r, c, side, broadcast = true) {
   if (state.gameOver) return;
   if (!inBounds(r, c)) return;
   if (state.board[r][c] !== '') return;
+
+  // Nếu có yêu cầu đi lại chưa duyệt mà đã có nước mới -> tự đóng
+  if (state.undoPending) {
+    state.undoPending = null;
+    if (overlayUndo) overlayUndo.classList.add('hidden');
+  }
+
+  state.history.push({
+    r, c, side,
+    prevLastMove: state.lastMove,
+    prevTurn: state.turn
+  });
 
   state.board[r][c] = side;
   state.occupied.push({ r, c });

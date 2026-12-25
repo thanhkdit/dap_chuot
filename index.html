@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      if ((window.location.hostname || '').toLowerCase() === 'thanhkdit.github.io') {
+        var subPath = (window.location.pathname || '/').replace(/^\/dap_chuot(?=\/|$)/i, '');
+        if (!subPath || subPath.charAt(0) !== '/') subPath = '/' + subPath;
+        window.location.replace('https://game2000s.pages.dev' + subPath + (window.location.search || '') + (window.location.hash || ''));
+      }
+    })();
+  </script>
   <title>KHO GAME 2000 - Cổng Game Tuổi Thơ</title>
   <!-- Fat, rounded Google Fonts with full Vietnamese diacritics support -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

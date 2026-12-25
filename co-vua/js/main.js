@@ -4,7 +4,7 @@
    CỜ VUA XÓM TRỌ — GAMEPLAY CONTROLLER, PROMOTION PICKER & 60FPS LOOP
    ======================================================================= */
 function canLocalMoveNow() {
-  if (state.gameOver || state.botThinking || state.pendingPromo) return false;
+  if (state.gameOver || state.botThinking || state.pendingPromo || state.undoPending) return false;
   if (state.mode === 'p2p') return state.connected && state.turn === state.myRole;
   if (state.mode === 'bot') return state.turn === 'W';
   if (state.mode === 'local') return true;
@@ -32,6 +32,7 @@ function enterPlayScreen(pillText, modeLabel) {
   overlayResult.classList.add('hidden');
   overlayWait.classList.add('hidden');
   overlayPromo.classList.add('hidden');
+  if (overlayUndo) overlayUndo.classList.add('hidden');
   requestAnimationFrame(resizeBoardCanvas);
 }
 
@@ -39,6 +40,8 @@ function backToLobby() {
   clearTimeout(state.botTimer);
   state.botThinking = false;
   state.pendingPromo = null;
+  state.undoPending = null;
+  if (overlayUndo) overlayUndo.classList.add('hidden');
   cleanupP2P();
   state.mode = 'lobby';
   state.roomNum = null;
@@ -61,7 +64,9 @@ function resetMatchState(starter = 'W') {
   clearTimeout(state.botTimer);
   state.botThinking = false;
   state.pendingPromo = null;
+  state.undoPending = null;
   overlayPromo.classList.add('hidden');
+  if (overlayUndo) overlayUndo.classList.add('hidden');
   state.pos = ChessEngine.createInitialPosition();
   state.turn = starter;
   state.gameOver = false;
@@ -126,6 +131,11 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
             legalList.find(m => m.tr === tr && m.tc === tc && m.promo === 'Q');
   }
   if (!found) return false;
+
+  if (state.undoPending) {
+    state.undoPending = null;
+    if (overlayUndo) overlayUndo.classList.add('hidden');
+  }
 
   // Save snapshot for Undo
   const undoRecord = {
@@ -281,18 +291,171 @@ function undoOnePly() {
   return true;
 }
 
+function escapeUndoHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function applyUndoSteps(steps) {
+  let done = 0;
+  for (let i = 0; i < steps; i++) {
+    if (undoOnePly()) done++;
+  }
+  if (done > 0) syncPlayersHUD();
+  return done;
+}
+
+function openUndoApprovalModal(requesterName, steps, isLocal2P = false) {
+  const safeName = escapeUndoHtml(requesterName);
+  undoBanner.textContent = '↩️ XIN ĐI LẠI NƯỚC CỜ';
+  undoTitle.textContent = `${requesterName.toUpperCase()} XIN ĐI LẠI!`;
+  const stepText = steps > 1 ? `${steps} nước gần nhất` : '1 nước vừa đi';
+  undoSub.innerHTML = isLocal2P
+    ? `<b>${safeName}</b> muốn hoàn tác <b>${stepText}</b>. Đối thủ có đồng ý cho đi lại không?`
+    : `<b>${safeName}</b> xin hoàn tác <b>${stepText}</b>. Bạn có đồng ý cho đi lại không?`;
+  overlayUndo.classList.remove('hidden');
+}
+
 function triggerUndo() {
-  if (state.mode === 'p2p' || state.botThinking || state.pendingPromo || state.history.length === 0) return;
+  if (state.gameOver || state.botThinking || state.pendingPromo || state.history.length === 0) return;
   audio.unlock();
+
+  if (state.undoPending && state.undoPending.dir === 'out') {
+    state.undoPending = null;
+    if (state.mode === 'p2p' && state.conn && state.connected) {
+      try { state.conn.send({ type: 'undoCancel' }); } catch (e) {}
+    }
+    showToast('↩️ Đã hủy yêu cầu xin đi lại.');
+    syncPlayersHUD();
+    return;
+  }
+  if (state.undoPending) return;
+
   if (state.mode === 'bot') {
     undoOnePly();
     if (state.turn === 'B' && state.history.length > 0) undoOnePly();
-  } else {
-    undoOnePly();
+    audio.playSelect();
+    showToast('↩️ Đã đi lại nước vừa rồi!');
+    syncPlayersHUD();
+    return;
   }
-  audio.playSelect();
-  showToast('↩️ Đã đi lại nước vừa rồi!');
+
+  if (state.mode === 'local') {
+    const lastRec = state.history[state.history.length - 1];
+    const requester = lastRec.prevTurn === 'W' ? 'Phe Trắng' : 'Phe Đen';
+    state.undoPending = { dir: 'local', steps: 1, moveCount: state.moveCount, requester };
+    audio.playReact();
+    openUndoApprovalModal(requester, 1, true);
+    syncPlayersHUD();
+    return;
+  }
+
+  if (state.mode === 'p2p') {
+    if (!state.connected || !state.conn) return;
+    const steps = (state.turn === state.myRole && state.history.length >= 2) ? 2 : 1;
+    state.undoPending = { dir: 'out', steps, moveCount: state.moveCount, requester: state.myName };
+    try {
+      state.conn.send({ type: 'undoReq', steps, moveCount: state.moveCount, fromName: state.myName });
+    } catch (e) {
+      state.undoPending = null;
+      showToast('⚠️ Không gửi được yêu cầu xin đi lại!');
+      syncPlayersHUD();
+      return;
+    }
+    audio.playReact();
+    showToast(`⏳ Đã gửi yêu cầu xin đi lại (${steps} nước) — chờ ${state.oppName} đồng ý...`);
+    appendRoomChat({ isSys: true, text: `↩️ Bạn đã xin đi lại ${steps} nước — đang chờ ${state.oppName} đồng ý...` });
+    syncPlayersHUD();
+  }
+}
+
+function handleIncomingUndoReq(msg) {
+  const steps = Math.max(1, Math.min(2, parseInt(msg.steps, 10) || 1));
+  if (state.gameOver || state.undoPending || state.history.length < steps || msg.moveCount !== state.moveCount) {
+    if (state.conn && state.connected) {
+      try { state.conn.send({ type: 'undoRes', accepted: false, reason: 'stale' }); } catch (e) {}
+    }
+    return;
+  }
+  if (state.pendingPromo) closePromoPicker();
+  const reqName = String(msg.fromName || state.oppName || 'Đối thủ').slice(0, 20);
+  state.undoPending = { dir: 'in', steps, moveCount: msg.moveCount, requester: reqName };
+  audio.playReact();
+  openUndoApprovalModal(reqName, steps, false);
+  appendRoomChat({ isSys: true, text: `↩️ ${reqName} xin đi lại ${steps} nước — chờ bạn xác nhận!` });
   syncPlayersHUD();
+}
+
+function handleIncomingUndoRes(msg) {
+  const pend = state.undoPending;
+  state.undoPending = null;
+  if (overlayUndo) overlayUndo.classList.add('hidden');
+  if (!pend || pend.dir !== 'out') {
+    syncPlayersHUD();
+    return;
+  }
+  if (msg.accepted && (msg.moveCount === undefined || msg.moveCount === state.moveCount)) {
+    const steps = Math.max(1, Math.min(2, parseInt(msg.steps, 10) || pend.steps));
+    applyUndoSteps(steps);
+    audio.playJoin();
+    showToast(`✅ ${state.oppName} đã đồng ý cho bạn đi lại!`);
+    appendRoomChat({ isSys: true, text: `✅ ${state.oppName} đã đồng ý cho đi lại ${steps} nước!` });
+  } else {
+    audio.playReact();
+    showToast(msg.reason === 'stale' ? '⚠️ Bàn cờ đã thay đổi — hủy xin đi lại.' : `❌ ${state.oppName} không đồng ý cho đi lại!`);
+    if (msg.reason !== 'stale') {
+      appendRoomChat({ isSys: true, text: `❌ ${state.oppName} đã từ chối yêu cầu đi lại.` });
+    }
+    syncPlayersHUD();
+  }
+}
+
+function handleIncomingUndoCancel() {
+  if (state.undoPending && state.undoPending.dir === 'in') {
+    state.undoPending = null;
+    if (overlayUndo) overlayUndo.classList.add('hidden');
+    showToast(`↩️ ${state.oppName} đã hủy yêu cầu đi lại.`);
+    syncPlayersHUD();
+  }
+}
+
+function respondUndoApproval(accepted) {
+  const pend = state.undoPending;
+  if (!pend || (pend.dir !== 'in' && pend.dir !== 'local')) return;
+  state.undoPending = null;
+  if (overlayUndo) overlayUndo.classList.add('hidden');
+  audio.unlock();
+
+  if (pend.dir === 'local') {
+    if (accepted) {
+      applyUndoSteps(pend.steps);
+      audio.playJoin();
+      showToast(`✅ Đối thủ đồng ý — đã đi lại cho ${pend.requester}!`);
+    } else {
+      audio.playReact();
+      showToast('❌ Đối thủ không đồng ý cho đi lại!');
+      syncPlayersHUD();
+    }
+    return;
+  }
+
+  if (state.conn && state.connected) {
+    try {
+      state.conn.send({ type: 'undoRes', accepted, steps: pend.steps, moveCount: pend.moveCount });
+    } catch (e) {}
+  }
+  if (accepted) {
+    applyUndoSteps(pend.steps);
+    audio.playJoin();
+    showToast(`✅ Đã đồng ý cho ${pend.requester} đi lại!`);
+    appendRoomChat({ isSys: true, text: `✅ Bạn đã đồng ý cho ${pend.requester} đi lại ${pend.steps} nước!` });
+  } else {
+    audio.playReact();
+    showToast(`❌ Đã từ chối yêu cầu đi lại của ${pend.requester}.`);
+    appendRoomChat({ isSys: true, text: `❌ Bạn đã từ chối yêu cầu đi lại.` });
+    syncPlayersHUD();
+  }
 }
 
 function showResultModal() {
@@ -465,6 +628,8 @@ function triggerRematch() {
 }
 
 btnUndo.addEventListener('click', triggerUndo);
+btnUndoAccept.addEventListener('click', () => respondUndoApproval(true));
+btnUndoReject.addEventListener('click', () => respondUndoApproval(false));
 btnFlip.addEventListener('click', () => {
   audio.unlock();
   audio.playSelect();

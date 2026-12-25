@@ -581,20 +581,45 @@ html, body {
 .turn-status.my-turn { color: #76ff03; }
 .turn-status.waiting { color: #fbbf24; }
 
-.btn-rematch-hud {
+.hud-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
   height: 100%;
-  padding: 6px 12px;
+}
+.btn-hud-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
   border-radius: 11px;
   border: 2.5px solid var(--ink);
-  background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
   color: #ffffff;
   font-family: var(--font-fat);
   font-size: 12.5px;
   cursor: pointer;
-  box-shadow: 0 3px 0 #14532d;
   white-space: nowrap;
+  touch-action: manipulation;
+  transition: transform 0.06s, filter 0.1s, opacity 0.12s;
 }
-.btn-rematch-hud:active { transform: translateY(2px); box-shadow: 0 1px 0 #14532d; }
+.btn-hud-mini:hover:not(:disabled) { filter: brightness(1.07); }
+.btn-hud-mini:active:not(:disabled) { transform: translateY(2px); }
+.btn-hud-mini:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+.btn-undo {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 3px 0 #075985;
+}
+.btn-undo:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+.btn-undo.pending {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  box-shadow: 0 3px 0 #78350f;
+}
+.btn-rematch-hud {
+  background: linear-gradient(180deg, #74f745 0%, #16a34a 100%);
+  box-shadow: 0 3px 0 #14532d;
+}
+.btn-rematch-hud:active:not(:disabled) { box-shadow: 0 1px 0 #14532d; }
 
 /* BOARD + PAN/ZOOM CANVAS AREA */
 .board-stage {
@@ -848,6 +873,8 @@ html, body {
 .cta-green { background: linear-gradient(180deg, #74f745 0%, #22c55e 56%, #15803d 100%); box-shadow: 0 4px 0 #14532d; }
 .cta-blue { background: linear-gradient(180deg, #58c7ff 0%, #0ea5e9 56%, #0369a1 100%); box-shadow: 0 4px 0 #0c4a6e; }
 .cta-orange { background: linear-gradient(180deg, #ffca3a 0%, #ff8500 56%, #d95d00 100%); box-shadow: 0 4px 0 #7c2d12; }
+.cta-red { background: linear-gradient(180deg, #fb7185 0%, #e11d48 56%, #9f1239 100%); box-shadow: 0 4px 0 #4c0519; }
+.undo-banner { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 3px 0 #075985; }
 
 /* QUICK EMOJI REACTION FOOTER */
 .play-footer {

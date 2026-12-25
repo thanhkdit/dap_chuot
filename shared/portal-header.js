@@ -1,6 +1,14 @@
 (function () {
   'use strict';
 
+  // Tự động chuyển hướng mọi đường dẫn từ GitHub Pages cũ sang Cloudflare Pages mới (giữ nguyên đường dẫn game & ?room=)
+  if ((window.location.hostname || '').toLowerCase() === 'thanhkdit.github.io') {
+    let subPath = (window.location.pathname || '/').replace(/^\/dap_chuot(?=\/|$)/i, '');
+    if (!subPath || subPath.charAt(0) !== '/') subPath = '/' + subPath;
+    window.location.replace('https://game2000s.pages.dev' + subPath + (window.location.search || '') + (window.location.hash || ''));
+    return;
+  }
+
   const GAMES = [
     { id: 'dap-chuot',        icon: '🔨', label: 'Đập Chuột',  path: '../dap-chuot/index.html' },
     { id: 'flappy-boy',       icon: '⚡', label: 'Cột Điện',   path: '../flappy-boy/index.html' },

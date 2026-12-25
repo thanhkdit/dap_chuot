@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="../shared/portal-header.css">
   <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css?v=202604d">
-  <link rel="stylesheet" href="./css/responsive.css?v=202604d">
+  <link rel="stylesheet" href="./css/style.css?v=202604e">
+  <link rel="stylesheet" href="./css/responsive.css?v=202604e">
 </head>
 <body>
   <script src="../shared/portal-header.js"></script>
@@ -127,7 +127,7 @@
           </div>
 
           <div class="hud-controls">
-            <button class="btn-hud-mini btn-undo soft-shadow" id="btnUndo" type="button" title="Đi lại nước vừa rồi (Z)">↩️ <span class="hud-btn-txt">Đi lại</span></button>
+            <button class="btn-hud-mini btn-undo soft-shadow" id="btnUndo" type="button" title="Xin đi lại nước vừa rồi (Z)">↩️ <span class="hud-btn-txt" id="btnUndoTxt">Đi lại</span></button>
             <button class="btn-hud-mini btn-flip soft-shadow" id="btnFlip" type="button" title="Xoay góc nhìn bàn cờ (F)">↕️ <span class="hud-btn-txt">Xoay</span></button>
             <button class="btn-hud-mini btn-rematch-hud soft-shadow" id="btnRematch" type="button" title="Đấu ván mới">🔄 <span class="hud-btn-txt">Ván mới</span></button>
           </div>
@@ -212,6 +212,21 @@
             </div>
           </div>
 
+          <!-- UNDO APPROVAL OVERLAY (OPPONENT MUST APPROVE!) -->
+          <div class="stage-overlay hidden" id="overlayUndo">
+            <div class="modal-card">
+              <div class="modal-banner undo-banner soft-shadow" id="undoBanner">↩️ XIN ĐI LẠI NƯỚC CỜ</div>
+              <h2 class="modal-title soft-shadow" id="undoTitle">ĐỐI THỦ XIN ĐI LẠI!</h2>
+              <p class="modal-sub" id="undoSub">
+                Đối thủ muốn hoàn tác <b>1 nước vừa đi</b>. Bạn có đồng ý cho đi lại không?
+              </p>
+              <div class="cta-row">
+                <button class="cta-big cta-green soft-shadow" id="btnUndoAccept" type="button">✅ ĐỒNG Ý</button>
+                <button class="cta-big cta-red soft-shadow" id="btnUndoReject" type="button">❌ TỪ CHỐI</button>
+              </div>
+            </div>
+          </div>
+
           <!-- WIN / DRAW RESULT OVERLAY -->
           <div class="stage-overlay hidden" id="overlayResult">
             <div class="modal-card">
@@ -240,14 +255,14 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=202604d"></script>
-  <script src="./js/audio.js?v=202604d"></script>
-  <script src="./js/engine.js?v=202604d"></script>
-  <script src="./js/pieces.js?v=202604d"></script>
-  <script src="./js/state.js?v=202604d"></script>
-  <script src="./js/online.js?v=202604d"></script>
-  <script src="./js/ai.js?v=202604d"></script>
-  <script src="./js/renderer.js?v=202604d"></script>
-  <script src="./js/main.js?v=202604d"></script>
+  <script src="./js/config.js?v=202604e"></script>
+  <script src="./js/audio.js?v=202604e"></script>
+  <script src="./js/engine.js?v=202604e"></script>
+  <script src="./js/pieces.js?v=202604e"></script>
+  <script src="./js/state.js?v=202604e"></script>
+  <script src="./js/online.js?v=202604e"></script>
+  <script src="./js/ai.js?v=202604e"></script>
+  <script src="./js/renderer.js?v=202604e"></script>
+  <script src="./js/main.js?v=202604e"></script>
 </body>
 </html>

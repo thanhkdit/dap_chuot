@@ -159,6 +159,18 @@ function bindDataChannel(conn, isHost) {
       executeMove(msg.fr, msg.fc, msg.tr, msg.tc, false);
       return;
     }
+    if (msg.type === 'undoReq') {
+      handleIncomingUndoReq(msg);
+      return;
+    }
+    if (msg.type === 'undoRes') {
+      handleIncomingUndoRes(msg);
+      return;
+    }
+    if (msg.type === 'undoCancel') {
+      handleIncomingUndoCancel();
+      return;
+    }
     if (msg.type === 'rematch') {
       resetMatchState('R', Array.isArray(msg.board) ? msg.board : null);
       overlayResult.classList.add('hidden');
@@ -190,6 +202,8 @@ function bindDataChannel(conn, isHost) {
     if (state.mode !== 'p2p') return;
 
     if (state.myRole === 'R') {
+      state.undoPending = null;
+      if (overlayUndo) overlayUndo.classList.add('hidden');
       appendRoomChat({ isSys: true, text: `👋 ${state.oppName} đã rời phòng.` });
       state.oppName = 'Đang chờ...';
       syncPlayersHUD();
@@ -199,6 +213,8 @@ function bindDataChannel(conn, isHost) {
       waitSub.innerHTML = 'Đối thủ vừa thoát phòng. Bạn vẫn giữ phòng — chờ người khác vào hoặc gửi lại link mời nhé!';
       overlayWait.classList.remove('hidden');
     } else {
+      state.undoPending = null;
+      if (overlayUndo) overlayUndo.classList.add('hidden');
       appendRoomChat({ isSys: true, text: '🔌 Chủ phòng đã thoát.' });
       overlayResult.classList.add('hidden');
       waitBanner.textContent = '🔌 CHỦ PHÒNG ĐÃ THOÁT';

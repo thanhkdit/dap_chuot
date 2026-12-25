@@ -58,6 +58,8 @@ const scoreX = document.getElementById('scoreX');
 const scoreO = document.getElementById('scoreO');
 const modeBadgeLbl = document.getElementById('modeBadgeLbl');
 const turnStatus = document.getElementById('turnStatus');
+const btnUndo = document.getElementById('btnUndo');
+const btnUndoTxt = document.getElementById('btnUndoTxt');
 const btnRematch = document.getElementById('btnRematch');
 
 const boardStage = document.getElementById('boardStage');
@@ -75,6 +77,13 @@ const overlayWait = document.getElementById('overlayWait');
 const waitBanner = document.getElementById('waitBanner');
 const waitTitle = document.getElementById('waitTitle');
 const waitSub = document.getElementById('waitSub');
+
+const overlayUndo = document.getElementById('overlayUndo');
+const undoBanner = document.getElementById('undoBanner');
+const undoTitle = document.getElementById('undoTitle');
+const undoSub = document.getElementById('undoSub');
+const btnUndoAccept = document.getElementById('btnUndoAccept');
+const btnUndoReject = document.getElementById('btnUndoReject');
 
 const overlayResult = document.getElementById('overlayResult');
 const resBanner = document.getElementById('resBanner');
@@ -100,6 +109,8 @@ const state = {
 
   board: [],     // 60x60: '' | 'X' | 'O'
   occupied: [],  // list of {r, c} for fast AI candidate scan
+  history: [],   // move stack for Undo: [{ r, c, side, prevLastMove, prevTurn }]
+  undoPending: null, // null | { dir: 'out'|'in'|'local', steps, moveCount, requester }
   turn: 'X',
   gameOver: false,
   winner: null,

@@ -91,8 +91,13 @@
     padding: 4px 6px;
     border-radius: 9px;
   }
-  .btn-rematch-hud {
+  .hud-controls {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .btn-hud-mini {
     padding: 5px 8px;
     font-size: 12px;
   }

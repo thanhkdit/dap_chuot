@@ -29,11 +29,31 @@
     flex: 1.2;
   }
   .std-title, .turn-prompt, .std-sub { display: none; }
-  .dice-cube { width: 46px; height: 46px; padding: 5px; border-radius: 10px; flex-shrink: 0; }
-  .pip { width: 8px; height: 8px; }
+  .dice-tray { width: 56px; height: 50px; border-radius: 12px; --dice-size: 32px; flex-shrink: 0; }
+  .dice-tray-shadow { width: 34px; height: 10px; bottom: 5px; }
+  .dice-face { border-width: 1.5px; }
   .dice-num-lbl { display: none; }
-  .roll-btn { padding: 7px 10px; font-size: 12px; }
-  .skin-dock-block { flex: 1; }
+  .hand-roll-pad {
+    flex-direction: row;
+    flex: 1;
+    padding: 5px 8px 10px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .hand-avatar { width: 38px; height: 34px; flex-shrink: 0; }
+  .hand-pad-txt { align-items: flex-start; min-width: 0; flex: 1; }
+  .hand-pad-lbl { font-size: 11.5px; white-space: nowrap; }
+  .hand-pad-sub { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .shake-power-bar {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 3px;
+    width: auto;
+    height: 6px;
+    margin-top: 0;
+  }
+  .skin-dock-block { flex: 0.9; }
   .std-list { flex-direction: row; gap: 4px; }
   .std-btn { flex: 1; justify-content: center; padding: 5px 4px; gap: 3px; }
   .std-ico { width: 22px; height: 22px; font-size: 12px; }

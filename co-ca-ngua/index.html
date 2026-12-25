@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="../shared/portal-header.css">
   <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css?v=202604c">
-  <link rel="stylesheet" href="./css/responsive.css?v=202604c">
+  <link rel="stylesheet" href="./css/style.css?v=202604h">
+  <link rel="stylesheet" href="./css/responsive.css?v=202604h">
 </head>
 <body>
   <script src="../shared/portal-header.js"></script>
@@ -115,13 +115,87 @@
             </button>
           </div>
 
-          <!-- IN-STAGE RIGHT DOCK: 3D DICE + 3 PIECE SKINS -->
+          <!-- IN-STAGE RIGHT DOCK: 3D DICE + INTERACTIVE HAND GRIP + 3 PIECE SKINS -->
           <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Xúc xắc và giao diện quân Cờ Cá Ngựa">
             <div class="dice-station">
-              <div class="std-title std-title-dice">🎲 XÚC XẮC</div>
-              <button class="dice-cube" id="diceCube" type="button" title="Bấm tung xúc xắc (Space)"></button>
-              <div class="dice-num-lbl" id="diceNumberLbl">Bấm Tung!</div>
-              <button class="roll-btn soft-shadow" id="btnRollDice" type="button">🎲 TUNG XÚC XẮC</button>
+              <div class="std-title std-title-dice">🖐️ LẮC XÚC XẮC</div>
+              <div class="dice-tray" id="diceTray" title="Bấm giữ và lắc chuột để tung xúc xắc!">
+                <div class="dice-tray-shadow" id="diceTrayShadow" aria-hidden="true"></div>
+                <button class="dice-cube" id="diceCube" type="button" title="Giữ &amp; lắc rồi thả để tung xúc xắc (Space)" aria-label="Giữ và lắc xúc xắc"></button>
+              </div>
+              <div class="dice-num-lbl" id="diceNumberLbl">Giữ bàn tay để lắc!</div>
+
+              <!-- INTERACTIVE 2000s CARTOON HAND GRIP PAD (HOLD -> SHAKE -> RELEASE!) -->
+              <div
+                class="hand-roll-pad"
+                id="handRollPad"
+                role="button"
+                tabindex="0"
+                aria-label="Bấm giữ bàn tay, lắc rồi thả chuột để tung xúc xắc"
+                title="Bấm giữ, lắc chuột rồi thả để tung xúc xắc (hoặc giữ phím Space)"
+              >
+                <div class="hand-halo" aria-hidden="true"></div>
+                <div class="hand-avatar" id="handAvatar" aria-hidden="true">
+                  <svg class="hand-svg" viewBox="0 0 96 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="handSkinGrad" x1="20" y1="12" x2="76" y2="74" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#ffebd2"/>
+                        <stop offset="58%" stop-color="#ffdbac"/>
+                        <stop offset="100%" stop-color="#e8ae72"/>
+                      </linearGradient>
+                    </defs>
+
+                    <!-- POSE 1: OPEN INVITING 2000s CARTOON HAND (IDLE / READY) -->
+                    <g class="hand-open">
+                      <!-- Team-colored sleeve cuff -->
+                      <path d="M31 73 L65 73 L68 85 L28 85 Z" fill="var(--hand-clr, #ef4444)" stroke="#1b2234" stroke-width="3.2" stroke-linejoin="round"/>
+                      <rect x="30" y="67" width="36" height="8" rx="4" fill="#ffffff" stroke="#1b2234" stroke-width="3"/>
+                      <!-- 5 expressive fingers + palm -->
+                      <path d="M29 45 C23 41 18 35 20 29 C22 24 28 26 32 32 L32 18 C32 12 40 12 40 18 L40 31 L43 13 C43 7 52 7 52 13 L51 30 L56 15 C57 9 66 11 64 17 L60 33 L67 24 C70 20 77 24 74 30 L64 49 C63 59 58 67 48 67 C37 67 31 59 29 45 Z" fill="url(#handSkinGrad)" stroke="#1b2234" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+                      <!-- Palm crease & specular highlight -->
+                      <path d="M37 46 Q48 41 58 47" stroke="#c8894c" stroke-width="2.4" stroke-linecap="round"/>
+                      <ellipse cx="44" cy="54" rx="8" ry="4" fill="rgba(255,255,255,0.45)"/>
+                      <!-- Floating mini spark above fingertips -->
+                      <path d="M16 18 L19 22 M79 16 L75 21 M48 2 L48 6" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- POSE 2: CUPPED SHAKING FIST GRIPPING THE IVORY DIE (ACTIVE HOLD & SHAKE) -->
+                    <g class="hand-fist">
+                      <!-- Comic shake arcs ((  )) -->
+                      <path class="comic-arc" d="M13 24 Q6 39 13 54" stroke="#1b2234" stroke-width="5.2" stroke-linecap="round"/>
+                      <path class="comic-arc" d="M13 24 Q6 39 13 54" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>
+                      <path class="comic-arc" d="M83 24 Q90 39 83 54" stroke="#1b2234" stroke-width="5.2" stroke-linecap="round"/>
+                      <path class="comic-arc" d="M83 24 Q90 39 83 54" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>
+                      <!-- Team-colored sleeve cuff -->
+                      <path d="M31 73 L65 73 L68 85 L28 85 Z" fill="var(--hand-clr, #ef4444)" stroke="#1b2234" stroke-width="3.2" stroke-linejoin="round"/>
+                      <rect x="30" y="67" width="36" height="8" rx="4" fill="#fde047" stroke="#1b2234" stroke-width="3"/>
+                      <!-- Peeking 3D ivory die nestled inside fist! -->
+                      <g transform="translate(48 23) rotate(-12)">
+                        <rect x="-13" y="-13" width="26" height="26" rx="6" fill="#fffef8" stroke="#1b2234" stroke-width="3"/>
+                        <circle cx="0" cy="0" r="4.8" fill="#dc2626"/>
+                      </g>
+                      <!-- Main cupped fist body -->
+                      <rect x="24" y="28" width="48" height="40" rx="18" fill="url(#handSkinGrad)" stroke="#1b2234" stroke-width="3.2"/>
+                      <!-- 4 curled knuckles gripping tight -->
+                      <rect x="26" y="25" width="12" height="19" rx="6" fill="url(#handSkinGrad)" stroke="#1b2234" stroke-width="3"/>
+                      <rect x="37" y="23" width="12" height="20" rx="6" fill="url(#handSkinGrad)" stroke="#1b2234" stroke-width="3"/>
+                      <rect x="48" y="24" width="12" height="19" rx="6" fill="url(#handSkinGrad)" stroke="#1b2234" stroke-width="3"/>
+                      <rect x="59" y="27" width="11" height="17" rx="5.5" fill="#f3bd84" stroke="#1b2234" stroke-width="3"/>
+                      <!-- Thumb locking across front -->
+                      <path d="M23 43 C23 36 33 35 45 38 C52 40 53 49 45 50 L31 50 C25 50 23 47 23 43 Z" fill="#ffe2be" stroke="#1b2234" stroke-width="3" stroke-linejoin="round"/>
+                      <ellipse cx="44" cy="43" rx="4" ry="2.8" fill="#fff6eb"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="hand-pad-txt">
+                  <span class="hand-pad-lbl soft-shadow" id="handPadLabel">GIỮ &amp; LẮC!</span>
+                  <span class="hand-pad-sub" id="handPadSub">Lắc tay • Thả để tung</span>
+                </div>
+                <div class="shake-power-bar" id="shakePowerBar" aria-hidden="true">
+                  <div class="shake-power-fill" id="shakePowerFill"></div>
+                </div>
+              </div>
+
               <div class="turn-prompt" id="turnPrompt">Đang chuẩn bị...</div>
             </div>
 
@@ -228,20 +302,21 @@
             <button class="react-btn" data-msg="😱 Đừng đá mình mà bạn ơi!" type="button">😱 Tha mình!</button>
             <button class="react-btn" data-msg="⏳ Tung xúc xắc lẹ bro!" type="button">⏳ Nhanh lên!</button>
           </div>
-          <div id="footerHint">Space: Tung xúc xắc • Đổ 1 hoặc 6 để ra quân &amp; nhận thêm lượt • Không nhảy qua ngựa cản đường • Đưa 4 ngựa lên bậc 6-5-4-3 để thắng!</div>
+          <div id="footerHint">Giữ Bàn Tay / Khay Xúc Xắc (hoặc Space), lắc rồi thả để tung! • Đổ 1 hoặc 6 để ra quân &amp; nhận thêm lượt • Đưa 4 ngựa lên bậc 6-5-4-3 để thắng!</div>
         </div>
       </section>
     </div>
   </div>
 
-  <script src="./js/config.js?v=202604c"></script>
-  <script src="./js/audio.js?v=202604c"></script>
-  <script src="./js/avatars.js?v=202604c"></script>
-  <script src="./js/engine.js?v=202604c"></script>
-  <script src="./js/pieces.js?v=202604c"></script>
-  <script src="./js/state.js?v=202604c"></script>
-  <script src="./js/online.js?v=202604c"></script>
-  <script src="./js/renderer.js?v=202604c"></script>
-  <script src="./js/main.js?v=202604c"></script>
+  <script src="./js/config.js?v=202604h"></script>
+  <script src="./js/audio.js?v=202604h"></script>
+  <script src="./js/avatars.js?v=202604h"></script>
+  <script src="./js/engine.js?v=202604h"></script>
+  <script src="./js/pieces.js?v=202604h"></script>
+  <script src="./js/dice3d.js?v=202604h"></script>
+  <script src="./js/state.js?v=202604h"></script>
+  <script src="./js/online.js?v=202604h"></script>
+  <script src="./js/renderer.js?v=202604h"></script>
+  <script src="./js/main.js?v=202604h"></script>
 </body>
 </html>

@@ -43,10 +43,12 @@ function enterPlayScreen(pillText, roomTitleText) {
 function backToLobby() {
   clearTimeout(state.botTimer);
   clearTimeout(state.rollTimer);
+  cancelHandShake();
   cleanupP2P();
   state.mode = 'lobby';
   state.roomNum = null;
   state.matchStarted = false;
+  state.diceAnim = null;
   playView.classList.add('hidden');
   lobbyView.classList.remove('hidden');
   roomPill.textContent = 'SẢNH 5 PHÒNG';
@@ -218,6 +220,7 @@ function launchMatchFromSetup(forceAllNormal = false) {
 function beginMatchLocalState(startOrderIdx = 0) {
   clearTimeout(state.botTimer);
   clearTimeout(state.rollTimer);
+  cancelHandShake();
   state.matchStarted = true;
   state.gameOver = false;
   state.winnerSeat = null;
@@ -229,6 +232,7 @@ function beginMatchLocalState(startOrderIdx = 0) {
   state.bonusChain = 0;
   state.legalMoves = [];
   state.hoverMove = null;
+  state.diceAnim = null;
   state.animHop = null;
   state.animKick = null;
   state.bursts = [];
@@ -240,7 +244,7 @@ function beginMatchLocalState(startOrderIdx = 0) {
   resizeBoardCanvas();
   syncHUD();
 
-  showToast('🐴 XUẤT PHÁT! Đổ 1 hoặc 6 để ra chuồng & nhận thêm lượt!');
+  showToast('🐴 XUẤT PHÁT! Giữ bàn tay lắc rồi thả để tung xúc xắc (1 hoặc 6 ra quân)!');
   scheduleBotStep();
 }
 
@@ -295,9 +299,75 @@ function openOfflineSetup(mode) {
 }
 
 /* =======================================================================
-   DICE ROLL & HORSE MOVEMENT FLOW
+   DICE ROLL (HOLD HAND -> SHAKE -> RELEASE) & HORSE MOVEMENT FLOW
    ======================================================================= */
-function hostPerformDiceRoll() {
+function cancelHandShake() {
+  state.handShake = null;
+  state.handShakePointerId = null;
+  state.handShakeViaKey = false;
+  updateHandShakeUI(null);
+  if (boardCanvas) boardCanvas.style.cursor = 'default';
+}
+
+function beginHandShake(source, pointerId, clientX, clientY) {
+  audio.unlock();
+  if (!canHumanRollNow()) return false;
+  if (state.handShake && state.handShake.isLocal) return false;
+
+  // Cancel any fading previous board die so the gripping hand takes over smoothly
+  state.diceAnim = null;
+
+  const shake = LudoDice3D.createLiveShakeSession(state.turnSeat, clientX, clientY);
+  shake.isLocal = true;
+  state.handShake = shake;
+  state.handShakePointerId = pointerId !== undefined ? pointerId : null;
+  state.handShakeViaKey = source === 'key';
+
+  audio.playHandGrab();
+  if (boardCanvas) boardCanvas.style.cursor = 'grabbing';
+  syncHUD();
+  updateHandShakeUI(shake);
+
+  if (state.mode === 'p2p') {
+    const payload = { type: 'shakeStart', seat: state.turnSeat };
+    if (state.net.isHost) broadcastFromHost(payload);
+    else sendToHost(payload);
+  }
+  return true;
+}
+
+function releaseHandShake() {
+  const shake = state.handShake;
+  if (!shake || !shake.isLocal || shake.waitingHost) return;
+
+  state.handShakePointerId = null;
+  state.handShakeViaKey = false;
+  if (boardCanvas) boardCanvas.style.cursor = 'default';
+
+  if (!canHumanRollNow()) {
+    cancelHandShake();
+    syncHUD();
+    return;
+  }
+
+  const throwParams = LudoDice3D.buildThrowParamsFromShake(shake);
+
+  if (state.mode === 'p2p' && !state.net.isHost) {
+    // Keep hand visually alive during brief P2P roundtrip so release is seamless!
+    shake.waitingHost = true;
+    state.phase = 'rolling';
+    updateHandShakeUI(shake);
+    syncHUD();
+    sendToHost({ type: 'reqRoll', throwParams });
+    return;
+  }
+
+  state.handShake = null;
+  updateHandShakeUI(null);
+  hostPerformDiceRoll(throwParams);
+}
+
+function hostPerformDiceRoll(throwParams = null) {
   if (!state.matchStarted || state.gameOver || state.phase !== 'roll') return;
   const seat = state.turnSeat;
   const value = 1 + Math.floor(Math.random() * 6);
@@ -305,60 +375,80 @@ function hostPerformDiceRoll() {
   const noMove = legal.length === 0;
 
   if (state.mode === 'p2p' && state.net.isHost) {
-    broadcastFromHost({ type: 'diceRoll', seat, value, legalMoves: legal, noMove });
+    broadcastFromHost({ type: 'diceRoll', seat, value, legalMoves: legal, noMove, throwParams });
   }
-  playDiceRollVisual(seat, value, legal, noMove);
+  playDiceRollVisual(seat, value, legal, noMove, throwParams);
 }
 
-function playDiceRollVisual(seat, finalValue, legalMoves, noMove) {
+function playDiceRollVisual(seat, finalValue, legalMoves, noMove, throwParams = null) {
   clearTimeout(state.rollTimer);
+  cancelHandShake();
   state.phase = 'rolling';
   state.legalMoves = [];
   state.hoverMove = null;
-  audio.playDiceRoll();
+
+  const sim = LudoDice3D.createRollSimulation(seat, finalValue, throwParams);
+  sim.holdDur = noMove ? 0.72 : 0.62;
+  state.diceAnim = sim;
+
+  renderDiceFace(finalValue, true);
   syncHUD();
 
-  let ticks = 0;
-  const rollSpin = () => {
-    ticks++;
-    if (ticks < 7) {
-      renderDiceFace(1 + Math.floor(Math.random() * 6), true);
-      state.rollTimer = setTimeout(rollSpin, 52);
+  let settled = false;
+  const finishRoll = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(state.rollTimer);
+    if (!state.matchStarted || state.gameOver) return;
+    if (state.diceAnim && state.diceAnim !== sim) return;
+
+    state.diceValue = finalValue;
+    renderDiceFace(finalValue, false);
+    audio.playDiceLand(finalValue);
+
+    const pm = PLAYERS_META[seat];
+    const sName = state.seats[seat].name;
+
+    if (finalValue === 1 || finalValue === 6) {
+      spawnDiceDust(sim.landPos.x, sim.landPos.y, 1, true);
+      spawnLudoFX(
+        Math.max(1.2, 7 - sim.landPos.y - 1.45),
+        7 + sim.landPos.x,
+        finalValue === 6 ? 'SỐ 6!!' : 'SỐ 1!!',
+        '#fde047',
+        '#dc2626'
+      );
+    }
+
+    if (noMove) {
+      showToast(`🎲 ${pm.emoji} ${sName} đổ ${finalValue} — Không có ngựa đi được!`);
+      state.phase = 'moving';
+      syncHUD();
+      // Authoritative turn pass after short pause
+      if (state.mode !== 'p2p' || state.net.isHost) {
+        state.rollTimer = setTimeout(() => {
+          advanceTurnAuthoritative(false);
+        }, 760);
+      }
     } else {
-      state.diceValue = finalValue;
-      renderDiceFace(finalValue, false);
-      audio.playDiceLand(finalValue);
+      state.legalMoves = legalMoves;
+      state.phase = 'choose';
+      syncHUD();
 
-      const pm = PLAYERS_META[seat];
-      const sName = state.seats[seat].name;
-
-      if (noMove) {
-        showToast(`🎲 ${pm.emoji} ${sName} đổ ${finalValue} — Không có ngựa đi được!`);
-        state.phase = 'moving';
-        syncHUD();
-        // Authoritative turn pass after short pause
-        if (state.mode !== 'p2p' || state.net.isHost) {
-          state.rollTimer = setTimeout(() => {
-            advanceTurnAuthoritative(false);
-          }, 760);
-        }
-      } else {
-        state.legalMoves = legalMoves;
-        state.phase = 'choose';
-        syncHUD();
-
-        // If Bot's turn -> AI chooses move automatically!
-        if (state.seats[seat].type === 'bot' && (state.mode !== 'p2p' || state.net.isHost)) {
-          state.botTimer = setTimeout(() => {
-            const best = LudoEngine.chooseAIMove(state.horses, state.activeSeats, seat, finalValue);
-            if (best) hostExecuteHorseMove(best);
-            else advanceTurnAuthoritative(false);
-          }, 420);
-        }
+      // If Bot's turn -> AI chooses move automatically!
+      if (state.seats[seat].type === 'bot' && (state.mode !== 'p2p' || state.net.isHost)) {
+        state.botTimer = setTimeout(() => {
+          const best = LudoEngine.chooseAIMove(state.horses, state.activeSeats, seat, finalValue);
+          if (best) hostExecuteHorseMove(best);
+          else advanceTurnAuthoritative(false);
+        }, 420);
       }
     }
   };
-  rollSpin();
+
+  sim.onLand = finishRoll;
+  // Safety fallback if browser tab is backgrounded and pauses requestAnimationFrame
+  state.rollTimer = setTimeout(finishRoll, Math.ceil(sim.rollDur * 1000) + 140);
 }
 
 function buildHopPath(mv) {
@@ -404,6 +494,10 @@ function animateAndCommitMove(mv, nextTurnOrderIdx, bonusRoll, winnerSeat) {
   state.phase = 'moving';
   state.legalMoves = [];
   state.hoverMove = null;
+  // Gently fade out landed board die once a horse begins moving so the board stays clear
+  if (state.diceAnim && state.diceAnim.landed && state.diceAnim.dismissAt === null) {
+    state.diceAnim.dismissAt = Math.max(0, (performance.now() - state.diceAnim.startTime) / 1000);
+  }
   syncHUD();
 
   const path = buildHopPath(mv);
@@ -541,7 +635,17 @@ function findHoveredLegalMove(sx, sy) {
 }
 
 boardCanvas.addEventListener('pointermove', (e) => {
-  if (!canHumanSelectHorseNow()) { state.hoverMove = null; return; }
+  if (state.handShake && state.handShake.isLocal) return;
+  if (canHumanRollNow()) {
+    state.hoverMove = null;
+    boardCanvas.style.cursor = 'grab';
+    return;
+  }
+  if (!canHumanSelectHorseNow()) {
+    state.hoverMove = null;
+    boardCanvas.style.cursor = 'default';
+    return;
+  }
   const rect = boardCanvas.getBoundingClientRect();
   state.hoverMove = findHoveredLegalMove(e.clientX - rect.left, e.clientY - rect.top);
   boardCanvas.style.cursor = state.hoverMove ? 'pointer' : 'default';
@@ -549,11 +653,20 @@ boardCanvas.addEventListener('pointermove', (e) => {
 
 boardCanvas.addEventListener('pointerleave', () => {
   state.hoverMove = null;
-  boardCanvas.style.cursor = 'default';
+  if (!(state.handShake && state.handShake.isLocal)) {
+    boardCanvas.style.cursor = 'default';
+  }
 });
 
 boardCanvas.addEventListener('pointerdown', (e) => {
   audio.unlock();
+  // During Roll phase, player can also grab & shake directly on the board!
+  if (canHumanRollNow()) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    beginHandShake('pointer', e.pointerId, e.clientX, e.clientY);
+    return;
+  }
   if (!canHumanSelectHorseNow()) return;
   const rect = boardCanvas.getBoundingClientRect();
   const mv = findHoveredLegalMove(e.clientX - rect.left, e.clientY - rect.top);
@@ -573,22 +686,37 @@ boardCanvas.addEventListener('pointerdown', (e) => {
 boardCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* =======================================================================
-   UI BUTTONS, AVATAR DRAFT, DICE & KEYBOARD LISTENERS
+   UI BUTTONS, INTERACTIVE HAND GRIP (HOLD -> SHAKE -> RELEASE) & KEYBOARD
    ======================================================================= */
-function triggerRollDice() {
-  audio.unlock();
+function onHandPadPointerDown(e) {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
   if (!canHumanRollNow()) return;
-  if (state.mode === 'p2p' && !state.net.isHost) {
-    state.phase = 'rolling';
-    syncHUD();
-    sendToHost({ type: 'reqRoll' });
-  } else {
-    hostPerformDiceRoll();
-  }
+  e.preventDefault();
+  beginHandShake('pointer', e.pointerId, e.clientX, e.clientY);
 }
 
-btnRollDice.addEventListener('click', triggerRollDice);
-diceCube.addEventListener('click', triggerRollDice);
+if (handRollPad) handRollPad.addEventListener('pointerdown', onHandPadPointerDown);
+if (diceTray) diceTray.addEventListener('pointerdown', onHandPadPointerDown);
+
+window.addEventListener('pointermove', (e) => {
+  if (!state.handShake || !state.handShake.isLocal) return;
+  if (state.handShakePointerId !== null && e.pointerId !== state.handShakePointerId) return;
+  LudoDice3D.feedLiveShakePointer(state.handShake, e.clientX, e.clientY, state.cell);
+});
+
+function onWindowPointerRelease(e) {
+  if (!state.handShake || !state.handShake.isLocal) return;
+  if (state.handShakePointerId !== null && e.pointerId !== state.handShakePointerId) return;
+  releaseHandShake();
+}
+
+window.addEventListener('pointerup', onWindowPointerRelease);
+window.addEventListener('pointercancel', onWindowPointerRelease);
+window.addEventListener('blur', () => {
+  if (state.handShake && state.handShake.isLocal) {
+    releaseHandShake();
+  }
+});
 
 roomsGrid.addEventListener('click', (e) => {
   const joinBtn = e.target.closest('[data-join-room]');
@@ -665,6 +793,8 @@ function triggerRematchSetup() {
   audio.playJoin();
   clearTimeout(state.botTimer);
   clearTimeout(state.rollTimer);
+  cancelHandShake();
+  state.diceAnim = null;
   state.matchStarted = false;
   state.gameOver = false;
   state.localPickIdx = 0;
@@ -758,7 +888,16 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyT') { e.preventDefault(); toggleRoomChat(); return; }
   if (e.code === 'Space' && overlaySetup.classList.contains('hidden') && !state.chatOpen) {
     e.preventDefault();
-    triggerRollDice();
+    if (!e.repeat && canHumanRollNow()) {
+      beginHandShake('key', null, null, null);
+    }
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' && state.handShakeViaKey) {
+    e.preventDefault();
+    releaseHandShake();
   }
 });
 
@@ -780,6 +919,7 @@ function tickLoop(now) {
 
 // Boot & Async discover any extra images in ../images/
 initPrefs();
+LudoDice3D.initDockCube(diceCube, diceTrayShadow);
 renderRoomsLobby();
 syncSkinUI();
 syncPlayerCountUI();

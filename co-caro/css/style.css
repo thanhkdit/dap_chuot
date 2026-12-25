@@ -431,22 +431,36 @@ html, body {
 /* Offline / Practice Mode Row */
 .offline-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 .mode-card-btn {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 7px;
+  padding: 10px 12px;
   border-radius: 14px;
   border: 3px solid var(--ink);
   font-family: var(--font-fat);
-  font-size: 15px;
+  font-size: 14px;
   color: #ffffff;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.07s, filter 0.1s;
+}
+.mode-card-btn::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 7px;
+  right: 7px;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-radius: 8px;
+  pointer-events: none;
 }
 .mode-card-btn:hover { filter: brightness(1.07); }
 .mode-card-btn:active { transform: translateY(2px); }
@@ -457,6 +471,10 @@ html, body {
 .mode-bot {
   background: linear-gradient(180deg, #a855f7 0%, #7e22ce 58%, #581c87 100%);
   box-shadow: 0 4px 0 #3b0764;
+}
+.mode-gemini {
+  background: linear-gradient(180deg, #ff5e7e 0%, #e11d48 56%, #9f1239 100%);
+  box-shadow: 0 4px 0 #4c0519;
 }
 
 /* =========================================================================
@@ -725,19 +743,21 @@ html, body {
   top: 12px;
   left: 50%;
   transform: translateX(-50%) scale(0.75);
-  padding: 6px 18px;
-  border-radius: 999px;
+  max-width: calc(100% - 24px);
+  padding: 6px 16px;
+  border-radius: 18px;
   border: 3px solid var(--ink);
   background: linear-gradient(180deg, #fffef0 0%, #fde047 100%);
   color: var(--ink);
   font-family: var(--font-fat);
-  font-size: 16px;
+  font-size: 14.5px;
+  line-height: 1.25;
+  text-align: center;
   box-shadow: 0 5px 0 rgba(15, 23, 42, 0.35);
   opacity: 0;
   pointer-events: none;
   z-index: 15;
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s;
-  white-space: nowrap;
 }
 .react-toast.show {
   opacity: 1;

@@ -1,0 +1,5 @@
+# Copy file này thành .dev.vars khi test cục bộ với: npx wrangler pages dev .
+# KHÔNG commit file .dev.vars lên Git!
+GEMINI_API_KEY=your_google_ai_studio_api_key_here
+# Tuỳ chọn: mặc định là gemini-2.5-pro (tự fallback sang gemini-2.5-flash nếu chạm hạn mức)
+# GEMINI_MODEL=gemini-2.5-pro

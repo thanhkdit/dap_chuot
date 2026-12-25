@@ -108,7 +108,7 @@ function ensureCellVisible(r, c) {
 function canLocalUserPlaceNow() {
   if (state.gameOver) return false;
   if (state.mode === 'p2p') return state.connected && state.turn === state.myRole;
-  if (state.mode === 'bot') return state.turn === 'X';
+  if (state.mode === 'bot') return state.turn === 'X' && !state.botThinking;
   if (state.mode === 'local') return true;
   return false;
 }
@@ -414,13 +414,18 @@ function enterPlayScreen(pillText, modeLabel) {
   btnCopyInvite.style.display = state.mode === 'p2p' ? 'inline-flex' : 'none';
   reactRow.style.display = state.mode === 'p2p' ? 'flex' : 'none';
   toggleCaroChat(false);
+  const isGeminiBot = state.mode === 'bot' && state.botTier === 'gemini';
   chatTitle.textContent = state.mode === 'p2p'
     ? `PHÒNG CHAT • PHÒNG ${state.roomNum}`
-    : 'PHÒNG CHAT CARO (CỤC BỘ)';
+    : isGeminiBot
+      ? 'PHÒNG ĐẤU • KỲ THỦ GEMINI'
+      : 'PHÒNG CHAT CARO (CỤC BỘ)';
   clearCaroChat(
     state.mode === 'p2p'
       ? `💬 Đã mở phòng chat Phòng ${state.roomNum}! Nhấn phím T để mở/đóng nhanh.`
-      : '💬 Khung chat ghi chú cục bộ (Vào Phòng Online để chat trực tiếp với đối thủ!).'
+      : isGeminiBot
+        ? '👑 Kỳ Thủ Gemini đã sẵn sàng! Mọi bình luận nước cờ của Kỳ Thủ sẽ hiện ở đây.'
+        : '💬 Khung chat ghi chú cục bộ (Vào Phòng Online để chat trực tiếp với đối thủ!).'
   );
   overlayResult.classList.add('hidden');
   overlayWait.classList.add('hidden');
@@ -431,6 +436,7 @@ function enterPlayScreen(pillText, modeLabel) {
 }
 
 function backToLobby() {
+  if (typeof cancelPendingBotMove === 'function') cancelPendingBotMove();
   cleanupP2P();
   state.mode = 'lobby';
   state.roomNum = null;
@@ -450,6 +456,7 @@ function backToLobby() {
 }
 
 function resetBoardState(starter = 'X') {
+  if (typeof cancelPendingBotMove === 'function') cancelPendingBotMove();
   state.board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(''));
   state.occupied = [];
   state.turn = starter;
@@ -490,7 +497,7 @@ function syncPlayersHUD() {
     nameO.textContent = state.myRole === 'O' ? `${state.myName} (Bạn)` : state.oppName;
   } else if (state.mode === 'bot') {
     nameX.textContent = `${state.myName} (Bạn)`;
-    nameO.textContent = '🤖 Máy Xóm Trọ';
+    nameO.textContent = state.botTier === 'gemini' ? '👑 Kỳ Thủ Gemini' : '🤖 Máy Xóm Trọ';
   } else {
     nameX.textContent = 'Người chơi 1';
     nameO.textContent = 'Người chơi 2';
@@ -520,8 +527,15 @@ function syncPlayersHUD() {
       turnStatus.classList.add('waiting');
     }
   } else if (state.mode === 'bot') {
-    turnStatus.textContent = state.turn === 'X' ? '⚡ LƯỢT CỦA BẠN!' : '🤖 MÁY ĐANG NGHĨ...';
-    turnStatus.classList.add(state.turn === 'X' ? 'my-turn' : 'waiting');
+    if (state.turn === 'X') {
+      turnStatus.textContent = '⚡ LƯỢT CỦA BẠN!';
+      turnStatus.classList.add('my-turn');
+    } else {
+      turnStatus.textContent = state.botTier === 'gemini'
+        ? '🧠 KỲ THỦ ĐANG TÍNH...'
+        : '🤖 MÁY ĐANG NGHĨ...';
+      turnStatus.classList.add('waiting');
+    }
   } else {
     turnStatus.textContent = state.turn === 'X' ? 'LƯỢT NGƯỜI 1 (X)' : 'LƯỢT NGƯỜI 2 (O)';
     turnStatus.classList.add('my-turn');
@@ -623,7 +637,8 @@ function applyMove(r, c, side, broadcast = true) {
   syncPlayersHUD();
 
   if (state.mode === 'bot' && state.turn === 'O' && !state.gameOver) {
-    setTimeout(runBotMove, 240);
+    if (typeof scheduleBotMove === 'function') scheduleBotMove(state.botTier === 'gemini' ? 160 : 240);
+    else setTimeout(runBotMove, 240);
   }
 }
 
@@ -651,7 +666,9 @@ function showResultModal(winner) {
     audio.playLose();
     resBanner.textContent = '😂 THUA RỒI NHÉ!';
     resBanner.style.background = '#ff4757';
-    resTitle.textContent = state.mode === 'bot' ? 'MÁY XÓM TRỌ THẮNG!' : `${state.oppName} THẮNG!`;
+    resTitle.textContent = state.mode === 'bot'
+      ? (state.botTier === 'gemini' ? '👑 KỲ THỦ GEMINI THẮNG!' : 'MÁY XÓM TRỌ THẮNG!')
+      : `${state.oppName} THẮNG!`;
     resSub.textContent = 'Chậm một nhịp là ăn đủ 5 ô ngay! Bấm Đấu Ván Mới phục thù nào!';
   }
 

@@ -200,9 +200,21 @@ function handleHostIncomingGuest(conn) {
       return;
     }
 
+    if (msg.type === 'shakeStart') {
+      if (state.matchStarted && state.turnSeat === seatId && state.phase === 'roll') {
+        const remoteShake = LudoDice3D.createLiveShakeSession(seatId);
+        remoteShake.isLocal = false;
+        state.diceAnim = null;
+        state.handShake = remoteShake;
+        broadcastFromHost({ type: 'shakeStart', seat: seatId }, conn.peer);
+      }
+      return;
+    }
+
     if (msg.type === 'reqRoll') {
       if (state.matchStarted && state.turnSeat === seatId && state.phase === 'roll') {
-        hostPerformDiceRoll();
+        const tp = msg.throwParams && typeof msg.throwParams === 'object' ? msg.throwParams : null;
+        hostPerformDiceRoll(tp);
       }
       return;
     }
@@ -252,6 +264,9 @@ function handleHostIncomingGuest(conn) {
       renderSetupOverlay();
     } else {
       // Mid-match disconnect -> Seamless Bot takeover so remaining players can finish!
+      if (state.handShake && state.handShake.seatId === seatId && typeof cancelHandShake === 'function') {
+        cancelHandShake();
+      }
       state.seats[seatId].type = 'bot';
       state.seats[seatId].connected = false;
       state.seats[seatId].name = `${leftName} (Bot)`;
@@ -340,8 +355,18 @@ function connectAsGuest(roomNum, hostPeerId) {
         return;
       }
 
+      if (msg.type === 'shakeStart') {
+        if (state.matchStarted && state.phase === 'roll' && typeof msg.seat === 'number' && msg.seat !== state.net.mySeat) {
+          const remoteShake = LudoDice3D.createLiveShakeSession(msg.seat);
+          remoteShake.isLocal = false;
+          state.diceAnim = null;
+          state.handShake = remoteShake;
+        }
+        return;
+      }
+
       if (msg.type === 'diceRoll') {
-        playDiceRollVisual(msg.seat, msg.value, msg.legalMoves, msg.noMove);
+        playDiceRollVisual(msg.seat, msg.value, msg.legalMoves, msg.noMove, msg.throwParams || null);
         return;
       }
 
@@ -372,9 +397,11 @@ function connectAsGuest(roomNum, hostPeerId) {
       if (msg.type === 'returnSetup') {
         clearTimeout(state.botTimer);
         clearTimeout(state.rollTimer);
+        if (typeof cancelHandShake === 'function') cancelHandShake();
         applyRemoteSeats(msg.seats);
         state.matchStarted = false;
         state.gameOver = false;
+        state.diceAnim = null;
         state.animHop = null;
         state.animKick = null;
         overlayResult.classList.add('hidden');

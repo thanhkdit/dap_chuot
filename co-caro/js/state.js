@@ -129,6 +129,14 @@ const state = {
   connected: false,
   toastTimer: null,
 
+  // Bot AI state ('local' = AI Xóm Trọ | 'gemini' = Kỳ Thủ Gemini qua Cloudflare Pages)
+  botTier: 'local',
+  botThinking: false,
+  botTimer: null,
+  botAbortCtrl: null,
+  botRequestId: 0,
+  geminiFallbackNotified: false,
+
   // Room chat state
   chatOpen: false,
   chatUnread: 0,

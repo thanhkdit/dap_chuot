@@ -29,10 +29,17 @@ const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 
 const stageSkinList = document.getElementById('stageSkinList');
+const diceTray = document.getElementById('diceTray');
+const diceTrayShadow = document.getElementById('diceTrayShadow');
 const diceCube = document.getElementById('diceCube');
 const diceNumberLbl = document.getElementById('diceNumberLbl');
 const turnPrompt = document.getElementById('turnPrompt');
-const btnRollDice = document.getElementById('btnRollDice');
+const handRollPad = document.getElementById('handRollPad');
+const handAvatar = document.getElementById('handAvatar');
+const handPadLabel = document.getElementById('handPadLabel');
+const handPadSub = document.getElementById('handPadSub');
+const shakePowerBar = document.getElementById('shakePowerBar');
+const shakePowerFill = document.getElementById('shakePowerFill');
 
 const btnChat = document.getElementById('btnChat');
 const chatBadge = document.getElementById('chatBadge');
@@ -94,6 +101,10 @@ const state = {
   wins: [0, 0, 0, 0],
 
   // Animations & FX
+  diceAnim: null,
+  handShake: null,           // Active hold-and-shake session (local player or remote P2P preview)
+  handShakePointerId: null,  // PointerId currently holding the hand
+  handShakeViaKey: false,    // True when holding Spacebar to shake
   animHop: null,
   animKick: null,
   bursts: [],
@@ -244,29 +255,64 @@ function copyRoomInviteLink(roomNum) {
 }
 
 /* =======================================================================
-   DICE FACE RENDERING (CRISP PIP DOTS 1..6)
+   3D DICE FACE RENDERING (SYNCHRONIZED CSS 3D CUBE IN DOCK)
    ======================================================================= */
-const DICE_PIPS = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8]
-};
-
 function renderDiceFace(val, rolling = false) {
-  const pips = DICE_PIPS[val] || DICE_PIPS[6];
-  const isRedPip = val === 1 || val === 6;
-  let html = '';
-  for (let i = 0; i < 9; i++) {
-    const on = pips.includes(i);
-    html += `<span class="pip${on ? ' on' : ''}${on && isRedPip ? ' hot' : ''}"></span>`;
+  if (!rolling) {
+    LudoDice3D.setDockCubeStatic(val, val === 1 || val === 6);
+  } else if (diceCube) {
+    diceCube.classList.add('rolling');
+    diceCube.classList.remove('hot-roll');
   }
-  diceCube.innerHTML = html;
-  diceCube.classList.toggle('rolling', rolling);
-  diceCube.classList.toggle('hot-roll', !rolling && (val === 1 || val === 6));
-  diceNumberLbl.textContent = rolling ? 'Đang lắc...' : (val === 1 || val === 6 ? `Số ${val} • Xuất quân / Thêm lượt!` : `Xúc xắc: ${val} nút`);
+  diceNumberLbl.textContent = rolling
+    ? 'Đang tung xúc xắc...'
+    : (val === 1 || val === 6 ? `Số ${val} • Xuất quân / Thêm lượt!` : `Xúc xắc: ${val} nút`);
+}
+
+let _lastPowerLabel = '';
+let _lastPowerHot = false;
+function updateHandShakeUI(shake) {
+  if (!handRollPad) return;
+  const isLocalShaking = Boolean(shake && shake.isLocal);
+  if (!isLocalShaking) {
+    handRollPad.classList.remove('shaking', 'hot-charge');
+    if (handAvatar) handAvatar.style.transform = '';
+    if (shakePowerFill) shakePowerFill.style.transform = 'scaleX(0)';
+    if (shakePowerBar) shakePowerBar.classList.remove('active', 'hot');
+    _lastPowerLabel = '';
+    _lastPowerHot = false;
+    return;
+  }
+
+  const pwr = Math.max(0, Math.min(1, shake.power || 0));
+  const isHot = pwr > 0.78;
+  handRollPad.classList.add('shaking');
+  if (isHot !== _lastPowerHot) {
+    _lastPowerHot = isHot;
+    handRollPad.classList.toggle('hot-charge', isHot);
+    if (shakePowerBar) shakePowerBar.classList.toggle('hot', isHot);
+  }
+  if (shakePowerBar) shakePowerBar.classList.add('active');
+  if (shakePowerFill) {
+    shakePowerFill.style.transform = `scaleX(${Math.max(0.05, pwr).toFixed(3)})`;
+  }
+  if (handAvatar) {
+    const sx = (shake.dockShiftX * 0.52).toFixed(1);
+    const sy = (shake.dockShiftY * 0.42).toFixed(1);
+    const rot = (shake.dockTiltDeg * 0.85).toFixed(1);
+    const sc = (1.06 + pwr * 0.1).toFixed(3);
+    handAvatar.style.transform = `translate3d(${sx}px, ${sy}px, 0) rotate(${rot}deg) scale(${sc})`;
+  }
+
+  const nextLbl = shake.waitingHost
+    ? 'ĐANG TUNG...'
+    : (pwr > 0.84 ? 'MAX LỰC! THẢ! 🔥' : (pwr > 0.48 ? 'LẮC MẠNH!! ⚡' : 'ĐANG LẮC...'));
+  if (nextLbl !== _lastPowerLabel) {
+    _lastPowerLabel = nextLbl;
+    if (handPadLabel) handPadLabel.textContent = nextLbl;
+    if (handPadSub) handPadSub.textContent = pwr > 0.48 ? 'Bỏ chuột để ném!' : 'Di chuột để lắc mạnh!';
+    if (diceNumberLbl) diceNumberLbl.textContent = pwr > 0.84 ? '🔥 Đủ lực rồi — Thả tay!' : '🖐️ Giữ & lắc mạnh tay!';
+  }
 }
 
 /* =======================================================================
@@ -409,19 +455,46 @@ function syncHUD() {
     `;
   }).join('');
 
-  // Update Roll Dice button & prompt inside right dock
+  // Update Interactive Hand Grip Pad & prompt inside right dock
   const curSeat = state.seats[state.turnSeat];
   const curMeta = PLAYERS_META[state.turnSeat] || PLAYERS_META[0];
   const canRoll = canHumanRollNow();
-  btnRollDice.disabled = !canRoll;
+  const isLocalShaking = Boolean(state.handShake && state.handShake.isLocal);
+
+  if (diceTray) {
+    diceTray.classList.toggle('can-roll', canRoll);
+    diceTray.classList.toggle('shaking', isLocalShaking);
+  }
+  if (handRollPad) {
+    handRollPad.classList.toggle('can-roll', canRoll && !isLocalShaking);
+    handRollPad.classList.toggle('disabled', !canRoll && !isLocalShaking);
+    handRollPad.style.setProperty('--hand-clr', curMeta.color);
+    handRollPad.style.setProperty('--hand-dark', curMeta.dark);
+    handRollPad.style.setProperty('--hand-soft', curMeta.soft);
+    if (!isLocalShaking) {
+      updateHandShakeUI(null);
+      if (handPadLabel) {
+        handPadLabel.textContent = canRoll
+          ? 'GIỮ & LẮC!'
+          : (state.phase === 'rolling' ? 'ĐANG LĂN...' : (state.phase === 'choose' ? 'CHỌN NGỰA!' : 'CHỜ LƯỢT...'));
+      }
+      if (handPadSub) {
+        handPadSub.textContent = canRoll
+          ? 'Lắc tay • Thả để tung'
+          : (state.phase === 'choose' ? `Đi ${state.diceValue} ô trên bàn` : `${curMeta.emoji} ${curSeat ? curSeat.name : curMeta.name}`);
+      }
+    }
+  }
 
   if (!state.matchStarted) {
     turnPrompt.textContent = 'Đang chọn Avatar...';
   } else if (state.gameOver) {
     const wm = PLAYERS_META[state.winnerSeat] || PLAYERS_META[0];
     turnPrompt.textContent = `🏆 ${wm.emoji} ${state.seats[state.winnerSeat].name} VÔ ĐỊCH!`;
+  } else if (isLocalShaking) {
+    turnPrompt.textContent = `🖐️ Đang giữ lắc — Bỏ tay để tung!`;
   } else if (state.phase === 'rolling') {
-    turnPrompt.textContent = `🎲 ${curMeta.emoji} ${curSeat.name} đang lắc...`;
+    turnPrompt.textContent = `🎲 ${curMeta.emoji} ${curSeat.name} đang tung...`;
   } else if (state.phase === 'choose') {
     turnPrompt.textContent = canHumanSelectHorseNow()
       ? `⚡ Bấm ngựa phát sáng để đi ${state.diceValue} ô!`
@@ -430,7 +503,7 @@ function syncHUD() {
     turnPrompt.textContent = `🐎 ${curMeta.emoji} ${curSeat.name} đang chạy...`;
   } else {
     turnPrompt.textContent = canRoll
-      ? `⚡ Lượt ${curMeta.emoji} ${curSeat.name} — Bấm Tung!`
+      ? `🖐️ Lượt ${curMeta.emoji} ${curSeat.name} — Giữ bàn tay lắc!`
       : `⏳ Lượt ${curMeta.emoji} ${curSeat.name}...`;
   }
 }

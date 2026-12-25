@@ -209,8 +209,23 @@ document.getElementById('btnVsBot').addEventListener('click', () => {
   audio.playJoin();
   cleanupP2P();
   state.mode = 'bot';
+  state.botTier = 'local';
+  state.geminiFallbackNotified = false;
   state.scores = { X: 0, O: 0 };
   enterPlayScreen('ĐẤU VỚI MÁY', '🤖 ĐẤU AI XÓM TRỌ');
+  resetBoardState('X');
+});
+
+document.getElementById('btnVsGemini').addEventListener('click', () => {
+  savePlayerName();
+  audio.unlock();
+  audio.playJoin();
+  cleanupP2P();
+  state.mode = 'bot';
+  state.botTier = 'gemini';
+  state.geminiFallbackNotified = false;
+  state.scores = { X: 0, O: 0 };
+  enterPlayScreen('KỲ THỦ GEMINI', '👑 BOT AI – KỲ THỦ (GEMINI)');
   resetBoardState('X');
 });
 
@@ -222,7 +237,7 @@ function triggerRematch() {
   if (state.mode === 'p2p' && state.conn && state.connected) {
     state.conn.send({ type: 'rematch', starter: nextStarter });
   } else if (state.mode === 'bot' && state.turn === 'O') {
-    setTimeout(runBotMove, 300);
+    scheduleBotMove(300);
   }
 }
 

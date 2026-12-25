@@ -65,6 +65,31 @@ function spawnLudoFX(r, c, text, color = '#ffe600', textColor = '#dc2626') {
   }
 }
 
+function spawnDiceDust(worldX, worldY, strength = 0.7, isGold = false) {
+  const cx = state.boardX + (7.5 + worldX) * state.cell;
+  const cy = state.boardY + (7.5 - worldY) * state.cell;
+  const count = isGold ? 14 : Math.max(4, Math.round(strength * 8));
+  const palette = isGold
+    ? ['#fef08a', '#facc15', '#fb923c', '#ffffff']
+    : ['#ffffff', '#fef9c3', '#e2e8f0'];
+
+  for (let i = 0; i < count; i++) {
+    if (state.particles.length >= 95) break;
+    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+    const spd = (isGold ? 75 : 36) + Math.random() * (isGold ? 110 : 70 * strength);
+    state.particles.push({
+      x: cx + (Math.random() - 0.5) * state.cell * 0.35,
+      y: cy + (Math.random() - 0.5) * state.cell * 0.35,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd - (isGold ? 45 : 22),
+      r: (isGold ? 2.8 : 2.1) + Math.random() * 2.2,
+      color: palette[i % palette.length],
+      age: 0,
+      dur: (isGold ? 0.42 : 0.26) + Math.random() * 0.18
+    });
+  }
+}
+
 function drawComicStarburst(ctx, b) {
   const t = b.age / b.dur;
   const pop = t < 0.2 ? (t / 0.2) * 1.15 : (t < 0.35 ? 1.15 - ((t - 0.2) / 0.15) * 0.15 : 1);
@@ -429,6 +454,59 @@ function renderLudoBoard(now, dt) {
   ctx.strokeStyle = ink;
   ctx.lineWidth = 3;
   ctx.strokeRect(bx, by, bSize, bSize);
+
+  // 9.5. Draw Live Interactive Hold-and-Shake Hand OR 3D Physical Dice Roll + Sync Dock Cube
+  if (state.handShake) {
+    const shake = state.handShake;
+    LudoDice3D.updateLiveShakeSession(shake, now, dt, {
+      onShakeTick: (idx, pwr) => {
+        audio.playDiceShakeTick(idx, pwr);
+      },
+      onSpark: (wx, wy, pwr) => {
+        spawnDiceDust(wx, wy, pwr, true);
+      }
+    });
+    LudoDice3D.renderLiveShakeOnCanvas(ctx, shake, now, dt, bx, by, cell, state.skin);
+    LudoDice3D.updateDockCubeFromLiveShake(shake, now);
+    updateHandShakeUI(shake);
+  } else if (state.diceAnim) {
+    const sim = state.diceAnim;
+    LudoDice3D.updateDockCubeFromSim(sim, now);
+    const alive = LudoDice3D.renderDieOnCanvas(
+      ctx,
+      sim,
+      now,
+      dt,
+      bx,
+      by,
+      cell,
+      state.skin,
+      {
+        onShakeTick: (idx) => {
+          audio.playDiceShakeTick(idx, sim.power || 0.55);
+        },
+        onRelease: () => {
+          audio.playDiceRelease(sim.power || 0.55);
+        },
+        onBounce: (bounce) => {
+          audio.playDiceBounce(bounce.strength, !!bounce.isSettleTap);
+          if (!bounce.isSettleTap && bounce.strength > 0.26) {
+            spawnDiceDust(bounce.x, bounce.y, bounce.strength, false);
+          }
+        },
+        onLand: (landedSim) => {
+          if (landedSim.onLand) {
+            const cb = landedSim.onLand;
+            landedSim.onLand = null;
+            cb(landedSim);
+          }
+        }
+      }
+    );
+    if (!alive && state.diceAnim === sim) {
+      state.diceAnim = null;
+    }
+  }
 
   // 10. Particles & Comic Starbursts
   for (let i = state.particles.length - 1; i >= 0; i--) {

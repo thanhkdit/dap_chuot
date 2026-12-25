@@ -1,10 +1,13 @@
 /* =========================================================================
-   RESPONSIVE UI FOR CỜ TƯỚNG XÓM TRỌ
+   RESPONSIVE UI FOR CỜ TƯỚNG XÓM TRỌ (WITH COLLAPSIBLE MOBILE TACTICAL DOCK)
    ========================================================================= */
 @media (min-width: 1024px) {
   .arcade-window {
-    max-width: 1280px;
+    max-width: 1340px;
     max-height: calc(100dvh - 10px);
+  }
+  .stage-theme-dock {
+    width: 256px;
   }
 }
 
@@ -23,57 +26,44 @@
   .hud-controls .btn-hud-mini {
     flex: 1;
   }
+  .p-clock {
+    min-width: 60px;
+    padding: 2px 5px;
+  }
+  .clk-val { font-size: 13.5px; }
 
-  /* Compact horizontal top strip inside game frame on tablets & phones */
   .board-stage {
     flex-direction: column;
   }
   .stage-theme-dock {
     order: -1;
     width: 100%;
-    flex-direction: row;
-    align-items: center;
-    padding: 5px 7px;
-    gap: 6px;
+    padding: 4px 6px;
+    gap: 5px;
     border-left: none;
     border-bottom: 2.5px solid var(--ink);
   }
-  .std-title {
-    font-size: 10.5px;
-    padding: 3px 8px;
-    flex-shrink: 0;
+  .dock-tabs {
+    grid-template-columns: repeat(4, 1fr) auto;
   }
-  .std-list {
-    flex: 1;
+  .dock-tab {
     flex-direction: row;
-    gap: 5px;
-    min-width: 0;
-  }
-  .std-btn {
-    flex: 1;
-    justify-content: center;
-    padding: 4px 6px;
-    gap: 4px;
-    border-width: 2px;
-    border-radius: 9px;
-  }
-  .std-ico {
-    width: 22px;
-    height: 22px;
-    font-size: 12px;
-    border-width: 1.8px;
-  }
-  .std-meta { flex: 0 1 auto; }
-  .std-name { font-size: 11px; }
-  .std-sub, .std-swatch, .std-title-var { display: none; }
-  .std-var-list {
-    display: flex;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-  .std-var-btn {
-    padding: 4px 7px;
+    gap: 3px;
+    padding: 4px 4px;
     font-size: 10.5px;
+  }
+  .stage-theme-dock:not(.mobile-open) .dock-body,
+  .stage-theme-dock:not(.mobile-open) .dock-skin-footer,
+  .stage-theme-dock:not(.mobile-open) .dock-collapse-btn {
+    display: none;
+  }
+  .stage-theme-dock.mobile-open {
+    max-height: 52%;
+  }
+  .stage-theme-dock.mobile-open .dock-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -104,14 +94,15 @@
     height: min(300px, calc(100% - 12px));
     border-width: 2.8px;
   }
+  .stage-pill-banner { font-size: 10.5px; padding: 3px 9px; max-width: calc(100% - 14px); overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 460px) {
   .brand-title { font-size: 12.5px; }
   .rooms-grid { grid-template-columns: 1fr; }
   .p-cap { display: none; }
-  .std-title { display: none; }
   .play-footer { display: none; }
+  .clock-summary-chip { display: none; }
 }
 
 @media (max-height: 520px) and (pointer: coarse) {

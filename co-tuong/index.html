@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CỜ TƯỚNG XÓM TRỌ 2000 - Quân Phá Cách &amp; 5 Phòng Online P2P</title>
+  <title>CỜ TƯỚNG XÓM TRỌ 2000 - Graph, Vẽ, Premove, Thế Cờ &amp; Đồng Hồ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/portal-header.css">
   <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css?v=202604e">
-  <link rel="stylesheet" href="./css/responsive.css?v=202604e">
+  <link rel="stylesheet" href="./css/style.css?v=202605a">
+  <link rel="stylesheet" href="./css/responsive.css?v=202605a">
 </head>
 <body>
   <script src="../shared/portal-header.js"></script>
@@ -45,7 +45,7 @@
         <div class="lobby-hero">
           <div class="lobby-hero-txt">
             <h2 class="soft-shadow">ĐẤU CỜ TƯỚNG ONLINE 2 NGƯỜI</h2>
-            <p>Cờ Tướng chuẩn luật Chiếu bí, Lộ mặt Tướng, Sông Sở Hà – Hán Giới • 3 kiểu hình &amp; màu quân giữ chữ siêu nét!</p>
+            <p>Chuẩn luật Chiếu bí, Lộ mặt Tướng • Biểu đồ ưu thế Graph • Vẽ mũi tên chiến thuật • Đặt trước nước đi • Khai cuộc / Cờ Thế &amp; 8 loại đồng hồ!</p>
           </div>
           <div class="name-input-wrap">
             <label for="playerNameInput">Tên bạn:</label>
@@ -63,6 +63,15 @@
               <button class="skin-pill" data-skin="seal" type="button">🛡️ Ấn Triện</button>
             </div>
           </div>
+        </div>
+
+        <!-- Quick Clock Picker in Lobby -->
+        <div class="skin-bar options-strip clock-lobby-bar">
+          <div class="opt-group">
+            <span class="skin-bar-lbl">⏱️ Đồng hồ:</span>
+            <div class="skin-preview-row" id="lobbyClockRow"></div>
+          </div>
+          <span class="clock-summary-chip" id="lobbyClockSummary">10+5 • Fischer</span>
         </div>
 
         <div class="section-heading">
@@ -104,12 +113,19 @@
                   <div class="p-cap" id="capRed">Chưa ăn quân nào</div>
                 </div>
               </div>
+              <div class="p-clock" id="clockBoxRed">
+                <span class="clk-val" id="clockRed">10:00</span>
+                <span class="clk-sub" id="clockSubRed">+5s</span>
+              </div>
               <div class="p-score" id="scoreRed">0</div>
             </div>
           </div>
 
           <div class="turn-box">
-            <span class="turn-lbl" id="modeBadgeLbl">PHÒNG 1 • ONLINE P2P</span>
+            <div class="turn-top-line">
+              <span class="turn-lbl" id="modeBadgeLbl">PHÒNG 1 • ONLINE P2P</span>
+              <button class="clk-pause-mini hidden" id="btnPauseClock" type="button" title="Tạm dừng / Tiếp tục đồng hồ (P)">⏸️</button>
+            </div>
             <span class="turn-status" id="turnStatus">ĐANG KẾT NỐI...</span>
           </div>
 
@@ -121,6 +137,10 @@
                   <div class="p-name" id="nameBlack">Phe Đen</div>
                   <div class="p-cap" id="capBlack">Chưa ăn quân nào</div>
                 </div>
+              </div>
+              <div class="p-clock" id="clockBoxBlack">
+                <span class="clk-val" id="clockBlack">10:00</span>
+                <span class="clk-sub" id="clockSubBlack">+5s</span>
               </div>
               <div class="p-score" id="scoreBlack">0</div>
             </div>
@@ -137,6 +157,18 @@
           <div class="canvas-wrap" id="canvasWrap">
             <canvas class="board-canvas" id="boardCanvas" aria-label="Bàn Cờ Tướng 9x10"></canvas>
             <div class="react-toast" id="reactToast">🔥 Chiếu Tướng!</div>
+
+            <!-- Historical Ply Review Banner -->
+            <div class="stage-pill-banner review-banner hidden" id="reviewBanner">
+              <span id="reviewBannerTxt">👁️ Đang xem nước 0</span>
+              <button class="spb-btn" id="btnExitReview" type="button">↩️ Về hiện tại</button>
+            </div>
+
+            <!-- Custom Setup Mode Banner -->
+            <div class="stage-pill-banner setup-banner hidden" id="setupBanner">
+              <span>🛠️ XẾP THẾ CỜ — Bấm chọn quân bên phải rồi chấm lên bàn!</span>
+            </div>
+
             <button class="chat-fab soft-shadow" id="btnChat" type="button" style="display:none;" title="Mở / Đóng phòng chat (T)">
               <span class="cf-ico" aria-hidden="true">💬</span>
               <span class="cf-txt">Chat</span>
@@ -144,34 +176,183 @@
             </button>
           </div>
 
-          <!-- IN-STAGE THEME / PIECE SKIN SWITCHER DOCK -->
-          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Chuyển giao diện và bộ quân Cờ Tướng">
-            <div class="std-title">🎨 GIAO DIỆN</div>
-            <div class="std-list" id="stageSkinList">
-              <button class="std-btn active" data-skin="classic" type="button">
-                <span class="std-ico">🏮</span>
-                <span class="std-meta">
-                  <span class="std-name">Cổ Điển</span>
-                  <span class="std-sub">Bàn Thường • Tròn</span>
-                </span>
-                <span class="std-swatch sw-classic" aria-hidden="true"></span>
-              </button>
-              <button class="std-btn" data-skin="octagon" type="button">
-                <span class="std-ico">💎</span>
-                <span class="std-meta">
-                  <span class="std-name">Bát Giác</span>
-                  <span class="std-sub">Ruby &amp; Cyan Neon</span>
-                </span>
-                <span class="std-swatch sw-octagon" aria-hidden="true"></span>
-              </button>
-              <button class="std-btn" data-skin="seal" type="button">
-                <span class="std-ico">🛡️</span>
-                <span class="std-meta">
-                  <span class="std-name">Ấn Triện</span>
-                  <span class="std-sub">Vuông • Lục Bảo</span>
-                </span>
-                <span class="std-swatch sw-seal" aria-hidden="true"></span>
-              </button>
+          <!-- IN-STAGE TACTICAL SIDE DOCK (GRAPH, DRAW/PREMOVE, SETUPS, CLOCKS + SKINS) -->
+          <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Bảng công cụ chiến thuật Cờ Tướng">
+            <div class="dock-tabs" id="dockTabs" role="tablist">
+              <button class="dock-tab active" data-tab="graph" type="button" title="Biểu đồ ưu thế & lịch sử nước đi">📈 <span>Graph</span></button>
+              <button class="dock-tab" data-tab="draw" type="button" title="Vẽ mũi tên, bút tự do & Đặt trước nước đi">✏️ <span>Vẽ</span></button>
+              <button class="dock-tab" data-tab="setup" type="button" title="Triển khai khai cuộc, cờ thế & Xếp bàn cờ">🏯 <span>Thế cờ</span></button>
+              <button class="dock-tab" data-tab="clock" type="button" title="Các loại đồng hồ bấm giờ">⏱️ <span>Giờ</span></button>
+              <button class="dock-collapse-btn" id="btnDockCollapse" type="button" title="Thu gọn bảng công cụ">✖</button>
+            </div>
+
+            <div class="dock-body" id="dockBody">
+              <!-- TAB 1: EVALUATION & TIME GRAPH + REPLAY -->
+              <div class="dock-pane" id="paneGraph">
+                <div class="eval-bar-wrap">
+                  <div class="eval-bar-head">
+                    <span class="eval-side-lbl" id="evalSideText">⚖️ Thế trận cân bằng</span>
+                    <span class="eval-score-badge" id="evalScoreBadge">0.0</span>
+                  </div>
+                  <div class="eval-bar-track">
+                    <div class="eval-bar-fill" id="evalBarFill" style="width:50%;"></div>
+                  </div>
+                </div>
+
+                <div class="sub-seg" id="graphModeSeg">
+                  <button class="sub-seg-btn active" data-gmode="eval" type="button">📈 Ưu thế</button>
+                  <button class="sub-seg-btn" data-gmode="time" type="button">⏱️ Giây/nước</button>
+                </div>
+
+                <div class="graph-box">
+                  <canvas class="graph-canvas" id="graphCanvas"></canvas>
+                  <div class="graph-hover-info" id="graphHoverInfo">Bấm lên biểu đồ để xem lại nước đi</div>
+                </div>
+
+                <div class="replay-bar">
+                  <button class="rep-btn" id="btnRepFirst" type="button" title="Nước đầu">⏮</button>
+                  <button class="rep-btn" id="btnRepPrev" type="button" title="Lùi 1 nước">◀</button>
+                  <button class="rep-btn" id="btnRepNext" type="button" title="Tiến 1 nước">▶</button>
+                  <button class="rep-btn" id="btnRepLast" type="button" title="Về hiện tại">⏭</button>
+                </div>
+
+                <div class="move-list-box" id="moveListBox">
+                  <div class="move-list-empty">Chưa có nước đi nào</div>
+                </div>
+              </div>
+
+              <!-- TAB 2: DRAWING ANNOTATIONS & PREMOVE -->
+              <div class="dock-pane hidden" id="paneDraw">
+                <div class="dock-sec-title">✏️ VẼ CHIẾN THUẬT</div>
+                <div class="draw-tools-grid" id="drawToolGroup">
+                  <button class="dt-btn active" data-dtool="play" type="button">👆 Chơi</button>
+                  <button class="dt-btn" data-dtool="arrow" type="button">↗️ Mũi tên</button>
+                  <button class="dt-btn" data-dtool="brush" type="button">🖌️ Bút tự do</button>
+                  <button class="dt-btn" data-dtool="erase" type="button">🧹 Tẩy nét</button>
+                </div>
+
+                <div class="draw-colors-row" id="drawColorGroup">
+                  <button class="dc-swatch active" data-dcolor="green" style="background:#22c55e;" type="button" title="Xanh lá (Mặc định)"></button>
+                  <button class="dc-swatch" data-dcolor="red" style="background:#ef4444;" type="button" title="Đỏ (Shift + Chuột phải)"></button>
+                  <button class="dc-swatch" data-dcolor="blue" style="background:#38bdf8;" type="button" title="Xanh dương (Alt + Chuột phải)"></button>
+                  <button class="dc-swatch" data-dcolor="amber" style="background:#f59e0b;" type="button" title="Vàng cam (Ctrl + Chuột phải)"></button>
+                </div>
+
+                <label class="dock-check-row">
+                  <input type="checkbox" id="chkPinDraw">
+                  <span>📌 Giữ hình vẽ sau khi đi cờ</span>
+                </label>
+
+                <div class="dock-btn-row">
+                  <button class="dock-mini-btn btn-sky" id="btnUndoDraw" type="button">↩️ Hoàn tác</button>
+                  <button class="dock-mini-btn btn-rose" id="btnClearDraw" type="button">🗑️ Xóa vẽ</button>
+                </div>
+                <div class="dock-tip">💡 Mẹo PC: Kéo <b>Chuột phải</b> vẽ mũi tên ngay cả khi đang chơi (Shift/Alt/Ctrl đổi màu)!</div>
+
+                <div class="dock-sec-title sec-premove">⚡ ĐẶT TRƯỚC NƯỚC ĐI</div>
+                <label class="dock-check-row">
+                  <input type="checkbox" id="chkEnablePremove" checked>
+                  <span>⚡ Tự động đánh khi tới lượt</span>
+                </label>
+                <button class="dock-mini-btn btn-purple full-w hidden" id="btnLocalPremove" type="button">⚡ Đặt trước lượt tiếp theo (Q)</button>
+                <div class="premove-box">
+                  <div class="premove-status" id="premoveStatus">Chưa đặt trước nước nào</div>
+                  <button class="dock-mini-btn btn-rose full-w hidden" id="btnClearPremove" type="button">❌ Hủy nước đặt trước</button>
+                </div>
+                <div class="dock-tip">💡 Khi chờ đối thủ/AI đi, bấm hoặc kéo quân của bạn để xếp trước tới 3 nước (màu tím)!</div>
+              </div>
+
+              <!-- TAB 3: KHAI CUỘC, CỜ THẾ & CUSTOM POSITION EDITOR -->
+              <div class="dock-pane hidden" id="paneSetup">
+                <div id="setupLibraryBox">
+                  <div class="sub-seg" id="setupCatSeg">
+                    <button class="sub-seg-btn active" data-scat="all" type="button">Tất cả</button>
+                    <button class="sub-seg-btn" data-scat="opening" type="button">Khai cuộc</button>
+                    <button class="sub-seg-btn" data-scat="puzzle" type="button">Cờ thế</button>
+                  </div>
+                  <div class="preset-list" id="setupPresetList"></div>
+                  <button class="dock-mini-btn btn-amber full-w" id="btnEnterSetup" type="button">🛠️ Tự Xếp Thế Cờ &amp; FEN</button>
+                </div>
+
+                <!-- Custom Setup Position Editor -->
+                <div id="setupEditorBox" class="hidden">
+                  <div class="dock-sec-title">🛠️ BẢNG XẾP QUÂN</div>
+                  <div class="setup-palette" id="setupPalette"></div>
+
+                  <div class="sub-seg" id="setupTurnSeg">
+                    <button class="sub-seg-btn active" data-sturn="R" type="button">帥 Đỏ đi</button>
+                    <button class="sub-seg-btn" data-sturn="B" type="button">將 Đen đi</button>
+                  </div>
+
+                  <div class="dock-btn-row">
+                    <button class="dock-mini-btn btn-sky" id="btnSetupStd" type="button">📋 Bàn chuẩn</button>
+                    <button class="dock-mini-btn btn-slate" id="btnSetupClear" type="button">👑 Chỉ 2 Tướng</button>
+                  </div>
+
+                  <div class="fen-row">
+                    <input type="text" id="setupFenInput" class="fen-input" placeholder="Dán mã FEN Cờ Tướng...">
+                    <button class="fen-btn" id="btnLoadFen" type="button" title="Nạp từ FEN">📥</button>
+                    <button class="fen-btn" id="btnCopyFen" type="button" title="Copy mã FEN">📋</button>
+                  </div>
+
+                  <div class="setup-valid-msg ok" id="setupValidMsg">✅ Thế cờ hợp lệ</div>
+
+                  <div class="dock-btn-row">
+                    <button class="dock-mini-btn btn-emerald" id="btnApplySetup" type="button">▶️ Chiến ngay</button>
+                    <button class="dock-mini-btn btn-rose" id="btnCancelSetup" type="button">✖ Hủy</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: MULTI-MODE XIANGQI CLOCKS -->
+              <div class="dock-pane hidden" id="paneClock">
+                <div class="clock-active-card">
+                  <div class="cac-lbl">ĐỒNG HỒ HIỆN TẠI</div>
+                  <div class="cac-val" id="dockClockSummary">10+5 • Fischer</div>
+                  <div class="cac-desc" id="dockClockDesc">Đi xong mỗi nước được cộng thêm giây thưởng</div>
+                </div>
+
+                <div class="clock-preset-grid" id="dockClockPresets"></div>
+
+                <div class="dock-sec-title">⚙️ TÙY CHỈNH ĐỒNG HỒ</div>
+                <div class="custom-clock-form">
+                  <select id="customClockMode" class="dock-select" aria-label="Loại đồng hồ">
+                    <option value="unlimited">∞ Không giới hạn</option>
+                    <option value="sudden">⏳ Đếm ngược (Sudden Death)</option>
+                    <option value="fischer" selected>➕ Fischer (Cộng giây)</option>
+                    <option value="bronstein">🔄 Bronstein Delay</option>
+                    <option value="delay">⏱️ Simple / US Delay</option>
+                    <option value="byoyomi">🔔 Byo-yomi (Đọc giây)</option>
+                    <option value="hourglass">⌛ Đồng hồ cát (Hourglass)</option>
+                    <option value="permove">⚡ Giới hạn từng nước</option>
+                  </select>
+                  <div class="cc-inputs">
+                    <label id="ccMainWrap">
+                      <span id="ccMainLbl">Phút</span>
+                      <input type="number" id="ccMainVal" min="0" max="60" value="10">
+                    </label>
+                    <label id="ccIncWrap">
+                      <span id="ccIncLbl">+Giây</span>
+                      <input type="number" id="ccIncVal" min="0" max="120" value="5">
+                    </label>
+                    <label id="ccPerWrap" class="hidden">
+                      <span>Số kỳ</span>
+                      <input type="number" id="ccPerVal" min="1" max="10" value="3">
+                    </label>
+                  </div>
+                  <button class="dock-mini-btn btn-emerald full-w" id="btnApplyCustomClock" type="button">✅ Áp dụng đồng hồ mới</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ALWAYS-ACCESSIBLE COMPACT SKIN BAR AT BOTTOM OF DOCK -->
+            <div class="dock-skin-footer">
+              <div class="dsf-lbl">🎨 Bộ quân:</div>
+              <div class="std-list-mini" id="stageSkinList">
+                <button class="std-mini active" data-skin="classic" type="button" title="Cổ Điển">🏮 Cổ điển</button>
+                <button class="std-mini" data-skin="octagon" type="button" title="Ngọc Bát Giác">💎 Bát giác</button>
+                <button class="std-mini" data-skin="seal" type="button" title="Ấn Triện">🛡️ Ấn triện</button>
+              </div>
             </div>
           </aside>
 
@@ -249,20 +430,23 @@
             <button class="react-btn" data-msg="🩴 Né ra không ăn Dép!" type="button">🩴 Ăn dép!</button>
             <button class="react-btn" data-msg="⏳ Nghĩ lâu thế bạn ơi!" type="button">⏳ Nhanh lên!</button>
           </div>
-          <div id="footerHint">Bấm quân để xem ô đi hợp lệ • Z: Đi lại • F: Xoay bàn • T: Chat • Đổi giao diện ngay bên cạnh bàn cờ!</div>
+          <div id="footerHint">Kéo/bấm quân để đi • Chuột phải vẽ mũi tên • Đặt trước nước (Premove) • Z: Đi lại • F: Xoay • P: Tạm dừng giờ!</div>
         </div>
       </section>
     </div>
   </div>
 
-  <script src="./js/config.js?v=202604e"></script>
-  <script src="./js/audio.js?v=202604e"></script>
-  <script src="./js/engine.js?v=202604e"></script>
-  <script src="./js/pieces.js?v=202604e"></script>
-  <script src="./js/state.js?v=202604e"></script>
-  <script src="./js/online.js?v=202604e"></script>
-  <script src="./js/ai.js?v=202604e"></script>
-  <script src="./js/renderer.js?v=202604e"></script>
-  <script src="./js/main.js?v=202604e"></script>
+  <script src="./js/config.js?v=202605a"></script>
+  <script src="./js/audio.js?v=202605a"></script>
+  <script src="./js/engine.js?v=202605a"></script>
+  <script src="./js/pieces.js?v=202605a"></script>
+  <script src="./js/clock.js?v=202605a"></script>
+  <script src="./js/setups.js?v=202605a"></script>
+  <script src="./js/tools.js?v=202605a"></script>
+  <script src="./js/state.js?v=202605a"></script>
+  <script src="./js/online.js?v=202605a"></script>
+  <script src="./js/ai.js?v=202605a"></script>
+  <script src="./js/renderer.js?v=202605a"></script>
+  <script src="./js/main.js?v=202605a"></script>
 </body>
 </html>

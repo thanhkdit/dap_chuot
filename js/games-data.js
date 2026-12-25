@@ -1823,7 +1823,7 @@ const GAMES = [
     url: './chu-khi-buon/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU VUI', className: 'ribbon-fire' },
     controls: 'Chuột / Chạm • 15 Màn',
     description: '15 màn giải đố Point & Click 3 chương siêu cuốn! Soi manh mối, ghép đồ, phá khóa mật mã, săn 45 Khỉ Con lẩn trốn & thay 4 kiểu Khỉ + 6 mũ hài hước!',
     ctaClass: 'cta-green',
@@ -1897,6 +1897,87 @@ const GAMES = [
         <g transform="translate(268, 44)">
           <polygon points="0,-31 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
           <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11" font-weight="800" fill="#dc2626">15 MÀN!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'an-xin',
+    title: 'Thánh Ăn Xin Xóm Trọ',
+    url: './an-xin/',
+    category: 'hai-huoc',
+    categoryLabel: '😂 Hài hước',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Kéo thả / Chuột • Phím 1–7',
+    description: 'Tương tác vỉa hè siêu lầy: gắn mã VietQR 4.0 thật, kéo xô nước dội đầu, đấm đá, phi dép, gọi sét X-Ray, 8 loại NPC & 12 trò lầy!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: Sidewalk beggar on mat, splashing water bucket, cardboard VietQR standee & TING! burst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="axSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2ea8ff"/>
+            <stop offset="72%" stop-color="#8ee0ff"/>
+            <stop offset="100%" stop-color="#fff1b8"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="122" fill="url(#axSky)"/>
+        <!-- Street buildings backdrop -->
+        <rect x="8" y="34" width="96" height="88" fill="#fde68a" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="16" y="42" width="80" height="16" rx="4" fill="#dc2626" stroke="#1b2234" stroke-width="2"/>
+        <rect x="110" y="24" width="124" height="98" fill="#d1fae5" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="240" y="38" width="72" height="84" fill="#fed7aa" stroke="#1b2234" stroke-width="2.6"/>
+        <!-- Sidewalk & yellow-black curb & road -->
+        <rect x="0" y="122" width="320" height="46" fill="#e7d8b1" stroke="#1b2234" stroke-width="2.6"/>
+        <rect x="0" y="168" width="320" height="9" fill="#facc15" stroke="#1b2234" stroke-width="2.2"/>
+        <rect x="18" y="168" width="24" height="9" fill="#1b2234"/>
+        <rect x="74" y="168" width="24" height="9" fill="#1b2234"/>
+        <rect x="130" y="168" width="24" height="9" fill="#1b2234"/>
+        <rect x="186" y="168" width="24" height="9" fill="#1b2234"/>
+        <rect x="242" y="168" width="24" height="9" fill="#1b2234"/>
+        <rect x="0" y="177" width="320" height="23" fill="#475569"/>
+        <!-- Straw Mat -->
+        <polygon points="88,136 218,136 232,162 74,162" fill="#eab308" stroke="#1b2234" stroke-width="2.6"/>
+        <!-- Red Begging Bowl with coins -->
+        <g transform="translate(104, 150)">
+          <circle cx="-6" cy="-4" r="5" fill="#facc15" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="4" cy="-5" r="5" fill="#4ade80" stroke="#1b2234" stroke-width="1.6"/>
+          <path d="M-18,-2 Q-14,12 0,12 Q14,12 18,-2 Z" fill="#ef4444" stroke="#1b2234" stroke-width="2.4"/>
+          <ellipse cx="0" cy="-2" rx="18" ry="4.5" fill="#fca5a5" stroke="#1b2234" stroke-width="2"/>
+        </g>
+        <!-- Spiky-Haired Beggar getting splashed! -->
+        <g transform="translate(154, 144)">
+          <rect x="-15" y="-30" width="30" height="28" rx="9" fill="#ff6b2b" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="-14" y="-17" width="28" height="6" fill="#fde047" stroke="#1b2234" stroke-width="1.6"/>
+          <circle cx="0" cy="-44" r="18" fill="#ffdbac" stroke="#1b2234" stroke-width="2.6"/>
+          <path d="M-17,-47 L-19,-61 L-8,-56 L-4,-69 L3,-59 L12,-68 L17,-54 L17,-47 Q0,-54 -17,-47 Z" fill="#1e293b" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="-6.5" cy="-45" rx="4.5" ry="5.5" fill="#ffffff" stroke="#1b2234" stroke-width="2"/>
+          <ellipse cx="6.5" cy="-45" rx="4.5" ry="5.5" fill="#ffffff" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="-5.5" cy="-45" r="2.2" fill="#1b2234"/><circle cx="7.5" cy="-45" r="2.2" fill="#1b2234"/>
+          <ellipse cx="0" cy="-35" rx="4.5" ry="5.5" fill="#dc2626" stroke="#1b2234" stroke-width="1.8"/>
+        </g>
+        <!-- Tilted Blue Water Bucket splashing from above left! -->
+        <g transform="translate(106, 56) rotate(42)">
+          <polygon points="-16,-14 16,-14 12,16 -12,16" fill="#38bdf8" stroke="#1b2234" stroke-width="2.6"/>
+          <ellipse cx="0" cy="-14" rx="16" ry="5" fill="#0ea5e9" stroke="#1b2234" stroke-width="2.2"/>
+        </g>
+        <path d="M124,62 Q144,74 148,100" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="136" cy="82" r="4" fill="#bae6fd"/>
+        <circle cx="158" cy="88" r="3.5" fill="#7dd3fc"/>
+        <!-- Cardboard VietQR Standee (Right of beggar) -->
+        <g transform="translate(230, 128)">
+          <rect x="-26" y="-42" width="52" height="62" rx="5" fill="#d99b52" stroke="#1b2234" stroke-width="2.6"/>
+          <rect x="-20" y="-30" width="40" height="42" rx="3" fill="#ffffff" stroke="#7c2d12" stroke-width="1.6"/>
+          <!-- Mini stylized QR pattern -->
+          <rect x="-15" y="-24" width="10" height="10" fill="#1b2234"/><rect x="5" y="-24" width="10" height="10" fill="#1b2234"/>
+          <rect x="-15" y="-4" width="10" height="10" fill="#1b2234"/><rect x="-2" y="-14" width="8" height="8" fill="#7e22ce"/>
+          <rect x="6" y="-8" width="9" height="4" fill="#1b2234"/><rect x="6" y="-2" width="6" height="8" fill="#1b2234"/>
+          <text x="0" y="-33" text-anchor="middle" font-family="Coiny, sans-serif" font-size="7" font-weight="800" fill="#7f1d1d">QUÉT QR</text>
+        </g>
+        <!-- Comic "TING!" Starburst -->
+        <g transform="translate(270, 50)">
+          <polygon points="0,-30 9,-12 27,-16 14,-2 30,10 11,11 13,29 0,16 -13,29 -11,11 -30,10 -14,-2 -27,-16 -9,-12" fill="#ffe600" stroke="#1b2234" stroke-width="2.6" stroke-linejoin="round"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">TING!</text>
         </g>
       </svg>
     `

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>THÁNH ĂN XIN XÓM TRỌ - Kho Game 2000</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f59e0b' stroke='%231b2234' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
+  <!-- Fat rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY 2000s XP TITLE BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🥣</div>
+        <div class="brand-titles">
+          <h1 class="brand-title soft-shadow">THÁNH ĂN XIN XÓM TRỌ</h1>
+          <span class="brand-sub" id="topRankSub">Danh hiệu: Tập Sự Ngồi Bệt • Hỗ trợ quét VietQR 4.0!</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnQRModal" class="glossy-btn btn-purple soft-shadow" type="button" title="Soi mã VietQR thật để ủng hộ (Q)">
+          📱 <span class="btn-txt">Mã QR Thật</span>
+        </button>
+        <button id="btnGags" class="glossy-btn btn-cyan soft-shadow" type="button" title="Nhật ký 12 trò lầy đã mở khóa (J)">
+          📖 <span class="btn-txt">12 Trò Lầy</span>
+        </button>
+        <button id="btnPause" class="glossy-btn btn-orange soft-shadow" type="button" title="Tạm dừng / Tiếp tục (P)">
+          <span id="pauseIcon">⏸️</span> <span class="btn-txt" id="pauseText">Tạm Dừng</span>
+        </button>
+        <button id="btnReset" class="glossy-btn btn-pink soft-shadow" type="button" title="Làm mới sân khấu (R)">
+          🔄 <span class="btn-txt">Làm Mới</span>
+        </button>
+        <button id="btnSound" class="glossy-btn btn-sound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN GAME BODY -->
+    <main class="game-body">
+      <!-- COMPACT HUD STATUS BAR -->
+      <section class="hud-bar" aria-label="Thông số sân chơi">
+        <div class="hud-cell">
+          <span class="hud-lbl">💰 QUỸ ĂN XIN</span>
+          <span class="hud-val val-money" id="hudMoney">0đ</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">😂 ĐỘ TẤU HÀI</span>
+          <span class="hud-val val-chaos" id="hudChaos">0 pts</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">📖 TRÒ LẦY</span>
+          <span class="hud-val val-gags" id="hudGags">0 / 12</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">🏆 DANH HIỆU</span>
+          <span class="hud-val val-rank" id="hudRank">Ngồi Bệt</span>
+        </div>
+      </section>
+
+      <!-- MAIN INTERACTIVE CANVAS PLAYFIELD -->
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas" aria-label="Sân chơi tương tác Thánh Ăn Xin Xóm Trọ"></canvas>
+
+        <!-- TOP FLOATING COMEDY BANNER -->
+        <div class="story-banner" id="storyBanner" role="status" aria-live="polite">
+          <span class="story-icon" id="storyIcon">🥣</span>
+          <span class="story-text" id="storyText">Kéo Xô Nước, kéo Mây Dông, gạt Cầu Dao hoặc đấm đá tùy thích!</span>
+        </div>
+
+        <!-- FLOATING NEW GAG UNLOCK TOAST -->
+        <div class="gag-toast hidden" id="gagToast" role="status">
+          <div class="gag-toast-badge">🏆 MỞ KHÓA TRÒ LẦY MỚI!</div>
+          <div class="gag-toast-title" id="gagToastTitle">Tắm Mát Mùa Hè</div>
+          <div class="gag-toast-desc" id="gagToastDesc">Kéo xô nước đá dội ướt nhẹp Thánh Ăn Xin!</div>
+        </div>
+
+        <!-- START / WELCOME OVERLAY -->
+        <div class="overlay" id="startOverlay">
+          <div class="modal-card start-card">
+            <div class="ribbon soft-shadow">SANDBOX HÀI HƯỚC VỈA HÈ 2000s</div>
+            <div class="start-hero-row">
+              <div class="start-qr-preview">
+                <img src="./assets/vietqr.jpg" alt="Mã VietQR TPBank Kieu Dang Thanh" class="start-qr-img">
+                <span class="start-qr-tag">QUÉT QR TING TING!</span>
+              </div>
+              <div class="start-intro-col">
+                <h2 class="modal-title">THÁNH ĂN XIN XÓM TRỌ</h2>
+                <p class="modal-sub">
+                  Cuối tháng hết sạch tiền ăn mì tôm! Thanh Niên Tóc Dựng trải chiếu ôm bát cùng <strong>tấm bìa VietQR 4.0</strong> ra vỉa hè ngồi xin — và bạn là <strong>"đạo diễn phá đám"</strong> toàn quyền quậy phá mọi thứ trên màn hình!
+                </p>
+              </div>
+            </div>
+
+            <div class="rule-list">
+              <div>🪣 <b>Kéo thả tự do trên cảnh:</b> Kéo <b>Xô Nước</b> dội ướt đầu, kéo <b>Mây Dông</b> gọi sét giật lộ xương, kéo <b>Cục Shit</b> gài bẫy NPC, bấm <b>Chim Bồ Câu</b> thả bom, gạt <b>Cầu Dao Điện</b> hay bật <b>Loa Kẹo Kéo</b>!</div>
+              <div>🥊 <b>Chọn đồ nghề bên dưới:</b> <b>Đấm Bốc</b>, <b>Đá Bay</b>, <b>Phi Dép Tông Lào</b>, <b>Thả Tiền</b>, <b>Ném Mì Tôm</b> hay <b>Vẫy Tấm QR</b> dụ đại gia quét chuyển khoản!</div>
+              <div>🥷 <b>Cảnh giác NPC tấp nập:</b> Đại gia quét QR, Hotgirl livestream, Cậu Vàng rượt đuổi, Dân Phòng dẹp loa và <b>Tên Trộm Bát Tiền</b> — mau ném dép đuổi hắn!</div>
+            </div>
+
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnStartPlay" type="button">
+                ▶ QUẬY NGAY THÔI!
+              </button>
+              <button class="glossy-btn btn-purple big-cta soft-shadow" id="btnStartQR" type="button">
+                📱 SOI MÃ QR THẬT
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="modal-card pause-card">
+            <div class="ribbon soft-shadow">TẠM NGHỈ UỐNG TRÀ ĐÁ</div>
+            <h2 class="modal-title">ĐANG TẠM DỪNG</h2>
+            <p class="modal-sub">Thánh Ăn Xin đang tranh thủ kiểm đếm tiền lẻ trong bát. Bấm Tiếp Tục để quậy tiếp nhé!</p>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnResume" type="button">▶ TIẾP TỤC CHƠI</button>
+              <button class="glossy-btn btn-purple soft-shadow" id="btnPauseQR" type="button">📱 Soi Mã QR</button>
+              <button class="glossy-btn btn-pink soft-shadow" id="btnPauseReset" type="button">🔄 Làm Mới Cảnh</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL VIETQR POPUP MODAL -->
+        <div class="overlay hidden" id="qrOverlay">
+          <div class="modal-card qr-card">
+            <div class="modal-head-row">
+              <div>
+                <div class="ribbon ribbon-sm soft-shadow">ĂN XIN THỜI 4.0 • KHÔNG TIỀN MẶT</div>
+                <h2 class="modal-title modal-title-sm">📱 QUÉT QR ỦNG HỘ TÁC GIẢ!</h2>
+              </div>
+              <button id="btnCloseQR" class="modal-close-x" type="button" aria-label="Đóng mã QR">✕</button>
+            </div>
+
+            <div class="qr-card-frame">
+              <img src="./assets/vietqr.jpg" alt="VietQR TPBank KIEU DANG THANH 03146939401" class="qr-full-img">
+              <div class="qr-info-strip">
+                <div class="qr-owner">KIEU DANG THANH</div>
+                <div class="qr-bank">TPBank • <strong>03146939401</strong> • larava99</div>
+              </div>
+            </div>
+
+            <p class="qr-funny-note">
+              "Của ít lòng nhiều, quét thật thì tác giả có tiền ăn phở tái nạm, còn bấm nút dưới để <b>giả bộ Ting Ting +500K</b> cho Thánh Ăn Xin mừng rớt nước mắt!" 😂
+            </p>
+
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnFakeDonate" type="button">
+                💸 GIẢ BỘ TING TING +500K!
+              </button>
+              <button class="glossy-btn btn-orange soft-shadow" id="btnQRBack" type="button">
+                🥣 Quay Lại Quậy Tiếp
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12 COMEDY GAGS JOURNAL OVERLAY -->
+        <div class="overlay hidden" id="gagsOverlay">
+          <div class="modal-card modal-wide">
+            <div class="modal-head-row">
+              <div>
+                <div class="ribbon ribbon-sm soft-shadow">NHẬT KÝ TẤU HÀI VỈA HÈ</div>
+                <h2 class="modal-title modal-title-sm">📖 BỘ SƯU TẬP 12 TRÒ LẦY (<span id="gagsModalCount">0/12</span>)</h2>
+              </div>
+              <button id="btnCloseGags" class="modal-close-x" type="button" aria-label="Đóng nhật ký">✕</button>
+            </div>
+            <p class="gags-intro">Thử tương tác với mọi đồ vật trên màn hình (xô nước, mây, cầu dao, chim bồ câu, loa, thùng rác, QR, NPC...) để mở khóa đủ 12 tình huống siêu lầy!</p>
+            <div class="gags-grid" id="gagsGrid"></div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green soft-shadow" id="btnGagsDone" type="button">✅ HIỂU RỒI, QUẬY TIẾP!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM INTERACTIVE TOOL & ACTION DOCK -->
+      <section class="tool-dock" aria-label="Thanh công cụ tương tác">
+        <div class="tool-head">
+          <span class="tool-label">🧰 ĐỒ NGHỀ</span>
+          <span class="tool-hint" id="toolHint">Kéo đồ trên cảnh hoặc chạm</span>
+        </div>
+        <div class="tool-slots" id="toolSlots">
+          <button class="tool-btn active" data-tool="hand" type="button" title="Bàn tay tự do: kéo Xô Nước, Mây, Cục Shit, chạm đồ vật (Phím 1)">
+            <span class="tool-ico">✋</span>
+            <span class="tool-name">Kéo / Chạm</span>
+          </button>
+          <button class="tool-btn" data-tool="punch" type="button" title="Đấm bốc liên hoàn BỐP! CHÁT! (Phím 2)">
+            <span class="tool-ico">🥊</span>
+            <span class="tool-name">Đấm Bốc</span>
+          </button>
+          <button class="tool-btn" data-tool="kick" type="button" title="Đá xoay văng cực mạnh (Phím 3)">
+            <span class="tool-ico">🦶</span>
+            <span class="tool-name">Đá Bay</span>
+          </button>
+          <button class="tool-btn" data-tool="slipper" type="button" title="Phi Dép Tông Lào màu vàng (Phím 4)">
+            <span class="tool-ico">🩴</span>
+            <span class="tool-name">Phi Dép</span>
+          </button>
+          <button class="tool-btn" data-tool="money" type="button" title="Thả tiền lẻ / tờ 50K vào bát (Phím 5)">
+            <span class="tool-ico">💸</span>
+            <span class="tool-name">Thả Tiền</span>
+          </button>
+          <button class="tool-btn" data-tool="noodle" type="button" title="Ném hộp Mì Tôm Hảo Hảo hồi sức (Phím 6)">
+            <span class="tool-ico">🍜</span>
+            <span class="tool-name">Mì Tôm</span>
+          </button>
+          <button class="tool-btn" data-tool="qrwave" type="button" title="Vẫy tấm bìa VietQR thu hút đại gia chuyển khoản (Phím 7)">
+            <span class="tool-ico">📱</span>
+            <span class="tool-name">Vẫy QR</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

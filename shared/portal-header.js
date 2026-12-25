@@ -32,7 +32,8 @@
     { id: 'co-vua',            icon: '♛',  label: 'Cờ Vua',    path: '../co-vua/index.html' },
     { id: 'co-vay',            icon: '⚫', label: 'Cờ Vây',    path: '../co-vay/index.html' },
     { id: 'co-ca-ngua',        icon: '🐴', label: 'Cá Ngựa',   path: '../co-ca-ngua/index.html' },
-    { id: 'chu-khi-buon',      icon: '🐵', label: 'Khỉ Buồn',  path: '../chu-khi-buon/index.html' }
+    { id: 'chu-khi-buon',      icon: '🐵', label: 'Khỉ Buồn',  path: '../chu-khi-buon/index.html' },
+    { id: 'an-xin',            icon: '🥣', label: 'Ăn Xin',    path: '../an-xin/index.html' }
   ];
 
   function detectCurrentGameId() {

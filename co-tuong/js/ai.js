@@ -282,5 +282,108 @@ const XiangqiAI = (function () {
     return bestMove;
   }
 
-  return { chooseBestMove, evaluate };
+  // Smooth non-blocking time-sliced async search (<= 9ms per slice -> locked 60FPS!)
+  function chooseBestMoveAsync(board, side, levelKey = 'medium', variant = 'classic', onDone) {
+    const cfg = AI_LEVELS[levelKey] || AI_LEVELS.medium;
+    const copy = variant === 'coup' ? maskHiddenBoard(board) : XiangqiEngine.cloneBoard(board);
+    const moves = XiangqiEngine.getLegalMoves(copy, side, false, variant);
+    let cancelled = false;
+    let timerId = null;
+
+    if (moves.length === 0) {
+      timerId = setTimeout(() => { if (!cancelled && onDone) onDone(null); }, 40);
+      return () => { cancelled = true; clearTimeout(timerId); };
+    }
+    if (moves.length === 1) {
+      timerId = setTimeout(() => { if (!cancelled && onDone) onDone(moves[0]); }, 120);
+      return () => { cancelled = true; clearTimeout(timerId); };
+    }
+
+    moves.sort((a, b) => scoreMoveOrder(b, variant) - scoreMoveOrder(a, variant));
+
+    const next = XiangqiEngine.oppSide(side);
+    const hardDeadline = performance.now() + cfg.timeMs + 220;
+    let depth = 1;
+    let moveIdx = 0;
+    let curBest = moves[0];
+    let curBestScore = -Infinity;
+    let alpha = -30000;
+    const beta = 30000;
+    let bestMove = moves[0];
+    let bestScore = -Infinity;
+
+    function finish() {
+      if (cancelled) return;
+      if (onDone) onDone(bestMove);
+    }
+
+    function stepSlice() {
+      if (cancelled) return;
+      const sliceEnd = performance.now() + 8.5;
+
+      while (depth <= cfg.depth) {
+        if (moveIdx >= moves.length) {
+          bestMove = curBest;
+          bestScore = curBestScore;
+          const idx = moves.indexOf(curBest);
+          if (idx > 0) {
+            moves.splice(idx, 1);
+            moves.unshift(curBest);
+          }
+          if (bestScore > 18000 || depth >= cfg.depth || performance.now() > hardDeadline) {
+            finish();
+            return;
+          }
+          depth++;
+          moveIdx = 0;
+          curBest = moves[0];
+          curBestScore = -Infinity;
+          alpha = -30000;
+        }
+
+        const mv = moves[moveIdx];
+        const isFlip = variant === 'coup' && XiangqiEngine.isHidden(mv.piece);
+        nodes = 0;
+        timedOut = false;
+        deadline = Math.min(hardDeadline, performance.now() + 14);
+
+        const undo = XiangqiEngine.makeMoveInPlace(copy, mv);
+        let score = -negamax(copy, depth - 1, -beta, -alpha, next, 1, cfg.qDepth, variant);
+        XiangqiEngine.unmakeMoveInPlace(copy, mv, undo);
+
+        if (timedOut && depth > 1) {
+          finish();
+          return;
+        }
+
+        if (isFlip) score += 28;
+        if (depth === cfg.depth && cfg.noise > 0) {
+          score += (Math.random() - 0.5) * cfg.noise;
+        } else {
+          score += (Math.random() - 0.5) * 3;
+        }
+
+        if (score > curBestScore) {
+          curBestScore = score;
+          curBest = mv;
+        }
+        if (score > alpha) alpha = score;
+        moveIdx++;
+
+        if (performance.now() >= sliceEnd) {
+          timerId = setTimeout(stepSlice, 0);
+          return;
+        }
+      }
+      finish();
+    }
+
+    timerId = setTimeout(stepSlice, 160);
+    return () => {
+      cancelled = true;
+      clearTimeout(timerId);
+    };
+  }
+
+  return { chooseBestMove, chooseBestMoveAsync, evaluate };
 })();

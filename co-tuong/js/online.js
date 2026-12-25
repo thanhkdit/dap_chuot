@@ -118,7 +118,9 @@ function bindDataChannel(conn, isHost) {
       conn.send({
         type: 'welcome',
         hostName: state.myName,
-        scores: state.scores
+        scores: state.scores,
+        clockConfig: state.clock.config,
+        fen: XiangqiSetups.boardToFEN(state.board, state.turn)
       });
     } else {
       conn.send({ type: 'hello', guestName: state.myName });
@@ -147,14 +149,42 @@ function bindDataChannel(conn, isHost) {
     if (msg.type === 'welcome') {
       state.oppName = msg.hostName || 'Chủ phòng (Đỏ)';
       state.scores = msg.scores || { R: 0, B: 0 };
-      resetMatchState('R');
+      if (msg.clockConfig) applyClockConfig(msg.clockConfig, false);
+      if (msg.fen) {
+        applySetupFEN(msg.fen, { broadcast: false, silent: true });
+      } else {
+        resetMatchState('R');
+      }
       syncPlayersHUD();
       showToast(`🎉 Đã ghép đôi với ${state.oppName}!`);
       appendRoomChat({ isSys: true, text: `🟢 Đã ghép đôi với ${state.oppName} (Phe Đỏ)!` });
       return;
     }
     if (msg.type === 'move') {
+      if (msg.clockSnap) XiangqiClock.applySnapshot(state.clock, msg.clockSnap);
       executeMove(msg.fr, msg.fc, msg.tr, msg.tc, false);
+      return;
+    }
+    if (msg.type === 'setupPosition') {
+      if (msg.clockConfig) applyClockConfig(msg.clockConfig, false);
+      if (msg.fen) {
+        applySetupFEN(msg.fen, { broadcast: false, title: msg.title || 'Thế cờ tùy chỉnh' });
+        appendRoomChat({ isSys: true, text: `🏯 ${state.oppName} đã triển khai: ${msg.title || 'Thế cờ tùy chỉnh'}!` });
+      }
+      return;
+    }
+    if (msg.type === 'clockSync') {
+      if (msg.clockConfig) {
+        applyClockConfig(msg.clockConfig, false);
+        showToast(`⏱️ ${state.oppName} đã đổi đồng hồ: ${XiangqiClock.formatConfigSummary(state.clock.config)}`);
+        appendRoomChat({ isSys: true, text: `⏱️ Đồng hồ đổi sang ${XiangqiClock.formatConfigSummary(state.clock.config)}!` });
+      }
+      return;
+    }
+    if (msg.type === 'timeout') {
+      if (!state.gameOver && (msg.loser === 'R' || msg.loser === 'B')) {
+        handleClockFlag(msg.loser, false);
+      }
       return;
     }
     if (msg.type === 'undoReq') {
@@ -170,6 +200,7 @@ function bindDataChannel(conn, isHost) {
       return;
     }
     if (msg.type === 'rematch') {
+      if (msg.clockConfig) applyClockConfig(msg.clockConfig, false);
       resetMatchState('R');
       overlayResult.classList.add('hidden');
       showToast('🔄 Đối thủ đã mở ván mới!');

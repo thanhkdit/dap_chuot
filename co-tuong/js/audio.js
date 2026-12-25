@@ -137,6 +137,33 @@ class XiangqiAudio {
       this.tone(f, f * 0.96, 0.18, 'square', 0.085, i * 0.12);
     });
   }
+
+  playPremove() {
+    this.unlock();
+    this.tone(600, 860, 0.055, 'sine', 0.085);
+  }
+
+  playDraw() {
+    this.unlock();
+    const now = performance.now();
+    if (now - this.lastPlayedAt < 50) return;
+    this.lastPlayedAt = now;
+    this.tone(720, 860, 0.04, 'sine', 0.06);
+  }
+
+  playTick() {
+    if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+    const now = performance.now();
+    if (now - this.lastPlayedAt < 180) return;
+    this.lastPlayedAt = now;
+    this.tone(860, 620, 0.04, 'triangle', 0.075);
+  }
+
+  playTimeout() {
+    this.unlock();
+    this.tone(520, 380, 0.18, 'sawtooth', 0.13, 0);
+    this.tone(380, 220, 0.26, 'sawtooth', 0.13, 0.16);
+  }
 }
 
 const audio = new XiangqiAudio();

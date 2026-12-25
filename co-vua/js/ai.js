@@ -232,5 +232,107 @@ const ChessAI = (function () {
     return bestMove;
   }
 
-  return { chooseBestMove, evaluate };
+  // Smooth, non-blocking time-sliced async search (<= 9ms per frame slice -> locked 60FPS!)
+  function chooseBestMoveAsync(pos, side, levelKey = 'medium', onDone) {
+    const cfg = AI_LEVELS[levelKey] || AI_LEVELS.medium;
+    const copy = ChessEngine.clonePosition(pos);
+    const moves = ChessEngine.getLegalMoves(copy, side, false);
+    let cancelled = false;
+    let timerId = null;
+
+    if (moves.length === 0) {
+      timerId = setTimeout(() => { if (!cancelled && onDone) onDone(null); }, 40);
+      return () => { cancelled = true; clearTimeout(timerId); };
+    }
+    if (moves.length === 1) {
+      timerId = setTimeout(() => { if (!cancelled && onDone) onDone(moves[0]); }, 120);
+      return () => { cancelled = true; clearTimeout(timerId); };
+    }
+
+    moves.sort((a, b) => scoreMoveOrder(b) - scoreMoveOrder(a));
+
+    const next = ChessEngine.oppSide(side);
+    const hardDeadline = performance.now() + cfg.timeMs + 220;
+    let depth = 1;
+    let moveIdx = 0;
+    let curBest = moves[0];
+    let curBestScore = -Infinity;
+    let alpha = -35000;
+    const beta = 35000;
+    let bestMove = moves[0];
+    let bestScore = -Infinity;
+
+    function finish() {
+      if (cancelled) return;
+      if (onDone) onDone(bestMove);
+    }
+
+    function stepSlice() {
+      if (cancelled) return;
+      const sliceEnd = performance.now() + 8.5;
+
+      while (depth <= cfg.depth) {
+        if (moveIdx >= moves.length) {
+          bestMove = curBest;
+          bestScore = curBestScore;
+          const idx = moves.indexOf(curBest);
+          if (idx > 0) {
+            moves.splice(idx, 1);
+            moves.unshift(curBest);
+          }
+          if (bestScore > 20000 || depth >= cfg.depth || performance.now() > hardDeadline) {
+            finish();
+            return;
+          }
+          depth++;
+          moveIdx = 0;
+          curBest = moves[0];
+          curBestScore = -Infinity;
+          alpha = -35000;
+        }
+
+        const mv = moves[moveIdx];
+        nodes = 0;
+        timedOut = false;
+        deadline = Math.min(hardDeadline, performance.now() + 14);
+
+        const undo = ChessEngine.makeMoveInPlace(copy, mv);
+        let score = -negamax(copy, depth - 1, -beta, -alpha, next, 1, cfg.qDepth);
+        ChessEngine.unmakeMoveInPlace(copy, mv, undo);
+
+        if (timedOut && depth > 1) {
+          finish();
+          return;
+        }
+
+        if (depth === cfg.depth && cfg.noise > 0) {
+          score += (Math.random() - 0.5) * cfg.noise;
+        } else {
+          score += (Math.random() - 0.5) * 2.5;
+        }
+
+        if (score > curBestScore) {
+          curBestScore = score;
+          curBest = mv;
+        }
+        if (score > alpha) alpha = score;
+        moveIdx++;
+
+        if (performance.now() >= sliceEnd) {
+          timerId = setTimeout(stepSlice, 0);
+          return;
+        }
+      }
+      finish();
+    }
+
+    // Small initial pause so player sees smooth glide + has comfortable premove window
+    timerId = setTimeout(stepSlice, 160);
+    return () => {
+      cancelled = true;
+      clearTimeout(timerId);
+    };
+  }
+
+  return { chooseBestMove, chooseBestMoveAsync, evaluate };
 })();

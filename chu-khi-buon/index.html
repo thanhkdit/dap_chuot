@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CHÚ KHỈ BUỒN XÓM TRỌ - Kho Game 2000</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f59e0b' stroke='%231b2234' stroke-width='4'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34'%3E%F0%9F%90%B5%3C/text%3E%3C/svg%3E">
+  <!-- Fat rounded Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Coiny&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/portal-header.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <script src="../shared/portal-header.js"></script>
+
+  <div class="arcade-window">
+    <!-- TOP GLOSSY 2000s XP TITLE BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🐵</div>
+        <div class="brand-titles">
+          <h1 class="brand-title soft-shadow">CHÚ KHỈ BUỒN</h1>
+          <span class="brand-sub" id="topLevelSub">Chương 1 • Màn 1/15: Nải Chuối Trên Cây</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnMap" class="glossy-btn btn-purple soft-shadow" type="button" title="Mở bản đồ chọn 15 màn chơi (L)">
+          🗺️ <span class="btn-txt">15 Màn</span>
+        </button>
+        <button id="btnDress" class="glossy-btn btn-orange soft-shadow" type="button" title="Chọn Chú Khỉ &amp; Đội Mũ hài hước (C)">
+          🎩 <span class="btn-txt">Đổi Khỉ</span>
+        </button>
+        <button id="btnHint" class="glossy-btn btn-cyan soft-shadow" type="button" title="Gợi ý thông minh bước tiếp theo (H)">
+          💡 <span class="btn-txt">Gợi Ý</span>
+        </button>
+        <button id="btnRestart" class="glossy-btn btn-pink soft-shadow" type="button" title="Chơi lại màn hiện tại (R)">
+          🔄 <span class="btn-txt">Làm Lại</span>
+        </button>
+        <button id="btnSound" class="glossy-btn btn-sound" type="button" title="Bật / Tắt âm thanh (M)">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN GAME BODY -->
+    <main class="game-body">
+      <!-- COMPACT HUD STATUS BAR -->
+      <section class="hud-bar" aria-label="Thông số màn chơi">
+        <div class="hud-cell">
+          <span class="hud-lbl">MÀN CHƠI</span>
+          <span class="hud-val val-level" id="hudLevel">1 / 15</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">KHỈ CON ẨN</span>
+          <span class="hud-val val-mini" id="hudMinis">🐒 0 / 3</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">ĐÃ VƯỢT QUA</span>
+          <span class="hud-val val-clear" id="hudCleared">0 / 15</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-lbl">THỜI GIAN • CLICK</span>
+          <span class="hud-val val-time" id="hudStats">00:00 • 0</span>
+        </div>
+      </section>
+
+      <!-- MAIN INTERACTIVE CANVAS PLAYFIELD -->
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas" aria-label="Sân chơi giải đố Chú Khỉ Buồn"></canvas>
+
+        <!-- TOP FLOATING STORY / FEEDBACK BANNER -->
+        <div class="story-banner" id="storyBanner" role="status" aria-live="polite">
+          <span class="story-icon" id="storyIcon">💬</span>
+          <span class="story-text" id="storyText">Tìm cách làm Chú Khỉ cười tít mắt nhé!</span>
+        </div>
+
+        <!-- FLOATING HINT CARD (Dismissible) -->
+        <div class="hint-toast hidden" id="hintToast" role="status">
+          <div class="hint-toast-head">
+            <span>💡 GỢI Ý THÔNG MINH</span>
+            <button id="btnCloseHint" class="hint-x" type="button" aria-label="Đóng gợi ý">✕</button>
+          </div>
+          <div class="hint-toast-body" id="hintToastBody"></div>
+        </div>
+
+        <!-- START / WELCOME OVERLAY -->
+        <div class="overlay" id="startOverlay">
+          <div class="modal-card start-card">
+            <div class="ribbon soft-shadow">PHIÊU LƯU GIẢI ĐỐ TUỔI THƠ 2000</div>
+            <div class="start-hero-row">
+              <svg class="start-monkey-svg" viewBox="0 0 180 120" aria-hidden="true">
+                <defs>
+                  <radialGradient id="mkBgGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="100%" stop-color="rgba(254,240,138,0)"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="90" cy="60" r="56" fill="url(#mkBgGlow)"/>
+                <!-- Banana -->
+                <path d="M134 28 Q162 44 150 76 Q142 62 126 52 Q128 38 134 28 Z" fill="#facc15" stroke="#1b2234" stroke-width="3" stroke-linejoin="round"/>
+                <!-- Ears -->
+                <circle cx="48" cy="54" r="14" fill="#92400e" stroke="#1b2234" stroke-width="3"/>
+                <circle cx="48" cy="54" r="7.5" fill="#fde68a"/>
+                <circle cx="122" cy="54" r="14" fill="#92400e" stroke="#1b2234" stroke-width="3"/>
+                <circle cx="122" cy="54" r="7.5" fill="#fde68a"/>
+                <!-- Body -->
+                <ellipse cx="85" cy="96" rx="28" ry="20" fill="#92400e" stroke="#1b2234" stroke-width="3"/>
+                <ellipse cx="85" cy="98" rx="16" ry="13" fill="#fde68a"/>
+                <!-- Head -->
+                <circle cx="85" cy="56" r="34" fill="#92400e" stroke="#1b2234" stroke-width="3.2"/>
+                <ellipse cx="85" cy="63" rx="25" ry="20" fill="#fde68a"/>
+                <circle cx="74" cy="48" r="11" fill="#fde68a"/>
+                <circle cx="96" cy="48" r="11" fill="#fde68a"/>
+                <!-- Sad watery eyes -->
+                <ellipse cx="73" cy="53" rx="7" ry="8.5" fill="#ffffff" stroke="#1b2234" stroke-width="2.4"/>
+                <ellipse cx="97" cy="53" rx="7" ry="8.5" fill="#ffffff" stroke="#1b2234" stroke-width="2.4"/>
+                <circle cx="74" cy="54" r="3.8" fill="#1b2234"/>
+                <circle cx="96" cy="54" r="3.8" fill="#1b2234"/>
+                <circle cx="72" cy="51" r="2" fill="#ffffff"/>
+                <circle cx="94" cy="51" r="2" fill="#ffffff"/>
+                <!-- Sad tilted eyebrows -->
+                <path d="M64 43 L78 46" stroke="#1b2234" stroke-width="3" stroke-linecap="round"/>
+                <path d="M106 43 L92 46" stroke="#1b2234" stroke-width="3" stroke-linecap="round"/>
+                <!-- Shooting comic teardrops -->
+                <path d="M64 59 Q50 54 44 68 Q52 70 64 59 Z" fill="#38bdf8" stroke="#1b2234" stroke-width="2"/>
+                <path d="M106 59 Q120 54 126 68 Q118 70 106 59 Z" fill="#38bdf8" stroke="#1b2234" stroke-width="2"/>
+                <!-- Quivering sad mouth -->
+                <path d="M75 74 Q85 65 95 74" fill="none" stroke="#1b2234" stroke-width="3" stroke-linecap="round"/>
+                <!-- Tiny Nón Lá -->
+                <polygon points="85,8 52,32 118,32" fill="#fde047" stroke="#1b2234" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="65" y1="24" x2="105" y2="24" stroke="#b45309" stroke-width="2"/>
+              </svg>
+            </div>
+            <h2 class="modal-title">CHÚ KHỈ BUỒN XÓM TRỌ</h2>
+            <p class="modal-sub">
+              Hành trình <strong>15 màn giải đố Point &amp; Click</strong> cực lầy lội! Soi manh mối, nhặt &amp; ghép đồ vật, giải khóa mật mã và săn <strong>45 Khỉ Con lẩn trốn</strong> để làm Chú Khỉ cười tít mắt!
+            </p>
+            <div class="rule-list">
+              <div>👆 <b>Chạm / Click</b> đồ vật trong cảnh để khám phá, vén lá, mở tủ và nhặt vào <b>Túi Đồ</b>.</div>
+              <div>🎒 <b>Chọn đồ trong Túi</b> rồi chạm vào mục tiêu để sử dụng — hoặc chạm 2 món trong túi để <b>Ghép Đồ</b>!</div>
+              <div>🐒 Mỗi màn có <b>3 Khỉ Con ẩn nấp</b> cực tinh nghịch — tìm đủ để đạt ⭐⭐⭐ trọn vẹn!</div>
+            </div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnStartPlay" type="button">
+                ▶ CHƠI NGAY THÔI!
+              </button>
+              <button class="glossy-btn btn-orange big-cta soft-shadow" id="btnStartDress" type="button">
+                🎩 CHỌN KHỈ &amp; MŨ
+              </button>
+              <button class="glossy-btn btn-purple big-cta soft-shadow" id="btnStartMap" type="button">
+                🗺️ BẢN ĐỒ 15 MÀN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE CLOSE-UP PUZZLE OVERLAY (Padlocks, Dials, Switches, Wires, Mixer, Clock) -->
+        <div class="overlay hidden" id="puzzleOverlay">
+          <div class="modal-card puzzle-card">
+            <div class="modal-head-row">
+              <div>
+                <div class="ribbon ribbon-sm soft-shadow" id="puzzleRibbon">CƠ QUAN BÍ MẬT</div>
+                <h2 class="modal-title modal-title-sm" id="puzzleTitle">Mở Khóa</h2>
+              </div>
+              <button id="btnClosePuzzle" class="modal-close-x" type="button" aria-label="Đóng bảng khóa">✕</button>
+            </div>
+            <p class="puzzle-desc" id="puzzleDesc"></p>
+            <div class="puzzle-stage" id="puzzleStage"></div>
+            <div class="puzzle-feedback" id="puzzleFeedback"></div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green soft-shadow hidden" id="btnPuzzleConfirm" type="button">✅ XÁC NHẬN</button>
+              <button class="glossy-btn btn-orange soft-shadow" id="btnPuzzleBack" type="button">👁️ Xem Lại Phòng</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL VICTORY OVERLAY -->
+        <div class="overlay hidden" id="winOverlay">
+          <div class="modal-card win-card">
+            <div class="ribbon soft-shadow" id="winRibbon">CHÚ KHỈ CƯỜI TÍT MẮT RỒI!!</div>
+            <h2 class="modal-title" id="winTitle">HOÀN THÀNH MÀN 1!</h2>
+            <p class="modal-sub" id="winPunchline">Nải chuối chín ngọt lịm làm Chú Khỉ hết sạch nước mắt!</p>
+            <div class="win-stars-big" id="winStarsBig">⭐⭐⭐</div>
+            <div class="win-stats">
+              <div class="win-stat-box">
+                <div class="win-stat-lbl">KHỈ CON TÌM ĐƯỢC</div>
+                <div class="win-stat-val val-mini" id="winMinis">🐒 3 / 3</div>
+              </div>
+              <div class="win-stat-box">
+                <div class="win-stat-lbl">THỜI GIAN</div>
+                <div class="win-stat-val val-time" id="winTime">00:35</div>
+              </div>
+              <div class="win-stat-box">
+                <div class="win-stat-lbl">LƯỢT CLICK</div>
+                <div class="win-stat-val val-level" id="winClicks">14</div>
+              </div>
+            </div>
+            <div class="win-mini-tip" id="winMiniTip"></div>
+            <div class="modal-btns">
+              <button class="glossy-btn btn-green big-cta soft-shadow" id="btnNextLevel" type="button">
+                ▶ MÀN TIẾP THEO
+              </button>
+              <button class="glossy-btn btn-orange soft-shadow" id="btnReplayWin" type="button">
+                🔄 Chơi Lại
+              </button>
+              <button class="glossy-btn btn-purple soft-shadow" id="btnWinMap" type="button">
+                🗺️ Chọn Màn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL SELECT MAP OVERLAY (15 LEVELS IN 3 CHAPTERS) -->
+        <div class="overlay hidden" id="mapOverlay">
+          <div class="modal-card modal-wide">
+            <div class="modal-head-row">
+              <div>
+                <div class="ribbon ribbon-sm soft-shadow">HÀNH TRÌNH 3 CHƯƠNG • 15 MÀN GIẢI ĐỐ</div>
+                <h2 class="modal-title modal-title-sm">🗺️ BẢN ĐỒ CHÚ KHỈ BUỒN</h2>
+              </div>
+              <button id="btnCloseMap" class="modal-close-x" type="button" aria-label="Đóng bản đồ">✕</button>
+            </div>
+            <div class="map-summary-bar">
+              <span class="map-stat-pill">🏆 Đã qua: <strong id="mapClearedStat">0/15</strong></span>
+              <span class="map-stat-pill">🐒 Khỉ con: <strong id="mapMinisStat">0/45</strong></span>
+              <button id="btnUnlockAll" class="glossy-btn btn-cyan btn-xs soft-shadow" type="button">🔓 Mở Tự Do Cả 15 Màn</button>
+            </div>
+            <div class="modal-scroll" id="mapChaptersWrap"></div>
+          </div>
+        </div>
+
+        <!-- MONKEY & HAT CUSTOMIZER OVERLAY -->
+        <div class="overlay hidden" id="dressOverlay">
+          <div class="modal-card modal-wide dress-card">
+            <div class="modal-head-row">
+              <div>
+                <div class="ribbon ribbon-sm soft-shadow">TỦ ĐỒ THỜI TRANG XÓM TRỌ</div>
+                <h2 class="modal-title modal-title-sm">🎩 CHỌN CHÚ KHỈ &amp; MŨ</h2>
+              </div>
+              <button id="btnCloseDress" class="modal-close-x" type="button" aria-label="Đóng tủ đồ">✕</button>
+            </div>
+            <div class="dress-layout">
+              <div class="dress-preview-wrap">
+                <canvas id="previewCanvas" width="220" height="220" aria-label="Xem trước Chú Khỉ"></canvas>
+                <div class="dress-preview-name" id="dressPreviewName">Khỉ Nâu Xóm Trọ • Nón Lá</div>
+              </div>
+              <div class="dress-options-col">
+                <div class="dress-sec-title">🐵 Chọn Nhân Vật Khỉ (4 kiểu)</div>
+                <div class="dress-grid" id="monkeySkinGrid"></div>
+                <div class="dress-sec-title">🎩 Chọn Mũ Đội Đầu (6 kiểu)</div>
+                <div class="dress-grid" id="monkeyHatGrid"></div>
+              </div>
+            </div>
+            <div class="modal-btns">
+              <button id="btnDressDone" class="glossy-btn btn-green big-cta soft-shadow" type="button">✅ LƯU &amp; TIẾP TỤC CHƠI</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM INVENTORY DOCK (CLASSIC MONKEY GO HAPPY BAG!) -->
+      <section class="inventory-dock" aria-label="Túi đồ vật phẩm">
+        <div class="inv-head">
+          <span class="inv-label">🎒 TÚI ĐỒ</span>
+          <span class="inv-status" id="invStatus">Chạm đồ trong cảnh để nhặt</span>
+        </div>
+        <div class="inv-slots" id="invSlots"></div>
+        <button id="btnDeselect" class="glossy-btn btn-orange btn-xs hidden" type="button" title="Bỏ cầm vật phẩm (Esc)">
+          ✋ Bỏ Cầm
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/levels.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/game.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>

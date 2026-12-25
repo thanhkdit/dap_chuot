@@ -473,5 +473,9 @@ const XiangqiPieces = (function () {
     ctx.restore();
   }
 
-  return { drawPiece, clearCache };
+  function getDataURL(skin, piece, px = 72) {
+    return getSprite(skin, piece, false, px).toDataURL();
+  }
+
+  return { drawPiece, getDataURL, clearCache };
 })();

@@ -1439,7 +1439,7 @@ const GAMES = [
     url: './co-up/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU HOT', className: 'ribbon-fire' },
     controls: 'Lật Quân • 5 Phòng P2P',
     description: '15 quân úp ngẫu nhiên mỗi bên — đi nước đầu là lật quân bất ngờ, Sĩ & Tượng qua sông tự do! 3 bộ quân giữ chữ siêu nét, 5 phòng Online P2P, Chat & AI công bằng 3 cấp!',
     ctaClass: 'cta-orange',
@@ -1813,6 +1813,90 @@ const GAMES = [
         <g transform="translate(262, 50)">
           <polygon points="0,-31 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
           <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="10.5" font-weight="800" fill="#dc2626">ĐÁ BAY!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'chu-khi-buon',
+    title: 'Chú Khỉ Buồn Xóm Trọ',
+    url: './chu-khi-buon/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Chuột / Chạm • 15 Màn',
+    description: '15 màn giải đố Point & Click 3 chương siêu cuốn! Soi manh mối, ghép đồ, phá khóa mật mã, săn 45 Khỉ Con lẩn trốn & thay 4 kiểu Khỉ + 6 mũ hài hước!',
+    ctaClass: 'cta-green',
+    // Custom 16:10 inline SVG cover art: Crying Nón Lá Monkey, golden banana, 3-digit padlock, sneaky mini-monkey & VUI RỒI! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ckbSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2ea8ff"/>
+            <stop offset="68%" stop-color="#93e0ff"/>
+            <stop offset="100%" stop-color="#fff1b8"/>
+          </linearGradient>
+          <linearGradient id="ckbGrass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4ade80"/>
+            <stop offset="100%" stop-color="#16a34a"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="148" fill="url(#ckbSky)"/>
+        <rect x="0" y="146" width="320" height="54" fill="url(#ckbGrass)"/>
+        <line x1="0" y1="146" x2="320" y2="146" stroke="#1b2234" stroke-width="3"/>
+        <!-- Cloud & peeking Mini-Monkey -->
+        <g fill="rgba(255,255,255,0.92)">
+          <circle cx="48" cy="36" r="15"/><circle cx="66" cy="30" r="19"/><circle cx="86" cy="36" r="14"/>
+        </g>
+        <g transform="translate(66, 36)">
+          <circle cx="-11" cy="-2" r="5" fill="#92400e" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="11" cy="-2" r="5" fill="#92400e" stroke="#1b2234" stroke-width="2"/>
+          <circle cx="0" cy="0" r="11" fill="#92400e" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="0" cy="2.5" rx="8" ry="6" fill="#fde68a"/>
+          <circle cx="-3.5" cy="-1" r="2" fill="#1b2234"/><circle cx="3.5" cy="-1" r="2" fill="#1b2234"/>
+        </g>
+        <!-- Locked Mystery Chest with 3-color code right -->
+        <g transform="translate(194, 108)">
+          <rect x="0" y="10" width="96" height="54" rx="10" fill="#d97706" stroke="#1b2234" stroke-width="3"/>
+          <rect x="-4" y="4" width="104" height="18" rx="6" fill="#f59e0b" stroke="#1b2234" stroke-width="2.8"/>
+          <rect x="18" y="28" width="60" height="24" rx="6" fill="#1e293b" stroke="#1b2234" stroke-width="2.4"/>
+          <circle cx="32" cy="40" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="48" cy="40" r="5.5" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="64" cy="40" r="5.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+        </g>
+        <!-- Golden Banana & Key floating clue -->
+        <text x="192" y="88" font-size="30">🍌</text>
+        <text x="242" y="96" font-size="24">🔑</text>
+        <!-- Sad Nón Lá Cartoon Monkey (Center-Left) -->
+        <g transform="translate(106, 128)">
+          <ellipse cx="0" cy="36" rx="28" ry="8" fill="rgba(15,23,42,0.25)"/>
+          <ellipse cx="0" cy="14" rx="24" ry="24" fill="#92400e" stroke="#1b2234" stroke-width="3"/>
+          <ellipse cx="0" cy="17" rx="14" ry="16" fill="#fde68a"/>
+          <circle cx="-30" cy="-24" r="12" fill="#92400e" stroke="#1b2234" stroke-width="2.8"/>
+          <circle cx="-30" cy="-24" r="6" fill="#fde68a"/>
+          <circle cx="30" cy="-24" r="12" fill="#92400e" stroke="#1b2234" stroke-width="2.8"/>
+          <circle cx="30" cy="-24" r="6" fill="#fde68a"/>
+          <circle cx="0" cy="-24" r="29" fill="#92400e" stroke="#1b2234" stroke-width="3"/>
+          <ellipse cx="0" cy="-17" rx="21" ry="17" fill="#fde68a"/>
+          <circle cx="-10" cy="-30" r="10" fill="#fde68a"/>
+          <circle cx="10" cy="-30" r="10" fill="#fde68a"/>
+          <!-- Sad watery eyes -->
+          <ellipse cx="-10" cy="-27" rx="6.5" ry="7.8" fill="#ffffff" stroke="#1b2234" stroke-width="2.2"/>
+          <ellipse cx="10" cy="-27" rx="6.5" ry="7.8" fill="#ffffff" stroke="#1b2234" stroke-width="2.2"/>
+          <circle cx="-9" cy="-26" r="3.4" fill="#1b2234"/><circle cx="9" cy="-26" r="3.4" fill="#1b2234"/>
+          <circle cx="-11" cy="-29" r="1.8" fill="#ffffff"/><circle cx="7" cy="-29" r="1.8" fill="#ffffff"/>
+          <!-- Shooting teardrops -->
+          <path d="M-19,-22 Q-34,-26 -40,-12 Q-31,-10 -19,-22 Z" fill="#38bdf8" stroke="#1b2234" stroke-width="1.8"/>
+          <path d="M19,-22 Q34,-26 40,-12 Q31,-10 19,-22 Z" fill="#38bdf8" stroke="#1b2234" stroke-width="1.8"/>
+          <path d="M-9,-9 Q0,-17 9,-9" fill="none" stroke="#1b2234" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Nón Lá Hat -->
+          <polygon points="0,-72 -35,-44 35,-44" fill="#fde047" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <line x1="-22" y1="-54" x2="22" y2="-54" stroke="#b45309" stroke-width="2"/>
+        </g>
+        <!-- Comic "15 MÀN!" Starburst -->
+        <g transform="translate(268, 44)">
+          <polygon points="0,-31 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11" font-weight="800" fill="#dc2626">15 MÀN!</text>
         </g>
       </svg>
     `

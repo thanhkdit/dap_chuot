@@ -1,7 +1,7 @@
 'use strict';
 
 /* =======================================================================
-   CỜ VUA XÓM TRỌ — DOM REFERENCES, STATE & LOBBY HELPERS
+   CỜ VUA XÓM TRỌ — DOM REFERENCES, STATE & LOBBY / CLOCK / DOCK HELPERS
    ======================================================================= */
 const roomPill = document.getElementById('roomPill');
 const btnChat = document.getElementById('btnChat');
@@ -18,6 +18,8 @@ const playerNameInput = document.getElementById('playerNameInput');
 const p2pStatusBadge = document.getElementById('p2pStatusBadge');
 const roomsGrid = document.getElementById('roomsGrid');
 const skinPreviewRow = document.getElementById('skinPreviewRow');
+const lobbyClockRow = document.getElementById('lobbyClockRow');
+const lobbyClockSummary = document.getElementById('lobbyClockSummary');
 const diffGroup = document.getElementById('diffGroup');
 
 const cardWhite = document.getElementById('cardWhite');
@@ -28,6 +30,13 @@ const scoreWhite = document.getElementById('scoreWhite');
 const scoreBlack = document.getElementById('scoreBlack');
 const capWhite = document.getElementById('capWhite');
 const capBlack = document.getElementById('capBlack');
+const clockBoxWhite = document.getElementById('clockBoxWhite');
+const clockBoxBlack = document.getElementById('clockBoxBlack');
+const clockWhite = document.getElementById('clockWhite');
+const clockBlack = document.getElementById('clockBlack');
+const clockSubWhite = document.getElementById('clockSubWhite');
+const clockSubBlack = document.getElementById('clockSubBlack');
+const btnPauseClock = document.getElementById('btnPauseClock');
 const modeBadgeLbl = document.getElementById('modeBadgeLbl');
 const turnStatus = document.getElementById('turnStatus');
 const btnUndo = document.getElementById('btnUndo');
@@ -39,10 +48,79 @@ const boardStage = document.getElementById('boardStage');
 const canvasWrap = document.getElementById('canvasWrap');
 const boardCanvas = document.getElementById('boardCanvas');
 const ctx = boardCanvas.getContext('2d');
+const stageSkinDock = document.getElementById('stageSkinDock');
 const stageSkinList = document.getElementById('stageSkinList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
+const reviewBanner = document.getElementById('reviewBanner');
+const reviewBannerTxt = document.getElementById('reviewBannerTxt');
+const btnExitReview = document.getElementById('btnExitReview');
+const setupBanner = document.getElementById('setupBanner');
+
+// Tactical Side Dock DOM
+const dockTabs = document.getElementById('dockTabs');
+const btnDockCollapse = document.getElementById('btnDockCollapse');
+const paneGraph = document.getElementById('paneGraph');
+const paneDraw = document.getElementById('paneDraw');
+const paneSetup = document.getElementById('paneSetup');
+const paneClock = document.getElementById('paneClock');
+
+const evalSideText = document.getElementById('evalSideText');
+const evalScoreBadge = document.getElementById('evalScoreBadge');
+const evalBarFill = document.getElementById('evalBarFill');
+const graphModeSeg = document.getElementById('graphModeSeg');
+const graphCanvas = document.getElementById('graphCanvas');
+const graphHoverInfo = document.getElementById('graphHoverInfo');
+const btnRepFirst = document.getElementById('btnRepFirst');
+const btnRepPrev = document.getElementById('btnRepPrev');
+const btnRepNext = document.getElementById('btnRepNext');
+const btnRepLast = document.getElementById('btnRepLast');
+const moveListBox = document.getElementById('moveListBox');
+
+const drawToolGroup = document.getElementById('drawToolGroup');
+const drawColorGroup = document.getElementById('drawColorGroup');
+const chkPinDraw = document.getElementById('chkPinDraw');
+const btnUndoDraw = document.getElementById('btnUndoDraw');
+const btnClearDraw = document.getElementById('btnClearDraw');
+const chkEnablePremove = document.getElementById('chkEnablePremove');
+const btnLocalPremove = document.getElementById('btnLocalPremove');
+const premoveStatus = document.getElementById('premoveStatus');
+const btnClearPremove = document.getElementById('btnClearPremove');
+
+const setupLibraryBox = document.getElementById('setupLibraryBox');
+const setupCatSeg = document.getElementById('setupCatSeg');
+const setupPresetList = document.getElementById('setupPresetList');
+const btnEnterSetup = document.getElementById('btnEnterSetup');
+const setupEditorBox = document.getElementById('setupEditorBox');
+const setupPalette = document.getElementById('setupPalette');
+const setupTurnSeg = document.getElementById('setupTurnSeg');
+const chkCWK = document.getElementById('chkCWK');
+const chkCWQ = document.getElementById('chkCWQ');
+const chkCBK = document.getElementById('chkCBK');
+const chkCBQ = document.getElementById('chkCBQ');
+const btnSetupStd = document.getElementById('btnSetupStd');
+const btnSetupClear = document.getElementById('btnSetupClear');
+const setupFenInput = document.getElementById('setupFenInput');
+const btnLoadFen = document.getElementById('btnLoadFen');
+const btnCopyFen = document.getElementById('btnCopyFen');
+const setupValidMsg = document.getElementById('setupValidMsg');
+const btnApplySetup = document.getElementById('btnApplySetup');
+const btnCancelSetup = document.getElementById('btnCancelSetup');
+
+const dockClockSummary = document.getElementById('dockClockSummary');
+const dockClockDesc = document.getElementById('dockClockDesc');
+const dockClockPresets = document.getElementById('dockClockPresets');
+const customClockMode = document.getElementById('customClockMode');
+const ccMainWrap = document.getElementById('ccMainWrap');
+const ccMainLbl = document.getElementById('ccMainLbl');
+const ccMainVal = document.getElementById('ccMainVal');
+const ccIncWrap = document.getElementById('ccIncWrap');
+const ccIncLbl = document.getElementById('ccIncLbl');
+const ccIncVal = document.getElementById('ccIncVal');
+const ccPerWrap = document.getElementById('ccPerWrap');
+const ccPerVal = document.getElementById('ccPerVal');
+const btnApplyCustomClock = document.getElementById('btnApplyCustomClock');
 
 const overlayWait = document.getElementById('overlayWait');
 const waitBanner = document.getElementById('waitBanner');
@@ -101,12 +179,46 @@ const state = {
   capturedByBlack: [],
   scores: { W: 0, B: 0 },
 
+  // Multi-Mode Clock
+  clock: ChessClock.createClock(ChessClock.loadConfig()),
+  lastClockDom: { wTxt: '', wSub: '', wCls: '', bTxt: '', bSub: '', bCls: '' },
+
+  // Evaluation & Time Graph + Replay Inspector
+  activeDockTab: 'graph',
+  graphMode: 'eval',     // 'eval' | 'time'
+  graphPoints: [],       // [{ ply, cp, san, mover, timeSec }]
+  plySnapshots: [],      // [{ board, lastMove }]
+  reviewPly: null,       // null (live) | 0..N
+  graphHoverPly: null,
+
+  // Drawing / Annotations
+  drawStore: ChessTools.createDrawStore(),
+  drawTool: 'play',      // 'play' | 'arrow' | 'brush' | 'erase'
+  drawColor: 'green',    // 'green' | 'red' | 'blue' | 'amber'
+  pinDrawings: false,
+  drawDraft: null,       // active right-drag arrow or brush stroke
+
+  // Premove Queue + Drag-and-drop
+  premoveEnabled: true,
+  localPremoveArmed: false,
+  premoveSel: null,      // { r, c }
+  premoveTargets: [],
+  premoveQueue: [],      // [{ fr, fc, tr, tc, promo, label }]
+  drag: null,            // { fr, fc, piece, x, y, startX, startY, active, isPremove, pointerId }
+
+  // Board Setup / Openings / Position Editor
+  setupCat: 'all',
+  setupMode: false,
+  setupBackup: null,     // snapshot before entering custom editor
+  setupBrush: 'wQ',      // 'wK'..'bP' | 'erase'
+  setupTurn: 'W',
+
   // Animations & Comic FX
   animMove: null,
   bursts: [],
   particles: [],
   botThinking: false,
-  botTimer: null,
+  cancelBotSearch: null,
 
   // Canvas layout metrics
   viewW: 600,
@@ -155,14 +267,10 @@ function setSkin(skinId) {
   if (!SKINS.some(s => s.id === skinId)) return;
   state.skin = skinId;
   ChessPieces.clearCache();
+  if (typeof invalidateBoardCache === 'function') invalidateBoardCache();
   try { localStorage.setItem(CV_SKIN_KEY, skinId); } catch (e) {}
   syncSkinUI();
-}
-
-function cycleSkin() {
-  const idx = SKINS.findIndex(s => s.id === state.skin);
-  const next = SKINS[(idx + 1) % SKINS.length];
-  setSkin(next.id);
+  if (state.setupMode && typeof renderSetupPalette === 'function') renderSetupPalette();
 }
 
 function setAIDiff(diffKey) {
@@ -179,7 +287,7 @@ function syncSkinUI() {
     });
   }
   if (stageSkinList) {
-    stageSkinList.querySelectorAll('.std-btn').forEach(btn => {
+    stageSkinList.querySelectorAll('[data-skin]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.skin === state.skin);
     });
   }
@@ -220,6 +328,94 @@ function renderRoomsLobby() {
   }
 }
 
+function renderClockSelectors() {
+  const curId = state.clock.config.id;
+  const lobbyIds = ['unlimited', 'bullet_1_0', 'blitz_3_2', 'blitz_5_3', 'rapid_10_5', 'bron_5_5', 'byo_5_3x30', 'hour_3', 'permove_30'];
+  if (lobbyClockRow) {
+    lobbyClockRow.innerHTML = CLOCK_PRESETS.filter(p => lobbyIds.includes(p.id)).map(p => `
+      <button class="skin-pill${curId === p.id ? ' active' : ''}" data-clock-preset="${p.id}" type="button" title="${p.name}">
+        ${p.badge}
+      </button>
+    `).join('');
+  }
+  if (dockClockPresets) {
+    dockClockPresets.innerHTML = CLOCK_PRESETS.map(p => `
+      <button class="clk-pre-btn${curId === p.id ? ' active' : ''}" data-clock-preset="${p.id}" type="button" title="${p.name}">
+        <b>${p.badge}</b>
+        <span>${p.cat}</span>
+      </button>
+    `).join('');
+  }
+  syncClockConfigUI();
+}
+
+function syncClockConfigUI() {
+  const cfg = state.clock.config;
+  const summary = ChessClock.formatConfigSummary(cfg);
+  const meta = CLOCK_MODE_META[cfg.mode] || CLOCK_MODE_META.fischer;
+  if (lobbyClockSummary) lobbyClockSummary.textContent = summary;
+  if (dockClockSummary) dockClockSummary.textContent = summary;
+  if (dockClockDesc) dockClockDesc.textContent = meta.desc;
+
+  document.querySelectorAll('[data-clock-preset]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.clockPreset === cfg.id);
+  });
+
+  if (customClockMode) {
+    customClockMode.value = cfg.mode;
+    syncCustomClockFields();
+  }
+}
+
+function syncCustomClockFields() {
+  if (!customClockMode) return;
+  const m = customClockMode.value;
+  ccMainWrap.classList.toggle('hidden', m === 'unlimited');
+  ccIncWrap.classList.toggle('hidden', m === 'unlimited' || m === 'sudden' || m === 'hourglass' || m === 'permove');
+  ccPerWrap.classList.toggle('hidden', m !== 'byoyomi');
+
+  if (m === 'permove') {
+    ccMainLbl.textContent = 'Giây/nước';
+    ccMainVal.min = '5'; ccMainVal.max = '300';
+    if (Number(ccMainVal.value) < 5) ccMainVal.value = '30';
+  } else {
+    ccMainLbl.textContent = 'Phút chính';
+    ccMainVal.min = m === 'byoyomi' ? '0' : '1';
+    ccMainVal.max = '60';
+  }
+  if (m === 'fischer') ccIncLbl.textContent = '+Giây';
+  else if (m === 'bronstein') ccIncLbl.textContent = 'Hoàn (s)';
+  else if (m === 'delay') ccIncLbl.textContent = 'Trì hoãn (s)';
+  else if (m === 'byoyomi') ccIncLbl.textContent = 'Giây/kỳ';
+}
+
+function updateClockDOM(force = false) {
+  const isLive = !state.gameOver && !state.setupMode && state.clock.running && !state.clock.paused &&
+    (state.mode !== 'p2p' || state.connected);
+  const wDisp = ChessClock.getDisplay(state.clock, 'W', isLive && state.turn === 'W');
+  const bDisp = ChessClock.getDisplay(state.clock, 'B', isLive && state.turn === 'B');
+
+  const wCls = 'p-clock' +
+    (isLive && state.turn === 'W' ? ' active' : '') +
+    (wDisp.danger ? ' danger' : '') +
+    (wDisp.inDelay ? ' in-delay' : '') +
+    (wDisp.inByo ? ' in-byo' : '');
+  const bCls = 'p-clock' +
+    (isLive && state.turn === 'B' ? ' active' : '') +
+    (bDisp.danger ? ' danger' : '') +
+    (bDisp.inDelay ? ' in-delay' : '') +
+    (bDisp.inByo ? ' in-byo' : '');
+
+  const d = state.lastClockDom;
+  if (force || d.wTxt !== wDisp.text) { clockWhite.textContent = wDisp.text; d.wTxt = wDisp.text; }
+  if (force || d.wSub !== wDisp.sub) { clockSubWhite.textContent = wDisp.sub; d.wSub = wDisp.sub; }
+  if (force || d.wCls !== wCls) { clockBoxWhite.className = wCls; d.wCls = wCls; }
+
+  if (force || d.bTxt !== bDisp.text) { clockBlack.textContent = bDisp.text; d.bTxt = bDisp.text; }
+  if (force || d.bSub !== bDisp.sub) { clockSubBlack.textContent = bDisp.sub; d.bSub = bDisp.sub; }
+  if (force || d.bCls !== bCls) { clockBoxBlack.className = bCls; d.bCls = bCls; }
+}
+
 function showToast(msg) {
   reactToast.textContent = msg;
   reactToast.classList.add('show');
@@ -252,6 +448,30 @@ function formatCapturedList(list) {
   }).join(' ');
 }
 
+function syncPremoveUI() {
+  if (btnLocalPremove) {
+    const showLocalBtn = state.mode === 'local' && !state.gameOver && !state.setupMode;
+    btnLocalPremove.classList.toggle('hidden', !showLocalBtn);
+    btnLocalPremove.classList.toggle('armed', state.localPremoveArmed);
+    const waitingSide = state.turn === 'W' ? 'Phe Đen' : 'Phe Trắng';
+    btnLocalPremove.textContent = state.localPremoveArmed
+      ? `✅ Đang chọn nước trước cho ${waitingSide}...`
+      : `⚡ Đặt trước cho ${waitingSide} (Q)`;
+  }
+
+  if (premoveStatus) {
+    if (state.premoveQueue.length === 0) {
+      premoveStatus.textContent = 'Chưa đặt trước nước nào';
+    } else {
+      const list = state.premoveQueue.map((pm, idx) => `${idx + 1}. ${pm.label}`).join(' → ');
+      premoveStatus.textContent = `⚡ Đã đặt (${state.premoveQueue.length}/3): ${list}`;
+    }
+  }
+  if (btnClearPremove) {
+    btnClearPremove.classList.toggle('hidden', state.premoveQueue.length === 0);
+  }
+}
+
 function syncPlayersHUD() {
   if (state.mode === 'p2p') {
     nameWhite.textContent = state.myRole === 'W' ? `${state.myName} (Bạn)` : state.oppName;
@@ -273,23 +493,44 @@ function syncPlayersHUD() {
   if (capWhite.textContent !== wCapTxt) capWhite.textContent = wCapTxt;
   if (capBlack.textContent !== bCapTxt) capBlack.textContent = bCapTxt;
 
-  cardWhite.classList.toggle('active-turn', !state.gameOver && state.turn === 'W');
-  cardBlack.classList.toggle('active-turn', !state.gameOver && state.turn === 'B');
-  cardWhite.classList.toggle('in-check', !state.gameOver && state.inCheckSide === 'W');
-  cardBlack.classList.toggle('in-check', !state.gameOver && state.inCheckSide === 'B');
+  cardWhite.classList.toggle('active-turn', !state.gameOver && !state.setupMode && state.turn === 'W');
+  cardBlack.classList.toggle('active-turn', !state.gameOver && !state.setupMode && state.turn === 'B');
+  cardWhite.classList.toggle('in-check', !state.gameOver && !state.setupMode && state.inCheckSide === 'W');
+  cardBlack.classList.toggle('in-check', !state.gameOver && !state.setupMode && state.inCheckSide === 'B');
+
+  const canPause = state.mode !== 'p2p' && state.clock.config.mode !== 'unlimited' && !state.gameOver && !state.setupMode;
+  if (btnPauseClock) {
+    btnPauseClock.classList.toggle('hidden', !canPause);
+    btnPauseClock.classList.toggle('paused', state.clock.paused);
+    btnPauseClock.textContent = state.clock.paused ? '▶️' : '⏸️';
+    btnPauseClock.title = state.clock.paused ? 'Tiếp tục đồng hồ (P)' : 'Tạm dừng đồng hồ (P)';
+  }
 
   const isWaitingOut = Boolean(state.undoPending && state.undoPending.dir === 'out');
   const isIncoming = Boolean(state.undoPending && state.undoPending.dir !== 'out');
   const p2pNotReady = state.mode === 'p2p' && !state.connected;
-  btnUndo.disabled = state.gameOver || state.history.length === 0 || state.botThinking || Boolean(state.pendingPromo) || p2pNotReady || isIncoming;
+  btnUndo.disabled = state.gameOver || state.setupMode || state.history.length === 0 || state.botThinking || Boolean(state.pendingPromo) || p2pNotReady || isIncoming;
   btnUndo.classList.toggle('pending', isWaitingOut);
   if (btnUndoTxt) btnUndoTxt.textContent = isWaitingOut ? 'Hủy xin' : 'Đi lại';
   btnUndo.title = isWaitingOut ? 'Bấm để hủy yêu cầu xin đi lại' : 'Xin đi lại nước vừa rồi (Z)';
 
+  syncPremoveUI();
+  updateClockDOM(true);
+
   turnStatus.classList.remove('my-turn', 'waiting', 'danger');
+  if (state.setupMode) {
+    turnStatus.textContent = '🛠️ ĐANG XẾP THẾ CỜ';
+    turnStatus.classList.add('waiting');
+    return;
+  }
   if (state.gameOver) {
     if (!state.winner) turnStatus.textContent = '🤝 HÒA CỜ!';
     else turnStatus.textContent = state.winner === 'W' ? '🏆 PHE TRẮNG THẮNG!' : '🏆 PHE ĐEN THẮNG!';
+    return;
+  }
+  if (state.clock.paused) {
+    turnStatus.textContent = '⏸️ ĐÃ TẠM DỪNG GIỜ';
+    turnStatus.classList.add('waiting');
     return;
   }
 

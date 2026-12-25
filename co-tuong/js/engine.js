@@ -466,6 +466,85 @@ const XiangqiEngine = (function () {
     return { over: false, winner: null, reason: null, inCheck };
   }
 
+  function getPremoveTargetsFrom(board, r, c) {
+    const p = board[r][c];
+    if (!p) return [];
+    const side = sideOf(p);
+    const type = typeOf(p);
+    const targets = [];
+
+    if (type === 'K') {
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (let i = 0; i < 4; i++) {
+        const nr = r + dirs[i][0], nc = c + dirs[i][1];
+        if (inPalace(nr, nc, side)) targets.push({ r: nr, c: nc });
+      }
+      return targets;
+    }
+    if (type === 'A') {
+      const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+      for (let i = 0; i < 4; i++) {
+        const nr = r + dirs[i][0], nc = c + dirs[i][1];
+        if (inPalace(nr, nc, side)) targets.push({ r: nr, c: nc });
+      }
+      return targets;
+    }
+    if (type === 'E') {
+      const dirs = [[-2, -2], [-2, 2], [2, -2], [2, 2]];
+      for (let i = 0; i < 4; i++) {
+        const nr = r + dirs[i][0], nc = c + dirs[i][1];
+        if (inBounds(nr, nc) && isOwnHalf(nr, side)) targets.push({ r: nr, c: nc });
+      }
+      return targets;
+    }
+    if (type === 'H') {
+      const jumps = [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [1, -2], [-1, 2], [1, 2]];
+      for (let i = 0; i < 8; i++) {
+        const nr = r + jumps[i][0], nc = c + jumps[i][1];
+        if (inBounds(nr, nc)) targets.push({ r: nr, c: nc });
+      }
+      return targets;
+    }
+    if (type === 'R' || type === 'C') {
+      for (let nr = 0; nr < ROWS; nr++) {
+        if (nr !== r) targets.push({ r: nr, c });
+      }
+      for (let nc = 0; nc < COLS; nc++) {
+        if (nc !== c) targets.push({ r, c: nc });
+      }
+      return targets;
+    }
+    if (type === 'P') {
+      const fwd = side === 'R' ? -1 : 1;
+      if (inBounds(r + fwd, c)) targets.push({ r: r + fwd, c });
+      if (hasCrossedRiver(r, side)) {
+        if (inBounds(r, c - 1)) targets.push({ r, c: c - 1 });
+        if (inBounds(r, c + 1)) targets.push({ r, c: c + 1 });
+      }
+      return targets;
+    }
+    return targets;
+  }
+
+  function formatMoveNotation(mv, isCheck) {
+    const rev = revealPiece(mv.piece);
+    const side = sideOf(rev);
+    const t = rev[1];
+    const pCode = { K: 'Tg', A: 'S', E: 'T', H: 'M', R: 'X', C: 'P', P: 'B' }[t] || t;
+    const fCol = side === 'R' ? (9 - mv.fc) : (mv.fc + 1);
+    const tCol = side === 'R' ? (9 - mv.tc) : (mv.tc + 1);
+    const suffix = isCheck ? '+' : '';
+
+    if (mv.fr === mv.tr) {
+      return `${pCode}${fCol}-${tCol}${suffix}`;
+    }
+    const isForward = side === 'R' ? (mv.tr < mv.fr) : (mv.tr > mv.fr);
+    const dirSym = isForward ? '.' : '/';
+    const isDiag = t === 'H' || t === 'A' || t === 'E';
+    const dest = isDiag ? tCol : Math.abs(mv.tr - mv.fr);
+    return `${pCode}${fCol}${dirSym}${dest}${suffix}`;
+  }
+
   return {
     ROWS,
     COLS,
@@ -487,6 +566,8 @@ const XiangqiEngine = (function () {
     unmakeMoveInPlace,
     getLegalMoves,
     getLegalMovesFrom,
+    getPremoveTargetsFrom,
+    formatMoveNotation,
     positionKey,
     evaluateGameStatus
   };

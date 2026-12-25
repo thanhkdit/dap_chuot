@@ -434,6 +434,83 @@ const ChessEngine = (function () {
     return { over: false, winner: null, reason: null, inCheck };
   }
 
+  function getPremoveTargetsFrom(pos, r, c) {
+    const p = pos.board[r][c];
+    if (!p) return [];
+    const side = sideOf(p);
+    const type = typeOf(p);
+    const targets = [];
+
+    if (type === 'P') {
+      const dir = side === 'W' ? -1 : 1;
+      const startRow = side === 'W' ? 6 : 1;
+      const r1 = r + dir;
+      if (inBounds(r1, c)) {
+        targets.push({ r: r1, c });
+        if (r === startRow && inBounds(r + dir * 2, c)) targets.push({ r: r + dir * 2, c });
+      }
+      if (inBounds(r1, c - 1)) targets.push({ r: r1, c: c - 1 });
+      if (inBounds(r1, c + 1)) targets.push({ r: r1, c: c + 1 });
+      return targets;
+    }
+
+    if (type === 'N') {
+      const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (let i = 0; i < 8; i++) {
+        const nr = r + jumps[i][0], nc = c + jumps[i][1];
+        if (inBounds(nr, nc)) targets.push({ r: nr, c: nc });
+      }
+      return targets;
+    }
+
+    if (type === 'K') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc)) targets.push({ r: nr, c: nc });
+        }
+      }
+      const homeRow = side === 'W' ? 7 : 0;
+      if (r === homeRow && c === 4) {
+        if (pos.castling[side === 'W' ? 'wK' : 'bK']) targets.push({ r: homeRow, c: 6 });
+        if (pos.castling[side === 'W' ? 'wQ' : 'bQ']) targets.push({ r: homeRow, c: 2 });
+      }
+      return targets;
+    }
+
+    const dirs = [];
+    if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+    if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+    for (let d = 0; d < dirs.length; d++) {
+      let nr = r + dirs[d][0], nc = c + dirs[d][1];
+      while (inBounds(nr, nc)) {
+        targets.push({ r: nr, c: nc });
+        nr += dirs[d][0];
+        nc += dirs[d][1];
+      }
+    }
+    return targets;
+  }
+
+  function formatMoveSAN(mv, isCheck, isMate) {
+    const files = 'abcdefgh';
+    const suffix = isMate ? '#' : (isCheck ? '+' : '');
+    if (mv.castle === 'K') return 'O-O' + suffix;
+    if (mv.castle === 'Q') return 'O-O-O' + suffix;
+    const type = mv.piece[1];
+    const dest = files[mv.tc] + String(8 - mv.tr);
+    let txt = '';
+    if (type === 'P') {
+      txt = mv.captured ? (files[mv.fc] + 'x' + dest) : dest;
+      if (mv.promo) txt += '=' + mv.promo;
+    } else {
+      const sym = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' }[type] || type;
+      txt = sym + (mv.captured ? 'x' : '') + dest;
+    }
+    return txt + suffix;
+  }
+
   return {
     SIZE,
     createInitialPosition,
@@ -449,6 +526,8 @@ const ChessEngine = (function () {
     unmakeMoveInPlace,
     getLegalMoves,
     getLegalMovesFrom,
+    getPremoveTargetsFrom,
+    formatMoveSAN,
     isInsufficientMaterial,
     positionKey,
     evaluateGameStatus

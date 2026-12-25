@@ -10,7 +10,6 @@ const CT_COLS = 9;
 const CT_NAME_KEY = 'cotuong_xom_tro_2000_name';
 const CT_SKIN_KEY = 'cotuong_xom_tro_2000_skin_v2';
 const CT_DIFF_KEY = 'cotuong_xom_tro_2000_diff';
-const CT_VARIANT_KEY = 'cotuong_xom_tro_2000_variant';
 
 const SITE_NS = ((window.location.hostname || 'local') + (window.location.pathname || ''))
   .toLowerCase()
@@ -23,11 +22,6 @@ const DEFAULT_ROOMS = [
   { id: 3, icon: '⚡', name: 'Phòng 3: Lôi Đài Cột Điện',   sub: 'Mã ngọa tào chiếu giật tê người' },
   { id: 4, icon: '🐉', name: 'Phòng 4: Long Hổ Tranh Hùng', sub: 'Xe Pháo Mã phối hợp liên hoàn' },
   { id: 5, icon: '👑', name: 'Phòng 5: Kỳ Tiên Ao Làng',    sub: 'Đỉnh cao chiến thuật Cờ Tướng' }
-];
-
-const VARIANTS = [
-  { id: 'classic', short: 'Thường', label: '🏮 Cờ Tướng Thường', desc: 'Quân mở sẵn chuẩn truyền thống' },
-  { id: 'coup',    short: 'Cờ Úp',  label: '🎭 Cờ Úp (Lật Quân)', desc: '15 quân úp ngẫu nhiên — đi là lật, Sĩ & Tượng qua sông!' }
 ];
 
 const SKINS = [

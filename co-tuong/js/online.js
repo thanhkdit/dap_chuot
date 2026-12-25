@@ -29,8 +29,7 @@ function joinOnlineRoom(roomNum) {
   state.connected = false;
   state.flipped = false;
 
-  const varTag = state.variant === 'coup' ? '🎭 CỜ ÚP' : 'CỜ TƯỚNG';
-  enterPlayScreen(`PHÒNG ${roomNum}`, `${roomObj.icon} PHÒNG ${roomNum} • ${varTag} P2P`);
+  enterPlayScreen(`PHÒNG ${roomNum}`, `${roomObj.icon} PHÒNG ${roomNum} • CỜ TƯỚNG P2P`);
   resetMatchState('R');
 
   waitBanner.textContent = `🔄 ĐANG KẾT NỐI PHÒNG ${roomNum}...`;
@@ -119,9 +118,7 @@ function bindDataChannel(conn, isHost) {
       conn.send({
         type: 'welcome',
         hostName: state.myName,
-        scores: state.scores,
-        variant: state.variant,
-        board: state.board
+        scores: state.scores
       });
     } else {
       conn.send({ type: 'hello', guestName: state.myName });
@@ -150,16 +147,9 @@ function bindDataChannel(conn, isHost) {
     if (msg.type === 'welcome') {
       state.oppName = msg.hostName || 'Chủ phòng (Đỏ)';
       state.scores = msg.scores || { R: 0, B: 0 };
-      if (msg.variant && VARIANTS.some(v => v.id === msg.variant)) {
-        state.variant = msg.variant;
-        syncVariantUI();
-      }
-      const roomObj = DEFAULT_ROOMS.find(r => r.id === state.roomNum) || DEFAULT_ROOMS[0];
-      const varTag = state.variant === 'coup' ? '🎭 CỜ ÚP' : 'CỜ TƯỚNG';
-      modeBadgeLbl.textContent = `${roomObj.icon} PHÒNG ${state.roomNum} • ${varTag} P2P`;
-      resetMatchState('R', Array.isArray(msg.board) ? msg.board : null);
+      resetMatchState('R');
       syncPlayersHUD();
-      showToast(`🎉 Đã ghép đôi với ${state.oppName} (${state.variant === 'coup' ? 'Cờ Úp' : 'Cờ Tướng'})!`);
+      showToast(`🎉 Đã ghép đôi với ${state.oppName}!`);
       appendRoomChat({ isSys: true, text: `🟢 Đã ghép đôi với ${state.oppName} (Phe Đỏ)!` });
       return;
     }
@@ -168,17 +158,10 @@ function bindDataChannel(conn, isHost) {
       return;
     }
     if (msg.type === 'rematch') {
-      if (msg.variant && VARIANTS.some(v => v.id === msg.variant)) {
-        state.variant = msg.variant;
-        syncVariantUI();
-      }
-      const roomObj = DEFAULT_ROOMS.find(r => r.id === state.roomNum) || DEFAULT_ROOMS[0];
-      const varTag = state.variant === 'coup' ? '🎭 CỜ ÚP' : 'CỜ TƯỚNG';
-      modeBadgeLbl.textContent = `${roomObj.icon} PHÒNG ${state.roomNum} • ${varTag} P2P`;
-      resetMatchState('R', Array.isArray(msg.board) ? msg.board : null);
+      resetMatchState('R');
       overlayResult.classList.add('hidden');
-      showToast(state.variant === 'coup' ? '🎭 Đối thủ đã mở ván Cờ Úp mới!' : '🔄 Đối thủ đã mở ván mới!');
-      appendRoomChat({ isSys: true, text: `🔄 ${state.oppName} đã mở ván ${state.variant === 'coup' ? 'Cờ Úp ' : ''}mới!` });
+      showToast('🔄 Đối thủ đã mở ván mới!');
+      appendRoomChat({ isSys: true, text: `🔄 ${state.oppName} đã mở ván mới!` });
       audio.playJoin();
       return;
     }

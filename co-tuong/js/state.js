@@ -17,7 +17,6 @@ const playView = document.getElementById('playView');
 const playerNameInput = document.getElementById('playerNameInput');
 const p2pStatusBadge = document.getElementById('p2pStatusBadge');
 const roomsGrid = document.getElementById('roomsGrid');
-const variantPreviewRow = document.getElementById('variantPreviewRow');
 const skinPreviewRow = document.getElementById('skinPreviewRow');
 const diffGroup = document.getElementById('diffGroup');
 
@@ -40,7 +39,6 @@ const canvasWrap = document.getElementById('canvasWrap');
 const boardCanvas = document.getElementById('boardCanvas');
 const ctx = boardCanvas.getContext('2d');
 const stageSkinList = document.getElementById('stageSkinList');
-const stageVariantList = document.getElementById('stageVariantList');
 const reactToast = document.getElementById('reactToast');
 const reactRow = document.getElementById('reactRow');
 const footerHint = document.getElementById('footerHint');
@@ -69,7 +67,6 @@ const state = {
   myName: 'Kỳ Thủ Xóm',
   oppName: 'Đối thủ',
   myRole: 'R',   // 'R' (Host - Đỏ đi trước) | 'B' (Guest - Đen)
-  variant: 'classic', // 'classic' (Cờ Tướng Thường) | 'coup' (Cờ Úp)
   skin: 'classic', // 'classic' | 'octagon' | 'seal'
   aiDiff: 'medium',
   flipped: false,
@@ -130,9 +127,6 @@ function initPrefs() {
 
     const savedDiff = localStorage.getItem(CT_DIFF_KEY);
     if (savedDiff && AI_LEVELS[savedDiff]) state.aiDiff = savedDiff;
-
-    const savedVariant = localStorage.getItem(CT_VARIANT_KEY);
-    if (savedVariant && VARIANTS.some(v => v.id === savedVariant)) state.variant = savedVariant;
   } catch (e) {
     state.myName = 'Kỳ Thủ Xóm';
   }
@@ -159,31 +153,11 @@ function cycleSkin() {
   setSkin(next.id);
 }
 
-function setVariant(variantId) {
-  if (!VARIANTS.some(v => v.id === variantId)) return;
-  state.variant = variantId;
-  try { localStorage.setItem(CT_VARIANT_KEY, variantId); } catch (e) {}
-  syncVariantUI();
-}
-
 function setAIDiff(diffKey) {
   if (!AI_LEVELS[diffKey]) return;
   state.aiDiff = diffKey;
   try { localStorage.setItem(CT_DIFF_KEY, diffKey); } catch (e) {}
   syncDiffUI();
-}
-
-function syncVariantUI() {
-  if (variantPreviewRow) {
-    variantPreviewRow.querySelectorAll('.variant-pill').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.variant === state.variant);
-    });
-  }
-  if (stageVariantList) {
-    stageVariantList.querySelectorAll('.std-var-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.variant === state.variant);
-    });
-  }
 }
 
 function syncSkinUI() {

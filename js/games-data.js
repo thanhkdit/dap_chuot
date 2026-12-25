@@ -1349,13 +1349,13 @@ const GAMES = [
   },
   {
     id: 'co-tuong',
-    title: 'Cờ Tướng & Cờ Úp',
+    title: 'Cờ Tướng Xóm Trọ',
     url: './co-tuong/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
     badge: { text: 'SIÊU GẮT', className: 'ribbon-fire' },
-    controls: 'Cờ Tướng • Cờ Úp • 5 Phòng P2P',
-    description: 'Đủ cả Cờ Tướng truyền thống & Cờ Úp (15 quân úp lật bất ngờ, Sĩ & Tượng qua sông!), 3 kiểu hình & màu quân giữ chữ siêu nét, 5 phòng Online P2P, Chat & AI 3 cấp!',
+    controls: 'Chuột / Chạm • 5 Phòng P2P',
+    description: 'Cờ Tướng truyền thống chuẩn luật Chiếu bí & Lộ mặt Tướng, dòng sông Sở Hà – Hán Giới, 3 kiểu hình & màu quân giữ chữ siêu nét, 5 phòng Online P2P, Chat & AI 3 cấp!',
     ctaClass: 'cta-orange',
     // Custom 16:10 inline SVG cover art: Carved Xiangqi board, glowing Sở Hà river, octagonal Ruby-Gold vs Obsidian-Cyan tokens & CHIẾU! starburst
     thumbnailSVG: `
@@ -1429,6 +1429,97 @@ const GAMES = [
         <g transform="translate(256, 56)">
           <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
           <text x="0" y="5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="11.5" font-weight="800" fill="#dc2626">CHIẾU!</text>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 'co-up',
+    title: 'Cờ Úp Xóm Trọ',
+    url: './co-up/',
+    category: 'tri-tue',
+    categoryLabel: '🧩 Trí tuệ',
+    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    controls: 'Lật Quân • 5 Phòng P2P',
+    description: '15 quân úp ngẫu nhiên mỗi bên — đi nước đầu là lật quân bất ngờ, Sĩ & Tượng qua sông tự do! 3 bộ quân giữ chữ siêu nét, 5 phòng Online P2P, Chat & AI công bằng 3 cấp!',
+    ctaClass: 'cta-orange',
+    // Custom 16:10 inline SVG cover art: Mystic Xiangqi board with face-down ? tokens, glowing mid-flip Xe reveal, crossing Advisor & LẬT QUÂN! starburst
+    thumbnailSVG: `
+      <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cuWood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7dca0"/>
+            <stop offset="100%" stop-color="#dfb165"/>
+          </linearGradient>
+          <linearGradient id="cuRiver" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <radialGradient id="cuRedBack" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#f87171"/>
+            <stop offset="65%" stop-color="#b91c1c"/>
+            <stop offset="100%" stop-color="#7f1d1d"/>
+          </radialGradient>
+          <radialGradient id="cuBlkBack" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="65%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </radialGradient>
+          <radialGradient id="cuIvory" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fffef7"/>
+            <stop offset="70%" stop-color="#f9e3b4"/>
+            <stop offset="100%" stop-color="#d49d51"/>
+          </radialGradient>
+        </defs>
+        <rect width="320" height="200" fill="#2e1065"/>
+        <rect x="14" y="10" width="292" height="180" rx="12" fill="url(#cuWood)" stroke="#1b2234" stroke-width="3.2"/>
+        <!-- Flowing Sở Hà - Hán Giới River -->
+        <rect x="16" y="84" width="288" height="32" fill="url(#cuRiver)"/>
+        <path d="M22 96 Q40 91 58 96 T94 96 T130 96 T166 96 T202 96 T238 96 T274 96" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="2"/>
+        <text x="86" y="104" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="13.5" font-weight="800" fill="#fff8dc">楚河 · SỞ HÀ</text>
+        <text x="234" y="104" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="13.5" font-weight="800" fill="#fff8dc">HÁN GIỚI · 漢界</text>
+        <!-- Grid lines -->
+        <g stroke="#4a2109" stroke-width="2">
+          <line x1="36" y1="22" x2="284" y2="22"/><line x1="36" y1="53" x2="284" y2="53"/><line x1="36" y1="84" x2="284" y2="84"/>
+          <line x1="36" y1="116" x2="284" y2="116"/><line x1="36" y1="147" x2="284" y2="147"/><line x1="36" y1="178" x2="284" y2="178"/>
+          <line x1="36" y1="22" x2="36" y2="178"/><line x1="98" y1="22" x2="98" y2="84"/><line x1="98" y1="116" x2="98" y2="178"/>
+          <line x1="160" y1="22" x2="160" y2="84"/><line x1="160" y1="116" x2="160" y2="178"/>
+          <line x1="222" y1="22" x2="222" y2="84"/><line x1="222" y1="116" x2="222" y2="178"/>
+          <line x1="284" y1="22" x2="284" y2="178"/>
+        </g>
+        <!-- Face-down Black Mystery Pieces (?) on top -->
+        <g transform="translate(98, 52)">
+          <circle cx="1.5" cy="4" r="24" fill="rgba(15,23,42,0.35)"/>
+          <circle cx="0" cy="0" r="24" fill="url(#cuBlkBack)" stroke="#1b2234" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="19" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <text x="0" y="9" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="26" font-weight="800" fill="#e2e8f0">?</text>
+        </g>
+        <g transform="translate(160, 52)">
+          <circle cx="1.5" cy="4" r="24" fill="rgba(15,23,42,0.35)"/>
+          <circle cx="0" cy="0" r="24" fill="url(#cuIvory)" stroke="#1b2234" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="19" fill="none" stroke="#142430" stroke-width="2.2"/>
+          <text x="0" y="8" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="25" font-weight="800" fill="#142430">將</text>
+        </g>
+        <!-- Face-down Red Mystery Piece (?) bottom left -->
+        <g transform="translate(72, 148)">
+          <circle cx="1.5" cy="4" r="24" fill="rgba(15,23,42,0.35)"/>
+          <circle cx="0" cy="0" r="24" fill="url(#cuRedBack)" stroke="#1b2234" stroke-width="2.6"/>
+          <circle cx="0" cy="0" r="19" fill="none" stroke="#fde68a" stroke-width="2"/>
+          <text x="0" y="9" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="26" font-weight="800" fill="#fef3c7">?</text>
+        </g>
+        <!-- Glowing Golden Flip Arc & Just-Revealed Red Chariot (俥)!! -->
+        <path d="M98 148 Q138 118 176 138" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="6,5" stroke-linecap="round"/>
+        <g transform="translate(184, 142)">
+          <circle cx="0" cy="0" r="34" fill="rgba(253,224,71,0.45)"/>
+          <circle cx="2" cy="5" r="27" fill="rgba(15,23,42,0.38)"/>
+          <circle cx="0" cy="0" r="27" fill="url(#cuIvory)" stroke="#1b2234" stroke-width="3"/>
+          <circle cx="0" cy="0" r="21.5" fill="none" stroke="#c81e1e" stroke-width="2.4"/>
+          <text x="0" y="9" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="28" font-weight="800" fill="#c81e1e">俥</text>
+        </g>
+        <!-- Comic "LẬT QUÂN!" Starburst -->
+        <g transform="translate(256, 56)">
+          <polygon points="0,-32 9,-13 28,-17 15,-2 31,11 12,12 14,30 0,16 -14,30 -12,12 -31,11 -15,-2 -28,-17 -9,-13" fill="#ffe600" stroke="#1b2234" stroke-width="2.8" stroke-linejoin="round"/>
+          <text x="0" y="4.5" text-anchor="middle" font-family="Coiny, Baloo 2, sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">LẬT QUÂN!</text>
         </g>
       </svg>
     `
@@ -1624,7 +1715,7 @@ const GAMES = [
     url: './co-ca-ngua/',
     category: 'tri-tue',
     categoryLabel: '🧩 Trí tuệ',
-    badge: { text: 'MỚI!', className: 'ribbon-new' },
+    badge: { text: 'SIÊU HOT', className: 'ribbon-fire' },
     controls: '2–4P Online • Chọn Avatar',
     description: 'Đua ngựa tuổi thơ 2–4 người Online P2P, Chung máy hoặc đấu Bot! Chọn Avatar ảnh làm quân cờ đầu trận (ai chọn trước được trước) hoặc bàn cờ thường, 3 giao diện quân, tung 1/6 ra chuồng, đá bay đối thủ!',
     ctaClass: 'cta-orange',

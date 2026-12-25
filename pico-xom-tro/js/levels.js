@@ -146,26 +146,26 @@ function buildLevelData(levelIndex, playerCount) {
     data.solids.push(
       { x: 40, y: 560, w: 300, h: 80, style: 'grass' },
       { x: 340, y: 440, w: 340, h: 200, style: 'brick' },
-      { x: 680, y: 520, w: 140, h: 120, style: 'concrete' },
+      { x: 680, y: 530, w: 140, h: 110, style: 'concrete' },
       { x: 820, y: 440, w: 420, h: 200, style: 'grass' },
       { x: 870, y: 320, w: 200, h: 24, style: 'brick' }
     );
     data.buttons.push(
-      { id: 'g1', x: 374, y: 428, w: 46, h: 12, color: 'green', mode: 'hold', link: 'stair1' },
-      { id: 'r1', x: 702, y: 508, w: 102, h: 12, color: 'red', mode: 'hold', link: 'pitSafe' }
+      { id: 'g1', x: 370, y: 428, w: 46, h: 12, color: 'green', mode: 'hold', link: 'stair1' },
+      { id: 'r1', x: 702, y: 518, w: 102, h: 12, color: 'red', mode: 'hold', link: 'pitSafe' }
     );
     data.bridges.push(
       { id: 'brStair', x: 256, y: 500, w: 84, h: 18, color: 'green', link: 'stair1' },
-      { id: 'brPit', x: 680, y: 440, w: 140, h: 18, color: 'red', link: 'pitSafe' }
+      { id: 'brPit', x: 680, y: 440, w: 140, h: 16, color: 'red', link: 'pitSafe' }
     );
     data.gates.push(
       { id: 'gtKey', x: 874, y: 210, w: 22, h: 110, color: 'red', link: 'pitSafe' }
     );
     data.crates.push(
-      { id: 'safe1', x: 515, y: 388, w: 66, h: 52, required: N, kind: 'safe' }
+      { id: 'safe1', x: 546, y: 388, w: 66, h: 52, required: N, kind: 'safe' }
     );
     data.movers.push(
-      { id: 'z1_1', x: 456, y: 370, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.9, phase: 0.0 },
+      { id: 'z1_1', x: 432, y: 370, w: 22, h: 70, kind: 'pulseZap', period: 2.6, onDur: 0.9, phase: 0.0 },
       { id: 'orb1_1', x: 942, y: 230, w: 26, h: 26, kind: 'patrolZap', x1: 942, y1: 216, x2: 942, y2: 292, speed: 88, phase: 0.5 }
     );
     data.key = { x: 1004, y: 278 };

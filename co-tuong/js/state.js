@@ -63,8 +63,11 @@ const btnDockCollapse = document.getElementById('btnDockCollapse');
 const paneDraw = document.getElementById('paneDraw');
 const paneSetup = document.getElementById('paneSetup');
 const paneClock = document.getElementById('paneClock');
+const rockerSeesaw = document.getElementById('rockerSeesaw');
 const rockerBtnR = document.getElementById('rockerBtnR');
 const rockerBtnB = document.getElementById('rockerBtnB');
+const lcdSideR = document.getElementById('lcdSideR');
+const lcdSideB = document.getElementById('lcdSideB');
 const rockerTimeR = document.getElementById('rockerTimeR');
 const rockerTimeB = document.getElementById('rockerTimeB');
 const rockerHint = document.getElementById('rockerHint');
@@ -93,6 +96,7 @@ const setupFenInput = document.getElementById('setupFenInput');
 const btnLoadFen = document.getElementById('btnLoadFen');
 const btnCopyFen = document.getElementById('btnCopyFen');
 const setupValidMsg = document.getElementById('setupValidMsg');
+const setupActionBar = document.getElementById('setupActionBar');
 const btnApplySetup = document.getElementById('btnApplySetup');
 const btnCancelSetup = document.getElementById('btnCancelSetup');
 
@@ -168,7 +172,7 @@ const state = {
   clockSide: 'R',
   manualClock: false,
   awaitingPunch: false,
-  lastClockDom: { rTxt: '', rSub: '', rCls: '', bTxt: '', bSub: '', bCls: '', rrCls: '', rbCls: '' },
+  lastClockDom: { rTxt: '', rSub: '', rCls: '', bTxt: '', bSub: '', bCls: '', barCls: '', lrCls: '', lbCls: '' },
 
   // Tactical Dock & Drawing / Annotations
   activeDockTab: 'draw',
@@ -404,25 +408,24 @@ function updateClockDOM(force = false) {
   if (force || d.bSub !== bDisp.sub) { clockSubBlack.textContent = bDisp.sub; d.bSub = bDisp.sub; }
   if (force || d.bCls !== bCls) { clockBoxBlack.className = bCls; d.bCls = bCls; }
 
-  const rrCls = 'cru-plunger side-r ' + (activeClkSide === 'R' ? 'raised' : 'pressed') +
-    (rDisp.danger ? ' danger' : '') +
-    (state.awaitingPunch && activeClkSide === 'R' ? ' need-punch' : '');
-  const rbCls = 'cru-plunger side-b ' + (activeClkSide === 'B' ? 'raised' : 'pressed') +
-    (bDisp.danger ? ' danger' : '') +
-    (state.awaitingPunch && activeClkSide === 'B' ? ' need-punch' : '');
+  const barCls = 'cru-seesaw-bar ' + (activeClkSide === 'R' ? 'tilt-left-up' : 'tilt-right-up') +
+    (state.awaitingPunch ? ' need-punch' : '');
+  const lrCls = 'cru-lcd-side' + (activeClkSide === 'R' ? ' active' : '') + (rDisp.danger ? ' danger' : '');
+  const lbCls = 'cru-lcd-side' + (activeClkSide === 'B' ? ' active' : '') + (bDisp.danger ? ' danger' : '');
 
-  if (rockerBtnR && (force || d.rrCls !== rrCls)) { rockerBtnR.className = rrCls; d.rrCls = rrCls; }
-  if (rockerBtnB && (force || d.rbCls !== rbCls)) { rockerBtnB.className = rbCls; d.rbCls = rbCls; }
+  if (rockerSeesaw && (force || d.barCls !== barCls)) { rockerSeesaw.className = barCls; d.barCls = barCls; }
+  if (lcdSideR && (force || d.lrCls !== lrCls)) { lcdSideR.className = lrCls; d.lrCls = lrCls; }
+  if (lcdSideB && (force || d.lbCls !== lbCls)) { lcdSideB.className = lbCls; d.lbCls = lbCls; }
 
   if (rockerHint && force) {
     if (state.awaitingPunch) {
-      rockerHint.innerHTML = '👆 Đã đi xong — bấm <b>Công tắc / Space</b> để đổi giờ!';
+      rockerHint.innerHTML = '👆 Đã đi xong — ấn <b>Cần gạt / Space</b> để đổi giờ!';
       rockerHint.classList.add('urgent');
     } else if (state.manualClock) {
-      rockerHint.innerHTML = 'Chế độ thật: Đi xong bấm <b>Công tắc / Space</b>!';
+      rockerHint.innerHTML = 'Chế độ thật: Đi xong ấn <b>Cần gạt / Space</b>!';
       rockerHint.classList.remove('urgent');
     } else {
-      rockerHint.innerHTML = 'Bấm nút đang nhô lên hoặc phím <b>Space</b>';
+      rockerHint.innerHTML = 'Ấn đầu cần gạt nhô lên hoặc phím <b>Space</b>';
       rockerHint.classList.remove('urgent');
     }
   }

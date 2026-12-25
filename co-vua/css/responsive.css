@@ -60,19 +60,23 @@
     display: none;
   }
   .stage-theme-dock:not(.mobile-open) .clock-rocker-unit {
-    padding: 3px 4px;
+    padding: 3px 5px;
     border-radius: 10px;
   }
-  .stage-theme-dock:not(.mobile-open) .cru-housing {
-    padding: 6px 3px 3px;
-  }
-  .stage-theme-dock:not(.mobile-open) .cru-plunger {
-    padding: 3px 3px 2px;
+  .stage-theme-dock:not(.mobile-open) .cru-body {
     flex-direction: row;
-    gap: 5px;
+    align-items: center;
   }
-  .stage-theme-dock:not(.mobile-open) .cru-led {
-    display: none;
+  .stage-theme-dock:not(.mobile-open) .cru-seesaw-slot {
+    flex: 1;
+    height: 26px;
+  }
+  .stage-theme-dock:not(.mobile-open) .cru-lcd {
+    flex: 1;
+    padding: 2px 4px;
+  }
+  .stage-theme-dock:not(.mobile-open) .cru-time {
+    font-size: 12px;
   }
   .stage-theme-dock.mobile-open {
     max-height: 52%;

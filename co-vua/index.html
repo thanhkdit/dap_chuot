@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="../shared/portal-header.css">
   <!-- Zero-setup WebRTC P2P library for GitHub Pages -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="./css/style.css?v=202605c">
-  <link rel="stylesheet" href="./css/responsive.css?v=202605c">
+  <link rel="stylesheet" href="./css/style.css?v=202605d">
+  <link rel="stylesheet" href="./css/responsive.css?v=202605d">
 </head>
 <body>
   <script src="../shared/portal-header.js"></script>
@@ -174,29 +174,45 @@
 
           <!-- IN-STAGE TACTICAL SIDE DOCK (CLOCK SWITCH + DRAW/PREMOVE, SETUPS, CLOCKS + SKINS) -->
           <aside class="stage-theme-dock" id="stageSkinDock" aria-label="Bảng công cụ chiến thuật Cờ Vua">
-            <!-- PHYSICAL REAL-LIFE CHESS CLOCK ROCKER SWITCH -->
+            <!-- PHYSICAL REAL-LIFE DGT/LEAP TILTING SEESAW CHESS CLOCK -->
             <div class="clock-rocker-unit" id="clockRockerUnit" aria-label="Công tắc đồng hồ bấm giờ">
               <div class="cru-head">
-                <span class="cru-title">⏱️ CÔNG TẮC BẤM GIỜ</span>
-                <label class="cru-manual-lbl" title="Bật để tự bấm công tắc (Space) sau mỗi nước đi như đánh cờ thật!">
+                <span class="cru-title">⏱️ ĐỒNG HỒ GẠT</span>
+                <label class="cru-manual-lbl" title="Bật để tự gạt công tắc (Space) sau mỗi nước đi như đánh cờ thật!">
                   <input type="checkbox" id="chkManualClock">
                   <span>Bấm tay</span>
                 </label>
               </div>
-              <div class="cru-housing">
-                <button class="cru-plunger side-w raised" id="rockerBtnW" data-rside="W" type="button" title="Bấm giờ Phe Trắng (Phím Space)">
-                  <span class="cru-led" aria-hidden="true"></span>
-                  <span class="cru-side">♔ TRẮNG</span>
-                  <span class="cru-time" id="rockerTimeW">05:00</span>
-                </button>
-                <div class="cru-pivot" aria-hidden="true"></div>
-                <button class="cru-plunger side-b pressed" id="rockerBtnB" data-rside="B" type="button" title="Bấm giờ Phe Đen (Phím Space)">
-                  <span class="cru-led" aria-hidden="true"></span>
-                  <span class="cru-side">♚ ĐEN</span>
-                  <span class="cru-time" id="rockerTimeB">05:00</span>
-                </button>
+              <div class="cru-body">
+                <!-- Single-piece white tilting seesaw lever on top -->
+                <div class="cru-seesaw-slot">
+                  <div class="cru-seesaw-bar tilt-left-up" id="rockerSeesaw">
+                    <button class="cru-half half-l" id="rockerBtnW" data-rside="W" type="button" title="Gạt bên Trắng xuống (Space)">
+                      <span class="cru-half-lbl">♔ TRẮNG</span>
+                    </button>
+                    <span class="cru-groove" aria-hidden="true"></span>
+                    <button class="cru-half half-r" id="rockerBtnB" data-rside="B" type="button" title="Gạt bên Đen xuống (Space)">
+                      <span class="cru-half-lbl">♚ ĐEN</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Classic pale LCD digital readout screen -->
+                <div class="cru-lcd">
+                  <div class="cru-lcd-side active" id="lcdSideW">
+                    <span class="cru-lcd-tag">TRẮNG</span>
+                    <span class="cru-time" id="rockerTimeW">05:00</span>
+                  </div>
+                  <div class="cru-lcd-mid" aria-hidden="true">
+                    <span class="cru-lcd-dot" id="rockerLcdDot">●</span>
+                    <span>SPACE</span>
+                  </div>
+                  <div class="cru-lcd-side" id="lcdSideB">
+                    <span class="cru-lcd-tag">ĐEN</span>
+                    <span class="cru-time" id="rockerTimeB">05:00</span>
+                  </div>
+                </div>
               </div>
-              <div class="cru-hint" id="rockerHint">Bấm nút đang nhô lên hoặc phím <b>Space</b></div>
+              <div class="cru-hint" id="rockerHint">Gạt thanh trắng bên đang nhô hoặc nhấn <b>Space</b></div>
             </div>
 
             <div class="dock-tabs" id="dockTabs" role="tablist">
@@ -289,11 +305,6 @@
                   </div>
 
                   <div class="setup-valid-msg ok" id="setupValidMsg">✅ Thế cờ hợp lệ</div>
-
-                  <div class="dock-btn-row">
-                    <button class="dock-mini-btn btn-emerald" id="btnApplySetup" type="button">▶️ Chiến ngay</button>
-                    <button class="dock-mini-btn btn-rose" id="btnCancelSetup" type="button">✖ Hủy</button>
-                  </div>
                 </div>
               </div>
 
@@ -336,6 +347,12 @@
                   <button class="dock-mini-btn btn-emerald full-w" id="btnApplyCustomClock" type="button">✅ Áp dụng đồng hồ mới</button>
                 </div>
               </div>
+            </div>
+
+            <!-- PINNED BOTTOM-RIGHT ACTION BAR FOR SETUP MODE (ALWAYS VISIBLE!) -->
+            <div class="setup-sticky-footer hidden" id="setupActionBar">
+              <button class="setup-go-btn soft-shadow" id="btnApplySetup" type="button">▶️ CHIẾN NGAY!</button>
+              <button class="setup-cancel-btn soft-shadow" id="btnCancelSetup" type="button" title="Hủy xếp thế cờ">✖ Hủy</button>
             </div>
 
             <!-- ALWAYS-ACCESSIBLE COMPACT SKIN BAR AT BOTTOM OF DOCK -->
@@ -439,17 +456,17 @@
     </div>
   </div>
 
-  <script src="./js/config.js?v=202605c"></script>
-  <script src="./js/audio.js?v=202605c"></script>
-  <script src="./js/engine.js?v=202605c"></script>
-  <script src="./js/pieces.js?v=202605c"></script>
-  <script src="./js/clock.js?v=202605c"></script>
-  <script src="./js/setups.js?v=202605c"></script>
-  <script src="./js/tools.js?v=202605c"></script>
-  <script src="./js/state.js?v=202605c"></script>
-  <script src="./js/online.js?v=202605c"></script>
-  <script src="./js/ai.js?v=202605c"></script>
-  <script src="./js/renderer.js?v=202605c"></script>
-  <script src="./js/main.js?v=202605c"></script>
+  <script src="./js/config.js?v=202605d"></script>
+  <script src="./js/audio.js?v=202605d"></script>
+  <script src="./js/engine.js?v=202605d"></script>
+  <script src="./js/pieces.js?v=202605d"></script>
+  <script src="./js/clock.js?v=202605d"></script>
+  <script src="./js/setups.js?v=202605d"></script>
+  <script src="./js/tools.js?v=202605d"></script>
+  <script src="./js/state.js?v=202605d"></script>
+  <script src="./js/online.js?v=202605d"></script>
+  <script src="./js/ai.js?v=202605d"></script>
+  <script src="./js/renderer.js?v=202605d"></script>
+  <script src="./js/main.js?v=202605d"></script>
 </body>
 </html>

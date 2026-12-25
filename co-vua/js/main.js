@@ -254,6 +254,7 @@ function enterSetupEditor() {
   state.legalMoves = [];
   if (setupLibraryBox) setupLibraryBox.classList.add('hidden');
   if (setupEditorBox) setupEditorBox.classList.remove('hidden');
+  if (setupActionBar) setupActionBar.classList.remove('hidden');
   if (setupBanner) setupBanner.classList.remove('hidden');
   renderSetupPalette();
   syncSetupEditorFields();
@@ -263,6 +264,7 @@ function enterSetupEditor() {
 function exitSetupUIOnly() {
   if (setupLibraryBox) setupLibraryBox.classList.remove('hidden');
   if (setupEditorBox) setupEditorBox.classList.add('hidden');
+  if (setupActionBar) setupActionBar.classList.add('hidden');
   if (setupBanner) setupBanner.classList.add('hidden');
 }
 
@@ -516,11 +518,6 @@ function executeMove(fr, fc, tr, tc, promo = null, broadcast = true) {
    PHYSICAL CHESS CLOCK ROCKER SWITCH (CLICK OR SPACEBAR!)
    ======================================================================= */
 function triggerRockerSlamFX(pressedSide, playSound = true) {
-  const btn = pressedSide === 'W' ? rockerBtnW : rockerBtnB;
-  if (btn) {
-    btn.classList.add('slam');
-    setTimeout(() => btn.classList.remove('slam'), 120);
-  }
   if (playSound) audio.playClockPunch();
 }
 

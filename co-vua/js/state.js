@@ -63,12 +63,16 @@ const btnDockCollapse = document.getElementById('btnDockCollapse');
 const paneDraw = document.getElementById('paneDraw');
 const paneSetup = document.getElementById('paneSetup');
 const paneClock = document.getElementById('paneClock');
+const rockerSeesaw = document.getElementById('rockerSeesaw');
 const rockerBtnW = document.getElementById('rockerBtnW');
 const rockerBtnB = document.getElementById('rockerBtnB');
+const lcdSideW = document.getElementById('lcdSideW');
+const lcdSideB = document.getElementById('lcdSideB');
 const rockerTimeW = document.getElementById('rockerTimeW');
 const rockerTimeB = document.getElementById('rockerTimeB');
 const rockerHint = document.getElementById('rockerHint');
 const chkManualClock = document.getElementById('chkManualClock');
+const setupActionBar = document.getElementById('setupActionBar');
 
 const drawToolGroup = document.getElementById('drawToolGroup');
 const drawColorGroup = document.getElementById('drawColorGroup');
@@ -412,25 +416,27 @@ function updateClockDOM(force = false) {
   if (force || d.bSub !== bDisp.sub) { clockSubBlack.textContent = bDisp.sub; d.bSub = bDisp.sub; }
   if (force || d.bCls !== bCls) { clockBoxBlack.className = bCls; d.bCls = bCls; }
 
-  const rwCls = 'cru-plunger side-w ' + (activeClkSide === 'W' ? 'raised' : 'pressed') +
-    (wDisp.danger ? ' danger' : '') +
-    (state.awaitingPunch && activeClkSide === 'W' ? ' need-punch' : '');
-  const rbCls = 'cru-plunger side-b ' + (activeClkSide === 'B' ? 'raised' : 'pressed') +
-    (bDisp.danger ? ' danger' : '') +
-    (state.awaitingPunch && activeClkSide === 'B' ? ' need-punch' : '');
+  const barCls = 'cru-seesaw-bar ' + (activeClkSide === 'W' ? 'tilt-left-up' : 'tilt-right-up') +
+    (state.awaitingPunch ? ' need-punch' : '');
+  const lwCls = 'cru-lcd-side' + (activeClkSide === 'W' ? ' active' : '') + (wDisp.danger ? ' danger' : '');
+  const lbCls = 'cru-lcd-side' + (activeClkSide === 'B' ? ' active' : '') + (bDisp.danger ? ' danger' : '');
 
-  if (rockerBtnW && (force || d.rwCls !== rwCls)) { rockerBtnW.className = rwCls; d.rwCls = rwCls; }
-  if (rockerBtnB && (force || d.rbCls !== rbCls)) { rockerBtnB.className = rbCls; d.rbCls = rbCls; }
+  if (rockerSeesaw && (force || d.rwCls !== barCls)) { rockerSeesaw.className = barCls; d.rwCls = barCls; }
+  if (lcdSideW && (force || d.rbCls !== lwCls + '|' + lbCls)) {
+    lcdSideW.className = lwCls;
+    if (lcdSideB) lcdSideB.className = lbCls;
+    d.rbCls = lwCls + '|' + lbCls;
+  }
 
   if (rockerHint && force) {
     if (state.awaitingPunch) {
-      rockerHint.innerHTML = '👆 Đã đi xong — bấm <b>Công tắc / Space</b> để đổi giờ!';
+      rockerHint.innerHTML = '👆 Đã đi xong — gạt <b>Thanh trắng / Space</b> để đổi giờ!';
       rockerHint.classList.add('urgent');
     } else if (state.manualClock) {
-      rockerHint.innerHTML = 'Chế độ thật: Đi xong bấm <b>Công tắc / Space</b>!';
+      rockerHint.innerHTML = 'Chế độ thật: Đi xong gạt <b>Thanh trắng / Space</b>!';
       rockerHint.classList.remove('urgent');
     } else {
-      rockerHint.innerHTML = 'Bấm nút đang nhô lên hoặc phím <b>Space</b>';
+      rockerHint.innerHTML = 'Gạt thanh trắng bên đang nhô hoặc nhấn <b>Space</b>';
       rockerHint.classList.remove('urgent');
     }
   }
